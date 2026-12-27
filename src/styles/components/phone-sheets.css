@@ -1,0 +1,73 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Pop-ups on a phone: whatever Radix places beside a button rises from the bottom edge instead. Last, so it wins over
+   the pop-up's own place and size. */
+
+/* A page's More on a phone rises from the bottom as an action sheet, as phone apps keep it: the page dimmed behind,
+   each choice a full-width row in reach of the thumb. Wider screens keep the menu beside its button. */
+@media (max-width: 600px) {
+  [data-radix-popper-content-wrapper]:has(> .menu-sheet) {
+    position: fixed !important;
+    inset: auto 0 0 !important;
+    min-width: 0 !important;
+    transform: none !important;
+  }
+  [data-radix-popper-content-wrapper] {
+    position: fixed !important;
+    inset: auto 0 0 0 !important;
+    min-width: 100vw !important;
+    transform: none !important;
+  }
+  [data-radix-popper-content-wrapper] > * {
+    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: none !important;
+    max-height: min(75dvh, 560px);
+    overflow-y: auto;
+    margin: 0;
+    padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--surface);
+    box-shadow:
+      0 0 0 100vmax var(--scrim),
+      var(--shadow-pop);
+    animation: phone-sheet-up 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  /* A grabber at the top says it is a sheet. */
+  [data-radix-popper-content-wrapper] > *::before {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 4px;
+    margin: var(--space-2) auto var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--border-strong);
+  }
+  /* Rows in a sheet take a finger. */
+  [data-radix-popper-content-wrapper] [role='option'],
+  [data-radix-popper-content-wrapper] [role='menuitem'],
+  [data-radix-popper-content-wrapper] [role='menuitemradio'],
+  [data-radix-popper-content-wrapper] [role='menuitemcheckbox'] {
+    min-height: 48px;
+  }
+  /* An arrow points at nothing on a sheet. */
+  [data-radix-popper-content-wrapper] .info-arrow {
+    display: none;
+  }
+  .info-pop {
+    padding: 0 var(--space-5) var(--space-5);
+    font-size: var(--text-md);
+    line-height: 1.5;
+  }
+  .select-viewport {
+    max-height: none;
+  }
+}
+
+@keyframes phone-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}

@@ -1,0 +1,816 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Net worth on Overview: the figure, its chart, its parts and what moved it. */
+
+/* The hero card holds the figure, then its line. */
+.hero-graph {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  container: hero-graph / inline-size;
+}
+.hero-graph > .hero-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2) var(--space-3);
+}
+/* A wide chart puts the range on its top row; measured on the chart, as the docked assistant narrows it. */
+@container hero-graph (min-width: 560px) {
+  .hero-graph > .hero-range {
+    position: absolute;
+    top: 0;
+    z-index: 1;
+    right: calc(var(--view-width, 108px) + var(--space-2));
+    left: auto;
+  }
+  .hero-graph > .hero-hint {
+    margin-top: 48px;
+  }
+}
+@media (max-width: 600px) {
+  .hero-graph > .hero-range {
+    align-self: stretch;
+  }
+  /* Room for the View menu, held while the chart loads too, so the range doesn't narrow when it arrives. */
+  .hero-graph:has(> .hero-chart) > .hero-range {
+    padding-right: calc(var(--view-width) + var(--space-2));
+  }
+}
+
+.hero-label {
+  font-weight: var(--weight-medium);
+  color: var(--text-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.hero-value {
+  font-size: var(--text-display);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: var(--space-2) 0 var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+.hero-value .decimals {
+  color: var(--text-3);
+  font-weight: var(--weight-medium);
+}
+:root[data-text-beyond] .hero-value {
+  font-size: min(var(--text-display-sm), 12vw);
+}
+@media (max-width: 600px) {
+  .hero-value {
+    font-size: var(--text-display-sm);
+  }
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-3);
+}
+/* Room held for the change chip and its start day while the history loads. */
+.hero-meta .hero-since-loading {
+  display: inline-block;
+  width: 5.5rem;
+  max-width: none;
+  height: 0.9em;
+  margin-top: 0;
+}
+.hero-meta .hero-change-loading {
+  display: inline-block;
+  width: 10rem;
+  max-width: none;
+  height: 24px;
+  margin-top: 0;
+  vertical-align: middle;
+  border-radius: var(--radius-pill);
+}
+
+.hero-meta-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.hero-chart {
+  margin: 0;
+}
+
+/* The drawn chart's height: the View menu's row (32px and its 12px margin), the plot, the gap and the dates row. */
+.hero-chart-loading {
+  height: calc(var(--chart-height) + 32px + var(--space-3) + var(--space-2) + 24px);
+}
+@media (max-width: 600px) {
+  /* The drawn chart's height: the reading strip, the plot, the gap and the dates row. */
+  .hero-chart-loading {
+    height: calc(var(--chart-height) + 1.5 * var(--text-sm) + 2 * var(--space-2) + 24px);
+  }
+}
+
+.hero-hint {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-3);
+}
+
+.explain {
+  display: flex;
+  flex-direction: column;
+}
+
+/* What changed: on a phone each bar takes its own line, so sizes still compare. */
+.explain-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(70px, 34%) auto;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2) 0;
+  font-size: var(--text-base);
+  border-bottom: 0;
+}
+.explain-row:last-child {
+  border-bottom: 0;
+}
+.explain-row > span {
+  color: var(--text-2);
+}
+.explain-row > span small {
+  display: block;
+  font-size: var(--text-xs);
+}
+.explain-row > strong {
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  min-width: 96px;
+}
+.explain-row.total > span,
+.explain-row.total > strong {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+.explain-row.total:last-child {
+  margin-top: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 600px) {
+  .explain-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-1);
+  }
+  .explain-row > .explain-track {
+    display: block;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: 6px;
+  }
+}
+
+.explain-track {
+  position: relative;
+  height: 8px;
+  background: var(--surface-2);
+  border-radius: var(--radius-xs);
+}
+.explain-track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--radius-xs);
+}
+.explain-track i.up {
+  background: var(--positive);
+}
+.explain-track i.down {
+  background: var(--negative);
+}
+@media (max-width: 600px) {
+  .explain-track,
+  .explain-row > span:empty {
+    display: none;
+  }
+}
+
+:root[data-density='compact'] .hero-card {
+  --hero-pad: 18px;
+  padding-top: var(--space-4);
+}
+/* Inset like a card's body, a little less on a phone. */
+.hero-card {
+  --hero-pad: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-5) var(--hero-pad) var(--space-4);
+}
+.hero-card > .hero-graph {
+  margin-top: var(--space-4);
+}
+/* Phone: the range and the View menu share one row above the plot, the reading strip keeps its room, and the
+   parts come two a row. */
+@media (max-width: 600px) {
+  /* 16px in either density: the range row needs every pixel. */
+  .hero-card,
+  :root[data-density='compact'] .hero-card {
+    --hero-pad: var(--space-4);
+    padding: var(--space-4) var(--hero-pad);
+  }
+  .hero-card .hero-value,
+  .hero-card .hero-figure {
+    margin: var(--space-1) 0;
+  }
+  .hero-card .hero-figure .hero-value {
+    margin: 0;
+  }
+  .hero-card > .hero-graph {
+    /* The View menu's width: two 14px icons, the gap between, its padding and border. */
+    --view-width: calc(28px + var(--space-2) * 3 + 2px);
+    margin-top: var(--space-3);
+  }
+}
+@container hero (min-width: 900px) {
+  /* Back up beside the title, so the range and the View menu share its line. */
+  .hero-card > .hero-graph {
+    margin-top: -40px;
+  }
+}
+
+/* A hidden hero figure: dots at the figure's height. */
+.hero-mask {
+  display: inline-block;
+  margin-left: 0.08em;
+  font-size: var(--text-xl);
+  letter-spacing: 0.18em;
+  vertical-align: middle;
+  color: var(--text-2);
+}
+
+:root[data-text-beyond] .stat > strong,
+:root[data-text-beyond] .hero-move strong {
+  font-size: min(var(--text-2xl), 9vw);
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+:root[data-text-beyond] :is(.stats, .hero-moves) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.hero-moves {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: var(--space-2) var(--space-5) var(--space-4);
+  list-style: none;
+}
+.hero-moves > li + li {
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 600px) {
+  .hero-moves {
+    padding-inline: var(--space-4);
+  }
+}
+
+/* The six ranges sit three to a row. */
+:root[data-text-beyond] .hero-range > .segmented {
+  flex-wrap: wrap;
+  border-radius: var(--radius-sm);
+}
+:root[data-text-beyond] .hero-range > .segmented > button {
+  flex: 1 0 30%;
+}
+@media (max-width: 600px) {
+  /* Six ranges fit beside the View menu at Extra large text, as tall as its button so both share a centre line. */
+  .hero-range > .segmented {
+    flex: 1 1 100%;
+    align-items: center;
+    min-height: 39px;
+  }
+  .hero-range > .segmented > button {
+    flex: 1;
+    justify-content: center;
+    padding-inline: var(--space-1);
+    font-size: var(--text-sm);
+  }
+}
+@media (max-width: 600px), (max-height: 480px) and (pointer: coarse) {
+  /* The hero's range keeps its own width, so More sits on the same line as the shortcuts. */
+  .hero-range > .segmented.has-shortcuts {
+    flex: 0 1 auto;
+  }
+  .hero-range > .segmented.has-shortcuts > button,
+  :root[data-text-beyond] .hero-range > .segmented.has-shortcuts > button {
+    flex: none;
+  }
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  container: hero / inline-size;
+}
+/* The value scale: three quiet ticks on the rules, so a move's size reads before any reading is taken. */
+.hero .plot-values {
+  color: var(--text-3);
+  font-size: var(--text-2xs);
+}
+.hero .plot-values span {
+  line-height: 1;
+}
+@media (max-width: 600px) {
+  .hero .hero-chart,
+  .hero .time-chart {
+    position: static;
+  }
+  .hero .time-chart > .chart-style {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0;
+  }
+  /* Here the menu sits beside the range, not in the reading's strip, so a reading leaves it in place. */
+  .hero .time-chart.reading > .chart-style {
+    visibility: visible;
+  }
+  /* Shaped like the range beside it; icon and chevron only here, the menu names the chosen style. */
+  .hero .chart-view {
+    min-height: 39px;
+    border-color: var(--card-border);
+    border-radius: var(--radius-pill);
+    padding: 0 var(--space-2);
+  }
+  .hero .chart-view > span {
+    display: none;
+  }
+  /* One line for a single total: the day, then the value. */
+  .hero .time-chart .plot-grid {
+    padding-top: calc(var(--reading-line) + var(--space-2));
+  }
+  .hero .plot-tooltip {
+    top: calc(-1 * (var(--reading-line) + var(--space-2)));
+    flex-wrap: nowrap;
+  }
+  .hero .plot-tooltip strong {
+    flex-basis: auto;
+  }
+}
+
+.hero-summary {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Why net worth changed: the change badge opens it, so it reads as the badge, not as a separate button. */
+.hero-why {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.hero-why > svg {
+  color: var(--text-3);
+}
+/* Hover deepens the badge instead of underlining it: the badge is the button. */
+@media (hover: hover) {
+  .hero-why:hover .delta {
+    background: color-mix(in srgb, currentColor 24%, transparent);
+  }
+  .hero-why:hover > svg {
+    color: var(--text);
+  }
+}
+
+.why {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.why-span {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--text-sm);
+}
+
+.why-part > span:first-child {
+  color: var(--text);
+  font-weight: var(--weight-medium);
+}
+
+.why-cause > span:first-child {
+  padding-left: var(--space-4);
+  font-size: var(--text-sm);
+}
+.why-cause > strong {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.why-gaps ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Where the net worth line starts later than its range: why, and the ways to see more. */
+.history-gap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-3);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+/* Beside the change: part of what it compares is estimated. */
+.hero-estimated {
+  color: var(--text-3);
+}
+
+/* The hero's figure is tall enough, and stays under its info tip's press area just above. */
+.hero-figure.figure-explain {
+  position: static;
+}
+/* The figure's own space sits outside the button, so the info tip above and the change below keep room around them. */
+.hero-figure {
+  display: block;
+  margin: var(--space-2) 0;
+}
+.hero-figure .hero-value {
+  margin: 0;
+}
+
+.explain-sentence {
+  margin: 0;
+  color: var(--text);
+}
+
+.explain-left h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+.explain-left ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.explain-left li small {
+  display: block;
+  color: var(--text-3);
+}
+
+.explain-item {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+  align-items: baseline;
+}
+.explain-item > strong {
+  color: var(--text);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+/* The top row: the figure and its line on a filled panel of the preset's ink, with what was kept on its foot, then the
+   one thing to do next. The second row: the line over time in its own card, and beside it where the money sits. The panel
+   re-points the text and change tokens, so everything inside reads on the fill; its popovers and dialogs open outside
+   the page and keep the usual colours. */
+.hero-top,
+.hero-mid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.hero-top > .hero-summary {
+  container-type: inline-size;
+  gap: var(--space-1);
+  padding: var(--space-5);
+  border-radius: var(--radius);
+}
+.hero-top > .hero-summary .hero-label {
+  font-weight: var(--weight-semibold);
+}
+/* A long total takes a smaller size rather than leave the panel (--chars: its length). */
+.hero-top > .hero-summary .hero-figure .hero-value {
+  font-size: min(var(--text-display), calc(100cqi / (var(--chars, 12) * 0.6)));
+}
+.hero-top > .hero-summary .hero-value .decimals {
+  color: inherit;
+  opacity: 0.72;
+}
+/* Freshness and estimates go last, on the panel's foot: the change and its start day on one line, then one quiet line
+   for what the figure rests on. */
+.hero-top > .hero-summary .hero-meta {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+}
+.hero-top > .hero-summary .hero-meta-status {
+  flex-basis: 100%;
+  column-gap: var(--space-3);
+  row-gap: 0;
+  font-size: var(--text-xs);
+}
+.hero-top > .hero-summary .hero-meta-status > * {
+  min-height: 0;
+}
+/* On the panel the figure reads as the figure: a slight dim under the pointer, a ring only for the keyboard, never an
+   underline or a box left behind by a click. */
+.hero-top > .hero-summary .hero-figure:hover > :first-child {
+  text-decoration: none;
+  opacity: 0.86;
+}
+.hero-top > .hero-summary .hero-figure:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+.hero-top > .hero-summary .hero-figure:focus-visible {
+  outline: 2px solid var(--hero-ink);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
+@media (max-width: 600px) {
+  .hero-top,
+  .hero-mid {
+    gap: var(--space-2);
+  }
+  .hero-top > .hero-summary {
+    padding: var(--space-4);
+  }
+}
+@container hero (min-width: 700px) {
+  .hero-top {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+@container hero (min-width: 900px) {
+  .hero-mid {
+    grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr);
+    align-items: stretch;
+  }
+}
+
+/* The line's own card: its title on the left, the range and the View menu on the same line at the right. */
+.hero-chart-title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: 40px;
+}
+@media (max-width: 600px) {
+  .hero-chart-title {
+    line-height: 32px;
+  }
+}
+
+/* Where it sits: one row a part, its icon, its name and share, its amount and how it moved. */
+.hero-parts {
+  display: flex;
+  flex-direction: column;
+}
+/* Its link level with the title, as on every Overview card. */
+.hero-parts > .card-head {
+  align-items: center;
+}
+.hero-parts > .card-head h2 {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.hero-parts-since {
+  margin: 0;
+  padding: 0 var(--space-5);
+  color: var(--text-3);
+  font-size: var(--text-sm);
+}
+
+.hero-move {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 60px;
+  margin: 0;
+  padding: var(--space-3) 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.hero-move strong {
+  white-space: nowrap;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.hero-move strong.negative {
+  color: var(--negative);
+}
+/* At Extra large text on a phone a part's name and share keep the row's width; its amount goes under them. */
+@media (max-width: 600px) {
+  :root:is([data-text-size='xlarge'], [data-text-beyond]) .hero-move {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+@media (hover: hover) {
+  .hero-move:hover {
+    background: none;
+  }
+  .hero-move:hover .hero-move-name {
+    color: var(--accent);
+  }
+}
+
+.hero-move-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.hero-move-icon.part-cash,
+.hero-move-icon.part-investments {
+  color: var(--positive);
+}
+.hero-move-icon.part-other {
+  color: var(--warning);
+}
+.hero-move-icon.part-debts {
+  color: var(--negative);
+}
+
+.hero-move-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.hero-move-share {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  color: var(--text-3);
+}
+
+.hero-move-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+@media (max-width: 600px) {
+  :root:is([data-text-size='xlarge'], [data-text-beyond]) .hero-move-end {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+.hero-move-change {
+  min-height: 1.2em;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+.hero-move-change.up {
+  color: var(--positive);
+}
+.hero-move-change.down {
+  color: var(--negative);
+}
+
+/* The net worth figure while the day's rates are on their way: a quiet bar at the figure's size. */
+.hero-value-pending {
+  width: min(11ch, 100%);
+  /* The figure's own line, so the panel keeps its height when it arrives. */
+  height: 1.1em;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--hero-ink) 18%, transparent);
+  animation: sk-pulse 1.4s ease-in-out infinite;
+}
+
+/* What was kept, on the panel's foot: its name and amount on one line, a bar, then the period and the share. */
+.kept-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-3);
+  align-items: baseline;
+  width: 100%;
+  min-height: 44px;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+button.kept-line {
+  cursor: pointer;
+}
+button.kept-line:focus-visible {
+  outline: 2px solid var(--hero-ink);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
+.kept-line > .read-failed {
+  grid-column: 1 / -1;
+  color: inherit;
+}
+
+.kept-line-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: var(--weight-semibold);
+}
+
+.kept-line-value {
+  min-width: 6ch;
+  font-size: min(var(--text-xl), calc(100cqi / (var(--chars, 10) * 0.95)));
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.kept-line-bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--hero-ink) 24%, transparent);
+}
+.kept-line-bar > i {
+  display: block;
+  width: var(--fill);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--hero-ink);
+}
+
+.kept-line-note {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+
+/* What you own as one bar, each part in the colour of its icon. */
+.hero-share {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  margin: var(--space-2) var(--space-5);
+}
+.hero-share > i {
+  min-width: 4px;
+  border-radius: var(--radius-xs);
+  background: var(--data);
+}
+.hero-share > .part-cash {
+  background: var(--cat-cyan);
+}
+.hero-share > .part-other {
+  background: var(--cat-orange);
+}
+@media (max-width: 600px) {
+  .hero-share {
+    margin-inline: var(--space-4);
+  }
+}

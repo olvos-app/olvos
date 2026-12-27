@@ -1,0 +1,275 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Olvos read-only API",
+    "version": "1.0.0",
+    "description": "Local saved financial projections. Off unless OLVOS_API=on. Bearer tokens need read scope; browser cookies are not credentials. Tokens read all accounts and hidden amounts. No provider calls. Native amounts are decimal strings; reporting totals respect account ownership, transactions count in full. Missing values are null with unknown notices."
+  },
+  "security": [{ "accessToken": [] }],
+  "paths": {
+    "/api/v1/net-worth": {
+      "get": {
+        "operationId": "net_worth",
+        "description": "Current ownership-adjusted net worth, asOf calendar date, months (month-end net worth as the Overview reports it: from a saved snapshot, or rebuilt from account values and transactions and flagged rebuilt; months without values are left out) and history (saved daily snapshots). Optional dates filter months and snapshots, not current balances.",
+        "parameters": [
+          { "$ref": "#/components/parameters/from" },
+          { "$ref": "#/components/parameters/to" },
+          { "$ref": "#/components/parameters/currency" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Read" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/accounts": {
+      "get": {
+        "operationId": "accounts",
+        "description": "Accounts with id, name, kind, native currency and balance, ownershipPercent, ownedBalance and reportingValue. Excludes connection settings and credentials.",
+        "parameters": [{ "$ref": "#/components/parameters/currency" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Read" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/holdings": {
+      "get": {
+        "operationId": "holdings",
+        "description": "knownTotal and holdings with accountId, name, symbol, assetClass, ownership-adjusted value, currency, allocationPercent among known holdings, basis (price, cost or mixed) and costSince. A cost-basis value is what was paid, with no price since the buy: it counts in knownTotal and allocationPercent at that amount and is named in unknown. Missing market values and coverage remain unknown.",
+        "parameters": [{ "$ref": "#/components/parameters/currency" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Read" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/transactions": {
+      "get": {
+        "operationId": "transactions",
+        "description": "Newest first (date then insertion order). Returns total, limit, nextCursor (null at end) and rows: id, accountId, date, description, kind, category, native amount/currency, reportingValue and pending (true until the bank books it). Transfers stay labelled. Cursor is bound to the filters, currency and limit. Not a snapshot: restart paging after workspace changes.",
+        "parameters": [
+          { "$ref": "#/components/parameters/from" },
+          { "$ref": "#/components/parameters/to" },
+          { "$ref": "#/components/parameters/currency" },
+          { "$ref": "#/components/parameters/text" },
+          { "$ref": "#/components/parameters/category" },
+          { "$ref": "#/components/parameters/limit" },
+          { "$ref": "#/components/parameters/cursor" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Read" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/spending": {
+      "get": {
+        "operationId": "spending",
+        "description": "Inclusive from/to (default current month), categories with amount/currency and exchangeRates description. Settled transactions only; pending spending is listed apart per category in pending (null amount when unknown). Excludes transfers, counts splits and subtracts confirmed refunds using cached latest rates.",
+        "parameters": [
+          { "$ref": "#/components/parameters/from" },
+          { "$ref": "#/components/parameters/to" },
+          { "$ref": "#/components/parameters/currency" }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Read" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/budgets": {
+      "get": {
+        "operationId": "budgets",
+        "description": "month, model, limit, spent, unbudgeted and category items (limit, spent, left, state, pending). Spent counts settled transactions only; pending is the month's pending spending beside it, null when unknown. Incomplete exchange rates and rollover coverage remain unknown.",
+        "parameters": [{ "$ref": "#/components/parameters/currency" }, { "$ref": "#/components/parameters/month" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Read" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/upcoming-bills": {
+      "get": {
+        "operationId": "upcoming_bills",
+        "description": "Next 30 days: days, total and items (name, date, native amount/currency, reportingValue, estimated). Locally detected and saved estimates, never bank instructions.",
+        "parameters": [{ "$ref": "#/components/parameters/currency" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Read" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/goals": {
+      "get": {
+        "operationId": "goals",
+        "description": "goals with id, name, configured currency, target, amount, remaining and status. Incomplete progress remains unknown.",
+        "parameters": [{ "$ref": "#/components/parameters/currency" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Read" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/contribution-limits": {
+      "get": {
+        "operationId": "contribution_limits",
+        "description": "limits with id, name, native currency, amount, used, remaining, yearFrom, yearTo and status. Incomplete history means unknown remaining room.",
+        "parameters": [{ "$ref": "#/components/parameters/currency" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Read" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/market-signals": {
+      "get": {
+        "operationId": "market_signals",
+        "description": "listings held or watched with signals already worked out on this server: symbol, name, asOf, stale, longTerm and shortTerm (side of the 200- and 50-day averages, distancePercent, since, settledCrossing), belowYearHighPercent, fallDepthPercent, lastMonthPercent, changedThisWeek and newsTone (lean, score, headlines, date; null without enough scored headlines), plus followed and notWorkedOut counts. A listing with a news tone but no signals yet is listed with null signal fields. No provider calls. Observations, not forecasts or advice.",
+        "parameters": [{ "$ref": "#/components/parameters/currency" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Read" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/v1/spending-events": {
+      "get": {
+        "operationId": "spending_events",
+        "description": "events with id, name, start, end, status, days, spent, perDay, usualPerDay (null when unknown), categories and unconverted, in the reporting currency. Spending tagged with the event name counts too.",
+        "parameters": [{ "$ref": "#/components/parameters/currency" }],
+        "responses": {
+          "200": { "$ref": "#/components/responses/Read" },
+          "default": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "accessToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "A named revocable Olvos access token with read scope. 60 requests/minute per token, shared with MCP. Never put a token in a URL."
+      }
+    },
+    "parameters": {
+      "from": {
+        "name": "from",
+        "in": "query",
+        "schema": { "type": "string", "format": "date", "description": "Inclusive calendar date, YYYY-MM-DD." }
+      },
+      "to": {
+        "name": "to",
+        "in": "query",
+        "schema": { "type": "string", "format": "date", "description": "Inclusive calendar date, YYYY-MM-DD." }
+      },
+      "currency": {
+        "name": "currency",
+        "in": "query",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "AUD",
+            "BGN",
+            "BRL",
+            "CAD",
+            "CHF",
+            "CNY",
+            "COP",
+            "CZK",
+            "DKK",
+            "EUR",
+            "GBP",
+            "GHS",
+            "HKD",
+            "HUF",
+            "IDR",
+            "ILS",
+            "INR",
+            "ISK",
+            "JPY",
+            "KES",
+            "KRW",
+            "MXN",
+            "MYR",
+            "NGN",
+            "NOK",
+            "NZD",
+            "PHP",
+            "PLN",
+            "RON",
+            "SEK",
+            "SGD",
+            "THB",
+            "TRY",
+            "USD",
+            "VND",
+            "ZAR"
+          ],
+          "description": "Reporting currency; defaults to EUR. Native amounts retain their own currency."
+        }
+      },
+      "text": { "name": "text", "in": "query", "schema": { "type": "string", "maxLength": 200 } },
+      "category": { "name": "category", "in": "query", "schema": { "type": "string", "maxLength": 200 } },
+      "limit": {
+        "name": "limit",
+        "in": "query",
+        "schema": { "type": "integer", "minimum": 1, "maximum": 500, "default": 100 }
+      },
+      "cursor": { "name": "cursor", "in": "query", "schema": { "type": "string", "maxLength": 200 } },
+      "month": { "name": "month", "in": "query", "schema": { "type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])$" } }
+    },
+    "responses": {
+      "Read": {
+        "description": "Complete saved projection (at most 128 KiB). Cache-Control: no-store. No CORS headers. Unknown, repeated or invalid query parameters are rejected; from must not follow to. data has the endpoint fields described above plus ratesAsOf (cached reference-rate date or null).",
+        "headers": { "Cache-Control": { "schema": { "const": "no-store" } } },
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Envelope" } } }
+      },
+      "Error": {
+        "description": "400 invalid_parameters; 401 unauthorized (missing/revoked/wrong scope); 403 forbidden (host/origin/remote without sign-in); 404 disabled or not_found; 405 method_not_allowed (Allow: GET); 413 response_too_large; 429 rate_limited (Retry-After: 60); 500 internal_error. No internals or partial financial payloads. Errors also use Cache-Control: no-store.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      }
+    },
+    "schemas": {
+      "Envelope": {
+        "type": "object",
+        "required": ["data", "unknown", "meta"],
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "Endpoint-specific local projection. Money is a decimal string or null, never a float. Allocation and ownership percentages are numbers."
+          },
+          "unknown": { "type": "array", "items": { "type": "string" } },
+          "meta": {
+            "type": "object",
+            "required": ["currency", "asOf"],
+            "additionalProperties": false,
+            "properties": {
+              "currency": { "type": "string" },
+              "asOf": {
+                "type": "string",
+                "format": "date-time",
+                "description": "UTC response projection time, not a guarantee of data freshness. See data.ratesAsOf and unknown notices."
+              }
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["code", "message"],
+            "additionalProperties": false,
+            "properties": { "code": { "type": "string" }, "message": { "type": "string" } }
+          }
+        }
+      }
+    }
+  }
+}

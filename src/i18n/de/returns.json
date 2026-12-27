@@ -1,0 +1,32 @@
+{
+  "note": "Zeitgewichtet: Geld, das du einzahlst oder abziehst, zählt nie als Gewinn oder Verlust.",
+  "title": "Monat für Monat",
+  "needsValues": "Dafür braucht es Tageswerte und jede Einzahlung. Verbinde oder importiere eine Quelle mit beidem, um es zu sehen.",
+  "monthsUp": "{{up}} von {{total}} Monaten im Plus",
+  "best": "Bester {{month}} {{percent}}",
+  "worst": "Schlechtester {{month}} {{percent}}",
+  "style": "Monatliche Renditen",
+  "return": "Rendite",
+  "year": "Jahr",
+  "noData": "{{month}} {{year}}: keine Daten",
+  "months_one": "{{count}} Monat",
+  "months_other": "{{count}} Monate",
+  "monthsShort": "({{count}} Mon.)",
+  "rollingTitle": "Rollierende 12-Monats-Rendite",
+  "rollingNote": "Jeder Punkt ist die Rendite der zwölf Monate bis zu diesem Monat.",
+  "rolling": "Rollierende 12 Monate",
+  "calendar": {
+    "title": "Tag für Tag",
+    "note": "Was deine Anlagen an jedem Tag gewonnen oder verloren haben, als Betrag und als Anteil des Vortags. Geld, das du einzahlst oder entnimmst, zählt nie. Ein Tag nach einem Wochenende oder Feiertag trägt die Veränderung seit dem letzten Wert.",
+    "previous": "Früherer Monat",
+    "next": "Späterer Monat",
+    "basis": "Gewinn oder Verlust, ohne Einzahlungen",
+    "table": "Tägliche Gewinne und Verluste, {{month}}",
+    "upDown": "{{up}} Tage im Plus, {{down}} im Minus",
+    "day": "{{date}}: {{amount}}",
+    "dayPercent": "{{date}}: {{amount}} ({{percent}})",
+    "dayName": "{{number}} {{percent}}, {{date}}: {{amount}}",
+    "pick": "Wähle einen Tag, um zu sehen, was er gebracht oder gekostet hat."
+  },
+  "readWhat": "deine Renditen"
+}

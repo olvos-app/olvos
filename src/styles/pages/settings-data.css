@@ -1,0 +1,582 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Settings for data: market providers, AI providers, rates, sorting rules, tokens, securities and backups. */
+
+/* Settings → Securities. */
+.securities-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .securities-name:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.securities-ids,
+.securities-feed {
+  display: block;
+}
+
+.check,
+.check-row,
+.backup-check {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-weight: var(--weight-regular);
+  color: var(--text-2);
+}
+
+.automatic-fx {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.backup-panel > p.muted {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.backup-panel > .alert {
+  margin-bottom: 0;
+}
+.alert.backup-unread {
+  margin: var(--space-3) 0 0;
+}
+
+.restore-review {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: var(--text-base);
+}
+.restore-review > * {
+  margin: 0;
+}
+
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.rule-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.backup-check {
+  margin: 2px 0;
+}
+
+.catalogue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--space-4);
+}
+
+/* The currency converter (a card on Tools). */
+.converter {
+  margin: 0;
+}
+.converter h3 {
+  margin: 0 0 var(--space-3);
+}
+
+/* The pair's rate over time, under the answer. */
+.rate-history {
+  margin-top: var(--space-5);
+}
+.rate-history header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.rate-history h4 {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.converter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+}
+.converter-row .plan-field {
+  flex: 1 1 140px;
+}
+/* Phone: the amount on its own line, then from ⇄ to. */
+@media (max-width: 600px) {
+  .converter-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .converter-row .plan-field {
+    grid-column: 1 / -1;
+  }
+}
+
+.converter-result {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Access tokens. */
+.token-form {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  margin: var(--space-4) 0 var(--space-2);
+}
+.token-form .field {
+  justify-self: stretch;
+}
+
+.token-scopes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.token-scopes legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.token-scopes .check {
+  align-items: center;
+  color: var(--text);
+}
+
+.token-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Scheduled backups: when the last one was saved, and when one was last restored as a test. */
+.backup-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin: var(--space-3) 0 0;
+}
+.backup-facts dt {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+.backup-facts dd {
+  margin: 0;
+}
+.backup-facts :is(strong, small) {
+  display: block;
+}
+.backup-facts small {
+  color: var(--text-2);
+}
+
+/* Settings → Market data */
+.provider-list {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+}
+
+.provider-row {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 560px) {
+  .provider-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.provider-rank {
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+  padding-top: 0.15rem;
+}
+@media (max-width: 560px) {
+  .provider-rank {
+    display: none;
+  }
+}
+
+.provider-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.provider-text strong {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.provider-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.provider-key {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.provider-key label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.provider-key-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+/* One tile per provider: key, then models to press, with a filter when it lists many. */
+.ai-providers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ai-provider-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+}
+.ai-provider-head strong {
+  font-weight: var(--weight-medium);
+}
+
+.ai-provider-buttons {
+  display: flex;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+.ai-provider-buttons svg {
+  transition: transform var(--dur-quick) var(--ease);
+}
+.ai-provider-buttons svg.flip {
+  transform: rotate(180deg);
+}
+
+.ai-provider-fields {
+  margin: var(--space-2) 0 var(--space-2);
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 640px;
+}
+.ai-provider-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+.ai-provider-fields input {
+  background: var(--surface);
+}
+.ai-provider-fields .ai-models .search {
+  flex-direction: row;
+  align-items: center;
+  max-width: 320px;
+  background: var(--surface);
+}
+
+.ai-provider-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.ai-provider-actions a {
+  margin-right: auto;
+}
+
+/* A rule's conditions. */
+.rule-add {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.rule-add > button {
+  align-self: end;
+}
+.rule-add .rule-field {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+@media (max-width: 640px) {
+  .rule-add {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rule-add button {
+    justify-self: start;
+  }
+}
+
+.rule-conditions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.rule-conditions label,
+.rule-conditions .rule-field {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.rule-conditions-actions,
+.rule-conditions .rule-rename,
+.rule-conditions .form-hint,
+.rule-conditions .alert {
+  grid-column: 1 / -1;
+}
+.rule-conditions-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.rates-table td:first-child small {
+  display: block;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.rates-table .rates-more dl {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.rates-table .rates-more dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.rates-table .rates-more dt {
+  flex: none;
+  color: var(--text-3);
+}
+.rates-table .rates-more dd {
+  margin: 0;
+  text-align: end;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+/* Currencies no account uses. */
+.rates-table .rates-group th {
+  padding-top: var(--space-5);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--text-3);
+  text-align: left;
+}
+@media (min-width: 601px) {
+  .rates-table td:first-child {
+    min-width: 9rem;
+  }
+}
+
+/* A rule preview's money moves: each line a pair of categories and its amount. */
+.rule-moves {
+  grid-column: 1 / -1;
+}
+.rule-moves p {
+  margin: 0 0 var(--space-1);
+}
+.rule-moves ul {
+  list-style: none;
+  margin: 0 0 var(--space-1);
+  padding: 0;
+}
+.rule-moves li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.rule-moves li span {
+  min-width: 0;
+}
+.rule-moves li strong {
+  flex: none;
+  font-weight: var(--weight-semibold);
+}
+
+.rates-history {
+  display: block;
+  min-height: 32px;
+}
+
+.rates-line {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+.rates-line .sparkline {
+  width: 72px;
+  height: 22px;
+}
+.rates-line small {
+  color: var(--text-2);
+  line-height: 1;
+}
+/* Phone: the change wraps under a shorter line, so the row fits the card. */
+@media (max-width: 600px) {
+  .rates-line {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .rates-line .sparkline {
+    width: 56px;
+  }
+}
+
+/* Phone: a currency opens its other way round and its accounts in a row of their own. */
+.rates-open {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+.rates-open svg {
+  vertical-align: middle;
+  color: var(--text-3);
+}
+.rates-open[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+/* The provider's name, with the model it answers with beneath. */
+.ai-provider-name {
+  display: grid;
+  min-width: 0;
+}
+.ai-provider-name small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-provider,
+.ai-provider:first-child {
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.ai-models {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ai-models legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+
+.ai-model-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  gap: var(--space-2);
+}
+
+.ai-model {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.ai-model strong {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-model small {
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* What the provider keeps is read whole, however narrow the choice. */
+.ai-model .ai-model-keeps {
+  white-space: normal;
+}
+.ai-model.on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The page colour (src/styles/tokens.css, the default theme), behind the web view until the page paints. Dark in
+     values-night. -->
+<resources>
+    <color name="olvos_page">#EEEBE1</color>
+</resources>

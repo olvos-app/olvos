@@ -1,0 +1,286 @@
+{
+  "title": "Assistent",
+  "intro": "Frag nach deinem eigenen Geld: was sich geändert hat, wohin es geht, wie es um ein Ziel steht. Er liest deine Daten über nur lesende Werkzeuge und ändert selbst nichts: Wenn er eine Regel oder ein Ziel vorschlägt, entscheidest du.",
+  "notSetUp": "Füge zuerst einen KI-Anbieter hinzu und frag in eigenen Worten nach deinen Konten, Ausgaben und Anlagen.",
+  "setUp": "Anbieter einrichten",
+  "privacy": "Fragen und die Zahlen, die die Werkzeuge liefern, gehen an {{provider}}. Sonst verlässt nichts diesen Server.",
+  "placeholderShort": "Frag nach deinem Geld…",
+  "ask": "Fragen",
+  "question": "Deine Frage",
+  "thinking": "Deine Daten werden angesehen…",
+  "looking": "Sieht sich {{tools}} an…",
+  "drawing": "Zeichnet ein Diagramm…",
+  "newChat": "Neues Gespräch",
+  "conversations": "Gespräche",
+  "noConversations": "Noch keine Gespräche.",
+  "remove": "Gespräch löschen",
+  "rename": "Gespräch umbenennen",
+  "editQuestion": "Frage bearbeiten",
+  "editingQuestion": "Du bearbeitest deine letzte Frage: Beim Senden ersetzt sie die alte samt ihren Antworten.",
+  "cancelEdit": "Abbrechen",
+  "renameLabel": "Name des Gesprächs",
+  "usedTools": "Angesehen: {{tools}}",
+  "welcome": "Was möchtest du wissen?",
+  "providerModel": "{{provider}}, {{model}}",
+  "model": "Modell für diese Frage",
+  "addModel": "Weiteres Modell einrichten…",
+  "askAnother": "Ein anderes Modell fragen",
+  "answerAgain": "Noch einmal antworten",
+  "answerWith": "Noch einmal antworten mit {{name}}",
+  "alsoFrom": "Auch beantwortet von {{name}}",
+  "searchConversations": "Gespräche durchsuchen",
+  "noMatch": "Kein Gespräch passt.",
+  "groups": {
+    "today": "Heute",
+    "week": "Letzte 7 Tage",
+    "older": "Früher"
+  },
+  "voice": {
+    "speak": "Per Sprache fragen",
+    "stopListening": "Zuhören beenden",
+    "listening": "Hört zu… sprich deine Frage",
+    "readAloud": "Vorlesen",
+    "silence": "Vorlesen beenden",
+    "noticeTitle": "Per Sprache fragen",
+    "notice": "Dein Browser macht aus dem Gesprochenen Text. Wo das passiert, hängt vom Browser ab: Chrome und Edge schicken deine Stimme an Server von Google bzw. Microsoft, Safari kann es auf deinem Gerät erledigen.",
+    "noticeKept": "Olvos nimmt deine Stimme nie auf und speichert sie nicht. Die Worte kommen ins Fragefeld, damit du sie prüfen kannst, bevor du fragst.",
+    "agree": "Mikrofon verwenden",
+    "notNow": "Nicht jetzt",
+    "blocked": "Der Browser hat die Spracheingabe blockiert. Prüfe Mikrofon- und Website-Berechtigungen oder tippe stattdessen.",
+    "insecure": "Spracheingabe braucht eine sichere Verbindung. Öffne diese Seite über HTTPS oder auf localhost.",
+    "serviceUnavailable": "Der Sprachdienst des Browsers ist nicht verfügbar. Versuch einen anderen unterstützten Browser oder tippe stattdessen.",
+    "noSpeech": "Es war nichts zu hören. Versuch es noch einmal, etwas näher am Mikrofon.",
+    "failed": "Die Sprache konnte diesmal nicht in Text umgewandelt werden. Versuch es noch einmal oder tipp die Frage."
+  },
+  "stop": "Stopp",
+  "stopped": "Gestoppt",
+  "stoppedEarly": "Vor der Antwort gestoppt.",
+  "followups": "Als Nächstes fragen",
+  "compare": "{{count}} Antworten im Vergleich",
+  "localHint": "Damit alles auf diesem Rechner bleibt, wähle ein lokales Modell mit Ollama.",
+  "features": {
+    "read": {
+      "title": "Es liest deine Zahlen und ändert sie nie"
+    },
+    "private": {
+      "title": "Nur an das Modell, das du wählst, mit deinem eigenen Schlüssel"
+    }
+  },
+  "enterHint": "Enter zum Senden, Umschalt Enter für eine neue Zeile",
+  "copy": "Antwort kopieren",
+  "copied": "Kopiert",
+  "proposals": {
+    "label": "Vorgeschlagene Änderungen",
+    "rule": "Regel: Umsätze mit „{{match}}“ kommen in {{category}}",
+    "goal": "Ziel: {{name}}, {{amount}} bis {{date}}",
+    "goalNoDate": "Ziel: {{name}}, {{amount}}",
+    "apply": "Übernehmen",
+    "dismiss": "Verwerfen",
+    "applied": "Übernommen",
+    "dismissed": "Verworfen",
+    "ruleDone_one": "{{count}} Umsatz verschoben",
+    "ruleDone_other": "{{count}} Umsätze verschoben",
+    "note": "Nichts ändert sich, bevor du es übernimmst.",
+    "covers_one": "Trifft {{count}} Umsatz",
+    "covers_other": "Trifft {{count}} Umsätze",
+    "coversSorting_one": "Trifft {{count}} Umsatz, {{uncategorized}} ohne Kategorie",
+    "coversSorting_other": "Trifft {{count}} Umsätze, {{uncategorized}} ohne Kategorie",
+    "coversNone": "Noch kein Treffer, künftige werden zugeordnet",
+    "viewRule": "Regel ansehen",
+    "viewGoal": "Ziel ansehen",
+    "coversNoneNow": "Noch kein Treffer",
+    "undo": "Rückgängig",
+    "undoneRule_one": "Zurückgenommen, {{count}} Umsatz zurückverschoben",
+    "undoneRule_other": "Zurückgenommen, {{count}} Umsätze zurückverschoben",
+    "undoneGoal": "Zurückgenommen, das Ziel ist entfernt",
+    "goalFollows": "Folgt dem Guthaben auf {{account}}",
+    "refused": {
+      "admin-only": "Nur der Admin des Haushalts ändert seine Regeln.",
+      "rule-changed": "Diese Regel wurde inzwischen geändert. Ändere sie in Einstellungen, Kategorien.",
+      "goal-changed": "Dieses Ziel wurde inzwischen geändert. Entferne es in Planung.",
+      "too-old": "Das wurde übernommen, bevor sich Änderungen zurücknehmen ließen. Ändere es in Einstellungen, Kategorien.",
+      "account-changed": "Das Konto, dem dieses Ziel folgen würde, hat sich geändert. Prüf es und übernimm es noch einmal."
+    }
+  },
+  "failed": "Das hat nicht geklappt.",
+  "settings": {
+    "title": "KI-Assistent",
+    "hint": "Nutze deinen eigenen KI-Anbieter. Der Assistent liest deine Daten nur, und alles, was er vorschlägt, wartet darauf, dass du es übernimmst. Schlüssel bleiben versiegelt auf diesem Server.",
+    "use": "Als Standard festlegen",
+    "inUse": "Standard",
+    "ready": "Eingerichtet",
+    "edit": "Bearbeiten",
+    "setUp": "Einrichten",
+    "key": "Schlüssel für {{name}}",
+    "removeKey": "Schlüssel entfernen",
+    "getKey": "Schlüssel holen",
+    "model": "Modell",
+    "modelHint": "Der Name des Modells, wie ihn der Anbieter angibt.",
+    "modelKeeps_one": "Der Anbieter bewahrt Gespräche {{count}} Tag auf",
+    "modelKeeps_other": "Der Anbieter bewahrt Gespräche {{count}} Tage auf",
+    "noModels": {
+      "key": "Speichere einen Schlüssel, um aus den Modellen des Anbieters zu wählen, oder gib den Namen des Modells ein.",
+      "base": "Speichere die Adresse, um aus ihren Modellen zu wählen, oder gib den Namen des Modells ein.",
+      "refused": "Der Anbieter hat mit diesem Schlüssel keine Modelle aufgelistet. Gib den Namen des Modells so ein, wie er ihn nennt.",
+      "unreachable": "Der Anbieter war nicht erreichbar, um seine Modelle aufzulisten. Gib den Namen des Modells so ein, wie er ihn nennt."
+    },
+    "base": "Adresse",
+    "save": "Speichern",
+    "keySaved": "Schlüssel gespeichert",
+    "basePlaceholder": "http://127.0.0.1:11434/v1",
+    "findModel": "Modell suchen",
+    "moreModels_one": "{{count}} weiteres",
+    "moreModels_other": "{{count}} weitere",
+    "loadingModels": "Die Modelle des Anbieters werden gelesen …",
+    "listed": {
+      "refused": "Der Anbieter hat diesen Schlüssel abgelehnt, daher stehen hier seine üblichen Modelle.",
+      "unreachable": "Der Anbieter war gerade nicht erreichbar, daher stehen hier seine üblichen Modelle."
+    },
+    "keyRefused": "Schlüssel abgelehnt",
+    "savedElsewhere": "Inzwischen anderswo gespeichert: {{model}}. Speichern behält stattdessen deine Änderungen.",
+    "useSaved": "Gespeichertes übernehmen",
+    "keyNeeded": "Einen Schlüssel eingeben, um diesen Anbieter zu nutzen.",
+    "readWhat": "deine KI-Anbieter"
+  },
+  "providerNames": {
+    "ollama": "Ollama (auf deinem Rechner)",
+    "custom": "Anderer OpenAI-kompatibler Anbieter"
+  },
+  "toolNames": {
+    "net_worth": "Nettovermögen",
+    "accounts": "Konten",
+    "holdings": "Positionen",
+    "transactions": "Umsätze",
+    "spending": "Ausgaben",
+    "budgets": "Budgets",
+    "upcoming_bills": "Anstehende Rechnungen",
+    "goals": "Ziele",
+    "contribution_limits": "Einzahlungsgrenzen",
+    "spending_events": "Ausgabenereignisse",
+    "market_signals": "Signale und Nachrichtenlage"
+  },
+  "panel": {
+    "resize": "Breite des Bereichs: ziehen oder Pfeiltasten verwenden",
+    "open": "Den Assistenten fragen",
+    "openHint": "Den Assistenten zu dem fragen, was du siehst (Umschalt A)",
+    "close": "Assistenten schließen",
+    "button": "Assistent anzeigen",
+    "buttonHint": "Ein Knopf neben der Suche (oder Umschalt A) öffnet den Assistenten neben der Seite, auf der du bist, mit deinen Unterhaltungen. Auf diesem Gerät.",
+    "wider": "Bereich breiter machen",
+    "narrower": "Bereich schmaler machen"
+  },
+  "context": {
+    "about": "Zu: {{view}}",
+    "asked": "Gefragt zu {{view}}",
+    "drop": "Ohne „{{view}}“ fragen",
+    "examples": {
+      "investments": [
+        "Wie lief mein Portfolio diesen Monat?",
+        "Welche Positionen machen den Großteil aus?",
+        "Wie viel habe ich dieses Jahr investiert?"
+      ],
+      "investmentsNamed": [
+        "Wie viel {{name}} halte ich?",
+        "Wie hat sich {{name}} für mich bisher entwickelt?",
+        "Welchen Anteil an meinem Portfolio hat {{name}}?"
+      ],
+      "markets": [
+        "Welche meiner Positionen hat sich heute am meisten bewegt?",
+        "Wie viel meines Portfolios steckt in Aktien?"
+      ],
+      "marketsNamed": ["Halte ich {{name}}, und wie viel?", "Wie würde {{name}} zu meinen Positionen passen?"],
+      "cashflow": [
+        "Wohin ist mein Geld diesen Monat gegangen?",
+        "Welche Rechnungen stehen an?",
+        "Gebe ich mehr aus als sonst?"
+      ],
+      "cashflowNamed": [
+        "Was ging diesen Monat auf {{name}} ein und aus?",
+        "Was sind die größten Zahlungen von {{name}}?"
+      ],
+      "assetsNamed": ["Wie hat sich {{name}} im Lauf des Jahres verändert?", "Was ist {{name}} jetzt wert?"]
+    },
+    "add": "Nach „{{view}}“ fragen"
+  },
+  "askSelection": {
+    "label": "Dazu fragen",
+    "question": "Was bedeutet das: „{{text}}“?"
+  },
+  "askAbout": {
+    "label": "Den Assistenten zu {{title}} fragen",
+    "question": "Erklär mir „{{title}}“: was es zeigt und was auffällt."
+  },
+  "lookingMore_one": "Sieht sich {{tools}} und {{count}} weitere Quelle an…",
+  "lookingMore_other": "Sieht sich {{tools}} und {{count}} weitere Quellen an…",
+  "privacyShort": "Geht nur an {{provider}}",
+  "sorting": {
+    "title": "Ausgaben mit meinem KI-Anbieter sortieren",
+    "hint": "Sendet nach einer Synchronisierung die Namen von Händlern ohne Kategorie an {{provider}}. Nie Beträge, Daten oder Konten.",
+    "needsProvider": "Richte zuerst unten einen Anbieter ein. Es wird nichts gesendet, bis du das einschaltest.",
+    "learned_one": "{{count}} Händler gelernt.",
+    "learned_other": "{{count}} Händler gelernt.",
+    "forget": "Vergessen"
+  },
+  "transcript": "Unterhaltung",
+  "answerReady": "Antwort ist da",
+  "chartFailed": "Dieses Diagramm ließ sich aus dem, was das Modell schrieb, nicht zeichnen.",
+  "chartPartial": "Einige Werte sind unbekannt und fehlen.",
+  "figureFailed": "Diese Zahl ließ sich aus dem, was das Modell schrieb, nicht anzeigen.",
+  "figureSince": "{{change}} seit {{vs}}",
+  "newBelow": "Mehr weiter unten",
+  "covered": "Beträge sind ausgeblendet, dieses Gespräch auch.",
+  "showConversation": "Gespräch zeigen",
+  "renameNamed": "{{title}} umbenennen",
+  "removeNamed": "{{title}} löschen",
+  "suggest": {
+    "netWorthMonth": "Wie hat sich mein Nettovermögen diesen Monat verändert?",
+    "spendingLastMonth": "Wohin ist letzten Monat das meiste meines Geldes gegangen?",
+    "holdingsShare": "Welche Positionen machen den Großteil meines Portfolios aus?",
+    "goalsOnTrack": "Wie stehen meine Ziele?",
+    "changedMost": "Was hat sich diesen Monat am meisten verändert?",
+    "savingMore": "Spare ich mehr als sonst?",
+    "netWorthTrend": "Wie entwickelt sich mein Nettovermögen?",
+    "saveMonthly": "Wie viel könnte ich jeden Monat sparen?",
+    "balancesYear": "Wie haben sich meine Salden dieses Jahr verändert?",
+    "owe": "Was schulde ich, und wem?"
+  },
+  "failure": {
+    "refused": "Der Anbieter hat den Schlüssel abgelehnt. Prüf ihn in den Einstellungen.",
+    "rateLimited": "Der Anbieter hat gerade zu viele Anfragen. Versuch es gleich noch einmal.",
+    "unreachable": "Der Anbieter ist nicht erreichbar. Prüf, ob er läuft und die Adresse stimmt.",
+    "timeout": "Der Anbieter hat zu lange für eine Antwort gebraucht. Versuch es noch einmal oder wähl ein kleineres Modell.",
+    "busy": "Dieses Gespräch wird gerade noch beantwortet, vielleicht in einem anderen Tab. Versuch es noch mal, wenn es fertig ist.",
+    "provider": "Der Anbieter antwortete: {{detail}}",
+    "providerBlank": "Der Anbieter antwortete mit einem Fehler.",
+    "load": "Dieses Gespräch ließ sich nicht öffnen.",
+    "retry": "Noch einmal",
+    "settings": "Einstellungen zum KI-Assistenten"
+  },
+  "modelsYours": "Deine Modelle",
+  "modelsUnlisted": "Weitere Modelle nicht abrufbar",
+  "signal": {
+    "title": "Über Signal fragen",
+    "hint": "Frag den Assistenten auf deinem Handy in Signal und bekomm die Antworten als Nachrichten, mit Beträgen. Signal verschlüsselt sie Ende zu Ende bis zur Bridge, die du neben Olvos betreibst; dein KI-Anbieter sieht die Fragen wie hier.",
+    "notSetUp": "Richte zuerst eine Signal-Bridge und die Nummern, die fragen dürfen, in der Umgebung des Servers ein.",
+    "status_one": "Bridge unter {{host}}, {{count}} Nummer darf fragen.",
+    "status_other": "Bridge unter {{host}}, {{count}} Nummern dürfen fragen.",
+    "lastAnswer": "Zuletzt beantwortet {{when}}.",
+    "newHint": "Schick „neu“, um ein neues Gespräch zu beginnen.",
+    "newWord": "neu",
+    "reply": {
+      "new": "Mit deiner nächsten Frage beginnt ein neues Gespräch.",
+      "limit": "Für diese Stunde reicht es mit Fragen. Frag später wieder.",
+      "busy": "Deine letzte Frage wird noch beantwortet. Frag gleich noch einmal.",
+      "noProvider": "Richte zuerst einen KI-Anbieter in Olvos ein.",
+      "failed": "Diese Frage ließ sich nicht beantworten. Öffne Olvos, um zu sehen, warum.",
+      "chart": "Ein Diagramm ist in Olvos.",
+      "proposals": "Vorgeschlagene Änderungen warten in Olvos.",
+      "empty": "Es kam keine Antwort. Frag noch einmal."
+    },
+    "errors": {
+      "timeout": "Die Signal-Bridge hat nicht rechtzeitig geantwortet. Prüf, ob sie läuft.",
+      "refused": "Die Signal-Bridge hat die Anfrage abgelehnt. Prüf ihre Nummer und ob sie registriert ist.",
+      "failed": "Die Signal-Bridge ließ sich nicht lesen. Prüf, ob sie läuft und erreichbar ist."
+    }
+  }
+}

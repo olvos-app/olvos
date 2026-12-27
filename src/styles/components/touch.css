@@ -1,0 +1,134 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Room for a finger: hit areas larger than what is drawn. After every control's own file. */
+
+@media (pointer: coarse) {
+  .info-word::before {
+    content: '';
+    position: absolute;
+    inset: -12px 0;
+  }
+  /* On a touch screen a small control keeps its look but takes a press across about 44 px, the size a finger needs. */
+  :is(.data-status-link, .hero-why) {
+    position: relative;
+  }
+  :is(.data-status-link, .hero-why)::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+  /* Small controls get a finger-sized hit area, so a tap beside one still lands. */
+  .info-tip,
+  .switch,
+  .card-ask,
+  th button,
+  .securities-name,
+  button.chip {
+    position: relative;
+  }
+  .info-tip::before,
+  .switch::before,
+  .card-ask::before,
+  th button::before,
+  .securities-name::before,
+  button.chip::before {
+    content: '';
+    position: absolute;
+    inset: -10px;
+  }
+  /* The info sign's area grows to a full finger-sized square, whatever the text size. */
+  .info-tip::before {
+    inset: min(-12px, calc((100% - 48px) / 2));
+  }
+  /* Chips and sort headers gain height only, to 44px at least, so a tap never hits the neighbour and tables don't
+   scroll sideways. */
+  button.chip::before,
+  th button::before {
+    inset: 50% 0 auto;
+    height: max(100%, 44px);
+    transform: translateY(-50%);
+  }
+  .segmented button::before {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
+  }
+}
+@media (max-width: 600px), (max-height: 480px) and (pointer: coarse) {
+  /* A range picked from More: no shortcut is pressed, so the thumb goes, and More is drawn as the chosen range. */
+  .segmented.has-shortcuts:has(> button[data-more][aria-pressed='true'])::before {
+    opacity: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  /* Text buttons, a chart's View, choosers, table tools and a figure that explains itself gain height only, to 44px
+   at least and centred, for the same reason. */
+  :is(.text-button, .chart-view, .select-trigger, .table-tools-toggle, .period-step, .date-range-trigger) {
+    position: relative;
+  }
+  :is(.text-button, .chart-view, .select-trigger, .table-tools-toggle, .period-step, .date-range-trigger)::before {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: max(100%, 44px);
+    transform: translateY(-50%);
+  }
+  /* A summary that folds a section open, and stacked legend rows, are tall enough themselves. */
+  details > summary,
+  button.legend-row {
+    min-height: 44px;
+  }
+}
+@media (pointer: coarse), (max-width: 600px) {
+  [data-variant]::after,
+  .icon-btn::after,
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc((100% - 48px) / 2));
+  }
+  /* The sidebar's rows sit close together: they grow in height only. */
+  .nav-link::after {
+    inset: min(0px, calc((100% - 44px) / 2)) 0;
+  }
+}
+
+@media (max-width: 600px), (max-height: 480px) and (pointer: coarse) {
+  .dialog-backdrop > .dialog > .dialog-heading::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--text) 18%, transparent);
+    transform: translateX(-50%);
+  }
+}
+
+@media (pointer: coarse) {
+  .assistant-context .icon-btn::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
+}
+
+.figure-explain::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: max(100%, 44px);
+  transform: translateY(-50%);
+}
+
+.hero-figure::after {
+  content: none;
+}

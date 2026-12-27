@@ -1,0 +1,15 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 The Olvos Authors
+# SPDX-License-Identifier: AGPL-3.0-only
+# Fast checks before every commit (the full suite runs in CI: npm run check).
+set -e
+node scripts/check-secrets.mjs --staged
+node scripts/check-conventions.mjs
+files=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.(mjs|js|ts|tsx|css|json|md|yml|yaml)$' || true)
+if [ -n "$files" ]; then
+  # shellcheck disable=SC2086
+  npx --no-install prettier --check $files || { echo "Run: npm run fix"; exit 1; }
+  lintable=$(echo "$files" | grep -E '\.(mjs|js|ts|tsx)$' || true)
+  # shellcheck disable=SC2086
+  [ -z "$lintable" ] || npx --no-install eslint $lintable
+fi

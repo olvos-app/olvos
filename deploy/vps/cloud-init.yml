@@ -1,0 +1,13 @@
+#cloud-config
+# Olvos on a new server without signing in to it: paste this whole file as the server's "user data" (Hetzner,
+# DigitalOcean, Vultr, Linode, AWS, Google Cloud, Azure, Oracle: "cloud config", "startup" or "custom data").
+#
+# 1. Change olvos.example.com below to your domain.
+# 2. Create the server (Ubuntu or Debian, 1 GB of memory is plenty) with ports 80 and 443 open.
+# 3. Point the domain's A record at its address. The certificate is fetched as soon as the record works.
+# 4. Read your password on the server: sudo cat /opt/olvos/.env
+package_update: true
+packages: [curl, ca-certificates]
+runcmd:
+  - curl -fsSL https://raw.githubusercontent.com/olvos-app/olvos/main/deploy/install.sh -o /root/install-olvos.sh
+  - OLVOS_DOMAIN=olvos.example.com OLVOS_DIR=/opt/olvos sh /root/install-olvos.sh

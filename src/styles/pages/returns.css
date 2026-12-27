@@ -1,0 +1,586 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Performance, returns, risk, fees, dividends and derived history. */
+
+.performance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-8);
+  margin-bottom: var(--space-2);
+}
+.performance > div {
+  display: flex;
+  flex-direction: column;
+}
+.performance small {
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+.performance strong {
+  font-size: var(--text-2xl);
+}
+
+.performance-verdict {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+  color: var(--text-2);
+}
+
+/* Sized to the chosen name, so it sits flush with the card's edge. */
+.performance-picker {
+  display: flex;
+}
+
+.fee-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4) var(--space-8);
+  margin-bottom: var(--space-2);
+}
+.fee-grid h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--text-3);
+}
+
+.fee-gap {
+  margin-top: var(--space-3);
+}
+.fee-gap summary {
+  cursor: pointer;
+  font-weight: var(--weight-medium);
+}
+
+.fee-gap-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+  max-width: 44rem;
+}
+.fee-gap-fields label {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: end;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+.fee-gap-fields input {
+  min-width: 0;
+}
+
+.fee-gap-result {
+  margin: 0 0 var(--space-2);
+}
+
+.fee-gap-ends {
+  display: grid;
+  max-width: 28rem;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+.fee-gap-ends li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.risk-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  container-type: inline-size;
+}
+
+.risk-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+}
+/* Four tiles sit two by two rather than three and one. */
+@container (max-width: 780px) {
+  .risk-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 400px) {
+  .risk-metrics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.risk-metric-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.risk-metric-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.risk-metric-header small {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+
+.risk-metric-value {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.risk-chart-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.risk-chart-head h3 {
+  margin: 0 0 2px;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  color: var(--text);
+}
+.risk-chart-head p {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+
+.risk-checks-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.risk-section-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-2);
+}
+
+.risk-checks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
+}
+
+.risk-check-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.risk-check-card.look {
+  border-color: var(--border-strong);
+}
+
+.risk-check-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.risk-check-title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.risk-check-detail {
+  font-size: var(--text-xs);
+  color: var(--text-3);
+  line-height: 1.35;
+}
+
+.risk-check-meter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.risk-check-meter-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-2xs);
+  color: var(--text-3);
+}
+
+/* A figure's place on a low-to-high scale. */
+.risk-scale {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.risk-scale-track {
+  position: relative;
+  height: 6px;
+  border-radius: var(--radius-xs);
+  background: linear-gradient(90deg, var(--positive), var(--warning), var(--negative));
+  opacity: 0.85;
+}
+.risk-scale-track.better-high {
+  background: linear-gradient(90deg, var(--negative), var(--warning), var(--positive));
+}
+.risk-scale-track b {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--surface);
+}
+.risk-scale-track i {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 14px;
+  margin-left: -2px;
+  border-radius: var(--radius-xs);
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.risk-scale-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-2xs);
+  color: var(--text-3);
+}
+
+/* A costliest holding's logo and name sit level with its amount. */
+.fee-list .fee-security {
+  align-items: center;
+}
+
+/* Daily gains calendar. */
+.gain-calendar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.gain-calendar-head h3 {
+  min-width: 9.5em;
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  text-align: center;
+}
+
+.gain-calendar-sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 0 auto;
+  font-size: var(--text-sm);
+}
+@media (max-width: 600px) {
+  .gain-calendar-sum {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
+
+.gain-calendar-grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.gain-calendar-grid th {
+  padding: var(--space-1) 0;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  text-align: center;
+}
+/* The tables' extra inset on their first and last columns would squeeze Sunday and Saturday: every day is alike. */
+.gain-calendar-grid :is(th, td):is(:first-child, :last-child) {
+  padding-inline: 0;
+}
+.gain-calendar-grid td.gain-day.none:is(:first-child, :last-child) {
+  padding-inline: var(--space-2);
+}
+
+.gain-day {
+  height: 52px;
+  padding: 0;
+  /* Every day's number in the same corner, the weekend's too (a table's last column is otherwise right-aligned). */
+  text-align: start;
+  border-radius: var(--radius-xs);
+  background: var(--surface-2);
+  vertical-align: top;
+}
+.gain-day.outside {
+  background: none;
+}
+.gain-day.none {
+  padding: var(--space-1) var(--space-2);
+  color: var(--text-3);
+}
+/* Days to come: an outline and quieter numbers, still readable (no opacity, which would fail contrast). */
+.gain-day.future {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--text-3);
+}
+.gain-day button {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  align-items: stretch;
+}
+.gain-day button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+@media (max-width: 600px) {
+  .gain-day {
+    height: 44px;
+  }
+  .gain-day button,
+  .gain-day.none {
+    padding: var(--space-1);
+  }
+}
+
+.gain-day-number {
+  font-size: var(--text-xs);
+  text-align: left;
+}
+
+.gain-day-move {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  text-align: right;
+}
+@media (max-width: 600px) {
+  /* Too narrow for a percentage per day: a mark gives the direction. */
+  .gain-day-move {
+    display: none;
+  }
+}
+
+.gain-day-way {
+  display: none;
+  font-size: var(--text-2xs);
+  text-align: right;
+}
+@media (max-width: 600px) {
+  .gain-day-way {
+    display: block;
+  }
+}
+
+.gain-calendar-readout {
+  min-height: 1.5em;
+  margin: var(--space-3) 0 0;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+/* Income: the total beside its payers as one compact block, then the months full width. */
+.income-summary {
+  display: grid;
+  margin-top: var(--space-3);
+  grid-template-columns: auto minmax(0, 320px);
+  justify-content: start;
+  gap: var(--space-4) 48px;
+  align-items: start;
+}
+@media (max-width: 640px) {
+  .income-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.income-payers h3,
+.income-months h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--text-3);
+}
+.income-payers .fee-list {
+  width: 100%;
+}
+
+.income-months {
+  position: relative;
+  margin-top: var(--space-4);
+}
+/* The way to draw it sits on the chart's own heading. */
+.income-months .chart-style {
+  position: absolute;
+  top: -34px;
+  right: 0;
+  margin: 0;
+}
+/* A year of payouts is context: a shorter chart. */
+.income-months .month-bars {
+  height: 120px;
+}
+
+/* Benchmark ticker form. */
+.benchmark-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 160px) auto auto;
+  align-items: end;
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.benchmark-form label,
+.benchmark-form .benchmark-field {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+@media (max-width: 640px) {
+  .benchmark-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .benchmark-form label {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Known imported positions; technical detail folded away. */
+.derived-empty {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.derived-details {
+  margin-top: var(--space-3);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.derived-details summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.derived-list {
+  margin: var(--space-2) 0;
+  padding-left: var(--space-5);
+}
+
+.rule-edit {
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+}
+
+.rule-pop {
+  min-width: 240px;
+}
+.rule-pop .option-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.rule-pop input[type='number'] {
+  width: 96px;
+}
+
+/* Accounts as comparison lines on the Performance chart. */
+.performance-accounts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+/* Toggle chips: outline when off, filled when on (never the gain green). */
+.performance-accounts .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+}
+.performance-accounts .chip i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.performance-accounts .chip.on {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* Figures and payers on the left, the year's columns beside; a container query stacks them in a narrow card. */
+.income-body {
+  container: income / inline-size;
+  margin-top: var(--space-3);
+}
+
+.income-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+.income-grid .income-summary {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 0;
+  gap: var(--space-4);
+}
+.income-grid .income-months {
+  margin-top: 0;
+}
+@container income (min-width: 720px) {
+  .income-grid {
+    grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.4fr);
+    gap: var(--space-8);
+    align-items: start;
+  }
+}

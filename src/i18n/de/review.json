@@ -1,0 +1,64 @@
+{
+  "others": {
+    "oneoffs_one": "{{count}} große Zahlung",
+    "oneoffs_other": "{{count}} große Zahlungen",
+    "matches_one": "{{count}} mögliche Umbuchung oder Erstattung",
+    "matches_other": "{{count}} mögliche Umbuchungen oder Erstattungen",
+    "sort_one": "{{count}} Umsatz ohne Kategorie",
+    "sort_other": "{{count}} Umsätze ohne Kategorie"
+  },
+  "title": "Zu prüfen",
+  "loading": "Eingang zum Prüfen",
+  "caughtUp": "Alles erledigt",
+  "caughtUpBody": "Neue Umsätze erscheinen hier nach jeder Synchronisierung oder jedem Import.",
+  "fresh_one": "{{count}} neuer Umsatz. Stimmt die Kategorie? Drücke C, um den obersten zu bestätigen.",
+  "fresh_other": "{{count}} neue Umsätze. Stimmt die Kategorie? Drücke C, um den obersten zu bestätigen.",
+  "allConfirmed": "Alle neuen Umsätze bestätigt.",
+  "undo": "Rückgängig",
+  "confirmLabel": "{{description}} bestätigen",
+  "looksRight": "Stimmt",
+  "allLookRight": "Alle stimmen",
+  "done": "Fertig",
+  "matches": {
+    "transfer": {
+      "title": "Umbuchung zwischen Konten",
+      "effect": "Zählt weder als Einnahme noch als Ausgabe."
+    },
+    "refund": {
+      "title": "Erstattung eines Kaufs",
+      "effect": "Verringert die Ausgaben, statt als Einnahme zu zählen."
+    },
+    "title": "Zuordnungen prüfen",
+    "intro": "Das sieht nach Geld aus, das nicht wirklich Einnahme oder Ausgabe ist. Nichts ändert sich, bevor du es bestätigst.",
+    "out": "Raus: {{description}}, {{account}}, {{date}}",
+    "in": "Rein: {{description}}, {{account}}, {{date}}",
+    "confirmed": "Bestätigt",
+    "undo": "Rückgängig",
+    "notMatch": "Passt nicht",
+    "confirm": "Bestätigen",
+    "done": "Fertig",
+    "readWhat": "die vorgeschlagenen Zuordnungen",
+    "none": "Keine Zuordnungen zu prüfen"
+  },
+  "oneoffs": {
+    "decided": {
+      "moved": "Von dir verschobenes Geld: keine Einnahme oder Ausgabe",
+      "oneoff": "Einmalig: nicht in den Durchschnitten",
+      "normal": "Normal"
+    },
+    "title": "Große Zahlungen",
+    "intro": "Diese sind viel größer als dein üblicher Monat und können Einnahmen, Ausgaben und Durchschnitte verzerren. Was waren sie?",
+    "in": "Rein",
+    "out": "Raus",
+    "where": "{{description}}, {{account}}, {{date}}",
+    "countedAs": "Gezählt als {{category}}",
+    "undo": "Rückgängig",
+    "normal": "Normal",
+    "oneoff": "Einmalig",
+    "moved": "Von mir verschoben",
+    "done": "Fertig",
+    "readWhat": "deine großen Zahlungen",
+    "none": "Keine großen Zahlungen zu prüfen"
+  },
+  "readWhat": "was einen Blick braucht"
+}

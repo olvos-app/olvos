@@ -1,0 +1,622 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Design tokens. Every colour in the app comes from here; dark mode only redefines tokens. */
+:root {
+  color-scheme: light;
+  /* Warm neutrals; the sidebar and top bar share the page colour so the content stands out. */
+  --bg: #f5f5f3;
+  --surface: #ffffff;
+  --surface-2: #f0f0ed;
+  --surface-hover: #ececea;
+  /* The chosen option in a segmented control: a clear step off its track, in the theme's own accent when dark. */
+  --selection-fill: var(--surface);
+  --selection-ink: var(--text);
+  --border: #e6e6e2;
+  --border-strong: #cfcfc9;
+  --card-border: transparent;
+  --text: #14171c;
+  --text-2: #4f5867;
+  --text-3: #646d7c;
+  /* Selection, links and highlights are ink (--accent); the one colour (--pop, olive by default) goes only on the
+     primary action and the focus ring, so the eye finds the main action first. */
+  --accent: #14171c;
+  --accent-soft: #e8e5dd;
+  --accent-text: #ffffff;
+  /* The answer panel (Overview's figure): the preset's ink as a field, its text the ink's own button text. */
+  --hero-fill: var(--accent);
+  --hero-fill-end: color-mix(in srgb, var(--accent) 78%, #000);
+  --hero-ink: var(--accent-text);
+  --pop: #566a1a;
+  --pop-text: #ffffff;
+  /* The pop as text, icons and focus ring: darker only for an accent too light to read on the page (Signal). */
+  --pop-ink: var(--pop);
+  --focus: var(--pop-ink);
+  /* Motion: answers to a press are quick, things crossing the screen a little slower; both start fast and settle. */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-quick: 150ms;
+  --dur: 240ms;
+  --positive: #08734b;
+  --positive-soft: #e3f5ec;
+  --negative: #b13a0a;
+  --negative-soft: #fdeee6;
+  --warning: #9a6700;
+  --warning-soft: #fff6dd;
+  /* Chart hues avoid the gain green and loss red; category hues (below) are quieter, as a page can show a dozen. */
+  --chart-1: #6b8f23;
+  --chart-2: #17a19d;
+  --chart-3: #e49535;
+  --chart-4: #8558de;
+  --chart-5: #d94a80;
+  --chart-6: #3f6be0;
+  --chart-7: #3d9fe0;
+  --chart-8: #9a7355;
+  --chart-other: #a7afbc;
+  /* The main data colour: bars, lines and fills that show a figure (ink stays for text, selection and controls). */
+  --data: var(--chart-1);
+  /* A line compared with the main one: the orange, deep enough to read as a thin stroke on a light card (3:1). */
+  --chart-compare: #b8701a;
+  --cat-green: #559876;
+  --cat-teal: #509b9a;
+  --cat-cyan: #589cbe;
+  --cat-sky: #6390c8;
+  --cat-blue: #4d6abc;
+  --cat-indigo: #6a62ba;
+  --cat-violet: #8c61bd;
+  --cat-pink: #c16089;
+  --cat-rose: #ca6a75;
+  --cat-red: #c36557;
+  --cat-orange: #d18659;
+  --cat-amber: #cfa35e;
+  --cat-lime: #86a457;
+  --cat-olive: #888953;
+  --cat-brown: #8c7260;
+  --cat-slate: #737c8a;
+  /* Things that float use --shadow-pop. */
+  --shadow: 0 1px 2px rgb(28 28 24 / 0.04), 0 8px 24px -12px rgb(28 28 24 / 0.14);
+  /* The primary button wears the pop colour: one per screen. */
+  --primary-bg: var(--pop);
+  --primary-text: var(--pop-text);
+  --logo-plate: #ffffff;
+  /* Behind a logo drawn in white or pale lettering, which would vanish on the pale plate. */
+  --logo-plate-dark: #2e2e2e;
+  /* Flags on the Markets overview, the same in light and dark. */
+  --flag-black: #000000;
+  --flag-ch-red: #da291c;
+  --flag-de-gold: #ffce00;
+  --flag-de-red: #dd0000;
+  --flag-eu-blue: #003399;
+  --flag-eu-gold: #ffcc00;
+  --flag-gb-blue: #012169;
+  --flag-gb-red: #c8102e;
+  --flag-hk-red: #de2910;
+  --flag-jp-red: #bc002d;
+  --flag-us-blue: #3c3b6e;
+  --flag-us-red: #b22234;
+  --flag-white: #ffffff;
+  /* Discs behind commodity pictures on the Markets overview. */
+  --glyph-gold: #e3b341;
+  --glyph-silver: #c3c9d1;
+  --glyph-platinum: #dfe3e8;
+  --glyph-copper: #c0703a;
+  --glyph-oil: #3b4046;
+  --glyph-gas: #3f7fd6;
+  --glyph-ink-dark: #2a2416;
+  --glyph-ink-light: #ffffff;
+  --shadow-pop: 0 16px 40px rgb(28 28 24 / 0.16);
+  /* Surface roles (Card's `surface`): the hero rises above the cards, a setting sits below them. Derived from each
+     palette's own page and card colours, so every preset gets them. */
+  --surface-raised: color-mix(in srgb, var(--surface) 55%, #ffffff);
+  --surface-inset: color-mix(in srgb, var(--bg) 45%, var(--surface));
+  --shadow-quiet: 0 1px 2px rgb(28 28 24 / 0.06);
+  --shadow-raised: 0 1px 2px rgb(28 28 24 / 0.05), 0 16px 32px -24px rgb(28 28 24 / 0.3);
+  --surface-highlight: 0 0 #0000;
+  /* Page titles: a clear step above a card's title. */
+  --text-page: 1.75rem; /* 28px */
+  /* One scale for type, weight and shape; rem, so the text-size setting scales the root. */
+  --text-2xs: 0.6875rem; /* 11px */
+  /* Labels over a figure: small, so the number reads first. */
+  --label-size: var(--text-xs);
+  --text-xs: 0.75rem; /* 12px */
+  --text-sm: 0.8125rem; /* 13px */
+  --text-base: 0.875rem; /* 14px */
+  --text-md: 0.9375rem; /* 15px: body */
+  --text-lg: 1.0625rem; /* 17px */
+  --text-xl: 1.25rem; /* 20px */
+  --text-2xl: 1.5rem; /* 24px */
+  --text-3xl: 2rem; /* 32px */
+  /* The one size that never grows with the text-size setting: the phone's tab bar labels, as on a phone's own tab
+     bars, where four names must fit side by side. */
+  --text-tab: 12px;
+  --text-display: 3rem; /* 48px: the hero figure */
+  --text-display-sm: 2.25rem; /* 36px: the hero figure on a phone */
+  /* Fields on touch screens: Safari zooms into any field under 16px, whatever the text size setting. */
+  --text-field-touch: max(16px, 1rem);
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  /* Spacing on a 4 px grid: padding, margin and gap use these; 1-2 px hairlines stay literal. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 36px;
+  --space-10: 40px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius: 18px;
+  --radius-pill: 999px;
+  --sidebar: 232px;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font: 'Manrope Variable', Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b0c0e;
+  --surface: #151719;
+  --surface-2: #1d2024;
+  --surface-hover: #24282d;
+  --selection-fill: color-mix(in srgb, var(--accent) 30%, var(--surface));
+  --border: #25292f;
+  --border-strong: #363b43;
+  --card-border: var(--border);
+  --text: #e9ecf1;
+  --text-2: #a4acba;
+  --text-3: #99a2b1;
+  --accent: #e9ecf1;
+  --accent-soft: #24272c;
+  --accent-text: #0e1014;
+  /* At night the ink is light, so the panel is a deep tint of it with the page's own text. */
+  --hero-fill: color-mix(in srgb, var(--accent) 28%, var(--surface));
+  --hero-fill-end: color-mix(in srgb, var(--accent) 13%, var(--surface));
+  --hero-ink: var(--text);
+  --pop: #b9c96a;
+  --pop-text: #0e1014;
+  --positive: #4cc38a;
+  --positive-soft: #15281f;
+  --negative: #f2895f;
+  --negative-soft: #2e1c15;
+  --warning: #e3b341;
+  --warning-soft: #2b2414;
+  --chart-1: #a1bb75;
+  --chart-2: #6dbebd;
+  --chart-3: #e1b073;
+  --chart-4: #af93da;
+  --chart-5: #d8809e;
+  --chart-6: #94a6e6;
+  --chart-7: #85b4dd;
+  --chart-8: #ac978e;
+  --chart-compare: var(--chart-3);
+  --chart-other: #5b6372;
+  --cat-green: #75c098;
+  --cat-teal: #6fc2be;
+  --cat-cyan: #78bbd6;
+  --cat-sky: #86aedc;
+  --cat-blue: #94a6e6;
+  --cat-indigo: #a39bde;
+  --cat-violet: #b896db;
+  --cat-pink: #db88ab;
+  --cat-rose: #dd909a;
+  --cat-red: #dc8d80;
+  --cat-orange: #e2a97e;
+  --cat-amber: #e2c17e;
+  --cat-lime: #aec77e;
+  --cat-olive: #b4b47c;
+  --cat-brown: #b79e8c;
+  --cat-slate: #9ba4b0;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.5);
+  --shadow-pop: 0 16px 40px rgb(0 0 0 / 0.55);
+  /* Dark depth comes from brightness, not shadows: the hero a step lighter than the cards, a setting a step darker. */
+  --surface-raised: color-mix(in srgb, var(--surface) 94%, #ffffff);
+  --surface-inset: color-mix(in srgb, var(--bg) 55%, var(--surface));
+  --shadow-quiet: none;
+  --shadow-raised: none;
+  --surface-highlight: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  /* Depth: a fine top highlight on a deeper shadow. */
+  --surface-lift: #191c1f;
+  --border-lift: #2b3036;
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+/* Accents choose the pop. Each passes AA (4.5:1) against its button text in both themes
+   (checked by tests/browser/audit.spec.ts). */
+:root[data-accent='indigo'] {
+  --pop: #3a5bd9;
+  --chart-1: #4864b9;
+  --chart-6: #71874c;
+}
+:root[data-accent='teal'] {
+  --pop: #0c7676;
+  --chart-1: #0f8a8a;
+  --chart-2: #3a5bd9;
+}
+:root[data-accent='green'] {
+  --pop: #187847;
+  --chart-1: #1a7f4b;
+  --chart-6: #3a5bd9;
+}
+:root[data-accent='violet'] {
+  --pop: #7046d6;
+  --chart-1: #7046d6;
+  --chart-4: #3a5bd9;
+}
+:root[data-accent='amber'] {
+  --pop: #a55508;
+  --chart-1: #b45d09;
+  --chart-3: #3a5bd9;
+}
+:root[data-accent='rose'] {
+  --pop: #b63663;
+  --chart-1: #c43b6b;
+  --chart-5: #3a5bd9;
+}
+:root[data-accent='slate'] {
+  --pop: #39424f;
+  --chart-1: #4a5566;
+}
+:root[data-accent='signal'] {
+  --pop: #f2bf2a;
+  --pop-text: #1c1a05;
+  --pop-ink: #6b5600;
+}
+:root[data-accent='tomato'] {
+  --pop: #d4351f;
+}
+:root[data-theme='dark'][data-accent='signal'] {
+  --pop: #f2bf2a;
+  --pop-text: #1c1a05;
+  --pop-ink: #f2bf2a;
+}
+:root[data-theme='dark'][data-accent='tomato'] {
+  --pop: #ff7a61;
+  --pop-text: #0e1014;
+}
+:root[data-theme='dark'][data-accent='indigo'] {
+  --pop: #8ba3ff;
+  --chart-1: #94a6e6;
+  --chart-6: #a1bb75;
+}
+:root[data-theme='dark'][data-accent='teal'] {
+  --pop: #45c8c4;
+  --chart-1: #45c8c4;
+  --chart-2: #8ba3ff;
+}
+:root[data-theme='dark'][data-accent='green'] {
+  --pop: #5cc98f;
+  --chart-1: #5cc98f;
+  --chart-6: #8ba3ff;
+}
+:root[data-theme='dark'][data-accent='violet'] {
+  --pop: #b39af5;
+  --chart-1: #b39af5;
+  --chart-4: #8ba3ff;
+}
+:root[data-theme='dark'][data-accent='amber'] {
+  --pop: #f0ad55;
+  --chart-1: #f0ad55;
+  --chart-3: #8ba3ff;
+}
+:root[data-theme='dark'][data-accent='rose'] {
+  --pop: #f07fa6;
+  --chart-1: #f07fa6;
+  --chart-5: #8ba3ff;
+}
+:root[data-theme='dark'][data-accent='slate'] {
+  --pop: #c5ccd6;
+  --chart-1: #aeb7c4;
+}
+
+/* Red for up: gain and loss swap colours; signs, arrows and words keep their meaning. */
+:root[data-gains='red-up'] {
+  --positive: #b13a0a;
+  --positive-soft: #fdeee6;
+  --negative: #08734b;
+  --negative-soft: #e3f5ec;
+}
+:root[data-theme='dark'][data-gains='red-up'] {
+  --positive: #f2895f;
+  --positive-soft: #2e1c15;
+  --negative: #4cc38a;
+  --negative-soft: #15281f;
+}
+
+/* Fixed colours that don't change with theme or accent. */
+:root {
+  /* The mark's two halves */
+  --brand-sun: #f2bf2a;
+  --brand-field: #5e7f1e;
+  /* Overlays behind dialogs, menus and the command palette */
+  --scrim: rgb(8 10 14 / 0.45);
+  /* Switch thumb, QR code background (must stay light to be scannable) */
+  --white: #ffffff;
+  --ink: #3b4250;
+  --thumb-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.08);
+  /* Accent swatches in Settings, each its accent's light-theme colour */
+  --swatch-olive: #566a1a;
+  --swatch-indigo: #3a5bd9;
+  --swatch-teal: #0c7676;
+  --swatch-green: #187847;
+  --swatch-violet: #7046d6;
+  --swatch-amber: #a55508;
+  --swatch-rose: #b63663;
+  --swatch-slate: #39424f;
+  --swatch-signal: #f2bf2a;
+  --swatch-signal-ink: #1c1a05;
+  --swatch-tomato: #d4351f;
+}
+
+/* Text a step larger on wide screens, not at 1280px where two cards already fill the width; a chosen size wins. */
+@media (min-width: 1400px) {
+  :root {
+    font-size: 106.25%;
+  }
+}
+
+/* Text size: the type scale is in rem, so scaling the root scales all text. */
+:root[data-text-size='small'] {
+  font-size: 93.75%;
+}
+:root[data-text-size='large'] {
+  font-size: 112.5%;
+}
+:root[data-text-size='xlarge'] {
+  font-size: 125%;
+}
+
+/* Theme presets. Each keeps text at WCAG AA in light and dark. */
+:root[data-preset='grove'] {
+  --card-border: #e4e7da;
+  --bg: #f2f3ec;
+  --surface: #fdfdf9;
+  --surface-2: #ebede3;
+  --surface-hover: #e5e8dc;
+  --border: #dfe2d5;
+  --border-strong: #c4c9b6;
+  --text: #161a12;
+  --text-2: #4a5344;
+  --text-3: #5c6555;
+  --accent: #161a12;
+  --accent-soft: #e3e7d4;
+  --shadow: 0 1px 2px rgb(26 30 20 / 0.05), 0 8px 24px -12px rgb(26 30 20 / 0.16);
+  --shadow-pop: 0 16px 40px rgb(26 30 20 / 0.18);
+}
+:root[data-theme='dark'][data-preset='grove'] {
+  --bg: #0b0d09;
+  --surface: #141711;
+  --surface-2: #1b1f17;
+  --surface-hover: #22271d;
+  --border: #252b20;
+  --border-strong: #363e2f;
+  --text: #e9ece3;
+  --text-2: #a8b09d;
+  --text-3: #9aa38e;
+  --accent: #e9ece3;
+  --accent-soft: #232920;
+  --accent-text: #0d0f0b;
+  --surface-lift: #1a1e16;
+  --border-lift: #2c3326;
+  /* Grove's light hairline and soft shadows would show through in dark: its own here. */
+  --card-border: #252b20;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.5);
+  --shadow-pop: 0 16px 40px rgb(0 0 0 / 0.55);
+}
+:root[data-preset='slate'] {
+  --text-3: #5a6372;
+  --bg: #f2f4f7;
+  --surface-2: #eaedf2;
+  --surface-hover: #e4e8ee;
+  --border: #e0e4ea;
+  --border-strong: #c6ccd6;
+  --accent-soft: #e2e6ed;
+}
+:root[data-theme='dark'][data-preset='slate'] {
+  --text-3: #99a2b1;
+  --bg: #0a0d12;
+  --surface: #121721;
+  --surface-2: #19202a;
+  --surface-hover: #202834;
+  --border: #222a36;
+  --border-strong: #333d4c;
+  --accent-soft: #1e2530;
+}
+:root[data-preset='stone'] {
+  --text-3: #5d6470;
+  --bg: #f4f4f4;
+  --surface-2: #ededed;
+  --surface-hover: #e7e7e7;
+  --border: #e2e2e2;
+  --border-strong: #cbcbcb;
+  --accent-soft: #e6e6e6;
+}
+:root[data-theme='dark'][data-preset='stone'] {
+  --text-3: #99a2b1;
+  --bg: #0b0b0b;
+  --surface: #161616;
+  --surface-2: #1e1e1e;
+  --surface-hover: #262626;
+  --border: #282828;
+  --border-strong: #3a3a3a;
+  --accent-soft: #232323;
+}
+:root[data-preset='contrast'] {
+  --border: #d3d3cd;
+  --border-strong: #a9a9a2;
+  --card-border: var(--border);
+  --text-2: #353c48;
+  --text-3: #444c59;
+}
+:root[data-theme='dark'][data-preset='contrast'] {
+  --border: #3a3f48;
+  --border-strong: #565c67;
+  --card-border: var(--border);
+  --text-2: #c9cfd9;
+  --text-3: #bcc3ce;
+}
+
+/* Field, the default: unlike the other presets it also sets selection (olive) and, with Signal, keeps the yellow on
+   the primary action while text, icons and the focus ring take olive. */
+:root[data-preset='field'] {
+  --bg: #eeebe1;
+  --surface: #fbfaf5;
+  --surface-2: #e7e4d8;
+  --surface-hover: #e1ddd0;
+  --border: #dcd8ca;
+  --border-strong: #c2bead;
+  --card-border: #dcd8ca;
+  --text: #1d2016;
+  --text-2: #4b513d;
+  --text-3: #5f6450;
+  --accent: #4f5b2a;
+  --accent-soft: #dfe2cf;
+  --accent-text: #ffffff;
+  --positive: #2e6b3c;
+  --negative: #a63c17;
+  --radius: 18px;
+  --shadow: none;
+  --shadow-pop: 0 18px 40px -20px rgb(29 32 22 / 0.35);
+}
+:root[data-theme='dark'][data-preset='field'] {
+  /* A warm charcoal with only a trace of olive: the olive itself is kept for the accent, as in light. */
+  --bg: #121311;
+  --surface: #1b1c19;
+  --surface-2: #232420;
+  --surface-hover: #2a2b26;
+  --border: #2e302a;
+  --border-strong: #43453d;
+  --card-border: #2e302a;
+  --text: #ecebe4;
+  --text-2: #c4c4b9;
+  --text-3: #a4a597;
+  --accent: #b7c477;
+  --accent-soft: #272a20;
+  --accent-text: #121311;
+  --positive: #7cc58e;
+  --negative: #f0916b;
+  --surface-lift: #20211d;
+  --border-lift: #363830;
+  /* Flat cards as in light; menus and dialogs keep a dark shadow, not light's warm one. */
+  --shadow-pop: 0 16px 40px rgb(0 0 0 / 0.55);
+}
+:root[data-preset='field'][data-accent='signal'] {
+  --pop-ink: #4f5b2a;
+}
+:root[data-theme='dark'][data-preset='field'][data-accent='signal'] {
+  --pop-ink: #b7c477;
+}
+
+/* Field's gain and loss colours swap too when red means up. */
+:root[data-preset='field'][data-gains='red-up'] {
+  --positive: #a63c17;
+  --negative: #2e6b3c;
+}
+:root[data-theme='dark'][data-preset='field'][data-gains='red-up'] {
+  --positive: #f0916b;
+  --negative: #7cc58e;
+}
+
+/* Each theme preview in Settings shows its own preset's tones, whatever preset the page wears. */
+[data-preset-preview='field'] {
+  --bg: #eeebe1;
+  --surface: #fbfaf5;
+  --card-border: #dcd8ca;
+  --text: #1d2016;
+  --text-3: #5f6450;
+  --pop: #f2bf2a;
+}
+:root[data-theme='dark'] [data-preset-preview='field'] {
+  --bg: #121311;
+  --surface: #1b1c19;
+  --card-border: #2e302a;
+  --text: #ecebe4;
+  --text-3: #a4a597;
+  --pop: #f2bf2a;
+}
+[data-preset-preview='grove'] {
+  --bg: #f2f3ec;
+  --surface: #fdfdf9;
+  --card-border: #e4e7da;
+  --text: #161a12;
+  --text-3: #5c6555;
+}
+:root[data-theme='dark'] [data-preset-preview='grove'] {
+  --bg: #0b0d09;
+  --surface: #141711;
+  --card-border: #252b20;
+  --text: #e9ece3;
+  --text-3: #9aa38e;
+}
+[data-preset-preview='paper'] {
+  --bg: #f5f5f3;
+  --surface: #ffffff;
+  --card-border: transparent;
+  --text: #14171c;
+  --text-3: #646d7c;
+}
+:root[data-theme='dark'] [data-preset-preview='paper'] {
+  --bg: #0b0c0e;
+  --surface: #151719;
+  --card-border: #25292f;
+  --text: #e9ecf1;
+  --text-3: #99a2b1;
+}
+[data-preset-preview='slate'] {
+  --bg: #f2f4f7;
+  --surface: #ffffff;
+  --card-border: transparent;
+  --text: #14171c;
+  --text-3: #5a6372;
+}
+:root[data-theme='dark'] [data-preset-preview='slate'] {
+  --bg: #0a0d12;
+  --surface: #121721;
+  --card-border: #222a36;
+  --text: #e9ecf1;
+  --text-3: #99a2b1;
+}
+[data-preset-preview='stone'] {
+  --bg: #f4f4f4;
+  --surface: #ffffff;
+  --card-border: transparent;
+  --text: #14171c;
+  --text-3: #5d6470;
+}
+:root[data-theme='dark'] [data-preset-preview='stone'] {
+  --bg: #0b0b0b;
+  --surface: #161616;
+  --card-border: #282828;
+  --text: #e9ecf1;
+  --text-3: #99a2b1;
+}
+[data-preset-preview='contrast'] {
+  --bg: #f5f5f3;
+  --surface: #ffffff;
+  --card-border: #d3d3cd;
+  --text: #14171c;
+  --text-3: #444c59;
+}
+:root[data-theme='dark'] [data-preset-preview='contrast'] {
+  --bg: #0b0c0e;
+  --surface: #151719;
+  --card-border: #3a3f48;
+  --text: #e9ecf1;
+  --text-3: #bcc3ce;
+}
+
+/* The device's own typeface instead of Manrope. */
+:root[data-font='system'] {
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+/* High contrast keeps the answer panel on the plain surface: no tinted field behind small text. */
+:root[data-preset='contrast'],
+:root[data-theme='dark'][data-preset='contrast'] {
+  --hero-fill: var(--surface);
+  --hero-fill-end: var(--surface);
+  --hero-ink: var(--text);
+}

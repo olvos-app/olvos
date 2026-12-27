@@ -1,0 +1,262 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Logos, avatars and how a security, an account or a source is named. */
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.logo-mark {
+  flex: none;
+}
+
+.logo-word {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.035em;
+  color: var(--text);
+}
+
+.category-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-xs);
+}
+
+/* A logo is a plain white disc in both themes, as most marks are drawn for white. */
+.avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  object-fit: contain;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+  border-radius: 50%;
+}
+/* A monogram wears its name's colour; grey where it has none. */
+.avatar.monogram {
+  font-weight: var(--weight-semibold);
+  box-shadow: none;
+  background: color-mix(in srgb, var(--tint, var(--text-3)) 16%, var(--surface));
+  color: color-mix(in srgb, var(--tint, var(--text-2)) 52%, var(--text));
+  border: 0;
+  letter-spacing: -0.03em;
+}
+/* Framing by logo kind (shared/markets/logolook.mjs). The margin is in pixels (a percentage would follow the row, not the
+   logo); the image stays hidden until analysed, so it doesn't jump. */
+.avatar.logo {
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: var(--logo-plate);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent);
+}
+.avatar.logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.avatar.logo.plate-dark {
+  background: var(--logo-plate-dark);
+}
+/* A round badge is its own disc: no plate or ring. */
+.avatar.logo.plate-none {
+  background: none;
+  box-shadow: none;
+}
+.avatar.logo.logo-unseen {
+  opacity: 0;
+}
+/* One-colour marks are redrawn in one tone for their disc; black on a white square becomes pale on dark. */
+.avatar.logo img.ink-white {
+  filter: brightness(0) invert(1);
+}
+.avatar.logo img.ink-dark {
+  filter: brightness(0) opacity(0.82);
+}
+.avatar.logo img.ink-invert {
+  filter: invert(0.82);
+}
+
+.pending-tag {
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-xs);
+  border: 1px dashed var(--border-strong);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  color: var(--text-3);
+}
+
+.class-tag {
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--surface-2);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  color: var(--text-3);
+}
+
+.with-avatar {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--space-3);
+}
+.with-avatar > div {
+  min-width: 0;
+}
+
+.category-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.category-name i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-xs);
+}
+
+/* Two tones: the outline, and a wash inside its closed shapes. */
+.head-icon svg,
+.nav-link svg {
+  fill: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.strategy-tag {
+  display: inline-block;
+  font-size: var(--text-2xs);
+  color: var(--text-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 2px var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.kind-short {
+  display: none;
+}
+
+/* One security in a row: logo, the short name, the full name beneath; long names end in an ellipsis, never wrap the
+   figures beside them onto their own line. */
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.identity > .avatar {
+  flex: none;
+}
+
+.identity-text {
+  display: grid;
+  min-width: 0;
+}
+.identity-text > strong,
+.identity-text > small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.identity-text > strong {
+  font-weight: var(--weight-semibold);
+}
+.identity-text > small {
+  color: var(--text-3);
+  font-size: var(--text-sm);
+}
+.identity-text > strong .text-button {
+  font-weight: inherit;
+  text-align: left;
+}
+
+.date-tile {
+  display: grid;
+  justify-items: center;
+  width: 40px;
+  padding: var(--space-1) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  line-height: 1.1;
+}
+.date-tile small {
+  color: var(--text-3);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+}
+.date-tile strong {
+  font-size: var(--text-md);
+}
+:root[data-text-beyond] .date-tile {
+  width: auto;
+  min-width: 40px;
+}
+
+/* Each kind has its own colour, never the gain green or loss red, which stay with the amounts. */
+.activity-kind {
+  justify-self: start;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  --kind: var(--text-3);
+  padding: 2px var(--space-3);
+  background: color-mix(in srgb, var(--kind) 14%, var(--surface));
+  color: color-mix(in srgb, var(--kind) 62%, var(--text));
+  font-weight: var(--weight-medium);
+}
+
+.kind-TradeOpen {
+  --kind: var(--chart-6);
+}
+
+.kind-TradeClose {
+  --kind: var(--chart-3);
+}
+
+.kind-Dividend,
+.kind-Interest,
+.kind-Staking {
+  --kind: var(--chart-4);
+}
+
+.kind-Deposit {
+  --kind: var(--chart-2);
+}
+
+.kind-Withdrawal {
+  --kind: var(--chart-8);
+}
+
+.kind-Transfer,
+.kind-CopyTransfer {
+  --kind: var(--chart-7);
+}
+
+.kind-Fee,
+.kind-Tax {
+  --kind: var(--chart-5);
+}
+
+/* Brand images keep their proportions; unavailable logos remain legible and deliberate. */
+.source-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.source-icon svg {
+  fill: color-mix(in srgb, currentColor 18%, transparent);
+}

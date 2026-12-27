@@ -1,0 +1,44 @@
+# Olvos at home (laptop, mini PC, NAS, Raspberry Pi) reachable at https://olvos.your-domain.com through
+# a Cloudflare Tunnel: no open ports, no public IP, free HTTPS. Data stays on your machine.
+# Setup (docs/deploy.md → Cloudflare Tunnel): create a tunnel in the Cloudflare dashboard, add a public
+# hostname pointing to http://olvos:5173, then put the token, URL and password in .env.
+services:
+  olvos:
+    image: ${OLVOS_IMAGE:-ghcr.io/olvos-app/olvos:latest}
+    restart: unless-stopped
+    # Every other setting in .env reaches Olvos too, such as OLVOS_2FA (.env.example lists them).
+    env_file: .env
+    environment:
+      PORT: 5173
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+      # The tunnel's own secret is not for Olvos.
+      CLOUDFLARE_TUNNEL_TOKEN: ''
+      OLVOS_URL: ${OLVOS_URL:?Set OLVOS_URL in .env, e.g. https://olvos.example.com}
+      OLVOS_PASSWORD: ${OLVOS_PASSWORD:?Set OLVOS_PASSWORD in .env}
+      # Only the tunnel can reach Olvos, so the visitor's address it passes on is the real one (sign-in limits use it).
+      OLVOS_TRUST_PROXY: 'true'
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    volumes:
+      - olvos-data:/data
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN in .env}
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      - olvos
+
+volumes:
+  olvos-data:

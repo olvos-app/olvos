@@ -1,0 +1,107 @@
+{
+  "bell": "Alerts",
+  "bellCount": "Alerts ({{count}})",
+  "title": "Alerts",
+  "tryAgain": "Try again",
+  "checking": "Checking alerts…",
+  "nothing": "Nothing needs your attention",
+  "caughtUp": "You’re all caught up.",
+  "dismissLabel": "Dismiss {{title}}",
+  "dismiss": "Dismiss",
+  "snoozeLabel": "Snooze {{title}} for one day",
+  "tomorrow": "Tomorrow",
+  "settings": "Alert settings",
+  "unnamed": {
+    "source": "A source",
+    "bill": "A bill",
+    "contribution": "A contribution limit"
+  },
+  "items": {
+    "budget": {
+      "title": "{{name}} is over budget",
+      "detail": "Spending has passed the full monthly limit, including any known rollover.",
+      "figures": "Spending: {{spent}} {{currency}}; limit: {{limit}} {{currency}}.",
+      "action": "View budget"
+    },
+    "sourceExpired": {
+      "title": "{{name}} needs reconnecting",
+      "detail": "Approve access again to resume updates.",
+      "action": "View sources"
+    },
+    "sourceFailed": {
+      "title": "{{name}} could not sync",
+      "detail": "Saved data is unchanged. Check the source and try again.",
+      "action": "View sources"
+    },
+    "bill": {
+      "title": "{{name}} is due soon",
+      "detail": "A confirmed recurring payment is due within your reminder window.",
+      "figures": "Due {{date}}: {{amount}} {{currency}}.",
+      "action": "View bill"
+    },
+    "priceUp": {
+      "title": "{{name}} moved sharply",
+      "detail": "Adjusted daily prices moved up by at least 8%.",
+      "action": "View holdings"
+    },
+    "priceDown": {
+      "title": "{{name}} moved sharply",
+      "detail": "Adjusted daily prices moved down by at least 8%.",
+      "action": "View holdings"
+    },
+    "contributionUsed": {
+      "title": "{{name}} is used up",
+      "detail": "The whole yearly allowance is used, based on the history Olvos has.",
+      "figures": "Used: {{used}} {{currency}}; remaining: {{remaining}} {{currency}}.",
+      "action": "View limits"
+    },
+    "contributionNearly": {
+      "title": "{{name}} is nearly used",
+      "detail": "At least 90% of a yearly allowance is used, based on the history Olvos has.",
+      "figures": "Used: {{used}} {{currency}}; remaining: {{remaining}} {{currency}}.",
+      "action": "View limits"
+    },
+    "newsNegative": {
+      "title": "News about {{name}} leans negative",
+      "detail": "This week’s {{count}} scored headlines average {{score}} on a scale from −1 to 1. A reading of headlines, not a forecast, and not financial advice.",
+      "action": "View news"
+    },
+    "newsPositive": {
+      "title": "News about {{name}} leans positive",
+      "detail": "This week’s {{count}} scored headlines average {{score}} on a scale from −1 to 1. A reading of headlines, not a forecast, and not financial advice.",
+      "action": "View news"
+    },
+    "signalAbove": {
+      "title": "{{name}} crossed above its 200-day average",
+      "detail": "Its close moved above the average of its last 200 closes on {{date}}.",
+      "action": "View signals"
+    },
+    "signalBelow": {
+      "title": "{{name}} crossed below its 200-day average",
+      "detail": "Its close moved below the average of its last 200 closes on {{date}}.",
+      "action": "View signals"
+    },
+    "signalFall": {
+      "title": "{{name}} is {{depth}}% below its year’s high",
+      "detail": "Its close fell {{depth}}% or more below its highest close of the last year on {{date}}.",
+      "action": "View signals"
+    }
+  },
+  "record": "The last {{cases}} times this happened, the price was higher three months later in {{higher}} of them.",
+  "recordFew": "Too few earlier times on record to say what followed.",
+  "signalNote": "What the price did, not a forecast, and not financial advice.",
+  "kinds": {
+    "budget": "A budget is over its limit",
+    "source": "A source needs attention",
+    "bill": "A bill is due soon",
+    "price": "A holding moved sharply",
+    "contribution": "A contribution limit needs attention",
+    "news": "News about a listing leans one way",
+    "signal": "A listing you follow crossed a line"
+  },
+  "open": "Open Olvos to review this alert.",
+  "test": {
+    "title": "Olvos test notification",
+    "message": "Notifications are connected."
+  }
+}

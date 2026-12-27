@@ -1,0 +1,42 @@
+{
+  "title": "Ohne Kategorie zuordnen",
+  "intro": "Wähle eine Kategorie für einen Händler, und alle seine Buchungen folgen, auch spätere.",
+  "introMember": "Wähle eine Kategorie für einen Händler, und alle deine Buchungen von ihm folgen.",
+  "loading": "Zuzuordnende Umsätze",
+  "emptyTitle": "Nichts mehr zuzuordnen",
+  "emptyBody": "Jeder Umsatz hat eine Kategorie.",
+  "sorted_one": "{{sorted}} von {{count}} Umsatz zugeordnet.",
+  "sorted_other": "{{sorted}} von {{count}} Umsätzen zugeordnet.",
+  "transactions_one": "{{count}} Umsatz ohne Kategorie",
+  "transactions_other": "{{count}} Umsätze ohne Kategorie",
+  "merchants_one": "{{count}} Händler",
+  "merchants_other": "{{count}} Händler",
+  "others_one": "{{count}} weiterer",
+  "others_other": "{{count}} weitere",
+  "summary": "{{transactions}}: {{merchants}}.",
+  "summaryWithOthers": "{{transactions}}: {{merchants}}, {{others}}.",
+  "noMerchant": "Kein Händlername zum Abgleichen; einzeln zugeordnet",
+  "undoLabel": "{{name}} rückgängig machen",
+  "undo": "Rückgängig",
+  "categoryFor": "Kategorie für {{name}}",
+  "saving": "Wird gespeichert…",
+  "choose": "Wählen…",
+  "showMore": "{{count}} weitere zeigen",
+  "done": "Fertig",
+  "auto": {
+    "offer": "Lass deinen KI-Anbieter diese sortieren. Es werden nur Händlernamen gesendet.",
+    "setUp": "Ein KI-Anbieter kann diese für dich sortieren.",
+    "settings": "Einrichten",
+    "turnOn": "Einschalten",
+    "run": "Für mich sortieren",
+    "running": "Sortiere …",
+    "done_one": "{{count}} Buchung für dich sortiert. Den Rest wählst du.",
+    "done_other": "{{count}} Buchungen für dich sortiert. Den Rest wählst du."
+  },
+  "unnamed": {
+    "label": "Buchungen ohne Händler, nach Konto",
+    "title": "{{account}}, ohne Händler",
+    "hint": "Kein Name von der Bank. Eine Kategorie für alle, auch spätere."
+  },
+  "readWhat": "was noch zu sortieren ist"
+}

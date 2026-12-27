@@ -1,0 +1,175 @@
+{
+  "figures": {
+    "marketCap": {
+      "label": "Market cap",
+      "info": "The market value of all shares or coins in circulation."
+    },
+    "trailingPE": {
+      "label": "P/E, trailing",
+      "info": "Price divided by the last year’s earnings per share."
+    },
+    "forwardPE": {
+      "label": "P/E, forward",
+      "info": "Price divided by estimated earnings per share for the coming year."
+    },
+    "priceToSales": {
+      "label": "Price / sales",
+      "info": "Market value divided by the last year’s revenue."
+    },
+    "priceToBook": {
+      "label": "Price / book",
+      "info": "Price divided by the accounting value of net assets per share."
+    },
+    "eps": {
+      "label": "Earnings per share",
+      "info": "The last year’s profit attributable to each share, in the reported financial currency."
+    },
+    "dividendYield": {
+      "label": "Dividend yield",
+      "info": "Annual dividends relative to the share price; future payments are not guaranteed."
+    },
+    "payoutRatio": {
+      "label": "Payout ratio",
+      "info": "The share of earnings paid as dividends, which can exceed 100%."
+    },
+    "beta": {
+      "label": "Beta",
+      "info": "How strongly the price has moved relative to the provider’s market benchmark."
+    },
+    "profitMargin": {
+      "label": "Profit margin",
+      "info": "The share of revenue left as profit after expenses."
+    },
+    "revenueGrowth": {
+      "label": "Revenue growth",
+      "info": "The change in revenue compared with the corresponding prior-year period."
+    },
+    "yearLow": {
+      "label": "52-week low",
+      "info": "The lowest reported trading price in the past 52 weeks."
+    },
+    "yearHigh": {
+      "label": "52-week high",
+      "info": "The highest reported trading price in the past 52 weeks."
+    },
+    "averageVolume": {
+      "label": "Average volume",
+      "info": "The provider’s average daily number of units traded."
+    },
+    "expenseRatio": {
+      "label": "Expense ratio",
+      "info": "The annual fund operating charge as a share of assets, not a separate bill."
+    },
+    "totalAssets": {
+      "label": "Fund size",
+      "info": "The total value of assets held by the fund."
+    },
+    "yield": {
+      "label": "Reported yield",
+      "info": "The fund’s yield as the provider reports it. The provider doesn’t say how it is worked out."
+    },
+    "circulatingSupply": {
+      "label": "Circulating supply",
+      "info": "The number of coins currently in public circulation."
+    },
+    "maxSupply": {
+      "label": "Maximum supply",
+      "info": "The reported maximum number of coins that can exist."
+    },
+    "volume24h": {
+      "label": "24-hour volume",
+      "info": "The reported trading value over the past 24 hours."
+    },
+    "duration": {
+      "label": "Duration",
+      "info": "The reported sensitivity to interest rates, in years; longer means greater price sensitivity."
+    },
+    "averageMaturity": {
+      "label": "Average maturity",
+      "info": "The reported average time until the fund’s bonds mature, in years."
+    }
+  },
+  "years": "{{value}} years",
+  "profile": {
+    "sector": "Sector",
+    "industry": "Industry",
+    "country": "Country",
+    "employees": "Employees",
+    "category": "Category",
+    "inception": "Inception date"
+  },
+  "employeesInfo": "The provider’s reported number of full-time employees.",
+  "inceptionInfo": "The date the fund began operating, as reported by the provider.",
+  "section": "Key facts",
+  "title": "Key facts",
+  "loading": "Loading public facts…",
+  "none": "No public facts available for this listing.",
+  "about": "About the business",
+  "less": "Less",
+  "more": "More",
+  "website": "Business website",
+  "topHoldings": "Top holdings",
+  "topHoldingsInfo": "The provider’s reported largest positions as a share of the fund, not its complete portfolio.",
+  "sectorWeights": "Sector weights",
+  "sectorWeightsInfo": "The provider’s reported share of the fund in each sector; missing sectors are not inferred.",
+  "quoteAsOf": "quote as of {{date}}",
+  "retrieved": "facts retrieved {{date}}",
+  "stale": "saved facts that may be out of date",
+  "offline": "market prices are off",
+  "dates": {
+    "earnings": "Next results",
+    "earningsInfo": "When the provider expects the next earnings report; a range while the day is not fixed.",
+    "range": "{{from}} – {{to}}",
+    "exDividend": "Ex-dividend date",
+    "exDividendInfo": "Shares bought from this day on do not receive the next dividend.",
+    "dividendPay": "Dividend payment",
+    "dividendPayInfo": "When the next dividend is paid, as reported by the provider."
+  },
+  "earnings": {
+    "title": "Earnings by quarter",
+    "info": "Reported earnings per share against the analysts’ estimate for each quarter, in the reported financial currency.",
+    "quarter": "Quarter",
+    "estimate": "Estimate",
+    "actual": "Reported",
+    "surprise": "Surprise",
+    "row": "{{quarter}}: estimate {{estimate}}, reported {{actual}}",
+    "showTable": "Show as a table",
+    "showRows": "Show as rows"
+  },
+  "analysts": {
+    "title": "Analyst views",
+    "info": "The provider’s survey of the analysts covering this listing. A fact about the market, not advice: Olvos never recommends buying or selling.",
+    "count_one": "{{count}} analyst",
+    "count_other": "{{count}} analysts",
+    "countView_one": "{{count}} analyst: {{view}}",
+    "countView_other": "{{count}} analysts: {{view}}",
+    "target": "price target {{low}} to {{high}}, average {{mean}}",
+    "targetMean": "average price target {{mean}}",
+    "views": {
+      "strongBuy": "strong buy",
+      "buy": "buy",
+      "hold": "hold",
+      "underperform": "underperform",
+      "sell": "sell"
+    },
+    "bar": "Price targets from {{low}} to {{high}}, average {{mean}}",
+    "barNow": "Price targets from {{low}} to {{high}}, average {{mean}}, price now {{price}}",
+    "meanLegend": "Average target {{mean}}",
+    "nowLegend": "Price now {{price}}"
+  },
+  "yearRange": {
+    "title": "52-week range",
+    "label": "Lowest {{low}} and highest {{high}} in the past year; now {{price}}, {{percent}}% of the way up"
+  },
+  "otherFigures_one": "Other figures ({{count}})",
+  "otherFigures_other": "Other figures ({{count}})",
+  "groups": {
+    "valuation": "Valuation",
+    "income": "Income",
+    "business": "Business",
+    "fund": "Fund details",
+    "trading": "Trading"
+  },
+  "otherBasis": "Today’s price is in {{price}} and these figures in {{facts}}, so it isn’t marked on them.",
+  "readWhat": "the public facts"
+}

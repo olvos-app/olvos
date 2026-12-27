@@ -1,0 +1,45 @@
+// SPDX-FileCopyrightText: 2026 The Olvos Authors
+// SPDX-License-Identifier: AGPL-3.0-only
+// Which suffix a ticker takes for the exchange it trades on, as the public price feed writes it.
+
+/** Exchange (ISO 10383 MIC, as connectors report it) → the suffix. US venues need none. */
+export const EXCHANGE_SUFFIX = {
+  XLON: '.L',
+  XETR: '.DE',
+  XFRA: '.F',
+  XAMS: '.AS',
+  XPAR: '.PA',
+  XMIL: '.MI',
+  XMAD: '.MC',
+  XBRU: '.BR',
+  XSWX: '.SW',
+  XTSE: '.TO',
+  XASX: '.AX',
+  XSTO: '.ST',
+  XCSE: '.CO',
+  XOSL: '.OL',
+  XHEL: '.HE',
+  XTKS: '.T',
+  XHKG: '.HK',
+  XDUB: '.IR',
+  XLIS: '.LS',
+  XWBO: '.VI',
+  // The same exchanges under the codes Interactive Brokers reports.
+  EBS: '.SW',
+  LSE: '.L',
+  LSEETF: '.L',
+  IBIS: '.DE',
+  IBIS2: '.DE',
+  FWB: '.F',
+  AEB: '.AS',
+  SBF: '.PA',
+  BVME: '.MI',
+  'BVME.ETF': '.MI',
+  BM: '.MC',
+  'ENEXT.BE': '.BR',
+  TSE: '.TO',
+  ASX: '.AX',
+  SFB: '.ST',
+  SEHK: '.HK',
+  VSE: '.VI',
+};

@@ -1,0 +1,83 @@
+[
+  {
+    "externalId": "snaptrade:act-5",
+    "date": "2024-04-02T00:00:00.000Z",
+    "kind": "Adjustment",
+    "description": "Buy to open AAA call",
+    "amount": "-210.00",
+    "currency": "USD",
+    "positionId": "sym-a",
+    "symbol": "AAA",
+    "quantity": "1",
+    "price": "2.1",
+    "fees": "0.65",
+    "corporateAction": {
+      "type": "unknown",
+      "reason": "An option transaction is not a share lot of the underlying."
+    }
+  },
+  {
+    "externalId": "snaptrade:act-3",
+    "date": "2024-03-15T00:00:00.000Z",
+    "kind": "Dividend",
+    "description": "AAA dividend",
+    "amount": "3.20",
+    "currency": "USD",
+    "positionId": "sym-a"
+  },
+  {
+    "externalId": "snaptrade:act-2",
+    "date": "2024-03-04T00:00:00.000Z",
+    "kind": "TradeClose",
+    "description": "Sell AAA",
+    "amount": "219.00",
+    "currency": "USD",
+    "positionId": "sym-a",
+    "symbol": "AAA",
+    "quantity": "4",
+    "price": "55",
+    "fees": "1.00"
+  },
+  {
+    "externalId": "snaptrade:act-7",
+    "date": "2024-02-28T00:00:00.000Z",
+    "kind": "Fee",
+    "description": "Account fee",
+    "amount": "-2.00",
+    "currency": "USD",
+    "positionId": null
+  },
+  {
+    "externalId": "snaptrade:act-1",
+    "date": "2024-02-01T00:00:00.000Z",
+    "kind": "TradeOpen",
+    "description": "Buy AAA",
+    "amount": "-504.00",
+    "currency": "USD",
+    "positionId": "sym-a",
+    "symbol": "AAA",
+    "quantity": "10",
+    "price": "50.25",
+    "fees": "1.50"
+  },
+  {
+    "externalId": "snaptrade:act-6",
+    "date": "2024-01-20T00:00:00.000Z",
+    "kind": "Transfer",
+    "description": "Transfer in BBB",
+    "amount": "0.00",
+    "currency": "USD",
+    "positionId": "sym-b",
+    "symbol": "BBB",
+    "quantity": "5"
+  },
+  {
+    "externalId": "snaptrade:act-4",
+    "date": "2024-01-10T00:00:00.000Z",
+    "kind": "Deposit",
+    "description": "Deposit",
+    "amount": "1000.00",
+    "currency": "USD",
+    "positionId": null
+  }
+]

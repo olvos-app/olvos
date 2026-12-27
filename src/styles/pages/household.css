@@ -1,0 +1,328 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The household: members, beneficiaries, the agreement and the emergency kit. */
+
+/* Settings → Household. */
+.household-people {
+  list-style: none;
+  margin: var(--space-3) 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+.household-people li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+.household-people li > div {
+  display: grid;
+  min-width: 0;
+}
+/* Phone: actions under the name. */
+@media (max-width: 600px) {
+  .household-people li {
+    flex-wrap: wrap;
+  }
+}
+
+.household-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+@media (max-width: 600px) {
+  .household-actions {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}
+
+.household-invite {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+
+.household-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.household-link code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+}
+
+.household-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.household-add label {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+
+/* Settings → Beneficiaries: what each person sees, the letter and the waits (docs/beneficiaries.md). */
+.beneficiary-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  border: 0;
+}
+:is(.beneficiary-parts, .pack-parts, .kit-list) legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+  color: var(--text-3);
+  font-size: var(--text-sm);
+}
+:is(.beneficiary-parts, .pack-parts) .check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.beneficiary-add {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.beneficiary-add > button {
+  justify-self: start;
+}
+
+.beneficiary-stage {
+  color: var(--warning);
+}
+
+.form-field,
+.beneficiary-times > div {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+
+.beneficiary-times {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.beneficiary-code code {
+  font-size: var(--text-lg);
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+
+/* The sharing pack: its parts wrap, its period sits side by side, and the preview is the file itself. */
+.pack-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-3) 0;
+  padding: 0;
+  border: 0;
+}
+
+.pack-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.pack-preview {
+  display: block;
+  width: 100%;
+  height: min(60vh, 560px);
+  margin-top: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+/* The household agreement: its terms as a short list, this month's figures side by side, and the reserve's bar. */
+.agreement-terms {
+  margin: var(--space-2) 0;
+  padding-inline-start: var(--space-5);
+  color: var(--text-2);
+}
+
+.agreement-proposal {
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.agreement-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-3) 0 var(--space-1);
+}
+.agreement-figures div {
+  display: grid;
+  gap: var(--space-1);
+}
+.agreement-figures dt {
+  color: var(--text-3);
+  font-size: var(--text-sm);
+}
+.agreement-figures dd {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.agreement-reserve {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
+
+.agreement-select {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+
+.agreement-form {
+  margin-top: var(--space-3);
+}
+.agreement-form .form-pair > .form-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+/* Three parts of the terms, each under its own title, spaced apart rather than ruled off. */
+.agreement-group + .agreement-group {
+  margin-top: var(--space-5);
+}
+
+/* Categories line up in columns, so a long list reads down instead of as a cloud. */
+.agreement-cats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+}
+.agreement-cats legend {
+  grid-column: 1 / -1;
+}
+
+.agreement-reviews {
+  margin-top: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+/* The continuity kit: rows of short fields, wrapping on a phone; its printed sheet is hidden on screen. */
+.continuity-kit {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.kit-title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-md);
+}
+
+.kit-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  border: 0;
+}
+.kit-list > .text-button {
+  justify-self: start;
+}
+
+.kit-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+.kit-row.kit-contact {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr) auto;
+}
+.kit-row input {
+  min-width: 0;
+}
+@media (max-width: 560px) {
+  .kit-row,
+  .kit-row.kit-contact {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .kit-row input:not(:first-child) {
+    grid-column: 1;
+  }
+  .kit-row .icon-btn {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.kit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.kit-sheet {
+  display: none;
+}
+@media print {
+  .kit-sheet h1 {
+    font-size: 18pt;
+  }
+  .kit-sheet h2 {
+    margin-top: 14pt;
+    font-size: 13pt;
+  }
+  .kit-sheet table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .kit-sheet th,
+  .kit-sheet td {
+    padding: 4pt 6pt 4pt 0;
+    text-align: start;
+    vertical-align: top;
+  }
+  .kit-sheet .kit-pre {
+    white-space: pre-wrap;
+  }
+  body.print-kit > :not(.kit-sheet) {
+    display: none !important;
+  }
+  body.print-kit .kit-sheet {
+    display: block;
+    color: #000; /* convention: allow color (paper is white and ink black, whatever the theme) */
+    background: #fff; /* convention: allow color (as above) */
+    font-size: 11pt;
+  }
+}

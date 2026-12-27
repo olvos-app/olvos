@@ -1,0 +1,15 @@
+node_modules
+dist
+data
+private
+package-lock.json
+docs/bank-return
+THIRD_PARTY_NOTICES.md
+mobile/www
+mobile/android
+mobile/package-lock.json
+mobile/ios
+src/assets/world.json
+docs/.vitepress/dist
+docs/.vitepress/cache
+docs/package-lock.json

@@ -1,0 +1,597 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Sources: their cards, connecting one, sync results and the catalogue. */
+
+.catalog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+/* Tabs hug their labels; a phone keeps them full width. */
+@media (min-width: 601px) {
+  .catalog > .segmented {
+    align-self: flex-start;
+  }
+}
+
+.catalog-group h3 {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--text-3);
+  margin-bottom: var(--space-2);
+}
+
+/* Rules between items are 1px shadows on each item's top and left; the grid clips those on its own edge. */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  overflow: hidden;
+}
+
+.catalog-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-3);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow:
+    -1px 0 0 var(--border),
+    0 -1px 0 var(--border);
+  text-align: left;
+  color: var(--text);
+  transition: background var(--dur-quick) var(--ease);
+}
+.catalog-item > svg {
+  margin-top: var(--space-2);
+  color: var(--text-3);
+  flex: none;
+}
+.catalog-item .grow {
+  flex: 1;
+  min-width: 0;
+}
+.catalog-item strong {
+  display: block;
+  font-weight: var(--weight-semibold);
+}
+.catalog-item small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+.catalog-item .chip.beta {
+  margin-left: var(--space-2);
+  padding: 1px var(--space-2);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  vertical-align: 1px;
+}
+@media (hover: hover) {
+  .catalog-item:hover {
+    background: var(--surface-hover);
+  }
+}
+
+/* How syncing every source went: a row per source, the ones still open with their own action. */
+.sync-outcome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  /* A card's own inner spacing, as Card gives its body: the text never touches the edge. */
+  padding: var(--space-4) var(--space-5);
+}
+.sync-outcome > p {
+  margin: 0;
+}
+
+.sync-outcome-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.sync-outcome-head h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.sync-outcome-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sync-outcome-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'icon name action' 'icon state action';
+  align-items: center;
+  column-gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+.sync-outcome-list li > svg {
+  grid-area: icon;
+}
+.sync-outcome-list li.ok > svg {
+  color: var(--positive);
+}
+.sync-outcome-list li.failed > svg {
+  color: var(--negative);
+}
+.sync-outcome-list li.open > svg {
+  color: var(--warning, var(--text-2));
+}
+.sync-outcome-list li > button {
+  grid-area: action;
+}
+@media (pointer: coarse) {
+  .sync-outcome-list li > button {
+    min-height: 44px;
+  }
+}
+
+.sync-outcome-name {
+  grid-area: name;
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.sync-outcome-state {
+  grid-area: state;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+/* The sources with nothing new, named on one line under the ones that have news or need something. */
+.sync-outcome-rest {
+  margin: 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+.sync-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--text-3);
+}
+.sync-summary .text-button {
+  font-size: var(--text-sm);
+}
+
+.catalog-filters {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.catalog-meta {
+  display: block;
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+
+.catalog-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.setup-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+/* What a source brings, before connecting: short plain lines, no box of its own. */
+.source-reach {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-3) 0 0;
+  padding-inline-start: var(--space-5);
+  font-size: var(--text-sm);
+}
+
+.setup-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  font-size: var(--text-md);
+}
+.setup-heading small {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+
+.setup-steps {
+  margin: var(--space-1) 0 0;
+  padding: var(--space-4) var(--space-4) var(--space-4) 34px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: var(--text-base);
+  color: var(--text-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.setup-steps code {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: var(--text-sm);
+  word-break: break-all;
+}
+
+.chart-view:active,
+.segmented button:active,
+.nav-link:active,
+.month-bar:active,
+.list-row:active,
+.usual-row:active,
+.catalog-item:active,
+.row-open:active {
+  transform: none;
+}
+
+.source-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: var(--space-4);
+}
+/* The list view: one row per source, so a dozen fit on a screen. */
+.source-cards.as-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .source-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.source-card header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+.source-card header > div {
+  flex: 1;
+  min-width: 0;
+}
+.source-card header > .icon-btn {
+  flex: none;
+  margin-right: calc(-1 * var(--space-2));
+}
+.source-card header p {
+  font-size: var(--text-sm);
+  color: var(--text-3);
+}
+/* On a phone the status goes under the name: beside it, a long one leaves the name a letter a line. */
+@media (max-width: 600px) {
+  .source-card header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: var(--space-1);
+  }
+  .source-card header > .status {
+    grid-area: 2 / 2;
+    justify-self: start;
+  }
+}
+
+.source-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+}
+.source-facts div {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-sm);
+  color: var(--text-3);
+}
+.source-facts strong {
+  font-size: var(--text-base);
+  color: var(--text);
+  font-weight: var(--weight-medium);
+}
+@media (max-width: 600px) {
+  .source-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.source-card-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  padding: 0 var(--space-5) var(--space-4);
+}
+@media (max-width: 600px) {
+  .source-card-actions > [data-variant='primary'] {
+    flex: 1 1 100%;
+  }
+  .source-card-actions > [data-variant='secondary'] {
+    flex: 1 1 auto;
+  }
+}
+
+.source-error {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin: 0 var(--space-5) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--negative-soft);
+  color: var(--negative);
+  font-size: var(--text-sm);
+}
+
+.source-history {
+  margin: 0 var(--space-5) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--text-3);
+}
+.source-history summary {
+  cursor: pointer;
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.source-history ul {
+  list-style: none;
+  padding: var(--space-2) 0 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.source-history li {
+  display: grid;
+  grid-template-columns: 13px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-2);
+}
+.source-history li > svg {
+  color: var(--positive);
+}
+.source-history li.failed,
+.source-history li.failed > svg {
+  color: var(--negative);
+}
+.source-history time {
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.source-instructions {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: var(--text-base);
+}
+.source-instructions p {
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+.source-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.source-warnings p {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  font-size: var(--text-sm);
+  color: var(--warning);
+}
+
+.source-breakdown summary {
+  cursor: pointer;
+  font-size: var(--text-base);
+  color: var(--accent);
+}
+
+/* Source review keeps account identity, balance and destination together on phones. */
+.source-review-list {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.source-review-account {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.source-review-account label {
+  display: grid;
+  gap: var(--space-2);
+}
+.source-review-account .select-trigger {
+  width: 100%;
+}
+
+.source-review-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.source-review-heading > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* The kind and the converted amount each on their own line. */
+.source-review-heading .secondary-text {
+  display: block;
+}
+.source-review-heading strong {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .source-review-heading {
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+}
+
+.source-review-value {
+  text-align: right;
+  flex: none;
+}
+@media (max-width: 600px) {
+  .source-review-value {
+    text-align: left;
+  }
+}
+
+.source-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.source-tools .grow {
+  flex: 1;
+}
+
+.as-list > .source-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.as-list > .source-card + .source-card {
+  border-top: 1px solid var(--border);
+}
+.as-list .source-card header {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.as-list .source-facts {
+  display: block;
+  padding: 0;
+  white-space: nowrap;
+}
+.as-list .source-facts > div:not(:first-child),
+.as-list .source-history,
+.as-list .source-card-actions > [data-variant='secondary'] {
+  display: none;
+}
+.as-list .source-facts div {
+  flex-direction: row;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+.as-list .source-facts strong {
+  font-size: var(--text-sm);
+}
+/* Always at the row's end: an error under the row must not push the button below it. */
+.as-list .source-card-actions {
+  grid-row: 1;
+  grid-column: -2 / -1;
+  padding: 0;
+  flex-wrap: nowrap;
+}
+.as-list .source-error {
+  grid-column: 1 / -1;
+  margin: var(--space-2) 0 0;
+}
+@media (max-width: 700px) {
+  .as-list > .source-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .as-list .source-facts {
+    display: none;
+  }
+  .as-list .source-card header > .status {
+    display: none;
+  }
+  /* Phone: one round action per row (its name still read out). The buttons' utility classes set display and size,
+   so these override firmly. */
+  .as-list .source-card-actions > :nth-child(n + 2) {
+    display: none !important;
+  }
+  .as-list .source-card-actions > :first-child {
+    width: 40px;
+    min-width: 40px;
+    padding: 0;
+    gap: 0 !important;
+    justify-content: center;
+    font-size: 0 !important;
+  }
+}
+
+/* Sources: starting without a connection leads as three tiles; the connectors follow under their own heading. */
+.catalog-connect {
+  margin: var(--space-2) 0 calc(-1 * var(--space-1));
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--text-3);
+}
+
+.catalog-starts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  overflow: visible;
+}
+.catalog-starts > .catalog-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+.catalog-starts > .catalog-item > svg:last-child {
+  display: none;
+}
+/* On a phone each is a tile: its icon over its name, the description left to the row it leads to. */
+@media (max-width: 600px) {
+  .catalog-starts > .catalog-item {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 88px;
+    padding: var(--space-3) var(--space-2);
+    text-align: center;
+  }
+  .catalog-starts > .catalog-item small {
+    display: none;
+  }
+  .catalog-starts > .catalog-item strong {
+    font-size: var(--text-sm);
+  }
+}

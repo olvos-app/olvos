@@ -1,0 +1,476 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Charts over time: the plot, its axes, reading, marks and legend, sparklines and the View menu. */
+
+.chart {
+  position: relative;
+  width: 100%;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.chart .axis {
+  font-size: var(--text-2xs);
+  fill: var(--text-3);
+}
+
+.chart-tip {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  pointer-events: none;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.chart-tip strong {
+  font-size: var(--text-base);
+  color: var(--text);
+}
+
+/* A dated event on a chart (Plot `marks`): a diamond above a dashed rule, repeated in the reading and legend. */
+.plot-mark,
+.plot-reading i.mark {
+  width: 8px;
+  height: 8px;
+  border-radius: 0;
+  background: var(--text-2);
+  transform: rotate(45deg);
+}
+.plot-mark {
+  position: absolute;
+  top: -4px;
+  margin-left: -4px;
+  pointer-events: none;
+}
+
+.chart-dot {
+  position: absolute;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  pointer-events: none;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-width: 3px;
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--shadow-sm);
+}
+
+.chart-empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 140px;
+  color: var(--text-3);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.swatch {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  color: var(--white);
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+.swatch[aria-checked='true'] {
+  box-shadow: 0 0 0 2px var(--text);
+}
+
+/* Axes stay in HTML so labels remain readable at any chart width. */
+.time-chart {
+  min-width: 0;
+}
+/* The ring marks keyboard reading of the plot itself, not a click on the style buttons beside it. */
+.time-chart:has(.plot-keyboard :focus-visible) .plot-body {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: var(--radius-xs);
+}
+/* Phone: the reading sits above the plot, clear of the finger; its room is always kept, so nothing below jumps. */
+@media (max-width: 640px) {
+  .time-chart .plot-grid {
+    --reading-line: calc(var(--text-sm) * 1.5);
+    padding-top: calc(var(--readings, 2) * var(--reading-line) + var(--space-2));
+  }
+  /* The View menu sits in that strip instead of a row of its own, and steps aside while a reading fills it. */
+  .time-chart:has(> .plot-grid) {
+    position: relative;
+  }
+  .time-chart:has(> .plot-grid) > .chart-style {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+    margin: 0;
+  }
+  .time-chart.reading > .chart-style {
+    visibility: hidden;
+  }
+}
+
+.plot-grid {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+}
+@media (max-width: 600px) {
+  .plot-grid {
+    gap: var(--space-2);
+  }
+}
+
+/* The read point on both axes: its value beside the scale and its day under the plot, in a small ink badge that covers
+   the tick behind it while the crosshair moves. */
+.plot-values {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  font-size: var(--text-xs);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  position: relative;
+}
+.plot-values > .plot-axis-badge {
+  /* Reaching into the gap beside the plot, so the badge's padding never pushes it past the scale's left edge. */
+  right: calc(-1 * var(--space-2));
+  transform: translateY(-50%);
+}
+
+.plot-body {
+  position: relative;
+  min-width: 0;
+  cursor: crosshair;
+  /* Up and down scrolls the page; sideways is the chart's, so a finger can read it. */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.plot-body svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* A capped axis: values above it run off the top edge only. */
+.plot-body svg.capped {
+  clip-path: inset(0 -8px -8px -8px);
+}
+.plot-body path[stroke]:not([stroke*='--border']) {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.plot-dates {
+  position: relative;
+  height: 24px;
+  color: var(--text-2);
+  font-size: var(--text-xs);
+}
+.plot-dates span {
+  position: absolute;
+  white-space: nowrap;
+}
+.plot-dates > .plot-date-badge {
+  top: 0;
+}
+/* Chart dates keep Extra large's size, so neighbours don't overlap. */
+:root[data-text-beyond] .plot-dates {
+  font-size: calc(var(--text-xs) / var(--text-beyond, 1));
+}
+@media (max-width: 600px) {
+  .plot-dates span:not(:first-child):not(:last-child) {
+    display: none;
+  }
+}
+
+.plot-reading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-2);
+}
+.plot-reading i {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.plot-reading b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Exact values belong on the chart; keyboard navigation stays available without a visible scrubber. */
+.plot-keyboard {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.plot-tooltip {
+  top: 8px;
+  left: var(--reading-x);
+  transform: translateX(var(--reading-shift));
+  max-width: calc(100vw - 110px);
+  white-space: normal;
+}
+.plot-tooltip .plot-reading {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.plot-tooltip .plot-reading-label {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.plot-tooltip .plot-reading b {
+  flex: none;
+  margin-left: auto;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .plot-tooltip {
+    top: calc(-1 * (var(--readings, 2) * var(--reading-line) + var(--space-2)));
+    left: 0;
+    right: 0;
+    transform: none;
+    max-width: none;
+    flex-flow: row wrap;
+    align-items: baseline;
+    gap: 0 var(--space-3);
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+}
+
+.chart-tip {
+  border-color: transparent;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pop);
+  backdrop-filter: blur(8px);
+}
+
+@media (max-width: 640px) {
+  .plot-tooltip strong {
+    flex-basis: 100%;
+    font-size: var(--text-sm);
+  }
+}
+
+.plot-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+.plot-legend .plot-reading i.dashed {
+  width: 14px;
+  height: 0;
+  border-radius: 0;
+  border-top: 2px dashed;
+  background: none;
+}
+/* An alternative's swatch: its line's pattern, so the legend matches it without colour. */
+.plot-legend .plot-reading i:is(.dots, .dashdot) {
+  width: 18px;
+  height: 0;
+  border-radius: 0;
+  border-top: 3px dotted;
+  background: none;
+}
+.plot-legend .plot-reading i.dashdot {
+  border-top-style: none;
+  height: 3px;
+  background:
+    radial-gradient(circle, currentColor 1.4px, transparent 1.6px) 13px 50% / 4px 3px no-repeat,
+    linear-gradient(currentColor, currentColor) 0 50% / 9px 2.5px no-repeat;
+}
+.plot-legend .plot-reading i.band {
+  width: 14px;
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--pop) 18%, transparent);
+  outline: 1px solid var(--border);
+}
+
+.plot-axis-badge {
+  position: absolute;
+  z-index: 1;
+  padding: 1px var(--space-1);
+  border-radius: var(--radius-xs);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.sparkline {
+  display: block;
+  width: 100%;
+  height: 28px;
+}
+.stat-visual .sparkline {
+  width: 72px;
+  height: 32px;
+}
+@media (max-width: 600px) {
+  .stat-visual .sparkline {
+    width: 44px;
+    height: 22px;
+  }
+}
+
+/* A range band: a tint of the pop colour, visible on dark and light cards. */
+.plot-band {
+  fill: color-mix(in srgb, var(--pop) 18%, transparent);
+}
+
+/* A chart's View menu: one quiet button (the chosen style's icon and name), right-aligned above the plot. */
+.chart-style {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-3);
+}
+
+.chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.chart-head > * {
+  margin: 0;
+}
+.chart-head > .chart-style {
+  margin-left: auto;
+}
+
+.chart-view {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--text-xs);
+  min-height: 32px;
+  transition:
+    background var(--dur-quick) var(--ease),
+    color var(--dur-quick) var(--ease);
+}
+.chart-view[data-state='open'] {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.chart-view svg {
+  flex-shrink: 0;
+}
+.chart-view[data-state='open'] .chart-view-chevron {
+  transform: rotate(180deg);
+}
+@media (hover: hover) {
+  .chart-view:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+}
+
+.chart-view-chevron {
+  transition: transform var(--dur-quick) var(--ease);
+}
+
+.chart-view-menu {
+  min-width: 180px;
+}
+.chart-view-menu .grow {
+  flex: 1;
+}
+.chart-view-menu .menu-item[data-state='checked'] {
+  color: var(--accent);
+}
+
+.chart-view-check {
+  display: inline-flex;
+}
+
+.chart-table {
+  max-height: 320px;
+  overflow: auto;
+}
+.chart-table thead {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+
+.plot-series.reveal {
+  animation: plot-reveal 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sparkline-baseline {
+  opacity: 0.45;
+}
+
+/* Trades on a price line use the activity list's kind colours, so the two read as one. */
+.plot-trade,
+.plot-reading i.trade {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--trade);
+}
+.plot-trade {
+  position: absolute;
+  margin: -6px 0 0 -6px;
+  box-sizing: content-box;
+  border: 2px solid var(--surface);
+  pointer-events: none;
+}
+
+.trade-buy {
+  --trade: var(--chart-6);
+}
+
+.trade-sell {
+  --trade: var(--chart-3);
+}
+
+/* Lines (shared/markets/chart.mjs smoothPath) reveal left to right when the data or style changes. */
+@keyframes plot-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}

@@ -1,0 +1,545 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Fields, form rows, hints, errors and the select. */
+
+.search {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 200px;
+  max-width: 320px;
+  flex: 1;
+  height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-3);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  font-size: var(--text-base);
+}
+/* Boxed fields show focus on the box with the standard 2px ring; a border colour change alone is too faint. */
+.search:focus-within,
+.asset-search-field:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* A field inside a box that shows focus draws no second ring; text buttons get rounded rings. */
+.search input:focus-visible,
+.asset-search-field input:focus-visible {
+  box-shadow: none;
+  background: none;
+  outline: none;
+}
+
+.card input:where(:not([type='checkbox']):not([type='radio']):not([type='file'])),
+.card textarea,
+.auth-card input:where(:not([type='checkbox']):not([type='radio']):not([type='file'])),
+.dialog input:where(:not([type='checkbox']):not([type='radio']):not([type='file'])),
+.dialog textarea {
+  background: var(--surface-2);
+  box-shadow: none;
+}
+.card .plan-input,
+.dialog .plan-input {
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+input:where(:not([type='checkbox']):not([type='radio']):not([type='file'])):focus-visible,
+textarea:focus-visible {
+  background: var(--surface);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--focus);
+}
+input[readonly] {
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.form-row > label {
+  min-width: 0;
+}
+.form-row input {
+  width: 100%;
+  min-width: 0;
+}
+
+.form-hint {
+  font-size: var(--text-sm);
+  color: var(--text-3);
+  font-weight: var(--weight-regular);
+}
+.form-hint.with-icon {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.form-hint.with-icon svg {
+  flex: none;
+  margin-top: 1px;
+}
+.form-hint.warn {
+  color: var(--warning);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.select-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  height: 36px;
+  min-width: 96px;
+  padding: 0 var(--space-3) 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  text-align: left;
+  white-space: nowrap;
+  transition:
+    border-color var(--dur-quick) var(--ease),
+    box-shadow var(--dur-quick) var(--ease);
+}
+.select-trigger > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.select-trigger:focus-visible,
+.select-trigger[data-state='open'],
+.select-trigger[aria-expanded='true'] {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 1px var(--focus);
+}
+
+.card .select-trigger,
+.card .period-control,
+.card .search,
+.dialog .select-trigger,
+.dialog .search {
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+.search:focus-within,
+.select-trigger:focus-visible,
+.select-trigger[data-state='open'] {
+  box-shadow:
+    var(--shadow-sm),
+    0 0 0 2px var(--accent-soft);
+}
+
+label .select-trigger {
+  width: 100%;
+}
+/* Fields and choosers show no border: the fill and a soft shadow carry them. */
+.select-trigger,
+.search {
+  border-color: transparent;
+  box-shadow: var(--shadow-sm);
+}
+@media (hover: hover) {
+  .select-trigger:hover:not(:disabled) {
+    border-color: transparent;
+  }
+}
+@media (max-width: 600px), (max-height: 480px) and (pointer: coarse) {
+  .range-more.chosen .select-trigger {
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+    color: var(--text);
+    font-weight: var(--weight-semibold);
+  }
+  /* Drawn like the ranges beside it: no box, the same size and colour of text, a chevron to say it opens. */
+  .range-more .select-trigger {
+    min-width: 0;
+    height: auto;
+    padding-inline: var(--space-2);
+    border-color: transparent;
+    background: none;
+    color: var(--text-3);
+    font-size: var(--text-sm);
+    gap: var(--space-1);
+  }
+  .choice-select .select-trigger {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
+.select-chevron {
+  /* Exactly the icon's size, so it centres instead of riding at the top of a line box. */
+  display: inline-flex;
+  flex: none;
+  color: var(--text-3);
+  transition: transform var(--dur-quick) var(--ease);
+}
+[data-state='open'] > .select-chevron,
+[aria-expanded='true'] > .select-chevron {
+  transform: rotate(180deg);
+}
+
+.select-content {
+  z-index: 100;
+  width: max-content;
+  min-width: max(var(--radix-select-trigger-width, 0px), var(--radix-popover-trigger-width, 0px), 180px);
+  max-width: min(360px, calc(100vw - 24px));
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+.select-content.searchable .select-viewport {
+  max-height: min(300px, calc(var(--radix-popover-content-available-height, 360px) - 52px));
+}
+
+.select-viewport {
+  max-height: min(
+    320px,
+    var(--radix-select-content-available-height, 320px),
+    var(--radix-popover-content-available-height, 320px)
+  );
+  overflow-y: auto;
+  padding: var(--space-1);
+  overscroll-behavior: contain;
+}
+
+.select-placeholder {
+  color: var(--text-3);
+}
+
+.select-search {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-3);
+}
+.select-search input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: var(--text-base);
+}
+
+.select-item {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 34px;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
+  white-space: nowrap;
+  color: var(--text);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+.select-item[data-highlighted] {
+  background: var(--surface-hover);
+}
+.select-item[data-state='checked'],
+.select-item[aria-selected='true'] {
+  font-weight: var(--weight-semibold);
+}
+
+.select-check {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+
+.select-empty {
+  padding: var(--space-4) var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--text-3);
+  text-align: center;
+}
+
+.select-hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  color: var(--text-3);
+}
+
+.select-label {
+  padding: var(--space-2) var(--space-3) var(--space-1) var(--space-8);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  color: var(--text-3);
+}
+
+.select-separator {
+  height: 1px;
+  margin: var(--space-1) var(--space-2);
+  background: var(--border);
+}
+
+/* A form's folded options: name and hint left, control right; a phone stacks them. */
+.field-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 260px);
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+}
+.field-option:first-of-type {
+  border-top: 0;
+}
+@media (max-width: 600px) {
+  .field-option {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* A switch stays beside its name, as on/off settings do on a phone. */
+  .field-option:has(.field-option-switch) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.field-option-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.field-option-name {
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  color: var(--text);
+}
+
+.field-option-hint {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+.field-option-control {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.field-option-control .select-trigger {
+  width: 100%;
+}
+@media (max-width: 600px) {
+  .field-option-control {
+    justify-content: flex-start;
+  }
+}
+
+.optional {
+  font-weight: var(--weight-regular);
+  color: var(--text-3);
+}
+
+.budget-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0 var(--space-6);
+}
+
+.goal-grid {
+  gap: var(--space-4) var(--space-6);
+}
+
+.form-error {
+  color: var(--negative);
+  font-size: var(--text-sm);
+}
+
+.secret-input {
+  position: relative;
+  display: block;
+}
+.secret-input input {
+  width: 100%;
+  padding-right: 42px;
+}
+.secret-input .icon-btn {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  width: 32px;
+  height: 32px;
+  transform: translateY(-50%);
+}
+
+.form-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.more-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-size: var(--text-base);
+}
+.more-options summary {
+  color: var(--text-2);
+  cursor: pointer;
+}
+.more-options[open] summary {
+  margin-bottom: var(--space-3);
+}
+.more-options label + label {
+  margin-top: var(--space-3);
+}
+
+.field-stack {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  align-content: start;
+}
+
+:root[data-text-beyond] .plan-field small {
+  overflow-wrap: break-word;
+}
+.plan-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+.plan-field small {
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+.plan-field .select-trigger {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  border-radius: var(--radius-sm);
+}
+/* A rejected number, said under its field. */
+.plan-field .field-error {
+  color: var(--negative);
+}
+
+.plan-input {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border-color: transparent;
+  box-shadow: var(--shadow-sm);
+}
+.plan-input input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2) 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+  font-size: var(--text-base);
+  box-shadow: none;
+}
+.plan-input span {
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+.plan-input:focus-within {
+  border-color: transparent;
+  background: var(--surface);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--focus);
+}
+.plan-input input:focus-visible {
+  box-shadow: none;
+  background: none;
+  outline: none;
+}
+.plan-input:has(input[aria-invalid='true']) {
+  outline: 1px solid var(--negative);
+}
+/* Inside a field's own box the button takes no height of its own. */
+.plan-input .sign-button {
+  margin-block: calc(-1 * var(--space-2));
+}
+
+.form-field {
+  margin-top: var(--space-4);
+}
+.form-field textarea {
+  width: 100%;
+  font-size: var(--text-base);
+  color: var(--text);
+}
+
+.form-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.form-pair label {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+.form-pair input {
+  min-width: 0;
+}
+
+@media (max-width: 600px), (max-height: 480px) and (pointer: coarse) {
+  .segmented.quiet > button,
+  .range-more .select-trigger {
+    min-height: 44px;
+  }
+}

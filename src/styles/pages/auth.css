@@ -1,0 +1,239 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Signing in, two-factor and a released overview. */
+
+.auth-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-4);
+  background: radial-gradient(1200px 600px at 50% -10%, var(--accent-soft), transparent 70%), var(--bg);
+}
+/* A phone: the sign-in fills the screen like a native one, not a floating desktop card. */
+@media (max-width: 600px) {
+  .auth-screen {
+    justify-content: flex-start;
+    padding: calc(var(--space-8) + env(safe-area-inset-top)) var(--space-5)
+      calc(var(--space-6) + env(safe-area-inset-bottom));
+    background: var(--bg);
+  }
+}
+
+.auth-card {
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-8) var(--space-7);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+@media (max-width: 600px) {
+  .auth-card {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.auth-form h1 {
+  font-size: var(--text-2xl);
+}
+.auth-form > p {
+  margin-top: calc(-1 * var(--space-2));
+  color: var(--text-2);
+  font-size: var(--text-base);
+}
+.auth-form label:not(.check) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  color: var(--text-2);
+}
+.auth-form [data-variant='primary'] {
+  height: 42px;
+}
+.auth-form .text-button {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-base);
+}
+@media (max-width: 600px) {
+  .auth-form [data-variant='primary'] {
+    height: 48px;
+  }
+}
+
+.auth-sso {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-pill);
+  text-align: center;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.oidc-details {
+  overflow-wrap: anywhere;
+}
+
+.code-input {
+  font: var(--weight-semibold) var(--text-2xl)/1 var(--font-mono) !important;
+  letter-spacing: 0.35em;
+  text-align: center;
+  height: 50px !important;
+}
+
+.auth-steps {
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--text-2);
+  font-size: var(--text-base);
+}
+
+.qr {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 196px;
+  height: 196px;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  border: 1px solid var(--border);
+  color: var(--ink);
+}
+
+.secret-chip {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-2);
+}
+.secret-chip code {
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+}
+
+.recovery-codes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  list-style: none;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.recovery-codes code {
+  font-size: var(--text-base);
+  letter-spacing: 0.04em;
+}
+
+.auth-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--negative-soft);
+  color: var(--negative);
+  font-size: var(--text-base);
+}
+
+.auth-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-3);
+}
+
+.auth-another {
+  align-self: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (pointer: coarse), (max-width: 600px) {
+  /* Clipped to its width so a long address ends in an ellipsis: its height grows instead. */
+  .auth-another {
+    min-height: 48px;
+  }
+}
+
+/* Sign-in's quieter lines: a note under a field, and the phone app's way to name another server. */
+.auth-note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+
+/* The page a beneficiary reads, from the sign-in screen. */
+.auth-release {
+  align-self: center;
+}
+
+.release-summary {
+  display: grid;
+  gap: var(--space-4);
+}
+.release-summary h1 {
+  margin: 0;
+}
+
+.release-part h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+.release-part ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.release-part li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+.release-part li > span:first-child {
+  display: grid;
+  min-width: 0;
+}
+
+.release-amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.release-letter p {
+  margin: 0;
+  white-space: pre-wrap;
+}

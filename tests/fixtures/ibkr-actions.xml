@@ -1,0 +1,28 @@
+<FlexQueryResponse><FlexStatements><FlexStatement accountId="SYNTHETIC" fromDate="20260101" toDate="20261001">
+  <AccountInformation currency="USD" />
+  <EquitySummaryInBase><EquitySummaryByReportDateInBase reportDate="20261001" total="1000" /></EquitySummaryInBase>
+  <Trades>
+    <Trade transactionID="buy-forward" conid="101" symbol="FORWARD" currency="USD" dateTime="20260101;100000" quantity="10" tradePrice="80" proceeds="-800" ibCommission="0" buySell="BUY" openCloseIndicator="O" levelOfDetail="EXECUTION" />
+    <Trade transactionID="buy-reverse" conid="102" symbol="REVERSE" currency="USD" dateTime="20260101;100000" quantity="15" tradePrice="10" proceeds="-150" ibCommission="0" buySell="BUY" openCloseIndicator="O" levelOfDetail="EXECUTION" />
+    <Trade transactionID="buy-drip" conid="103" symbol="DRIP" currency="USD" dateTime="20260101;100000" quantity="10" tradePrice="10" proceeds="-100" ibCommission="0" buySell="BUY" openCloseIndicator="O" levelOfDetail="EXECUTION" />
+    <Trade transactionID="drip-execution" tradeID="drip-link" conid="103" symbol="DRIP" currency="USD" dateTime="20260201;100000" quantity="2" tradePrice="10" proceeds="-20" ibCommission="0" buySell="BUY" openCloseIndicator="O" code="R" levelOfDetail="EXECUTION" />
+    <Trade transactionID="buy-fallback" conid="104" symbol="FALLBACK" currency="USD" dateTime="20260101;100000" quantity="10" tradePrice="80" proceeds="-800" ibCommission="0" buySell="BUY" openCloseIndicator="O" levelOfDetail="EXECUTION" />
+  </Trades>
+  <CashTransactions>
+    <CashTransaction transactionID="drip-dividend" conid="103" symbol="DRIP" currency="USD" type="Dividends" dateTime="20260201;090000" amount="20" quantity="2" tradePrice="10" description="Dividend reinvestment" />
+  </CashTransactions>
+  <CorporateActions>
+    <CorporateAction transactionID="forward-old" actionID="forward-action" conid="101" symbol="FORWARD" isin="US0000000001" currency="USD" assetCategory="STK" type="FS" dateTime="20260201;000000" quantity="-10" proceeds="0" actionDescription="SPLIT 4 FOR 1" />
+    <CorporateAction transactionID="forward-new" actionID="forward-action" conid="101" symbol="FORWARD" isin="US0000000001" currency="USD" assetCategory="STK" type="FS" dateTime="20260201;000000" quantity="40" proceeds="0" actionDescription="SPLIT 4 FOR 1" />
+    <CorporateAction transactionID="reverse-old" actionID="reverse-action" conid="102" symbol="REVERSE" currency="USD" type="RS" dateTime="20260201;000000" quantity="-15" proceeds="0" actionDescription="SPLIT 1 FOR 10" />
+    <CorporateAction transactionID="reverse-new" actionID="reverse-action" conid="102" symbol="REVERSE" currency="USD" type="RS" dateTime="20260201;000000" quantity="1.5" proceeds="0" actionDescription="SPLIT 1 FOR 10" />
+    <CorporateAction transactionID="reverse-cash" conid="102" symbol="REVERSE" currency="USD" type="CA" reportDate="20260202" quantity="-0.5" proceeds="20" actionDescription="CASH IN LIEU" />
+    <CorporateAction transactionID="child-basis" conid="201" symbol="CHILD" currency="USD" type="SO" dateTime="20260201" quantity="2" costBasis="30" value="200" actionDescription="Spin off receipt" />
+    <CorporateAction transactionID="child-no-basis" conid="202" symbol="NO-BASIS" currency="USD" type="SO" dateTime="20260201" quantity="2" value="200" actionDescription="Spin off receipt" />
+    <CorporateAction transactionID="stock-dividend" conid="203" symbol="STOCK-DIV" currency="USD" type="SD" reportDate="20260201" quantity="2" costBasis="0" actionDescription="Stock dividend" />
+    <CorporateAction transactionID="merger" conid="204" symbol="MERGER" currency="USD" type="TC" dateTime="20260201" quantity="3" proceeds="200" actionDescription="Merger" />
+    <CorporateAction transactionID="unrecognised" conid="205" symbol="UNKNOWN" currency="USD" type="ZZ" dateTime="20260201" quantity="3" actionDescription="Unrecognised event" />
+    <CorporateAction transactionID="malformed" conid="206" symbol="MALFORMED" currency="USD" type="FS" dateTime="20260201" quantity="3" actionDescription="SPLIT 4 FOR 0" />
+    <CorporateAction transactionID="fallback" conid="104" symbol="FALLBACK" currency="USD" type="FS" dateTime="20260201" quantity="30" actionDescription="SPLIT 4 FOR 1" />
+  </CorporateActions>
+</FlexStatement></FlexStatements></FlexQueryResponse>

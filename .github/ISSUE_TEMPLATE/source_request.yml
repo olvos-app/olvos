@@ -1,0 +1,27 @@
+name: New source request
+description: Ask for a bank, broker, card, crypto exchange or file format to be supported.
+labels: [connector]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Provider
+      placeholder: e.g. Revolut, Fidelity, Coinbase
+    validations:
+      required: true
+  - type: input
+    id: regions
+    attributes:
+      label: Countries or regions
+  - type: textarea
+    id: access
+    attributes:
+      label: How can the data be read?
+      description: Official API, aggregator (e.g. open banking), statement export (CSV/XLSX/PDF)? Links to docs help a lot.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I can test with my own account (I will not share real data)
+        - label: I'd like to build it (see docs/connectors.md)

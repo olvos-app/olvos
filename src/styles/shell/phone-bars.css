@@ -1,0 +1,367 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The bars of a screen without a sidebar: the page's title bar, the tab bar and the More sheet. */
+
+/* The phone's More tab carries a dot while the inbox or alerts wait (the top bar doesn't show them there). */
+.mobile-nav .more-icon {
+  position: relative;
+  display: inline-grid;
+}
+.mobile-nav .more-dot {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.mobile-nav {
+  display: none;
+}
+/* Tab names stay at Extra large's size: four of them share one row of the screen. */
+:root[data-text-beyond] .mobile-nav button {
+  font-size: calc(var(--text-2xs) / var(--text-beyond, 1));
+}
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .mobile-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 25;
+    display: flex;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom));
+  }
+  .mobile-nav button {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-1);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    /* As on a phone's own tab bars, the labels keep their size with larger text: four names must fit side by side,
+       and a cut "Investme…" helps no one. The icons and the page's own text still grow. */
+    font-size: min(var(--text-xs), var(--text-tab));
+    font-weight: var(--weight-medium);
+    min-height: 50px;
+    gap: 2px;
+    color: var(--text-3);
+  }
+  .mobile-nav .count {
+    position: absolute;
+    top: 3px;
+    left: calc(50% + 6px);
+    min-width: 16px;
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: var(--accent-text);
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-semibold);
+    line-height: 16px;
+    text-align: center;
+  }
+  /* A label longer than its tab (large text, a long word) ends in an ellipsis instead of meeting the next. */
+  .mobile-nav button > span:not(.count) {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* The tab bar spans the bottom edge over the home indicator; the current page is marked by colour, weight and a
+   tinted pill behind its icon, as phone tab bars do. */
+  .mobile-nav button[aria-current='page'] {
+    color: var(--pop-ink);
+    font-weight: var(--weight-semibold);
+  }
+  .mobile-nav button > svg,
+  .mobile-nav .more-icon {
+    box-sizing: content-box;
+    padding: 4px 18px;
+    border-radius: var(--radius-pill);
+    transition: background-color 0.15s;
+  }
+  .mobile-nav button[aria-current='page'] > svg,
+  .mobile-nav button[aria-current='page'] .more-icon {
+    background: color-mix(in srgb, var(--pop-ink) 18%, transparent);
+  }
+  .mobile-nav .more-dot {
+    top: 2px;
+    right: 14px;
+  }
+}
+@media (max-width: 350px) {
+  .mobile-nav {
+    padding-inline: var(--space-1);
+  }
+}
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .mobile-nav {
+    padding-left: max(var(--space-2), env(safe-area-inset-left));
+    padding-right: max(var(--space-2), env(safe-area-inset-right));
+  }
+}
+@media (max-width: 350px) {
+  .mobile-nav button {
+    padding-inline: 0;
+    font-size: var(--text-2xs);
+  }
+}
+/* A phone held sideways: the tab bar becomes one compact line. */
+@media (max-width: 860px) and (max-height: 480px), (max-height: 480px) and (pointer: coarse) {
+  .mobile-nav {
+    padding-block: 2px calc(2px + env(safe-area-inset-bottom));
+  }
+  /* 48px tall: a full tap on either phone (the iPhone's 44pt, Android's 48dp). */
+  .mobile-nav button {
+    flex-direction: row;
+    gap: var(--space-2);
+    min-height: 48px;
+  }
+}
+
+/* What waits for a look, in More: one full row each, as the pages below, with its count. */
+.mobile-menu-attention {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+.mobile-menu-attention .nav-label {
+  padding: 0 var(--space-1);
+}
+.mobile-menu-attention .nav-link {
+  min-height: 48px;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  text-align: left;
+}
+
+.mobile-menu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.mobile-menu > .nav-link {
+  grid-column: 1 / -1;
+}
+/* The phone menu keeps the sidebar's groups, pages two by two. */
+.mobile-menu .nav-section {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.mobile-menu .nav-label {
+  grid-column: 1 / -1;
+  padding: 0 var(--space-1);
+}
+.mobile-menu .nav-link {
+  min-height: 56px;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  text-align: left;
+}
+.mobile-menu .nav-text {
+  white-space: normal;
+}
+.mobile-menu .count {
+  display: none;
+}
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  /* The More sheet: one full row per page. */
+  .mobile-menu,
+  .mobile-menu .nav-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .mobile-menu .nav-link {
+    min-height: 48px;
+  }
+}
+
+/* More's display choices: an icon and a name in the pages' own columns, the control at the end. At a large text size a
+   control that doesn't fit takes the next line whole. */
+.mobile-menu-display {
+  display: grid;
+  gap: 2px;
+  margin-top: var(--space-4);
+}
+.mobile-menu-display .nav-label {
+  padding: 0 var(--space-1);
+}
+.mobile-menu-display .option-row {
+  flex-wrap: wrap;
+  align-content: center;
+  gap: var(--space-2) var(--space-3);
+  min-height: 56px;
+  padding: var(--space-1) 0 var(--space-1) var(--space-3);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+}
+.mobile-menu-display .option-row > svg {
+  flex: 0 0 20px;
+}
+.mobile-menu-display .option-row > span {
+  flex: 1 1 0;
+  min-width: max-content;
+}
+.mobile-menu-display .segmented {
+  flex: 0 0 auto;
+  min-width: 184px;
+  margin: 0;
+  padding: 3px;
+}
+.mobile-menu-display .segmented > button {
+  flex: 1 0 auto;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 6px;
+}
+
+.page-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.page-bar .crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--text-base);
+  color: var(--text-3);
+}
+.page-bar .crumbs button {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--text-3);
+}
+.page-bar .crumbs strong {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (hover: hover) {
+  .page-bar .crumbs button:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+}
+
+@media (pointer: coarse) {
+  /* A long press on a control doesn't select its label or open the link preview. */
+  button,
+  summary,
+  .mobile-nav,
+  .segmented {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+
+/* The page's name shows in the bar once its heading scrolls under it, like a phone app's large title. */
+.bar-lead {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.bar-brand {
+  position: absolute;
+  left: 0;
+  display: grid;
+  transition: opacity var(--dur-quick) var(--ease);
+}
+.topbar.titled .bar-brand {
+  opacity: 0;
+}
+
+.bar-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity var(--dur-quick) var(--ease),
+    transform var(--dur-quick) var(--ease);
+}
+.topbar.titled .bar-title {
+  opacity: 1;
+  transform: none;
+}
+:root[data-text-beyond] .bar-title {
+  font-size: calc(var(--text-lg) / var(--text-beyond, 1));
+}
+
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .topbar .bar-back {
+    width: 44px;
+    height: 44px;
+    margin-left: calc(-1 * var(--space-3));
+  }
+  .mobile-menu-foot {
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+  }
+  .mobile-menu-foot > .nav-link {
+    min-height: 48px;
+  }
+}
+
+/* The page's period in the phone's top bar, small, once the page's own row has scrolled away under it: the period
+   stays one tap away anywhere on a long page. */
+.bar-period {
+  display: none;
+}
+@media (max-width: 600px), (max-height: 480px) and (pointer: coarse) {
+  :root[data-period-away] .bar-period {
+    display: inline-flex;
+    min-width: 0;
+  }
+}
+
+/* A report that chooses its own months (Reports.tsx) has no use for the page's period, so no copy of it shows. */
+:root[data-period-unused] .page-period-copy {
+  display: none;
+}
+
+/* The page's main action names itself in full where there is room and in one word on a phone (its name stays whole
+   for a screen reader). */
+.page-main-short {
+  display: none;
+}
+@media (max-width: 600px) {
+  .page-main-short {
+    display: inline;
+  }
+  .page-main-long {
+    display: none;
+  }
+}

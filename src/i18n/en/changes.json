@@ -1,0 +1,44 @@
+{
+  "title": "Since your last visit",
+  "all": "What changed",
+  "see": "See what changed",
+  "seen": "Got it",
+  "money": "Your money",
+  "learned": "Olvos learned more",
+  "moneyInfo": "Values that sources or you dated later than before: the money itself moved.",
+  "learnedInfo": "Accounts added or removed, and past values corrected: what Olvos knows changed, not your money.",
+  "unknownMove": "Unknown",
+  "counts": {
+    "recent_one": "{{count}} new transaction",
+    "recent_other": "{{count}} new transactions",
+    "history_one": "{{count}} older transaction filled in",
+    "history_other": "{{count}} older transactions filled in",
+    "removedRows_one": "{{count}} transaction removed",
+    "removedRows_other": "{{count}} transactions removed",
+    "added_one": "{{count}} account added",
+    "added_other": "{{count}} accounts added",
+    "removed_one": "{{count}} account removed",
+    "removed_other": "{{count}} accounts removed",
+    "updated_one": "{{count}} value updated",
+    "updated_other": "{{count}} values updated",
+    "corrected_one": "{{count}} past value corrected",
+    "corrected_other": "{{count}} past values corrected"
+  },
+  "causes": {
+    "sync": "Sync",
+    "import": "File import",
+    "edit": "Account edit",
+    "undo": "Undo"
+  },
+  "kinds": {
+    "added": "Added",
+    "removed": "Removed",
+    "updated": "Updated",
+    "corrected": "Corrected",
+    "rows": "Transactions"
+  },
+  "rows": "{{recent}} new, {{history}} older, {{removed}} removed",
+  "empty": "Nothing has changed yet",
+  "emptyHint": "Syncs, imports and account edits are listed here with what they changed.",
+  "tryAgain": "Try again"
+}

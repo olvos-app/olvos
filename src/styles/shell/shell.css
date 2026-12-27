@@ -1,0 +1,757 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The frame around every page: sidebar, top bar, banners and the lock. */
+
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+/* Focus mode (Shift F): only the page. */
+.shell.focus-mode .sidebar,
+.shell.focus-mode .topbar,
+.shell.focus-mode .page-bar,
+.shell.focus-mode .demo-banner,
+.shell.focus-mode .mobile-nav {
+  display: none;
+}
+.shell.focus-mode .shell-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Collapsed sidebar: icons only (desktop). */
+@media (min-width: 861px) and (min-height: 481px),
+  (min-width: 861px) and (pointer: fine),
+  (min-width: 861px) and (pointer: none) {
+  .shell.collapsed {
+    --sidebar: 68px;
+  }
+  .shell.collapsed .sidebar {
+    padding-inline: var(--space-3);
+    align-items: stretch;
+  }
+  .shell.collapsed .nav-text,
+  .shell.collapsed .nav-link .count,
+  .shell.collapsed .nav-label {
+    display: none;
+  }
+  /* Every icon in the same square, on one line down the rail; the groups are told apart by a gap, not a rule. */
+  .shell.collapsed .nav-section {
+    margin-top: var(--space-3);
+  }
+  .shell.collapsed .sidebar-top,
+  .shell.collapsed .sidebar-search {
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    margin-bottom: 0;
+    padding-bottom: var(--space-1);
+  }
+  .shell.collapsed .nav-link,
+  .shell.collapsed .search-trigger,
+  .shell.collapsed .assistant-side,
+  .shell.collapsed .collapse-btn,
+  .shell.collapsed .sidebar-tools .icon-btn {
+    flex: none;
+    width: 40px;
+    height: 36px;
+    margin-inline: auto;
+    padding: 0;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+  }
+}
+/* A laptop's height: the rail closes up before it has to scroll. */
+@media (min-width: 861px) and (max-height: 820px) and (pointer: fine) {
+  .shell.collapsed .nav-link,
+  .shell.collapsed .search-trigger,
+  .shell.collapsed .assistant-side,
+  .shell.collapsed .collapse-btn,
+  .shell.collapsed .sidebar-tools .icon-btn {
+    height: 32px;
+  }
+  .shell.collapsed .nav-section {
+    margin-top: var(--space-1);
+  }
+}
+
+.shell-row {
+  flex: 1 0 auto;
+}
+/* Desktop: the sidebar sticks while the page scrolls. */
+/* A tablet sideways shows the sidebar: it keeps clear of the notch too (zero without one). */
+@media (min-width: 861px) and (min-height: 481px),
+  (min-width: 861px) and (pointer: fine),
+  (min-width: 861px) and (pointer: none) {
+  .shell-row {
+    display: grid;
+    grid-template-columns: var(--sidebar) minmax(0, 1fr);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  .shell-row > .sidebar {
+    position: sticky;
+    inset: 0 auto auto 0;
+    align-self: start;
+    width: auto;
+    height: 100vh;
+  }
+  .shell-row > .main {
+    margin-left: 0;
+  }
+}
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-3);
+  background: var(--bg);
+}
+.sidebar .brand {
+  padding: var(--space-1) var(--space-2);
+}
+@media (min-width: 861px) and (min-height: 481px),
+  (min-width: 861px) and (pointer: fine),
+  (min-width: 861px) and (pointer: none) {
+  /* On a short window the whole bar scrolls, so no page is hidden behind the tools under it. */
+  .sidebar {
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    transition: width var(--dur-quick) var(--ease);
+  }
+  .sidebar > * {
+    flex: none;
+  }
+}
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .sidebar {
+    display: none;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-5);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.03em;
+  color: var(--text);
+  text-decoration: none;
+}
+.brand svg {
+  color: var(--accent);
+}
+
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* The sidebar's groups (Money, Invest, Plan). */
+.nav-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--space-3);
+}
+
+.nav-label {
+  padding: 0 var(--space-3) var(--space-1);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  color: var(--text-3);
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: left;
+  font-weight: var(--weight-medium);
+  color: var(--text-2);
+  position: relative;
+  font-size: var(--text-base);
+}
+/* The focus ring sits inside the row's edge, so it never reads as a second outline. */
+.nav-link:focus-visible {
+  outline-offset: -2px;
+}
+.nav-link .count {
+  margin-left: auto;
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+.nav-link .count.attention {
+  min-width: 20px;
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+  text-align: center;
+}
+/* Navigation icons: muted until their page is current. */
+.nav-link svg {
+  stroke-width: 1.75;
+  color: var(--text-2);
+}
+.nav-link[aria-current='page'] svg {
+  color: var(--text);
+}
+:root[data-theme='dark'] .nav-link[aria-current='page'] {
+  background: var(--surface-2);
+}
+@media (hover: hover) {
+  .nav-link:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+}
+.nav-link[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+@media (hover: hover) {
+  .nav-link:hover svg {
+    color: var(--text);
+  }
+}
+/* Buttons and icon buttons take a 48px tap (Android's 48dp, more than the iPhone's 44pt) without growing on screen:
+   an invisible area centred on the control, only as far as it is smaller than that. Position only where the page
+   sets none, so fixed and floating buttons keep theirs. */
+@media (pointer: coarse), (max-width: 600px) {
+  :where([data-variant], .icon-btn, .nav-link) {
+    position: relative;
+  }
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-3);
+}
+
+.main {
+  margin-left: var(--sidebar);
+  min-width: 0;
+}
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .main {
+    margin-left: 0;
+  }
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 60px;
+  padding: var(--space-3) var(--space-7);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+/* Android's web view leaves strips of earlier frames around a blurred bar over scrolling content (seen after a
+   theme or text size change, and on scrolling): the bar is solid there. */
+:root[data-platform='android'] .topbar {
+  background: var(--bg);
+  backdrop-filter: none;
+}
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .topbar.titled {
+    border-bottom-color: var(--border);
+  }
+  /* The bar's last button sits near the edge: its focus ring is drawn inside it, so the edge never cuts it. */
+  .topbar .icon-btn:focus-visible {
+    outline-offset: -2px;
+  }
+}
+@media (max-width: 600px) {
+  .topbar {
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+  }
+}
+/* Edges keep clear of a phone's notch and rounded corners (sideways or installed). */
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .topbar {
+    min-height: calc(52px + env(safe-area-inset-top));
+    gap: var(--space-1);
+    padding: env(safe-area-inset-top) max(var(--space-2), env(safe-area-inset-right)) 0
+      max(var(--space-4), env(safe-area-inset-left));
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--dur-quick) var(--ease);
+  }
+}
+
+.topbar-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  /* Side by side with no gap, so each is a full 48px tap of its own (Android's 48dp). */
+  .topbar-actions .icon-btn {
+    width: 48px;
+    height: 48px;
+  }
+}
+@media (max-width: 600px) {
+  .topbar-actions .hide-sm {
+    display: none;
+  }
+  .topbar-actions {
+    gap: var(--space-1);
+    min-width: 0;
+  }
+}
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .topbar-actions {
+    gap: 0;
+  }
+}
+/* A tablet's bar carries hiding amounts and search too; below this the theme switch (also in Settings) makes room. */
+@media (max-width: 720px) {
+  .topbar-actions .topbar-theme {
+    display: none;
+  }
+}
+/* A phone held sideways keeps the phone's short top bar (PHONE_BAR): the tablet bar's period, currency, detail, inbox,
+   alerts, assistant and theme would leave a short screen little room for the page. They are in More, as upright. */
+@media (max-height: 480px) and (pointer: coarse) {
+  .topbar-actions .hide-sm {
+    display: none;
+  }
+}
+
+/* On a screen wider than the page, the page sits in the middle of the room beside the sidebar, not against it. */
+/* Only the page transitions; the sidebar and bars stay still. */
+.content {
+  padding: var(--space-6) var(--space-7) 64px;
+  max-width: 1440px;
+  margin-inline: auto;
+  view-transition-name: page;
+}
+/* Android: the whole window cross-fades (router.tsx). */
+:root[data-fade='window'] .content {
+  view-transition-name: none;
+}
+/* On a phone, into a page inside another (a holding, an account) the page comes a little forward, and back the other
+   way, mirrored for right-to-left text; about 200 ms. The live page moves (router.tsx), so it takes presses throughout. */
+:root[data-step] .content {
+  animation: page-step-in 200ms var(--ease) both;
+}
+/* Cards placed straight on a page keep the same space between them as in a stack. */
+.content > .card + .card {
+  margin-top: var(--space-4);
+}
+/* A phone's own sizes are smaller still, so these stay off it. */
+@media (min-width: 861px) and (min-height: 481px), (min-width: 861px) and (pointer: fine) {
+  :root[data-density='compact'] .content {
+    padding-top: var(--space-4);
+  }
+}
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  /* The heading comes first, then the period above its figures; app-wide notes stay on top as a slim strip. */
+  .content {
+    padding: var(--space-5) var(--space-4) 96px; /* room above the tab bar */
+    padding-top: var(--space-2);
+    display: flex;
+    flex-direction: column;
+    padding-left: max(var(--space-4), env(safe-area-inset-left));
+    padding-right: max(var(--space-4), env(safe-area-inset-right));
+  }
+  .content,
+  :root[data-density='compact'] .content {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+
+.shell.focus-mode .content {
+  padding-bottom: var(--space-7);
+}
+
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .content > * {
+    flex: none;
+    min-width: 0;
+  }
+}
+@media (max-width: 860px) and (max-height: 480px), (max-height: 480px) and (pointer: coarse) {
+  .content,
+  :root[data-density='compact'] .content {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+}
+
+.demo-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-4);
+  margin-bottom: var(--space-5);
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  background: var(--accent-soft);
+  font-size: var(--text-base);
+  color: var(--text-2);
+}
+.demo-banner .grow {
+  flex: 1 1 260px;
+}
+/* On a dark page the accent's tint turns muddy: the banner is a plain raised surface, the icon carries the accent. */
+:root[data-theme='dark'] .demo-banner {
+  border-color: var(--border);
+  background: var(--surface);
+}
+.demo-banner strong {
+  color: var(--text);
+}
+/* The phone app follows a system text size past Extra large (src/lib/textsize.ts sets data-text-beyond and
+   --text-beyond, how many times Extra large it is). Every word and figure keeps to the screen's width: lines wrap, a
+   heading or a large figure takes the size that fits, and tiles come one a row. */
+/* From Extra large on a phone the title beside the button would take four lines: the button goes under it. */
+:root[data-text-beyond] .demo-banner {
+  flex-wrap: wrap;
+}
+:root[data-text-beyond] .demo-banner > button {
+  flex: 1 1 100%;
+}
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .demo-banner > button {
+    min-height: 36px;
+    padding-inline: var(--space-3);
+    font-size: var(--text-sm);
+  }
+}
+@media (max-width: 600px) {
+  /* The sample-data note is one row. */
+  .demo-banner {
+    padding: var(--space-3) var(--space-3);
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+}
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .demo-banner {
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+    margin-bottom: var(--space-3);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+  }
+}
+@media (max-width: 600px) {
+  .demo-banner .grow {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .demo-banner .demo-icon {
+    display: none;
+  }
+  .demo-banner > button {
+    flex: none;
+  }
+  :root[data-text-size='xlarge'] .demo-banner {
+    flex-wrap: wrap;
+  }
+  :root[data-text-size='xlarge'] .demo-banner .grow {
+    flex-basis: 100%;
+  }
+}
+/* The narrowest phones (320px, or display zoom). */
+@media (max-width: 350px) {
+  /* Back to two rows: beside the button the title would take four lines. */
+  .demo-banner {
+    flex-wrap: wrap;
+  }
+  .demo-banner .grow {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 860px) and (max-height: 480px), (max-height: 480px) and (pointer: coarse) {
+  .demo-banner .hide-sm {
+    display: none;
+  }
+}
+
+.demo-icon {
+  flex: none;
+  color: var(--accent);
+}
+
+.sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
+}
+
+.collapse-btn {
+  width: 30px;
+  height: 30px;
+  color: var(--text-3);
+}
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .collapse-btn {
+    display: none;
+  }
+}
+
+.search-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text-3);
+  font-size: var(--text-base);
+  text-align: left;
+  border-color: transparent;
+  box-shadow: var(--shadow-sm);
+}
+.search-trigger .grow {
+  flex: 1;
+}
+@media (hover: hover) {
+  .search-trigger:hover {
+    border-color: var(--border-strong);
+    color: var(--text-2);
+  }
+}
+
+/* Search and the assistant's button share the sidebar's first row. */
+.sidebar-search {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.sidebar-search .search-trigger {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+/* The phone app's lock screen (src/app/AppLock.tsx); while backgrounded it hides figures from the app switcher. */
+.app-lock {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: max(var(--space-6), env(safe-area-inset-top)) var(--space-4) max(var(--space-6), env(safe-area-inset-bottom));
+  background: var(--bg);
+  color: var(--text);
+}
+.app-lock p {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  transform: translateY(-150%);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+.undo-toast {
+  position: fixed;
+  z-index: 55;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(720px, calc(100vw - 24px));
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-pop);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+.undo-toast > span {
+  flex: 1 1 220px;
+  font-size: var(--text-sm);
+}
+/* The update notice stays on one row. */
+.undo-toast.update-toast {
+  flex-wrap: nowrap;
+}
+.undo-toast.update-toast > span {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .undo-toast {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    width: calc(100vw - 24px);
+  }
+}
+@media (max-width: 420px) {
+  .undo-toast.update-toast {
+    flex-wrap: wrap;
+  }
+}
+
+/* Detail switch (Simple / Advanced) in the top bar. */
+.detail-switch .segmented button {
+  padding: 2px var(--space-3);
+  font-size: var(--text-sm);
+}
+/* No room under tablet width; it stays in Settings and the palette. */
+@media (max-width: 1024px) {
+  .detail-switch {
+    display: none;
+  }
+}
+
+/* Desktop has no top bar: alerts, hidden amounts, theme and Display sit at the foot of the sidebar. */
+.sidebar-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2) var(--space-2);
+}
+
+.collapsed .sidebar-tools {
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+}
+
+.display-pop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 300px;
+  padding: var(--space-4);
+}
+.display-pop > strong {
+  font-size: var(--text-md);
+}
+.display-pop .segmented,
+.display-pop .select-trigger {
+  width: 100%;
+}
+.display-pop .segmented > button {
+  flex: 1;
+  justify-content: center;
+  text-align: center;
+}
+.display-pop .option-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  text-align: left;
+  font-size: var(--text-sm);
+  color: var(--text-3);
+}
+
+.focus-exit {
+  position: fixed;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .focus-exit:hover {
+    color: var(--text);
+  }
+}
+
+/* The admin's view of one household member: a quiet line with the way back. */
+.view-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+
+/* On every page while a beneficiary's wait runs: the admin's way to stop it. */
+.release-notice {
+  position: fixed;
+  z-index: 56;
+  top: calc(var(--space-3) + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(640px, calc(100vw - 24px));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius);
+  background: var(--warning-soft);
+  box-shadow: var(--shadow-pop);
+}
+.release-notice p {
+  flex: 1 1 240px;
+  margin: 0;
+}
+
+@keyframes page-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--step, 1) * 24px));
+  }
+}

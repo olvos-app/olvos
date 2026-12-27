@@ -1,0 +1,538 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Cash flow: its summary, transactions, categories and sorting. */
+
+/* Money in that pays back a purchase. */
+.pay-back {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.category-chip {
+  gap: var(--space-2);
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.category-chip i {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-xs);
+}
+.category-chip .chip-edit {
+  width: 0;
+  margin-left: calc(-1 * var(--space-1));
+  opacity: 0;
+  color: var(--text-3);
+}
+.category-chip:focus-visible .chip-edit {
+  width: 11px;
+  margin-left: 0;
+  opacity: 1;
+}
+@media (hover: hover) {
+  .category-chip:hover {
+    border-color: var(--border-strong);
+  }
+}
+.category-chip.uncategorized {
+  border: 1px dashed var(--border-strong);
+  background: none;
+}
+@media (hover: hover) {
+  .category-chip:hover .chip-edit {
+    width: 11px;
+    margin-left: 0;
+    opacity: 1;
+  }
+}
+@media (hover: none) {
+  .category-chip .chip-edit {
+    width: 11px;
+    margin-left: 0;
+    opacity: 0.7;
+  }
+}
+
+.similar-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.similar-box label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.similar-count {
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+
+.similar-examples {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+.similar-examples li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.match-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: min(55vh, 460px);
+  margin: var(--space-3) 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.match-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.match-list li.done {
+  background: var(--surface-2);
+}
+.match-list li > div:first-child {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  min-width: 0;
+}
+.match-list small {
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+
+.match-actions {
+  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.row-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .row-open:hover {
+    text-decoration: underline;
+  }
+}
+
+.row-note {
+  display: block;
+  font-style: italic;
+}
+
+.row-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+.row-tags .chip {
+  border: 0;
+  cursor: pointer;
+}
+
+.split-parts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.split-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.sort-progress {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+
+.sort-list {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  max-height: min(60vh, 560px);
+  overflow: auto;
+}
+
+.sort-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 210px;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.sort-row:first-child {
+  border-top: 0;
+}
+.sort-row.done {
+  background: var(--surface-2);
+}
+@media (max-width: 640px) {
+  .sort-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.sort-what {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sort-what strong {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sort-what small,
+.sort-amount small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+
+.sort-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  white-space: nowrap;
+  font-size: var(--text-base);
+}
+
+.sort-choice .select-trigger {
+  width: 100%;
+}
+@media (max-width: 640px) {
+  .sort-choice {
+    grid-column: 1 / -1;
+  }
+}
+
+.sort-done {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-base);
+  color: var(--positive);
+}
+.sort-done .text-button {
+  margin-left: auto;
+  font-size: var(--text-sm);
+}
+
+/* Sorting by the AI provider. */
+.sort-auto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: var(--text-sm);
+}
+.sort-auto > svg {
+  flex: none;
+  color: var(--accent);
+}
+.sort-auto .grow {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+/* Nameless lines: shown in full, on a phone too. */
+.sort-unnamed .sort-what strong,
+.sort-unnamed .sort-what small {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+}
+.sort-unnamed .sort-what strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+/* Expect money back, in a transaction's details: the amount and the day side by side where they fit. */
+.expect-back {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.expect-back-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-2) var(--space-3);
+}
+
+.category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 calc(-1 * var(--space-2));
+}
+
+.review-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+.review-links button {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .review-links button:hover {
+    background: var(--surface-2);
+  }
+}
+
+/* Cash flow's "By month": a shorter chart among several. */
+.by-month .month-bars {
+  height: 140px;
+}
+.by-month .legend-inline {
+  margin: 0 0 var(--space-2);
+}
+
+/* Transaction search stays with the task while the list scrolls. */
+.cash-transactions {
+  scroll-margin-top: 76px;
+}
+.cash-transactions > .toolbar {
+  position: sticky;
+  /* No gap above the sticky toolbar, or rows show through between it and the edge; on a phone, under the bar. */
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+@media (max-width: 600px) {
+  .cash-transactions > .toolbar .search {
+    flex-basis: 100%;
+    width: 100%;
+  }
+  /* On a phone the transactions' sticky bar holds the search and its count; the pages are turned under the list. */
+  .cash-transactions > .toolbar .table-pager .icon-btn {
+    display: none;
+  }
+}
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .cash-transactions > .toolbar {
+    top: calc(52px + env(safe-area-inset-top));
+  }
+}
+
+/* A payment on a phone is two lines: its name and amount, then its date and account beside its category. */
+.transactions-table td.amount .row-category {
+  font-weight: var(--weight-regular);
+  color: var(--text);
+}
+.transactions-table td.amount .row-category .chip {
+  margin-inline-start: auto;
+}
+@media (max-width: 600px) {
+  .transactions-table td.amount .row-category {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+/* On a phone or beside the docked assistant a transaction reads as a card, so the amount never scrolls away; column
+   names stay for screen readers. */
+@container (max-width: 570px) {
+  .transactions-table thead th {
+    height: 0;
+    padding: 0;
+    border: 0;
+    font-size: 0;
+    line-height: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .transactions-table td {
+    vertical-align: top;
+    padding-block: var(--space-3);
+  }
+  .transactions-table td.amount {
+    white-space: nowrap;
+    font-weight: var(--weight-semibold);
+  }
+  .transactions-table .hide-sm,
+  .transactions-table .kind-long {
+    display: none;
+  }
+  .transactions-table .kind-short,
+  .transactions-table .show-sm-inline {
+    display: inline;
+  }
+  .transactions-table .show-sm-block {
+    display: block;
+    margin-top: var(--space-1);
+  }
+}
+
+/* Room held at the final size, so nothing below shifts. */
+/* Held near the loaded tiles' height, with or without the foot line, so nothing below moves. */
+.cash-summary-loading > .stat {
+  animation: sk-pulse 1.6s ease-in-out infinite;
+  box-shadow: none;
+  min-height: 173px;
+}
+/* While the figures are read, the answer's place is already the panel, so nothing changes colour when they arrive. */
+.cash-summary-loading > .stat:first-child {
+  border-color: transparent;
+}
+@media (max-width: 600px) {
+  .cash-summary-loading > .stat,
+  .cash-summary-loading > .stat:nth-child(3) {
+    min-height: 130px;
+  }
+  .cash-summary-loading > .stat:first-child {
+    min-height: 161px;
+  }
+  .cash-summary-loading[data-size='long'] > .stat,
+  :root:is([data-text-size='large'], [data-text-size='xlarge']) .cash-summary-loading > .stat {
+    min-height: 122px;
+  }
+}
+
+/* Net worth timeline notes. */
+.dialog form.timeline-note-form {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+}
+.dialog form.timeline-note-form label {
+  display: grid;
+  gap: var(--space-1);
+}
+@media (max-width: 600px) {
+  .dialog form.timeline-note-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.timeline-note-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.timeline-note-list {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+}
+.timeline-note-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+.timeline-note-list li:last-child {
+  border-bottom: 0;
+}
+.timeline-note-list .grow {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Add a payment: the receipt's yes as a title, a line on where the photo goes, and the switch in its own column. */
+.add-payment {
+  display: grid;
+  gap: var(--space-3);
+}
+.add-payment .form-field {
+  margin-top: 0;
+}
+
+.receipt-read {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.receipt-allow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.receipt-allow-text {
+  display: grid;
+  gap: var(--space-1);
+}
+.receipt-allow-text small {
+  font-size: var(--text-sm);
+}
+
+.cash-summary {
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+}
+/* On a phone the answer takes the whole width; money in and out share the row under it. */
+@media (max-width: 600px) {
+  .cash-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* On a phone, long amounts or large text give each tile its own row, so every digit shows at a readable size. */
+  .cash-summary[data-size='long'],
+  :root:is([data-text-size='large'], [data-text-size='xlarge']) .cash-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

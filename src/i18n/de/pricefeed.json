@@ -1,0 +1,72 @@
+{
+  "readSavedError": "Gespeicherte Preislinks ließen sich nicht lesen.",
+  "readError": "Der Preislink ließ sich nicht lesen.",
+  "summary": "Preis aus einem Link",
+  "summaryLinked": "Preis aus einem Link, verknüpft",
+  "lastPrice": "Letzter Preis {{price}}, {{date}}",
+  "lastSuccess": "Zuletzt erfolgreich geprüft am {{date}}",
+  "template": "Mit einer Vorlage beginnen",
+  "templatePlaceholder": "Mit einer Vorlage beginnen (optional)",
+  "templateTerms": "{{hint}} Prüfe, ob die Nutzungsbedingungen der Website das erlauben.",
+  "fillIn": "Link ausfüllen",
+  "url": "HTTPS-Link",
+  "urlLabel": "URL des Preisfeeds",
+  "format": "Format des Preisfeeds",
+  "webPage": "Webseite",
+  "selector": "Selektor für den Preis",
+  "selectorPlaceholder": "#price oder .quote .value",
+  "selectorHint": "Der CSS-Selektor des Elements, das den Preis zeigt. Zahlen wie 1.234,56 € oder $1,234.56 werden gelesen.",
+  "dateSelector": "Selektor für das Datum (optional)",
+  "dateSelectorHint": "Das Element muss JJJJ-MM-TT enthalten. Ohne wird das heutige Datum verwendet.",
+  "pricePath": "Pfad zum Preis",
+  "priceColumn": "Spalte des Preises",
+  "datePath": "Pfad zum Datum (optional)",
+  "dateColumn": "Spalte des Datums",
+  "dateHint": "Daten müssen JJJJ-MM-TT sein. Ohne Pfad zum Datum wird das heutige verwendet.",
+  "headers": "Anfrage-Header (optional)",
+  "headersHint": "Für eine Quelle, die einen API-Schlüssel braucht. Werte bleiben versiegelt auf deinem Server und werden nie wieder angezeigt.",
+  "headerSaved": "{{name}}: gespeichert",
+  "headerName": "Name von Header {{n}}",
+  "headerValue": "Wert von Header {{n}}",
+  "remove": "Entfernen",
+  "replaceHeaders": "Header ersetzen",
+  "addHeader": "Header hinzufügen",
+  "multiplier": "Faktor",
+  "multiplierLabel": "Faktor für den Preis",
+  "multiplierHint": "Notiert in {{currency}}. Mit 0,01 werden Pence zu Pfund.",
+  "found": "Gefunden: {{price}}, {{date}}",
+  "checking": "Wird geprüft…",
+  "test": "Testen",
+  "save": "Link speichern",
+  "checkNow": "Jetzt prüfen",
+  "stop": "Link nicht mehr verwenden",
+  "savedWithHolding": "Der Link wird mit dieser Position gespeichert.",
+  "templates": {
+    "coingecko": {
+      "name": "CoinGecko (Krypto)",
+      "code": "Coin-ID",
+      "hint": "Wie in der Adresse bei CoinGecko, z. B. bitcoin oder usd-coin. Kein Schlüssel nötig."
+    },
+    "euronext": {
+      "name": "Euronext (europäische Aktien und Fonds)",
+      "code": "ISIN-Markt",
+      "hint": "Die ISIN und der Marktcode, z. B. NL0010273215-XAMS."
+    },
+    "ft-etf": {
+      "name": "Financial Times (Londoner ETFs)",
+      "code": "Ticker",
+      "hint": "Der Londoner Ticker, z. B. VWRL. Preise kommen in Pence und werden in Pfund umgerechnet."
+    },
+    "ft-fund": {
+      "name": "Financial Times (Fonds)",
+      "code": "ISIN",
+      "hint": "Die ISIN des Fonds, z. B. GB00B3X7QG63. Der Preis ist in der Währung, in der du ihn hältst."
+    },
+    "twelvedata": {
+      "name": "Twelve Data (dein Schlüssel)",
+      "code": "Symbol",
+      "hint": "Das Symbol, wie Twelve Data es führt, z. B. AAPL oder VWCE:XETR."
+    }
+  },
+  "stopNote": "Die gespeicherten Kopfzeilen lassen sich nicht wieder anzeigen. Um den Link später zu nutzen, müsstest du sie neu eingeben."
+}

@@ -1,0 +1,131 @@
+# Olvos on Kubernetes (k3s, MicroK8s, or any cluster with a default storage class).
+#
+#   kubectl create namespace olvos
+#   kubectl -n olvos create secret generic olvos --from-literal=OLVOS_PASSWORD="$(openssl rand -base64 24)"
+#   kubectl -n olvos apply -f olvos.yaml
+#
+# First change olvos.example.com (three times) to your address, and the Ingress to how your cluster does HTTPS.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: olvos-data
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: olvos
+  labels: { app.kubernetes.io/name: olvos }
+spec:
+  # One copy, always: the data is one SQLite file. An update stops the old one before it starts the new one.
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app.kubernetes.io/name: olvos }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: olvos }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: olvos
+          image: ghcr.io/olvos-app/olvos:latest
+          imagePullPolicy: Always
+          # OLVOS_PASSWORD, and any other setting put in the secret.
+          envFrom:
+            - secretRef: { name: olvos }
+          env:
+            - name: OLVOS_URL
+              value: https://olvos.example.com
+            # Only the Ingress may reach Olvos (NetworkPolicy below): the visitor's address it passes on sets the sign-in
+            # limits.
+            - name: OLVOS_TRUST_PROXY
+              value: 'true'
+          ports:
+            - { name: http, containerPort: 5173 }
+          startupProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 2
+            failureThreshold: 60
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            timeoutSeconds: 5
+          resources:
+            requests: { cpu: 50m, memory: 192Mi }
+            limits: { memory: 768Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: olvos-data }
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: olvos
+spec:
+  selector: { app.kubernetes.io/name: olvos }
+  ports:
+    - { name: http, port: 80, targetPort: http }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: olvos
+  # With cert-manager, name your issuer to get the certificate by itself:
+  # annotations: { cert-manager.io/cluster-issuer: letsencrypt }
+spec:
+  rules:
+    - host: olvos.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: olvos
+                port: { name: http }
+  tls:
+    - hosts: [olvos.example.com]
+      secretName: olvos-tls
+---
+# Lets in the Ingress controller alone, in clusters whose network enforces policies. Name the namespace yours runs in, if
+# it isn't one of these.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: olvos
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: olvos }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: In
+                values: [kube-system, ingress, ingress-nginx, traefik]
+      ports:
+        - { port: http }

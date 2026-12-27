@@ -1,0 +1,174 @@
+{
+  "areas": {
+    "sources": "Quellen",
+    "prices": "Preise",
+    "fx": "Wechselkurse",
+    "transfers": "Umbuchungen",
+    "categories": "Kategorien",
+    "coverage": "Abdeckung & Werte",
+    "lots": "Lots"
+  },
+  "title": "Datenqualität",
+  "note1": "Prüft nur gespeicherte Daten. Nichts wird synchronisiert oder geändert, und kein Anbieter wird kontaktiert.",
+  "note2": "Vorschläge zu Umbuchungen können fehlende Gegenbuchungen nicht prüfen. Kurse werden für {{currency}} geprüft; manuelle Kontokurse lassen sich für EUR verwenden. Bei großen Verläufen können Prüfungen unvollständig bleiben; Hinweise erklären, wo du nachsehen solltest.",
+  "again": "Prüfungen erneut ausführen",
+  "checking": "Gespeicherte Daten werden geprüft…",
+  "attention_one": "{{count}} Sache braucht Aufmerksamkeit",
+  "attention_other": "{{count}} Sachen brauchen Aufmerksamkeit",
+  "nothing": "Nichts braucht Aufmerksamkeit",
+  "notes_one": "{{count}} Hinweis",
+  "notes_other": "{{count}} Hinweise",
+  "allGood": "Alles in Ordnung",
+  "needAttention_one": "{{count}} braucht Aufmerksamkeit",
+  "needAttention_other": "{{count}} brauchen Aufmerksamkeit",
+  "noteCount_one": "{{count}} Hinweis",
+  "noteCount_other": "{{count}} Hinweise",
+  "notChecked": "Nicht geprüft",
+  "examples": "Beispiele: {{names}}",
+  "notProof": "Diese Prüfungen beweisen nicht, dass der ganze Verlauf oder alle Marktwerte vollständig sind.",
+  "sources": {
+    "label": "Daten, die Aufmerksamkeit brauchen",
+    "couldNotCheck": "Der Verbindungsstatus ließ sich nicht prüfen",
+    "reviewData_one": "{{count}} Konto prüfen",
+    "reviewData_other": "{{count}} Konten prüfen",
+    "open": "Quellen öffnen",
+    "reviewValuation": "Wert aktualisieren",
+    "retry": "Status erneut laden",
+    "showAll": "Alle {{count}} zeigen",
+    "issues": {
+      "disconnected": "Getrennt",
+      "expired": "Bankzugriff abgelaufen",
+      "failed": "Die letzte Synchronisierung ist fehlgeschlagen. Die Werte sind vielleicht nicht aktuell.",
+      "authorizing": "Wartet auf die Bank",
+      "expiresSoon": "Bankzugriff endet bald",
+      "staleSynced": "Seit {{count}} Tagen nicht synchronisiert",
+      "staleManual": "Wert ist {{count}} Tage alt",
+      "atCost": "Einige Positionen zum Einstandswert",
+      "cashIncomplete": "Ein- und Auszahlungen nicht vollständig bekannt: ein Teil der Veränderung lässt sich nicht in Einzahlungen und Ertrag aufteilen",
+      "cashFrom": "Ein- und Auszahlungen bekannt ab {{date}}: frühere Veränderung lässt sich nicht aufteilen",
+      "cashUntil": "Ein- und Auszahlungen bekannt bis {{date}}: spätere Veränderung lässt sich nicht in eingezahlt und verdient aufteilen",
+      "cashBetween": "Ein- und Auszahlungen nur vom {{from}} bis {{to}} bekannt: Veränderung außerhalb dieser Tage lässt sich nicht in eingezahlt und verdient aufteilen"
+    },
+    "historyGaps_one": "{{count}} Konto mit Lücken im Verlauf",
+    "historyGaps_other": "{{count}} Konten mit Lücken im Verlauf",
+    "seeAccount": "Konto ansehen",
+    "seeAccounts": "Konten ansehen"
+  },
+  "issues": {
+    "unavailable": {
+      "title": "Prüfung nicht abgeschlossen",
+      "detail": "Diese Prüfung konnte mit den gespeicherten Daten nicht laufen. Öffne ihre Übersicht, um nachzusehen.",
+      "detailLimit": "Diese Prüfung überschreitet die Grenze der Schnellprüfung (2.000 Zahlungen für den Abgleich; 50 Konten und 10.000 Nachweise für Abstimmung und Lots). Öffne ihre Übersicht für die vollständige Prüfung."
+    },
+    "sources": {
+      "saved": {
+        "title": "Werte aus Quellen prüfen",
+        "detail_one": "1 Konto hat einen alten Wert, eine Verbindungswarnung oder zum Einstandswert bewertete Positionen.",
+        "detail_other": "{{count}} Konten haben alte Werte, Verbindungswarnungen oder zum Einstandswert bewertete Positionen."
+      },
+      "undated": {
+        "title": "Werte ohne Datum",
+        "detail_one": "1 Konto hat kein Bewertungsdatum.",
+        "detail_other": "{{count}} Konten haben kein Bewertungsdatum."
+      },
+      "unlinked": {
+        "title": "Status der Quelle nicht verfügbar",
+        "detail_one": "1 Konto hat gespeicherte Werte aus einer Quelle, aber keine Verbindung, die sich prüfen lässt.",
+        "detail_other": "{{count}} Konten haben gespeicherte Werte aus einer Quelle, aber keine Verbindung, die sich prüfen lässt."
+      },
+      "connections": {
+        "title": "Verbindungen prüfen",
+        "detail_one": "1 Verbindung ohne verknüpfte Konten hat eine Warnung zu Synchronisierung oder Zugriff.",
+        "detail_other": "{{count}} Verbindungen ohne verknüpfte Konten haben Warnungen zu Synchronisierung oder Zugriff."
+      }
+    },
+    "prices": {
+      "missing": {
+        "title": "Kursverlauf unvollständig",
+        "detail_one": "1 beobachteter Titel hat fehlende oder unfertige Tageskurse.",
+        "detail_other": "{{count}} beobachtete Titel haben fehlende oder unfertige Tageskurse."
+      },
+      "stale": {
+        "title": "Gespeicherte Kurse sind alt",
+        "detail_one": "1 beobachteter Titel hat in den letzten sieben Tagen keinen Schlusskurs.",
+        "detail_other": "{{count}} beobachtete Titel haben in den letzten sieben Tagen keinen Schlusskurs."
+      },
+      "cost": {
+        "title": "Aktuelle Kurse fehlen",
+        "detail_one": "1 Konto enthält Positionen, die zum Einstandswert statt zu einem aktuellen Kurs bewertet sind.",
+        "detail_other": "{{count}} Konten enthalten Positionen, die zum Einstandswert statt zu einem aktuellen Kurs bewertet sind."
+      },
+      "valuations": {
+        "title": "Kurse der Positionen aktualisieren",
+        "detail_one": "1 Konto hat Kurse, die älter als sieben Tage sind.",
+        "detail_other": "{{count}} Konten haben Kurse, die älter als sieben Tage sind."
+      }
+    },
+    "fx": {
+      "missing": {
+        "title": "Wechselkurse fehlen",
+        "detail_one": "1 Konto braucht einen Wechselkurs; eine Währung außerhalb der Referenzkurse braucht einen manuellen Kurs.",
+        "detail_other": "{{count}} Konten brauchen einen Wechselkurs; Währungen außerhalb der Referenzkurse brauchen einen manuellen Kurs."
+      },
+      "dated": {
+        "title": "Referenzkurse fehlen oder sind alt",
+        "detail": "Es sind keine aktuellen Referenzkurse gespeichert. Manuelle Kurse der Konten gelten weiterhin."
+      }
+    },
+    "transfers": {
+      "suggested": {
+        "title": "Mögliche Umbuchungen bestätigen",
+        "detail_one": "1 mögliches Umbuchungspaar. Es kann Geld zwischen deinen Konten sein, kein Einkommen und keine Ausgabe.",
+        "detail_other": "{{count}} mögliche Umbuchungspaare. Es kann Geld zwischen deinen Konten sein, kein Einkommen und keine Ausgabe."
+      },
+      "limits": {
+        "title": "Gegenseiten von Umbuchungen nicht geprüft",
+        "detail_one": "1 Umbuchung oder Einzahlung hat keine Prüfung der Gegenseite. Eine fehlende Gegenseite beweist keine fehlerhafte Umbuchung.",
+        "detail_other": "{{count}} Umbuchungen oder Einzahlungen haben keine Prüfung der Gegenseite. Eine fehlende Gegenseite beweist keine fehlerhafte Umbuchung."
+      }
+    },
+    "categories": {
+      "open": {
+        "title": "Transaktionen brauchen Kategorien",
+        "detail_one": "1 Transaktion wartet auf eine Kategorie.",
+        "detail_other": "{{count}} Transaktionen warten auf eine Kategorie."
+      }
+    },
+    "coverage": {
+      "difference": {
+        "title": "Gespeicherte Nachweise weichen ab",
+        "detail_one": "1 Konto hat Abweichungen zwischen unabhängigen gespeicherten Nachweisen.",
+        "detail_other": "{{count}} Konten haben Abweichungen zwischen unabhängigen gespeicherten Nachweisen."
+      },
+      "unknown": {
+        "title": "Einige Werte lassen sich nicht prüfen",
+        "detail_one": "1 Konto fehlen Nachweise zu Bewertung, Positionen oder Geldbewegungen.",
+        "detail_other": "{{count}} Konten fehlen Nachweise zu Bewertung, Positionen oder Geldbewegungen."
+      },
+      "partial": {
+        "title": "Transaktionen unvollständig",
+        "detail_one": "1 Konto aus einer Quelle hat teilweise oder keine gebuchten Transaktionen.",
+        "detail_other": "{{count}} Konten aus Quellen haben teilweise oder keine gebuchten Transaktionen."
+      }
+    },
+    "lots": {
+      "unknown": {
+        "title": "Lot-Verlauf unbekannt",
+        "detail_one": "1 Anlagekonto hat fehlende oder nicht unterstützte gespeicherte Trades. Das ist keine Steuer- oder Vollständigkeitsprüfung.",
+        "detail_other": "{{count}} Anlagekonten haben fehlende oder nicht unterstützte gespeicherte Trades. Das ist keine Steuer- oder Vollständigkeitsprüfung."
+      }
+    }
+  },
+  "actions": {
+    "sources": "Quellen öffnen",
+    "prices": "Anlagewerte prüfen",
+    "fx": "Wechselkurse der Konten prüfen",
+    "transfers": "Umbuchungen prüfen",
+    "categories": "Transaktionen sortieren",
+    "coverage": "Gespeicherte Daten prüfen",
+    "lots": "Lots prüfen"
+  },
+  "readFailed": "Die Prüfungen konnten nicht laufen. Nichts wurde synchronisiert oder geändert.",
+  "nothingInChecked": "Nichts gefunden in dem, was geprüft wurde",
+  "areasChecked": "{{checked}} von {{total}} Bereichen geprüft"
+}

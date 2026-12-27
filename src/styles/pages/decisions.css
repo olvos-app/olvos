@@ -1,0 +1,201 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Decisions: a question and its options. */
+
+/* Options stand side by side on wide screens and one under another on a phone. */
+.decision-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+.decision-ask label {
+  flex: 1 1 16rem;
+}
+/* The line under the form keeps its distance from the button above it. */
+.decision-ask + p,
+.decision-ask + .form-error + p {
+  margin-top: var(--space-4);
+}
+
+.decision-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.decision-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .decision-row:hover {
+    background: var(--surface);
+  }
+}
+
+.decision {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.decision .form-hint {
+  margin: 0;
+}
+
+.decision-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.decision-head .decision-question {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--weight-semibold);
+  resize: none;
+  field-sizing: content;
+  min-height: 2.75rem;
+}
+
+.decision-alike {
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  font-size: var(--text-sm);
+}
+
+.decision-baseline {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.decision-due {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.decision-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--space-3);
+}
+
+.decision-option {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.decision-option .form-row {
+  grid-template-columns: 1fr;
+}
+/* Fields on an option's own card stand out from it. */
+.card .decision-option input:where(:not([type='checkbox']):not([type='radio'])) {
+  background: var(--surface);
+}
+
+.decision-option-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.decision-option-head input {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--weight-medium);
+}
+
+.decision-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.decision-oneoff {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+.decision-oneoff label {
+  flex: 1 1 9rem;
+}
+.decision-oneoff input {
+  min-width: 0;
+  width: 100%;
+}
+.decision-oneoff .signed-field {
+  flex: 1 1 12rem;
+}
+
+.decision-effects {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding-top: var(--space-2);
+}
+.decision-effects div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.decision-effects dt {
+  color: var(--text-3);
+}
+.decision-effects dd {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.decision-effects dd small {
+  color: var(--text-3);
+  font-weight: var(--weight-regular);
+}
+
+.decision-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--space-3);
+}
+
+.decision-choice {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.decision-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+/* The confirm's buttons flow as the row's own, so Keep takes Remove's place even when Yes, remove wraps. */
+.decision-actions .row-confirm {
+  display: contents;
+}

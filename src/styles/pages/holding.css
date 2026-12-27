@@ -1,0 +1,663 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* A holding's page, adding one, its notes, facts and price link. */
+
+/* A long facts form keeps its actions pinned while it scrolls. */
+.facts-form > .form-actions {
+  position: sticky;
+  bottom: -24px;
+  z-index: 1;
+  margin: 0 calc(-1 * var(--space-6)) calc(-1 * var(--space-6));
+  padding: var(--space-3) var(--space-6) var(--space-6);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* Editable facts and review surfaces share the same spacing in every density and theme. */
+.facts-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-6);
+}
+.facts-fields .form-row {
+  align-items: start;
+}
+.facts-fields input {
+  min-width: 0;
+  width: 100%;
+}
+@media (max-width: 600px) {
+  .facts-fields .form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.facts-fields > .form-row {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+}
+
+.facts-row {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+  min-width: 0;
+}
+.facts-row legend {
+  padding: 0 var(--space-2);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+@media (max-width: 600px) {
+  .facts-row {
+    padding: var(--space-3);
+  }
+}
+
+.facts-reference {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-4);
+}
+
+.import-review {
+  display: grid;
+  gap: var(--space-2);
+}
+.import-review ul {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
+}
+
+/* One small choice per field, side by side where they fit. */
+.import-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: var(--space-2);
+}
+.import-columns label {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+
+.bulk-edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: center;
+}
+@media (max-width: 600px) {
+  .bulk-edit {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .bulk-edit > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Add a holding: an unlisted fund by name and code. */
+.custom-asset-link {
+  margin-top: var(--space-2);
+}
+
+.custom-asset {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+@media (max-width: 640px) {
+  .custom-asset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.held-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+}
+.held-picks .chip {
+  border: 0;
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+/* Price links: templates and request headers */
+.feed-template {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.feed-headers {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.feed-headers legend {
+  font-weight: var(--weight-semibold);
+  padding: 0;
+}
+
+.feed-header-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+.feed-header-row input {
+  min-width: 0;
+}
+
+/* Add a holding. */
+.picked-asset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.picked-asset > span {
+  display: grid;
+  min-width: 0;
+}
+.picked-asset small {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+
+.price-feed-form {
+  margin-block: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  min-width: 0;
+}
+.price-feed-form summary {
+  cursor: pointer;
+  color: var(--text-2);
+}
+.price-feed-form .form-actions {
+  flex-wrap: wrap;
+}
+.price-feed-form .holding-form > :not(.plan-field) {
+  grid-column: 1 / -1;
+}
+.price-feed-form .holding-form > .plan-field:first-of-type {
+  grid-column: 1 / -1;
+}
+
+.holding-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* A long name wraps; on a narrow screen the actions drop to their own row rather than widen the page. */
+.holding-page-head > .grow {
+  flex: 1 1 0;
+  min-width: min(100%, 160px);
+}
+.holding-page-head h1 {
+  font-size: var(--text-2xl);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.holding-page-head p {
+  color: var(--text-3);
+  font-size: var(--text-sm);
+}
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  /* The bar already has the way back. */
+  .holding-page-head > .icon-btn:first-child {
+    display: none;
+  }
+}
+
+.source-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+.source-value .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.holding-note-form {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 68ch;
+}
+.holding-note-form .form-actions {
+  align-items: center;
+}
+
+.holding-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+@media (min-width: 601px) {
+  .holding-page > .segmented {
+    align-self: flex-start;
+  }
+}
+
+.holding-source-list {
+  border-top: 1px solid var(--border);
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+.holding-source-row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--border);
+}
+.holding-source-row small {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--text-2);
+}
+.holding-source-row > .grow {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .holding-source-row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 36px;
+  }
+  .holding-source-row .grow {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .holding-source-row .holding-move {
+    grid-column: 2 / 4;
+    grid-row: 3;
+    justify-self: start;
+  }
+  .holding-source-row .icon-btn {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    min-height: 44px;
+  }
+}
+
+.holding-source-value {
+  text-align: right;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .holding-source-value {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: left;
+  }
+}
+
+/* What a move into a pension pot carries: label and figure per line, figures aligned. */
+.move-facts {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 var(--space-4);
+}
+.move-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.move-facts dt {
+  color: var(--text-2);
+}
+.move-facts dd {
+  margin: 0;
+  text-align: right;
+}
+
+/* Holding details: identity chips. */
+.holding-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 var(--space-4);
+}
+
+.holding-returns {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.holding-returns li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.holding-return-name {
+  display: grid;
+  min-width: 0;
+}
+.holding-return-name strong {
+  overflow: hidden;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.holding-return-name small {
+  color: var(--text-3);
+  font-size: var(--text-2xs);
+}
+
+.holding-return-bar {
+  height: 8px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-2);
+}
+.holding-return-bar i {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-xs);
+  background: var(--data);
+}
+
+.holding-entry-what {
+  display: grid;
+  min-width: 0;
+}
+.holding-entry-what small {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+
+.holding-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0 var(--space-2);
+  align-items: start;
+}
+.holding-form > .segmented {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+/* A labelled choice takes its own row, as the bare ones do. */
+.holding-form > .plan-field.full {
+  grid-column: 1 / -1;
+}
+.holding-form > .plan-field.full > .segmented {
+  align-self: start;
+}
+
+.holding-entries {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.holding-entries h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+.holding-entries ul {
+  display: grid;
+  gap: var(--space-2);
+  max-height: 240px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.holding-entries li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.holding-history {
+  margin-top: var(--space-4);
+}
+.holding-history h3 {
+  margin-bottom: var(--space-2);
+}
+.holding-history h3 small {
+  font-weight: var(--weight-regular);
+  font-size: var(--text-sm);
+}
+.holding-history > p {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.holding-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: var(--space-4);
+}
+@media (max-width: 900px) {
+  .holding-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.holding-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+.holding-chart > [role='group'] {
+  align-self: center;
+}
+/* Nothing to draw: the card is as tall as what it says, not stretched beside the position panel. */
+.holding-chart.quiet {
+  align-self: start;
+}
+/* Without market prices the chart is a one-line note. */
+.holding-chart > .chart-empty {
+  min-height: 0;
+  place-items: start;
+}
+/* Alone, the note is centred in the card. */
+.holding-chart > .chart-empty:only-child {
+  flex: 1;
+  place-items: center;
+}
+
+.holding-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+}
+.holding-price > strong {
+  font-size: var(--text-3xl);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.holding-price > strong,
+.holding-panel-top strong {
+  font-weight: var(--weight-bold);
+}
+
+/* The position's figures, two across while the panel has room for a whole amount in each; one across below that. */
+.holding-panel {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-6);
+  gap: var(--space-3);
+  container: holding-panel / inline-size;
+}
+.holding-panel .panel-label {
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  font-weight: var(--weight-semibold);
+  color: var(--text);
+}
+.holding-panel .holding-facts:empty {
+  display: none;
+}
+/* Too narrow for two whole amounts: one quiet row each, name left and figure right, as a phone lists details. */
+@container holding-panel (max-width: 340px) {
+  .holding-panel .holding-stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .holding-panel .holding-stats .stat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-3);
+    min-height: 48px;
+    padding: var(--space-2) 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    background: none;
+  }
+  .holding-panel .holding-stats .stat:first-child {
+    border-top: 0;
+  }
+  .holding-panel .holding-stats .stat > span:first-child {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .holding-panel .holding-stats .stat > strong,
+  .holding-panel .holding-stats .stat > small {
+    grid-column: 2;
+    justify-self: end;
+    text-align: right;
+  }
+  .holding-panel .holding-stats .stat > strong {
+    font-size: var(--text-lg);
+  }
+  .holding-panel .holding-stats .stat > .stat-visual {
+    display: none;
+  }
+}
+
+.holding-panel-top {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.holding-panel-top strong {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-2xl);
+  letter-spacing: -0.02em;
+}
+.holding-panel-top small {
+  color: var(--text-3);
+}
+/* Your value far from units × today's price: said under it, on its own line. */
+.holding-panel-top .holding-value-note {
+  display: block;
+  max-width: 22ch;
+  margin-left: auto;
+  color: var(--text-2);
+}
+.holding-panel-top + .panel-label {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.holding-facts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin: 0;
+  gap: var(--space-3) var(--space-4);
+  font-size: var(--text-md);
+}
+.holding-facts dt {
+  color: var(--text-2);
+}
+.holding-facts dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+}
+
+.holding-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: var(--space-3);
+}
+/* A narrow tile: the ring beside the label, so the figure keeps the full width. */
+.holding-stats .stat > .stat-visual {
+  grid-row: 1;
+  align-self: start;
+}
+.holding-stats .stat > strong {
+  grid-column: 1 / -1;
+  /* Sized to its tile, so a long amount ("+€1,162.66") shows whole rather than cut short. */
+  font-size: clamp(var(--text-lg), 15cqi, var(--text-2xl));
+}
+.holding-stats .stat {
+  container-type: inline-size;
+}
+.holding-stats .mini-ring {
+  width: 26px;
+  height: 26px;
+}
+
+/* A holding page's section sits under the chooser that names it, so its card doesn't say the name again (it stays for
+   screen readers); the card's actions keep their place. */
+.holding-section {
+  display: contents;
+}
+.holding-section > .card > .card-head .card-title > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* What's left of the head (asking the assistant about the card, any action) sits at its right, in less height. */
+.holding-section > .card > .card-head {
+  padding-top: var(--space-3);
+}
+.holding-section > .card > .card-head > div:first-child {
+  flex: 1;
+}
+.holding-section > .card > .card-head .card-title {
+  display: flex;
+  justify-content: flex-end;
+}
+.holding-section > .card > .card-head + * {
+  padding-top: 0;
+}
+
+/* A value that is the buy's (no price since it was bought): said under the figure, on every width. */
+.holdings-table .holding-at-cost {
+  display: block;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}

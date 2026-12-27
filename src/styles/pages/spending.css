@@ -1,0 +1,500 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Spending: budgets, usual amounts, trends, the month's estimate and places. */
+
+.budget-editor-row {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.budget-rollover {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+.budget-carry,
+.budget-pending {
+  display: block;
+  color: var(--text-3);
+}
+
+.usual-row:disabled {
+  cursor: default;
+  background: none;
+}
+.usual-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  width: 100%;
+  padding: var(--space-2);
+  margin: 0 calc(-1 * var(--space-2));
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.usual-row small {
+  font-size: var(--text-xs);
+}
+/* Compared with usual: a bar with a tick at the usual amount. */
+.usual-row > strong {
+  text-align: right;
+  min-width: 5em;
+}
+.usual-row .usual-bars {
+  margin: var(--space-1) 0;
+}
+.usual-row .usual-change {
+  font-weight: var(--weight-medium);
+}
+@media (hover: hover) {
+  .usual-row:hover {
+    background: var(--surface-2);
+  }
+}
+
+.budget-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: min(55vh, 460px);
+  margin: var(--space-3) 0;
+  overflow: auto;
+}
+/* In a sheet the whole form scrolls once: the budgets' list has no scroll of its own inside it. */
+@media (max-width: 600px) {
+  .dialog .budget-fields {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+/* Also a .plan-field, which stacks its label and field: the pair keeps the row. */
+.plan-field.budget-field {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.budget-field > span:first-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.budget-field .plan-input {
+  flex: 0 0 120px;
+}
+
+.goal-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+
+.goal-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 30px;
+}
+.goal-head strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.goal-head .icon-btn {
+  width: 28px;
+  height: 28px;
+}
+
+.goal-amount > strong {
+  font-size: var(--text-xl);
+}
+.goal-amount > span {
+  color: var(--text-2);
+}
+
+.goal-incomplete {
+  color: var(--warning);
+}
+
+.goal-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: var(--text-base);
+}
+.goal-accounts legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  color: var(--text-2);
+}
+
+.usual-summary {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-base);
+  color: var(--text-2);
+}
+.usual-summary strong {
+  color: var(--text);
+  font-size: var(--text-lg);
+}
+
+.usual-list,
+.recurring-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.usual-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.usual-bars {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-2);
+}
+.usual-bars > span:first-child {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--radius-xs);
+}
+
+.usual-mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: var(--radius-xs);
+  background: var(--text);
+}
+
+.usual-key {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+}
+.usual-key i {
+  width: 2px;
+  height: 12px;
+  background: var(--text);
+}
+
+.usual-amount {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.budget-history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.budget-history li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+.budget-history .usual-bars {
+  grid-column: auto;
+  margin: 0;
+}
+
+/* Categories over time. */
+/* Compact: two columns in a wide card, one line per category. */
+.category-trends {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  column-gap: var(--space-7);
+}
+
+.trend-row {
+  display: grid;
+  align-items: center;
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  grid-template-columns: minmax(0, 1fr) minmax(72px, 0.8fr) 5.5em 5.5em;
+  gap: var(--space-3);
+  padding: var(--space-2);
+}
+button.trend-row {
+  cursor: pointer;
+}
+button.trend-row:focus-visible {
+  background: var(--surface-2);
+}
+.trend-row .sparkline {
+  height: 24px;
+}
+@media (hover: hover) {
+  button.trend-row:hover {
+    background: var(--surface-2);
+  }
+}
+@media (max-width: 600px) {
+  .trend-row {
+    grid-template-columns: minmax(0, 1fr) 72px minmax(5.5em, auto);
+  }
+}
+
+/* The change, then the amount: each its own column, so both read down the list. */
+.trend-figures {
+  justify-items: end;
+  gap: 2px;
+  display: contents;
+}
+.trend-figures small {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+.trend-figures small.negative {
+  color: var(--negative);
+}
+.trend-figures small.positive {
+  color: var(--positive);
+}
+.trend-figures > strong {
+  grid-column: 4;
+  grid-row: 1;
+}
+.trend-figures > * {
+  justify-self: end;
+}
+@media (max-width: 600px) {
+  .trend-figures {
+    display: grid;
+  }
+  .trend-figures > strong {
+    grid-column: 1;
+  }
+}
+
+/* This month's pace: one bar with a tick for a usual month. */
+.pace-bar {
+  position: relative;
+  padding: var(--space-3) 0 var(--space-2);
+}
+
+.pace-track {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.pace-track i,
+.pace-legend i {
+  display: block;
+  height: 100%;
+}
+.pace-track i:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+.pace-track .spent,
+.pace-legend .spent {
+  background: var(--data);
+}
+.pace-track .bills,
+.pace-legend .bills {
+  background: color-mix(in srgb, var(--data) 55%, var(--surface));
+}
+.pace-track .daily,
+.pace-legend .daily {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--data) 45%, var(--surface)) 0 4px,
+    var(--surface-2) 4px 7px
+  );
+}
+
+.pace-usual {
+  position: absolute;
+  top: 4px;
+  bottom: 0;
+  width: 2px;
+  border-radius: var(--radius-xs);
+  background: var(--text);
+  transform: translateX(-1px);
+}
+
+.pace-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-3) var(--space-5);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.pace-legend li {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 10px minmax(0, 1fr);
+  align-items: center;
+  gap: 2px var(--space-2);
+}
+.pace-legend strong {
+  grid-column: 2;
+  color: var(--text);
+  font-size: var(--text-md);
+}
+.pace-legend small {
+  grid-column: 2;
+  color: var(--text-3);
+}
+.pace-legend i {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: var(--radius-xs);
+}
+.pace-legend i.usual {
+  width: 2px;
+  background: var(--text);
+}
+@media (max-width: 640px) {
+  .pace-legend {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+  .pace-legend li {
+    grid-template-columns: 10px minmax(0, 1fr) auto;
+  }
+  .pace-legend strong {
+    grid-column: auto;
+    font-size: inherit;
+  }
+}
+
+/* Where you spent: the world, one hue by amount, dots for pinned places; the top countries below as bars. */
+.spending-map {
+  margin: 0;
+}
+.spending-map svg {
+  display: block;
+  width: 100%;
+  max-width: 46rem;
+  height: auto;
+  margin-inline: auto;
+}
+.spending-map path {
+  fill: var(--surface-2);
+  stroke: var(--surface);
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+.spending-map circle {
+  fill: var(--text);
+  fill-opacity: 0.85;
+  stroke: var(--surface);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.spending-map-loading {
+  display: grid;
+  place-items: center;
+  max-width: 46rem;
+  margin-inline: auto;
+  aspect-ratio: 1000 / 437;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.spending-places {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 46rem;
+  margin: 14px auto 0;
+  padding: 0;
+  list-style: none;
+}
+.spending-places li {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-base);
+}
+.spending-places span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.spending-places i {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--data);
+}
+
+/* The month's estimate above its bar, with how it differs from a usual month. */
+.pace-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.pace-total strong {
+  color: var(--text);
+  font-size: var(--text-lg);
+}
+.pace-total small {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+.goal-templates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.goal-templates .chip {
+  border: 0;
+  cursor: pointer;
+}

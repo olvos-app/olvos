@@ -1,0 +1,839 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Cards, figure tiles (Stat), changes beside a figure and the filled answer panel. A card and a tile have a hairline
+   edge and no shadow; one with a surface of its own (the answer panel) keeps it. */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+/* Surfaces by what a card is for (Card's `surface`; docs/design-guidelines.md). Each names the dark theme too, so it
+   wins over the dark theme's card depth whatever the file order. A card without one keeps the look above. */
+.card.surface-hero,
+:root[data-theme='dark'] .card.surface-hero {
+  background: var(--surface-raised);
+  border-color: transparent;
+  box-shadow: var(--shadow-raised), var(--surface-highlight);
+}
+.card.surface-insight,
+:root[data-theme='dark'] .card.surface-insight {
+  background: var(--surface);
+  border-color: transparent;
+  box-shadow: var(--shadow-quiet);
+}
+.card.surface-insight.attention,
+:root[data-theme='dark'] .card.surface-insight.attention {
+  background: var(--warning-soft);
+}
+.card.surface-working,
+:root[data-theme='dark'] .card.surface-working {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: none;
+}
+.card.surface-setting,
+:root[data-theme='dark'] .card.surface-setting {
+  background: var(--surface-inset);
+  border-color: transparent;
+  box-shadow: none;
+}
+/* A working list keeps its head and toolbar compact, so the rows start sooner. */
+.card.surface-working > .card-head {
+  padding: var(--space-4) var(--space-4) 0;
+}
+.card.surface-working > .card-body {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+.card .key-numbers > .stat:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+/* Each figure's small drawing sits under it, on the figure's own line, never up in the corner over its name. */
+.card .key-numbers > .stat > .stat-visual {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  justify-self: start;
+  margin-top: var(--space-2);
+}
+.card .key-numbers > .stat > span:first-child {
+  min-height: 0;
+}
+/* Dark theme depth: borders and shadows only, so text contrast is unchanged. */
+:root[data-theme='dark'] .card,
+:root[data-theme='dark'] :not(.card, .dialog, .widget-body) > .stats > .stat {
+  background: linear-gradient(180deg, var(--surface-lift) 0, var(--surface) 80px);
+  border-color: var(--border-lift);
+  box-shadow: var(--shadow-card);
+}
+@media (hover: hover) {
+  .card:hover .card-ask {
+    opacity: 1;
+  }
+}
+@media (max-width: 640px) {
+  .card .key-numbers > .stat:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .card .key-numbers > .stat:nth-child(even) {
+    padding-right: 0;
+  }
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-5) var(--space-5) 0;
+}
+/* A heading-only card closes with the space it opens with. */
+.card-head:has(+ div:empty) {
+  align-items: center;
+  padding-bottom: var(--space-5);
+}
+.card-head p {
+  color: var(--text-3);
+  font-size: var(--text-sm);
+  margin-top: 2px;
+}
+:root[data-density='compact'] .card-head {
+  padding: var(--space-3) var(--space-4) 0;
+}
+/* A card that is only its heading still needs room below it. */
+.card-head:last-child {
+  padding-bottom: var(--space-4);
+}
+/* Phone: a card's icon action stays on the title row; a source card's actions wrap, the primary one full width. */
+.card-head > div:first-child {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.card-head > div:first-child > p {
+  overflow-wrap: anywhere;
+}
+.card-head > .icon-btn {
+  margin-left: auto;
+}
+/* A card's heading takes the size that fits a word to the line. */
+:root[data-text-beyond] .card-head h2 {
+  font-size: min(var(--text-lg), 7.5vw);
+}
+/* A card whose title is only heard keeps its info tip beside its action, never on a row of its own. */
+.card-head:has(> div:first-child h2.sr-only) > div:first-child {
+  flex: 1 1 0;
+}
+
+.card-body {
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+/* No blank band under a heading-only card. */
+.card-body:empty {
+  display: none;
+}
+:root[data-density='compact'] .card-body {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.card-foot {
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--border);
+  font-size: var(--text-sm);
+  color: var(--text-3);
+}
+
+/* Figures as tiles, not divided by rules: small cards on the page, tinted cells inside a card or dialog. */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+}
+/* Tiles side by side keep their amounts on one line: each label row is as tall as the drawing beside it. */
+.stats:has(.stat-visual) > .stat > span:first-child {
+  min-height: 32px;
+}
+/* Money moved to investments, on the panel's foot under the share of income. */
+.stats > .stat-answer .stat-also {
+  display: block;
+  margin-top: 2px;
+}
+.stats > .stat-answer > span {
+  font-weight: var(--weight-semibold);
+}
+.stats.answer > .stat.stat,
+:root[data-theme='dark'] .stats.answer > .stat.stat.stat {
+  align-content: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.stats.answer > .stat:not(.stat-answer) > strong {
+  font-size: var(--text-xl);
+}
+.stats.answer .risk-badge {
+  background: var(--surface-2);
+  color: var(--hero-ink);
+}
+.stats.answer .answer-note {
+  display: block;
+  margin-top: var(--space-1);
+}
+@media (max-width: 600px) {
+  /* Two figures per row, so summaries don't fill a phone screen. */
+  .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  /* Phone: two tiles to a row, so the drawing beside the label is smaller. */
+  .stats:has(.stat-visual) > .stat > span:first-child {
+    min-height: 26px;
+  }
+  /* On a phone the Holdings view starts with its list: the summary tiles stay in the other views. */
+  .stats.summary-for-holdings {
+    display: none;
+  }
+}
+/* Phone: the odd stat out takes the whole row. */
+@media (max-width: 640px) {
+  .stats > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  /* On a phone the answer takes its own row and the tiles pair up under it; an odd one out takes the last row whole. */
+  .stats > .stat-answer {
+    grid-column: 1 / -1;
+  }
+  .stats.answer > .stat:nth-child(2) {
+    grid-column: 1;
+  }
+}
+
+.stat {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  column-gap: var(--space-3);
+  min-width: 0;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  padding: var(--space-4);
+}
+.stat > * {
+  grid-column: 1;
+  min-width: 0;
+}
+/* The drawing sits beside the label, so the amount below always has the tile's full width and is never cut. */
+.stat > .stat-visual {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  color: var(--data);
+}
+.stat > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--weight-medium);
+  color: var(--text-2);
+}
+.stat > :is(strong, small, .stat-trend) {
+  grid-column: 1 / -1;
+}
+.stat > strong {
+  display: block;
+  margin-top: var(--space-2);
+  font-size: var(--text-2xl);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.02em;
+}
+.stat > strong.words {
+  white-space: normal;
+  text-wrap: balance;
+}
+/* Too wide even at its smallest: the whole amount on more lines, never cut. It breaks after a digit group (the <wbr>
+   Stat puts there); inside a group only when one group alone is wider than the tile. */
+.stat > strong.wraps {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+/* Until then the amount is one line: shrinking comes first (some browsers break at <wbr> even without wrapping). */
+.stat > strong:not(.wraps) wbr {
+  display: none;
+}
+.stat > small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-sm);
+}
+button.stat {
+  text-align: left;
+  cursor: pointer;
+}
+:root[data-density='compact'] .stat {
+  padding: var(--space-3) var(--space-3);
+}
+
+.card .key-numbers > .stat {
+  padding: var(--space-1) var(--space-4);
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+}
+
+:root[data-density='compact'] .stat > strong {
+  margin-top: var(--space-1);
+}
+.stat > span:not(.stat-visual) svg:not(.lucide-info) {
+  color: var(--accent);
+}
+.stat > .stat-trend {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  padding: 2px var(--space-2) 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+.stat > .stat-trend.good {
+  background: var(--positive-soft);
+  color: var(--positive);
+}
+.stat > .stat-trend.bad {
+  background: var(--negative-soft);
+  color: var(--negative);
+}
+
+.stats > .stat-answer .stat-trend {
+  color: var(--hero-ink);
+}
+
+.stat > span.stat-trend svg:not(.lucide-info) {
+  color: inherit;
+}
+.stats > .stat-answer > span:not(.stat-visual) svg:not(.lucide-info) {
+  color: inherit;
+}
+/* Capitals stay only on the small group labels of menus (sidebar, settings, palette). */
+.stat > span,
+.hero-label,
+.panel-label {
+  font-size: var(--text-sm);
+  letter-spacing: normal;
+  text-transform: none;
+}
+/* Key figures are heavier and a size up so they read first; name-and-figure lists get air and hairlines. */
+.stat > strong,
+.hero-value {
+  font-weight: var(--weight-bold);
+}
+@media (hover: hover) {
+  button.stat:hover {
+    background: var(--surface-hover);
+  }
+}
+@media (min-width: 601px) {
+  :root[data-density='compact'] .stat > strong {
+    font-size: var(--text-xl);
+  }
+}
+@media (max-width: 600px) {
+  .stat > strong {
+    font-size: var(--text-lg);
+  }
+  .stat .delta {
+    padding: 1px var(--space-2);
+    font-size: var(--text-xs);
+  }
+  /* Phone: the tile's leading icon gives way to the label. */
+  .stat .stat-icon {
+    display: none;
+  }
+  .stat > span:first-child {
+    min-width: 0;
+    line-height: 1.25;
+  }
+}
+
+:is(.card, .dialog) :is(.stats, .market-fact-tiles, .risk-widget-stats) {
+  gap: var(--space-2);
+}
+
+/* One card, four quiet figures: a strip on a wide screen, two by two on a phone, parted by hairlines, not boxes. */
+.card .key-numbers {
+  gap: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: var(--space-4) var(--space-5);
+  padding-top: 0;
+}
+@media (max-width: 640px) {
+  .card .key-numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-4);
+  }
+}
+
+/* A page's answer and what it rests on, on one filled panel: the answer leads and the others stand beside it, or pair
+   up under it on a phone. */
+.stats.answer {
+  grid-template-columns: minmax(0, 1.5fr);
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border-radius: var(--radius);
+}
+@media (max-width: 640px) {
+  .stats.answer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+}
+
+:is(.card, .dialog) .stat {
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+.card,
+.stats > .stat {
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.delta.up {
+  color: var(--positive);
+  background: var(--positive-soft);
+}
+.delta.down {
+  color: var(--negative);
+  background: var(--negative-soft);
+}
+.delta.flat {
+  color: var(--text-2);
+  background: var(--surface-2);
+}
+/* A change keeps one line, at a size that fits it. */
+:root[data-text-beyond] .delta {
+  font-size: min(var(--text-sm), 4.5vw);
+}
+
+.pending-note {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--text-sm);
+}
+
+.risk-dashboard > .stats.answer {
+  margin-bottom: 0;
+}
+
+.card .stats.answer {
+  gap: var(--space-5);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-md);
+}
+
+.risk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px var(--space-2) 3px 6px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+}
+.risk-badge.positive {
+  background: var(--positive-soft);
+  color: var(--positive);
+}
+.risk-badge.warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+.risk-badge.negative {
+  background: var(--negative-soft);
+  color: var(--negative);
+}
+.risk-badge.neutral {
+  background: var(--surface);
+  color: var(--text-2);
+  border: 1px solid var(--border);
+}
+/* Portfolio rules: off and unknown rules read quieter; the adjust button sits in the card's top row. */
+.risk-badge.muted {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.cash-summary > .stat .stat-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.cash-summary > .stat-in .stat-icon {
+  background: var(--positive-soft);
+  color: var(--positive);
+}
+.cash-summary > .stat-out .stat-icon {
+  background: var(--negative-soft);
+  color: var(--negative);
+}
+@media (max-width: 600px) {
+  .cash-summary .stat {
+    padding: var(--space-3);
+  }
+}
+.cash-summary > .stat {
+  padding: var(--space-5);
+  border-color: var(--border);
+  box-shadow: none;
+}
+@media (max-width: 600px) {
+  .cash-summary .stat > strong {
+    font-size: var(--text-xl);
+  }
+}
+
+.stats > .stat-answer > strong {
+  font-size: var(--text-3xl);
+}
+
+@media (max-width: 600px) {
+  .cash-summary > .stat-answer,
+  .cash-summary-loading > .stat:first-child {
+    grid-column: 1 / -1;
+  }
+  .cash-summary > .stat {
+    padding: var(--space-4);
+  }
+  /* Money in and out always share their row, however many tiles there are (the tiles' own rule widens an odd last one). */
+  .cash-summary > .stat:not(.stat-answer):last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .stats:has(> .stat-answer) > .stat:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  /* In a half-width tile the recent months go under the figure, so the name keeps its line. */
+  .cash-summary > .stat:not(.stat-answer) > .stat-visual {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    justify-self: start;
+    margin-top: var(--space-2);
+  }
+  .cash-summary[data-size='long'] > .stat,
+  :root:is([data-text-size='large'], [data-text-size='xlarge']) .cash-summary > .stat {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Caveats behind a card's info icon. */
+.card-notes {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-4);
+  max-width: 320px;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+/* Figure tiles: a plain icon by the label, the change as a chip under the figure. */
+.stat-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--text-3);
+}
+
+/* The whole track shows clearly, so a ring reads as a share of a whole, never as a loading spinner. */
+.mini-ring .mini-track {
+  stroke: color-mix(in srgb, currentColor 28%, transparent);
+}
+:is(.mini-ring, .mini-meter, .mini-bars).positive {
+  color: var(--positive);
+}
+:is(.mini-ring, .mini-meter, .mini-bars).negative {
+  color: var(--negative);
+}
+:is(.mini-ring, .mini-meter, .mini-bars).warning {
+  color: var(--warning);
+}
+
+.mini-meter {
+  position: relative;
+  display: block;
+  width: 72px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+.mini-meter > i {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+}
+.mini-meter > b {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: var(--radius-pill);
+  background: var(--text);
+}
+
+.mini-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  width: 64px;
+  height: 36px;
+}
+.mini-bars > i {
+  flex: 1;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  background: color-mix(in srgb, currentColor 32%, transparent);
+}
+.mini-bars > i.now {
+  background: currentColor;
+}
+
+.stat-visual .mini-ring {
+  width: 32px;
+  height: 32px;
+}
+@media (max-width: 600px) {
+  .stat-visual .mini-ring {
+    width: 26px;
+    height: 26px;
+  }
+  .stat-visual .mini-bars {
+    width: 40px;
+    height: 22px;
+  }
+  .stat-visual .mini-meter {
+    width: 44px;
+  }
+}
+
+/* A new value rises in briefly; nothing moves under reduced motion. */
+.value-in {
+  animation: value-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+span.value-in:not(.delta) {
+  display: inline-block;
+}
+div.value-in {
+  display: block;
+}
+
+@container (max-width: 560px) {
+  .fits-card th:not(:first-child),
+  .fits-card td:not(:first-child) {
+    padding-left: var(--space-2);
+  }
+}
+
+/* A heading or subtitle never runs past its card or under the info mark: a word too long for the room breaks. */
+.card-title > h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* The title's "ask the assistant" button shows on hover or focus, faintly on touch screens. */
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.card-ask {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: var(--accent);
+  opacity: 0;
+  transition: opacity var(--dur-quick) var(--ease);
+}
+.card-ask:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .card-ask {
+    opacity: 0.6;
+  }
+}
+
+/* A gain or loss as a tinted chip (ChangeChip). */
+.change-chip {
+  display: inline-block;
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.change-chip.up {
+  color: var(--positive);
+  background: var(--positive-soft);
+}
+.change-chip.down {
+  color: var(--negative);
+  background: var(--negative-soft);
+}
+
+/* A button above selected text asks the assistant about it. */
+.selection-ask {
+  position: fixed;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text);
+  transform: translate(-50%, -100%);
+}
+
+/* A card with only an action: name and button share a line while both fit. */
+.card-offer > .card-head {
+  align-items: center;
+}
+.card-offer > .card-head > :first-child {
+  flex: 1 1 auto;
+  max-width: 100%;
+}
+
+/* A figure that opens what it is made of: it reads as the figure, with a quiet underline on hover and a ring on focus. */
+/* An invisible 44px touch area around the figure; the layout stays the same. */
+.figure-explain {
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  position: relative;
+}
+@media (hover: hover) {
+  .figure-explain:hover > :first-child {
+    text-decoration: underline dotted var(--text-3);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+}
+
+@media (max-width: 600px) {
+  /* A planning tool's answers too: two side by side at Extra large wrap their labels and sit at different heights. */
+  :root[data-text-size='xlarge'] :is(.plan-tool .stats, .stats.answer) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-text-size='xlarge'] :is(.plan-tool .stats, .stats.answer) > .stat.stat {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .stats:has(> .stat-answer) > .stat:last-child:nth-child(odd):not(.stat-answer) {
+    grid-column: auto;
+  }
+}
+
+/* A page's figure tiles at night: the plain surface with a hairline, as Overview's and Cash flow's. */
+:root[data-theme='dark'] :not(.card, .dialog, .widget-body) > .stats > .stat {
+  border-color: var(--border);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.stats > .stat-answer,
+:root[data-theme='dark'] :not(.card, .dialog, .widget-body) > .stats > .stat.stat-answer,
+:root[data-theme='dark'] .stats > .stat.stat-answer {
+  border-color: transparent;
+}
+
+/* A page's answer (Stat's className 'stat-answer') on the filled panel, as Overview's net worth: the panel's own
+   inks for every part on it. */
+:is(.hero-top > .hero-summary, .stats > .stat-answer, .stats.answer, .report-answer) {
+  --text: var(--hero-ink);
+  --text-2: var(--hero-ink);
+  --text-3: var(--hero-ink);
+  --positive: var(--hero-ink);
+  --negative: var(--hero-ink);
+  --positive-soft: color-mix(in srgb, var(--hero-ink) 16%, transparent);
+  --negative-soft: color-mix(in srgb, var(--hero-ink) 16%, transparent);
+  --surface-2: color-mix(in srgb, var(--hero-ink) 16%, transparent);
+  --border: color-mix(in srgb, var(--hero-ink) 35%, transparent);
+  --data: var(--hero-ink);
+  --focus: var(--hero-ink);
+  color: var(--hero-ink);
+}
+:is(.hero-top > .hero-summary, .stats.answer, .report-answer),
+.stats > .stat-answer,
+:root[data-theme='dark'] :not(.card, .dialog, .widget-body) > .stats > .stat.stat-answer,
+:root[data-theme='dark'] .stats > .stat.stat-answer,
+.cash-summary-loading > .stat:first-child {
+  background: linear-gradient(150deg, var(--hero-fill), var(--hero-fill-end));
+}
+
+@keyframes value-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.25em);
+  }
+}

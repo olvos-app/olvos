@@ -1,0 +1,366 @@
+{
+  "ranges": {
+    "1d": "1D",
+    "5d": "5D",
+    "1m": "1M",
+    "6m": "6M",
+    "ytd": "YTD",
+    "1y": "1Y",
+    "5y": "5Y",
+    "max": "Max"
+  },
+  "title": "Markets",
+  "intro": "Any stock, fund, ETF or coin: today’s price and how it got there.",
+  "recent": "Recent lookups",
+  "financials": {
+    "title": "Financials",
+    "subtitle": "What the business reported, in {{currency}}.",
+    "period": "Period",
+    "annual": "Yearly",
+    "quarterly": "Quarterly",
+    "periodColumn": "Period",
+    "year": "{{year}}",
+    "revenue": "Revenue",
+    "netIncome": "Net income",
+    "freeCashFlow": "Free cash flow",
+    "margin": "Net margin",
+    "chart": "Revenue, net income and free cash flow, {{period}}",
+    "note": "As reported to the price service, by the end date of each period. Companies report on their own calendars."
+  },
+  "news": {
+    "title": "In the news",
+    "subtitle": "Recent headlines from the price service and any news providers you’ve turned on. Links open the publisher’s site.",
+    "tone": {
+      "positive": "Positive",
+      "mixed": "Mixed",
+      "negative": "Negative"
+    },
+    "toneSummary_one": "Tone of {{count}} scored headline this week: {{score}} on a scale from −1 to 1.",
+    "toneSummary_other": "Tone of {{count}} scored headlines this week: {{score}} on a scale from −1 to 1.",
+    "headlineTone": {
+      "positive": "Positive tone",
+      "mixed": "Mixed tone",
+      "negative": "Negative tone"
+    },
+    "via": "via {{provider}}",
+    "toneNote": "Tone is the news provider’s own score for this listing in each story, not a forecast. Not financial advice.",
+    "assistantTone": {
+      "positive": "Positive tone (read by your assistant)",
+      "mixed": "Mixed tone (read by your assistant)",
+      "negative": "Negative tone (read by your assistant)"
+    },
+    "toneNoteAssistant": "Tone is the news provider’s score for this listing in each story or, where marked, your assistant’s reading of the headline, which can be wrong. Not a forecast or financial advice.",
+    "more_one": "{{count}} more headline",
+    "more_other": "{{count}} more headlines"
+  },
+  "similar": {
+    "title": "People also look at",
+    "subtitle": "Listings the price service relates to this one, with today’s move."
+  },
+  "held": {
+    "title": "Your holdings today",
+    "subtitle": "How what you hold moved since the previous close",
+    "covered_one": "{{count}} of {{total}} holdings with a price today",
+    "covered_other": "{{count}} of {{total}} holdings with a price today",
+    "coveredLargest_one": "{{count}} of your {{shown}} largest holdings with a price today ({{total}} in all)",
+    "coveredLargest_other": "{{count}} of your {{shown}} largest holdings with a price today ({{total}} in all)",
+    "unavailable": "No prices for your holdings right now",
+    "noPrices": "None of your holdings has a price from the public price service today.",
+    "offline": "The price service isn’t answering. Try again later.",
+    "view": "Show holdings as",
+    "map": "Map",
+    "list": "List",
+    "mapLabel": "Holdings sized by value, tinted by today’s move",
+    "estimate": "Today, about",
+    "saved": "value at last sync",
+    "savedOn": "value on {{date}}",
+    "mismatch": "today’s price doesn’t match it",
+    "from_one": "from {{count}} holding",
+    "from_other": "from {{count}} holdings",
+    "estimateNote": "From the quantity you hold and its listing’s price against the previous close.",
+    "showAll": "Show all {{count}}",
+    "showFewer": "Show fewer",
+    "checking": "Checking today’s prices"
+  },
+  "calendar": {
+    "title": "Coming up for what you hold",
+    "subtitle": "Results and dividend dates in the next {{days}} days, as the companies announced them",
+    "none": "No results or dividend dates announced for your holdings in the next {{days}} days.",
+    "until": "to {{date}}",
+    "all": "Show all {{count}} dates",
+    "fewer": "Show fewer",
+    "kind": {
+      "results": "Results",
+      "exDividend": "Ex-dividend day",
+      "dividend": "Dividend paid"
+    }
+  },
+  "overview": {
+    "title": "Markets today",
+    "subtitle": "The day’s move, from a public price service.",
+    "asOf": "As of {{time}}",
+    "unavailable": "Prices aren’t available right now. Search still works from what’s kept here.",
+    "groups": "Markets",
+    "line": "{{name}} today, against the previous close",
+    "group": {
+      "indices": "Indices",
+      "crypto": "Crypto",
+      "commodities": "Commodities",
+      "currencies": "Currencies and rates"
+    },
+    "names": {
+      "sp500": "S&P 500",
+      "nasdaq": "Nasdaq Composite",
+      "dow": "Dow Jones",
+      "stoxx50": "Euro Stoxx 50",
+      "dax": "DAX",
+      "ftse": "FTSE 100",
+      "nikkei": "Nikkei 225",
+      "hangSeng": "Hang Seng",
+      "bitcoin": "Bitcoin",
+      "ether": "Ether",
+      "solana": "Solana",
+      "xrp": "XRP",
+      "gold": "Gold",
+      "silver": "Silver",
+      "platinum": "Platinum",
+      "copper": "Copper",
+      "wti": "Crude oil (WTI)",
+      "brent": "Brent crude",
+      "gas": "Natural gas",
+      "eurUsd": "EUR/USD",
+      "gbpUsd": "GBP/USD",
+      "eurGbp": "EUR/GBP",
+      "usdJpy": "USD/JPY",
+      "usdChf": "USD/CHF",
+      "us10y": "US 10-year yield"
+    }
+  },
+  "forget": "Forget {{symbol}}",
+  "prices": "prices",
+  "unwatch": "Remove from the watchlist",
+  "watchHint": "Keep an eye on this listing from the Markets page",
+  "watching": "Watching",
+  "watch": "Watch",
+  "addHolding": "Add to my holdings",
+  "price": "Price",
+  "live": "Live, {{time}}",
+  "savedPrice": "Saved price, {{date}}",
+  "change": "Change, {{range}}",
+  "changeAlone": "Change",
+  "sinceCloseBefore": "{{percent}}% since the close before {{date}}",
+  "loadingRange": "Loading {{range}}…",
+  "rangeWhat": "the {{range}} prices",
+  "since": "{{percent}}% since {{date}}",
+  "today": "today",
+  "yearRange": "Year range",
+  "youHold": "You hold",
+  "history": "Price history",
+  "compare": {
+    "label": "Compare with",
+    "none": "Nothing",
+    "world": "MSCI World",
+    "loading": "Loading the comparison…",
+    "failed": "No prices to compare with right now."
+  },
+  "range": "Range",
+  "noHistory": "No price history for this range.",
+  "priceNote": "{{cadence}} prices in {{currency}}. Candles, when available, use reported open, high, low and close.",
+  "weekly": "Weekly",
+  "monthly": "Monthly",
+  "daily": "Daily",
+  "fiveMinute": "Five-minute",
+  "halfHourly": "Half-hourly",
+  "between": "Between {{low}} and {{high}}, at {{percent}}% of the range",
+  "watchlist": "Watchlist",
+  "watchlistNote_one": "{{count}} listing you watch",
+  "watchlistNote_other": "{{count}} listings you watch",
+  "noPrice": "No price",
+  "search": {
+    "label": "Find an asset",
+    "placeholder": "Name, symbol or ISIN",
+    "nothingFound": "Nothing found for “{{query}}”.",
+    "offline": "Nothing saved matches, and the price service is off or unreachable.",
+    "results": "{{label}} results"
+  },
+  "dividends": {
+    "title": "Dividends paid",
+    "note": "Per unit, in {{currency}}, over the chart’s range: choose Max for the whole record. As reported by the price service; not every listing reports them.",
+    "year": "Year",
+    "payments": "Payments",
+    "perUnit": "Per unit",
+    "latest": "Latest {{amount}} on {{date}}"
+  },
+  "feed": {
+    "title": "News on what you follow",
+    "subtitle_one": "Headlines kept for the {{count}} listing you hold or watch, newest first.",
+    "subtitle_other": "Headlines kept for the {{count}} listings you hold or watch, newest first.",
+    "reading": "Reading the latest headlines…",
+    "first": "Reading headlines for the first time. This can take a moment.",
+    "leans": "Listings whose week’s headlines lean one way",
+    "lean": {
+      "positive": "{{name}}: leans positive",
+      "negative": "{{name}}: leans negative"
+    },
+    "note": "Headlines from the price service and the news providers you’ve turned on; a few listings are read each time you open this page. Tone is a score of headlines, not a forecast."
+  },
+  "signals": {
+    "title": "Signals",
+    "subtitle": "From {{count}} daily closes up to {{date}}",
+    "steps": {
+      "strongSell": "Strong sell",
+      "sell": "Sell",
+      "neutral": "Neutral",
+      "buy": "Buy",
+      "strongBuy": "Strong buy"
+    },
+    "vote": {
+      "buy": "Buy",
+      "sell": "Sell",
+      "neutral": "Neutral"
+    },
+    "analysts": {
+      "title": "Analysts",
+      "info": "What the analysts who cover this listing say, as the price service reports it: how many rate it a strong buy, buy, hold, sell or strong sell this month, and their average price target. Other people’s opinions, passed on as given.",
+      "dial": "Analysts: {{reading}}, from {{count}} of them.",
+      "bar": "{{strongBuy}} strong buy, {{buy}} buy, {{hold}} hold, {{sell}} sell, {{strongSell}} strong sell",
+      "hold": "Hold",
+      "from_one": "{{count}} analyst",
+      "from_other": "{{count}} analysts",
+      "asOf": "As reported {{date}}.",
+      "old": "as reported {{date}}: may be out of date",
+      "targets": "Price targets from {{low}} to {{high}}, average {{mean}}",
+      "targetsClose": "Price targets from {{low}} to {{high}}, average {{mean}}, last close {{price}}",
+      "meanLegend": "Average target {{mean}}",
+      "bandLegend": "Targets {{low}} to {{high}}",
+      "nowLegend": "Last close {{price}}"
+    },
+    "chart": {
+      "title": "The last year, with its averages",
+      "close": "Close",
+      "average50": "50-day average",
+      "average200": "200-day average"
+    },
+    "since": "since {{date}}",
+    "span": {
+      "month": "a month",
+      "quarter": "three months"
+    },
+    "record": "Higher {{span}} later in {{higher}} of {{cases}} earlier times, average {{average}}",
+    "tooFew_one": "Only {{count}} earlier time with {{span}} of prices after it: too few to say",
+    "tooFew_other": "Only {{count}} earlier times with {{span}} of prices after them: too few to say",
+    "trend200": {
+      "title": "Price vs 200-day average",
+      "above": "above its 200-day average",
+      "below": "below its 200-day average",
+      "level": "level with its 200-day average"
+    },
+    "trend50": {
+      "title": "Price vs 50-day average",
+      "above": "above its 50-day average",
+      "below": "below its 50-day average",
+      "level": "level with its 50-day average"
+    },
+    "trend20": {
+      "title": "20-day average"
+    },
+    "cross": {
+      "title": "50-day vs 200-day average",
+      "above": "the 50-day average is above the 200-day one",
+      "below": "the 50-day average is below the 200-day one",
+      "level": "the 50-day and 200-day averages are level"
+    },
+    "strength": {
+      "title": "Recent run",
+      "strong": "a strong run: the last 14 moves were mostly gains",
+      "weak": "a weak run: the last 14 moves were mostly losses",
+      "middle": "gains and losses about even over the last 14 moves",
+      "meter": "{{value}} on a scale from 0 (the last 14 moves were all losses) to 100 (all gains), each weighed by its size; 30 and below is a weak run, 70 and above a strong one"
+    },
+    "pace": {
+      "title": "The last month",
+      "rank": "{{rank}}% of its month-long moves of the last year were lower",
+      "meter": "Higher than {{rank}}% of its month-long moves of the last year"
+    },
+    "drawdown": {
+      "title": "In the year’s range",
+      "below": "below its highest close of the last year ({{date}})",
+      "atHigh": "At the high",
+      "atHighDetail": "its highest close of the last year",
+      "meter": "The last close, {{close}}, between the year’s lowest close, {{low}}, and its highest, {{high}}",
+      "fell": "Earlier falls of {{depth}}% from a year’s high:"
+    },
+    "volume": {
+      "title": "Trading",
+      "times": "{{ratio}}× usual",
+      "quiet": "traded less than in its usual month lately",
+      "usual": "traded about as much as in its usual month",
+      "busy_up": "traded far more than usual, on a rising price",
+      "busy_down": "traded far more than usual, on a falling price",
+      "busy_flat": "traded far more than usual, with little change in price",
+      "meter": "The last month’s trading at {{ratio}} times its usual month"
+    },
+    "swings": {
+      "title": "Swings",
+      "calm": "a year at the last month’s pace: calmer than its usual {{usual}}",
+      "usual": "a year at the last month’s pace: about its usual {{usual}}",
+      "unsettled": "a year at the last month’s pace: more than its usual {{usual}}",
+      "meter": "{{now}} a year at the last month’s pace, against a usual {{usual}}"
+    },
+    "note": "Each record is this listing’s own past, which doesn’t tell what comes next. The analysts’ view is theirs, passed on as given."
+  },
+  "followed": {
+    "title": "Signals on what you follow",
+    "reading": "Working out the latest signals…",
+    "first": "Working signals out for the first time. This can take a moment.",
+    "subtitle_one": "Where the last close stands, for {{shown}} of the {{count}} listing you hold or watch",
+    "subtitle_other": "Where the last close stands, for {{shown}} of the {{count}} listings you hold or watch",
+    "order": {
+      "label": "Order",
+      "changed": "Changed first",
+      "up": "Up most",
+      "down": "Down most"
+    },
+    "long": "200-day",
+    "short": "50-day",
+    "month": "last month",
+    "line": "{{name}}: the shape of the last year’s closes",
+    "side": {
+      "above": "{{distance}} above",
+      "below": "{{distance}} below",
+      "level": "level"
+    },
+    "below": "{{below}} below the year’s high",
+    "atHigh": "at the year’s high",
+    "asOf": "as of {{date}}: not current",
+    "changed": {
+      "long": {
+        "above": "Crossed above its 200-day average this week",
+        "below": "Crossed below its 200-day average this week"
+      },
+      "short": {
+        "above": "Crossed above its 50-day average this week",
+        "below": "Crossed below its 50-day average this week"
+      },
+      "fall": "Fell {{depth}}% below its year’s high this week"
+    },
+    "unread_one": "{{count}} more listing hasn’t been worked out yet. A few are done each time you open this page.",
+    "unread_other": "{{count}} more listings haven’t been worked out yet. A few are done each time you open this page.",
+    "note": "Where each last close stands against its 200-day and 50-day averages and its year, from finished sessions only; open a listing for every indicator and its record. Where the price stands, not what comes next.",
+    "rangeMeter": "The last close is {{position}}% of the way from the year’s lowest close to its highest",
+    "showAll": "Show all {{count}}",
+    "showFewer": "Show fewer",
+    "readWhat": "the signals of what you follow"
+  },
+  "notAdvice": "Not financial advice.",
+  "watchlistWhat": "your watchlist",
+  "fromPreviousClose": "from the previous close",
+  "details": {
+    "failed": "Financials and news couldn’t be read.",
+    "none": "No financials or news for this listing yet.",
+    "sections": "Listing sections",
+    "facts": "Facts",
+    "more": "Financials and news"
+  },
+  "dayUnknown": "Day not stated"
+}

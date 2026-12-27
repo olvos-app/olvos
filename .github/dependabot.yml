@@ -1,0 +1,61 @@
+# Routine minor and patch updates arrive grouped (one pull request for runtime packages, one for development tools);
+# each major version gets its own pull request, since it usually needs code changes. After an update to a package
+# Olvos ships, run `npm run notices` on the branch so THIRD_PARTY_NOTICES.md matches.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    commit-message:
+      prefix: chore(deps)
+    schedule:
+      interval: weekly
+    # A week for a bad or hijacked release to be noticed first; security fixes don't wait.
+    cooldown:
+      default-days: 7
+    groups:
+      production-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+      dev-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+    ignore:
+      # Its stylesheet must match the version react-grid-layout uses, so it moves with that package.
+      - dependency-name: react-resizable
+        update-types: ['version-update:semver-major']
+      # typescript-eslint supports TypeScript below 6.1; move to 7 once it does.
+      - dependency-name: typescript
+        versions: ['>=7']
+  # The documentation site and the phone app's shell: small, so one pull request each.
+  - package-ecosystem: npm
+    directories: [/docs, /mobile]
+    commit-message:
+      prefix: chore(deps)
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      docs-and-mobile:
+        patterns: ['*']
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    commit-message:
+      prefix: ci(deps)
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      # One pull request, so actions that must match (CodeQL's init, analyze and upload-sarif) always move together.
+      actions:
+        patterns: ['*']
+  - package-ecosystem: docker
+    directory: /
+    commit-message:
+      prefix: chore(deps)
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7

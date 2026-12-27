@@ -1,0 +1,44 @@
+{
+  "title": "Seit deinem letzten Besuch",
+  "all": "Was sich geändert hat",
+  "see": "Änderungen ansehen",
+  "seen": "Verstanden",
+  "money": "Dein Geld",
+  "learned": "Olvos weiß mehr",
+  "moneyInfo": "Werte, die eine Quelle oder du auf ein späteres Datum gesetzt hast: Das Geld selbst hat sich bewegt.",
+  "learnedInfo": "Hinzugefügte oder entfernte Konten und korrigierte frühere Werte: Geändert hat sich, was Olvos weiß, nicht dein Geld.",
+  "unknownMove": "Unbekannt",
+  "counts": {
+    "recent_one": "{{count}} neue Buchung",
+    "recent_other": "{{count}} neue Buchungen",
+    "history_one": "{{count}} ältere Buchung ergänzt",
+    "history_other": "{{count}} ältere Buchungen ergänzt",
+    "removedRows_one": "{{count}} Buchung entfernt",
+    "removedRows_other": "{{count}} Buchungen entfernt",
+    "added_one": "{{count}} Konto hinzugefügt",
+    "added_other": "{{count}} Konten hinzugefügt",
+    "removed_one": "{{count}} Konto entfernt",
+    "removed_other": "{{count}} Konten entfernt",
+    "updated_one": "{{count}} Wert aktualisiert",
+    "updated_other": "{{count}} Werte aktualisiert",
+    "corrected_one": "{{count}} früherer Wert korrigiert",
+    "corrected_other": "{{count}} frühere Werte korrigiert"
+  },
+  "causes": {
+    "sync": "Synchronisierung",
+    "import": "Dateiimport",
+    "edit": "Kontoänderung",
+    "undo": "Rückgängig"
+  },
+  "kinds": {
+    "added": "Hinzugefügt",
+    "removed": "Entfernt",
+    "updated": "Aktualisiert",
+    "corrected": "Korrigiert",
+    "rows": "Buchungen"
+  },
+  "rows": "{{recent}} neu, {{history}} älter, {{removed}} entfernt",
+  "empty": "Noch keine Änderungen",
+  "emptyHint": "Synchronisierungen, Importe und Kontoänderungen stehen hier mit dem, was sie geändert haben.",
+  "tryAgain": "Erneut versuchen"
+}

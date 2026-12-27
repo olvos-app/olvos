@@ -1,0 +1,35 @@
+// SPDX-FileCopyrightText: 2026 The Olvos Authors
+// SPDX-License-Identifier: AGPL-3.0-only
+// The services that work out figures from what is saved, wired to each other in one place: the app's endpoints and the
+// read tools (readtools.mjs) answer from the same ones. None of them asks a provider.
+import { localDate } from '../shared/core/period.mjs';
+import { createSnapshots } from './accounts/snapshots.mjs';
+import { createBudgets } from './cashflow/budgets.mjs';
+import { createEvents } from './cashflow/events.mjs';
+import { createRecurring } from './cashflow/recurring.mjs';
+import { createAnalytics } from './investments/analytics.mjs';
+import { createLimits } from './investments/limits.mjs';
+import { createGoals } from './planning/goals.mjs';
+
+/** @typedef {ReturnType<typeof createFigures>} Figures */
+export function createFigures(store) {
+  const analytics = createAnalytics(store);
+  const recurring = createRecurring(store);
+  // A budget knows the month's bills, so what is still to be paid counts.
+  const bills = ({ currency, rates }) => {
+    const today = localDate();
+    const { accounts } = store.accounts();
+    const found = recurring.current({ transactions: store.transactions.all(), accounts, currency, rates, today });
+    return { ids: new Set(found.items.flatMap(item => item.ids ?? [])), monthly: found.monthly };
+  };
+  const history = analytics.fundingHistory;
+  return {
+    analytics,
+    recurring,
+    budgets: createBudgets(store, bills, { history }),
+    goals: createGoals(store),
+    limits: createLimits(store, { history }),
+    snapshots: createSnapshots(store, range => analytics.fullSeries(range)),
+    events: createEvents(store),
+  };
+}

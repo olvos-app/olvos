@@ -1,0 +1,176 @@
+{
+  "areas": {
+    "sources": "Sources",
+    "prices": "Prices",
+    "fx": "Exchange rates",
+    "transfers": "Transfers",
+    "categories": "Categories",
+    "coverage": "Coverage & values",
+    "lots": "Lots"
+  },
+  "title": "Data health",
+  "note1": "Checks saved data only. Nothing is synced or changed, and no provider is contacted.",
+  "note2": "A transfer whose other side is missing can’t be found here. Rates are checked for {{currency}}; a rate you typed on an account only works for EUR. With a long history some checks may not finish; a note then says where to look.",
+  "again": "Run checks again",
+  "checking": "Checking saved data…",
+  "attention_one": "{{count}} thing needs attention",
+  "attention_other": "{{count}} things need attention",
+  "nothing": "Nothing needs attention",
+  "notes_one": "{{count}} note",
+  "notes_other": "{{count}} notes",
+  "allGood": "All good",
+  "needAttention_one": "{{count}} needs attention",
+  "needAttention_other": "{{count}} need attention",
+  "noteCount_one": "{{count}} note",
+  "noteCount_other": "{{count}} notes",
+  "notChecked": "Not checked",
+  "examples": "Examples: {{names}}",
+  "notProof": "These checks don’t prove that all history or market values are complete.",
+  "sources": {
+    "label": "Data needing attention",
+    "couldNotCheck": "Could not check connection status",
+    "reviewData_one": "{{count}} account to check",
+    "reviewData_other": "{{count}} accounts to check",
+    "open": "Open sources",
+    "reviewValuation": "Update value",
+    "retry": "Retry status",
+    "showAll": "Show all {{count}}",
+    "issues": {
+      "disconnected": "Disconnected",
+      "expired": "Bank access expired",
+      "failed": "The last sync failed. Values may be out of date.",
+      "authorizing": "Waiting for the bank",
+      "expiresSoon": "Bank access ends soon",
+      "staleSynced": "Not synced for {{count}} days",
+      "staleRefresh": "Prices not refreshed for {{count}} days",
+      "staleManual": "Value is {{count}} days old",
+      "atCost": "Some holdings valued at cost",
+      "cashIncomplete": "Money in and out not fully known: part of the change can’t be split into added and earned",
+      "cashFrom": "Money in and out known from {{date}}: earlier change can’t be split into added and earned",
+      "cashUntil": "Money in and out known up to {{date}}: later change can’t be split into added and earned",
+      "cashBetween": "Money in and out known only from {{from}} to {{to}}: change outside those days can’t be split into added and earned"
+    },
+    "historyGaps_one": "{{count}} account with gaps in its history",
+    "historyGaps_other": "{{count}} accounts with gaps in their history",
+    "seeAccount": "See account",
+    "seeAccounts": "See accounts",
+    "showFewer": "Show fewer"
+  },
+  "issues": {
+    "unavailable": {
+      "title": "Check not completed",
+      "detail": "This check could not run on the saved data. Open its review to look into it.",
+      "detailLimit": "This check is past the quick-review limit (2,000 payments for matching; 50 accounts and 10,000 evidence records for reconciliation and lots). Open its review for the full check."
+    },
+    "sources": {
+      "saved": {
+        "title": "Source values need review",
+        "detail_one": "1 account has an old value, a connection warning or holdings valued at cost.",
+        "detail_other": "{{count}} accounts have old values, connection warnings or holdings valued at cost."
+      },
+      "undated": {
+        "title": "Values have no recorded date",
+        "detail_one": "1 account has no valuation date.",
+        "detail_other": "{{count}} accounts have no valuation date."
+      },
+      "unlinked": {
+        "title": "Accounts without their connection",
+        "detail_one": "1 account has values from a source, but its connection isn’t saved here, so it can’t be checked.",
+        "detail_other": "{{count}} accounts have values from a source, but their connections aren’t saved here, so they can’t be checked."
+      },
+      "connections": {
+        "title": "Source connections need review",
+        "detail_one": "1 connection without linked accounts has a sync or access warning.",
+        "detail_other": "{{count}} connections without linked accounts have sync or access warnings."
+      }
+    },
+    "prices": {
+      "missing": {
+        "title": "Price history is incomplete",
+        "detail_one": "1 tracked listing has missing or unfinished daily prices.",
+        "detail_other": "{{count}} tracked listings have missing or unfinished daily prices."
+      },
+      "stale": {
+        "title": "Saved prices are old",
+        "detail_one": "1 tracked listing has no close in the last seven days.",
+        "detail_other": "{{count}} tracked listings have no close in the last seven days."
+      },
+      "cost": {
+        "title": "Current holding prices are missing",
+        "detail_one": "1 account includes holdings valued at cost rather than a current price.",
+        "detail_other": "{{count}} accounts include holdings valued at cost rather than a current price."
+      },
+      "valuations": {
+        "title": "Holding prices need updating",
+        "detail_one": "1 account has an old holding price: a market price over a week old, or a typed one over three months.",
+        "detail_other": "{{count}} accounts have old holding prices: a market price over a week old, or a typed one over three months."
+      }
+    },
+    "fx": {
+      "missing": {
+        "title": "Exchange rates are missing",
+        "detail_one": "1 account needs an exchange rate; a currency outside the reference rates needs a manual rate.",
+        "detail_other": "{{count}} accounts need an exchange rate; currencies outside the reference rates need a manual rate."
+      },
+      "dated": {
+        "title": "Reference rates are unavailable or old",
+        "detail": "No recent saved reference rates are available. Manual account rates may still be used."
+      }
+    },
+    "transfers": {
+      "suggested": {
+        "title": "Possible transfers need confirmation",
+        "detail_one": "1 possible transfer pair. It may be money moving between your accounts, not income or spending.",
+        "detail_other": "{{count}} possible transfer pairs. These may be money moving between your accounts, not income or spending."
+      },
+      "limits": {
+        "title": "The other side of transfers isn’t checked",
+        "detail_one": "Olvos doesn’t check that the other side of 1 transfer or contribution was recorded. A missing one doesn’t mean the transfer is wrong.",
+        "detail_other": "Olvos doesn’t check that the other side of {{count}} transfers or contributions was recorded. A missing one doesn’t mean the transfer is wrong."
+      }
+    },
+    "categories": {
+      "open": {
+        "title": "Transactions need categories",
+        "detail_one": "1 transaction is waiting to be sorted.",
+        "detail_other": "{{count}} transactions are waiting to be sorted."
+      }
+    },
+    "coverage": {
+      "difference": {
+        "title": "Saved records don’t agree",
+        "detail_one": "1 account has saved records that don’t agree with each other.",
+        "detail_other": "{{count}} accounts have saved records that don’t agree with each other."
+      },
+      "unknown": {
+        "title": "Some values can’t be checked",
+        "detail_one": "1 account is missing a saved value, holdings or cash movements to check against.",
+        "detail_other": "{{count}} accounts are missing a saved value, holdings or cash movements to check against."
+      },
+      "partial": {
+        "title": "Some transactions may be missing",
+        "detail_one": "1 account from a source has only some of its booked transactions, or none.",
+        "detail_other": "{{count}} accounts from sources have only some of their booked transactions, or none."
+      }
+    },
+    "lots": {
+      "unknown": {
+        "title": "Lot history is unknown",
+        "detail_one": "1 investment account has missing or unsupported saved trades. This is not a tax or completeness audit.",
+        "detail_other": "{{count}} investment accounts have missing or unsupported saved trades. This is not a tax or completeness audit."
+      }
+    }
+  },
+  "actions": {
+    "sources": "Open sources",
+    "prices": "Review investment values",
+    "fx": "Review account exchange rates",
+    "transfers": "Review transfers",
+    "categories": "Sort transactions",
+    "coverage": "Check saved data",
+    "lots": "Review holding lots"
+  },
+  "readFailed": "Couldn’t run the checks. Nothing was synced or changed.",
+  "nothingInChecked": "Nothing found in what was checked",
+  "areasChecked": "{{checked}} of {{total}} areas checked"
+}

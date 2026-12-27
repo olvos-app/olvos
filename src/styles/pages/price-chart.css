@@ -1,0 +1,380 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The price chart: its tools, drawings and full screen. */
+
+/* Your trades on a price chart, in words: one line per badge, the chosen one marked. */
+.pro-trades ul {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-1);
+}
+/* The day, what was done and the cash in three columns that line up down the list. */
+.pro-trades .pro-trade-entry,
+.pro-trades li > details > summary {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr) auto;
+  gap: var(--space-3);
+}
+.pro-trades li > details > summary {
+  position: relative;
+  cursor: pointer;
+}
+.pro-trades li > details > ul {
+  margin: 0;
+}
+.pro-trades li > details .pro-trade-entry {
+  padding-inline: 0;
+  color: var(--text-2);
+}
+.pro-trades li {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+.pro-trades li.picked {
+  background: var(--surface-2);
+}
+
+.pro-drawings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+
+.price-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.price-chart.full {
+  padding: var(--space-4);
+  background: var(--bg);
+}
+.price-chart.full .price-chart-plot {
+  flex: 1;
+}
+
+.price-chart-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.price-chart-tools .grow {
+  flex: 1;
+}
+
+.price-chart-read {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-3);
+  min-height: 1.4em;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-3);
+}
+.price-chart-read strong,
+.price-chart-read b {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+
+.price-chart-plot {
+  position: relative;
+  min-width: 0;
+}
+.price-chart-plot:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.pro-switch,
+.pro-trigger {
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.pro-switch:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pro-switch[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.pro-trigger b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  margin-left: var(--space-1);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: var(--text-xs);
+}
+@media (max-width: 600px), (max-height: 480px) and (pointer: coarse) {
+  .pro-trigger {
+    white-space: nowrap;
+  }
+}
+
+.pro-wide {
+  display: contents;
+}
+
+.pro-narrow {
+  display: none;
+}
+
+.pro-body {
+  display: flex;
+  position: relative;
+  gap: var(--space-2);
+  min-width: 0;
+}
+@media (max-width: 600px), (max-height: 480px) and (pointer: coarse) {
+  /* Phone: tools along the top, so the plot keeps the full width. */
+  .pro-body {
+    flex-direction: column;
+  }
+}
+
+/* In the plot's place while there is nothing to draw: at its top, so a phone shows it without scrolling. */
+.pro-pending {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: start center;
+  padding-top: var(--space-5);
+  color: var(--text-3);
+  font-size: var(--text-sm);
+}
+.pro-pending p {
+  margin: 0;
+}
+
+.pro-chart.full .pro-body {
+  flex: 1;
+  min-height: 0;
+}
+/* A listing's chart lets the page scroll under an upward or downward swipe (ProChart passes those to the page); the
+   library's own touch-action and overscroll would stop the browser from scrolling. Full screen keeps every drag for the chart. */
+.pro-chart:not(.full) .pro-plot > div {
+  touch-action: pan-y !important;
+  /* Its overflow makes it a scroll container; this lets the swipe carry on to the page. */
+  overscroll-behavior: auto !important;
+}
+@media (max-width: 600px), (max-height: 480px) and (pointer: coarse) {
+  /* Not in full screen: a menu would open outside the full-screen frame, so there the buttons stay. */
+  .pro-chart:not(.full) .pro-wide {
+    display: none;
+  }
+  .pro-chart:not(.full) .pro-narrow {
+    display: contents;
+  }
+}
+
+.pro-rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  overflow-y: auto;
+}
+.pro-rail .icon-btn[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.pro-rail .icon-btn:disabled {
+  opacity: 0.4;
+}
+@media (max-width: 600px), (max-height: 480px) and (pointer: coarse) {
+  .pro-rail {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+}
+
+.pro-rule {
+  height: 1px;
+  margin: var(--space-1) var(--space-1);
+  background: var(--border);
+}
+@media (max-width: 600px), (max-height: 480px) and (pointer: coarse) {
+  .pro-rule {
+    width: 1px;
+    height: auto;
+    margin: var(--space-1);
+  }
+}
+
+.pro-plot {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+.pro-pop {
+  z-index: 60;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+  width: min(520px, calc(100vw - 32px));
+  /* Never taller than the room beside its button, so no edge of it sits under the page's bars. */
+  max-height: min(var(--radix-popover-content-available-height, 70vh), 480px);
+  overflow-y: auto;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+.pro-pop h3 {
+  margin: 0 0 var(--space-2);
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+/* A phone held sideways too: the plot comes before a row of tools on a short screen. */
+@media (max-width: 600px), (max-height: 480px) and (pointer: coarse) {
+  .pro-pop {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pro-study > button {
+  display: grid;
+  grid-template-columns: 18px auto;
+  align-items: center;
+  column-gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pro-study > button:focus-visible {
+  background: var(--surface-2);
+}
+.pro-study > button small {
+  grid-column: 2;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+/* An active indicator's periods, editable in place. */
+.pro-study {
+  display: grid;
+}
+@media (hover: hover) {
+  .pro-study > button:hover {
+    background: var(--surface-2);
+  }
+}
+
+.pro-check {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-2);
+  color: var(--accent);
+}
+
+@media (max-width: 600px), (max-height: 480px) and (pointer: coarse) {
+  /* No picture export on a phone. */
+  .pro-picture {
+    display: none;
+  }
+}
+
+.pro-periods {
+  justify-self: start;
+  width: min(100%, 160px);
+  margin: 0 0 var(--space-2) calc(18px + var(--space-2) + var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.pro-periods[aria-invalid='true'] {
+  border-color: var(--negative);
+}
+
+/* The phone's chart tools: one menu with the chart type, the bar length, the switches and the indicators. */
+.pro-kit {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(360px, calc(100vw - 32px));
+}
+.pro-kit .form-hint {
+  margin: 0;
+}
+
+.pro-kit-part {
+  display: grid;
+  gap: var(--space-2);
+}
+.pro-kit-part h3 {
+  margin: 0;
+}
+.pro-kit-part .segmented {
+  display: flex;
+}
+.pro-kit-part .segmented button {
+  flex: 1;
+  justify-content: center;
+}
+
+.pro-kit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* A range set on its own under a chart: the box adds nothing above a phone, and on one keeps More beside the shortcuts. */
+.range-row {
+  display: contents;
+}
+@media (max-width: 600px) {
+  .range-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-1);
+  }
+}
+
+/* The listing's name over a chart in full screen, where the page's heading is out of sight. */
+.pro-full-name {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-md);
+}
+.pro-full-name > span {
+  color: var(--text-3);
+  font-size: var(--text-sm);
+}

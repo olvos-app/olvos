@@ -1,0 +1,21 @@
+{
+  "noneYet": "No transactions contain this text yet; future ones will be sorted.",
+  "transactions_one": "{{count}} transaction",
+  "transactions_other": "{{count}} transactions",
+  "withoutCategory": "{{count}} without a category",
+  "byHand": "{{count}} chosen by hand stay as they are",
+  "split": "Split ({{count}})",
+  "change": "Category: {{category}}. Change",
+  "category": "Category",
+  "choose": "Choose a category…",
+  "remember": "Sort similar ones the same way, now and later",
+  "rememberNow": "Categorise all similar ones you have now",
+  "noneYetNow": "No other transactions of yours contain this text.",
+  "containing": "Transactions containing",
+  "textToMatch": "Text to match",
+  "tooShort": "Use at least 3 characters.",
+  "examples": "Examples",
+  "cancel": "Cancel",
+  "saving": "Saving…",
+  "save": "Save"
+}

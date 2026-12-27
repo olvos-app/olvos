@@ -1,0 +1,54 @@
+{
+  "card": {
+    "title": "{{name}}, loan estimate",
+    "linked": "Linked to {{name}}",
+    "edit": "Edit terms",
+    "editLabel": "Edit terms for {{name}}",
+    "notes": {
+      "rate": "Assumes a fixed yearly rate, spread evenly over the payments, with interest rounded at each one. No fees, insurance, rate changes or extra repayments.",
+      "dates": "Payments start one period after the loan. Monthly ones keep the same day, or the last day of a shorter month. The final payment falls on the end date, with a full period of interest whatever its length.",
+      "schedule": "Interest left and payoff date follow the original schedule, not your actual balance. The two can differ after missed or extra payments, fees, or when the recorded value is old."
+    },
+    "noSchedule": "No repayment schedule yet. Add the original principal, annual rate, start date and term or end date in Loan terms.",
+    "remaining": "Remaining balance",
+    "recorded": "Recorded {{date}}",
+    "remainingInfo": "Your actual recorded balance, never replaced by this estimate.",
+    "payoff": "Estimated payoff",
+    "payoffInfo": "The final payment on the original schedule, assuming every payment is made.",
+    "interestLeft": "Interest left",
+    "interestLeftInfo": "Interest on scheduled payments after today, not recalculated from your recorded balance.",
+    "chartHidden": "Loan chart hidden while amounts are hidden.",
+    "chartLabel": "{{name}} expected balance",
+    "expectedBalance": "Expected balance",
+    "expectedToday": "Expected today",
+    "expectedTodayInfo": "Balance after all payments due through today. Unknown before the loan starts.",
+    "difference": "Actual minus expected",
+    "differenceInfo": "Positive means more owed than expected; negative means less. This compares the latest recorded balance with today’s schedule, even when the record is older.",
+    "next": "Next estimated payment {{date}}: {{payment}}, principal {{principal}}, interest {{interest}}"
+  },
+  "terms": {
+    "legend": "Loan terms",
+    "optional": "(optional)",
+    "estimate": "Estimate a repayment schedule",
+    "fixed": "Fixed-rate estimate only. Missing terms leave the schedule unknown. This never changes your recorded balance.",
+    "principal": "Original principal",
+    "rate": "Annual rate (%)",
+    "start": "Loan start date",
+    "frequency": "Payment frequency",
+    "frequencies": {
+      "monthly": "Monthly",
+      "weekly": "Weekly",
+      "fortnightly": "Every two weeks",
+      "quarterly": "Quarterly",
+      "annually": "Yearly"
+    },
+    "duration": "Loan duration",
+    "inMonths": "Term in months",
+    "endDate": "End date",
+    "months": "Term (months)",
+    "end": "Loan end date",
+    "asset": "Linked asset",
+    "noAsset": "No linked asset",
+    "currency": "Principal uses this account’s currency. Fees, insurance, rate changes and extra payments are not included."
+  }
+}

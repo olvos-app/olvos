@@ -1,0 +1,129 @@
+{
+  "name": "olvos",
+  "version": "0.1.0",
+  "description": "Self-hosted personal finance workspace: everything you own and owe, and why it changed.",
+  "license": "AGPL-3.0-only",
+  "author": "The Olvos Authors",
+  "keywords": [
+    "personal-finance",
+    "net-worth",
+    "portfolio-tracker",
+    "budgeting",
+    "self-hosted",
+    "open-banking",
+    "privacy"
+  ],
+  "homepage": "https://github.com/olvos-app/olvos#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/olvos-app/olvos.git"
+  },
+  "bugs": {
+    "url": "https://github.com/olvos-app/olvos/issues"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env server/index.mjs --dev",
+    "build": "tsc --noEmit && vite build",
+    "app:web": "VITE_APP=1 vite build --outDir mobile/www --emptyOutDir && cp THIRD_PARTY_NOTICES.md mobile/www/THIRD_PARTY_NOTICES.md && cp mobile/THIRD_PARTY_NOTICES.md mobile/www/THIRD_PARTY_NOTICES-phone-app.md && npm --prefix mobile run sync",
+    "app:android": "npm run app:web && cd mobile/android && ./gradlew assembleDebug",
+    "app:ios": "npm run app:web && xcodebuild -project mobile/ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -derivedDataPath mobile/ios/DerivedData CODE_SIGNING_ALLOWED=NO build",
+    "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning server/index.mjs",
+    "test": "node --import ./tests/lib/nonetwork.mjs --test \"tests/**/*.test.mjs\"",
+    "test:connectors": "node --test tests/connectors/connectors.test.mjs",
+    "test:browser": "playwright test",
+    "test:visual": "playwright test -c playwright.visual.config.ts",
+    "test:visual:update": "playwright test -c playwright.visual.config.ts --update-snapshots",
+    "test:scale": "node --disable-warning=ExperimentalWarning scripts/scale-test.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:translations": "node scripts/translations.mjs",
+    "check": "npm run check:secrets && npm run check:conventions && npm run check:links && npm run check:notices && npm run check:sources && npm run check:translations && npm run format:check && npm run lint && npm run check:dead && npm run typecheck && npm test",
+    "new-connector": "node scripts/new-connector.mjs",
+    "new-widget": "node scripts/new-widget.mjs",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "prepare": "node scripts/install-hooks.mjs",
+    "auth:reset-2fa": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning server/cli.mjs reset-2fa",
+    "auth:sign-out-all": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning server/cli.mjs sign-out-all",
+    "check:conventions": "node scripts/check-conventions.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "check:notices": "node scripts/third-party-notices.mjs --check",
+    "check:sources": "node scripts/sources-table.mjs --check",
+    "sources": "node scripts/sources-table.mjs",
+    "notices": "node scripts/third-party-notices.mjs",
+    "fix": "prettier --write . && eslint . --fix",
+    "release": "node scripts/release.mjs",
+    "docs:dev": "npm --prefix docs run dev",
+    "docs:build": "npm --prefix docs run build",
+    "screenshots": "npm run build && node scripts/screenshots.mjs",
+    "check:dead": "knip --no-progress"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.22.0",
+    "exceljs": "^4.4.0",
+    "fast-xml-parser": "^5.12.1",
+    "jszip": "^3.10.2",
+    "node-html-parser": "9.0.22",
+    "nodemailer": "^10.6.7",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@playwright/test": "^1.66.0",
+    "@radix-ui/react-dropdown-menu": "^2.3.0",
+    "@radix-ui/react-popover": "^1.4.0",
+    "@radix-ui/react-select": "^2.5.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.0.0",
+    "axe-core": "^4.14.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-simple-import-sort": "14.0.0",
+    "globals": "^17.15.0",
+    "i18next": "27.2.13",
+    "klinecharts": "10.1.1",
+    "knip": "6.56.2",
+    "lucide-react": "^1.94.0",
+    "prettier": "^3.10.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-grid-layout": "^3.1.0",
+    "react-i18next": "18.0.3",
+    "react-resizable": "^3.2.0",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.76.0",
+    "uqr": "^0.1.3",
+    "vite": "^8.4.4"
+  },
+  "overrides": {
+    "exceljs": {
+      "unzipper": "0.12.5",
+      "uuid": "11.1.1"
+    },
+    "eslint": {
+      "minimatch": "11.0.10"
+    },
+    "@eslint/config-array": {
+      "minimatch": "11.0.10"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.10"
+    },
+    "cross-spawn": "7.1.1",
+    "archiver-utils": {
+      "glob": "14.0.6"
+    }
+  }
+}

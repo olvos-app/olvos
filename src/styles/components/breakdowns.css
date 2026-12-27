@@ -1,0 +1,414 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* What something is made of: rings and their parts, treemaps and heatmaps. Pointing at a part (hover, a tap or the
+   arrow keys) lifts it and dims the rest. */
+
+.donut-wrap {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: center;
+}
+.donut-wrap.vertical {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+.donut-wrap.vertical .legend {
+  width: 100%;
+}
+@media (max-width: 600px) {
+  .donut-wrap {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .donut-wrap .legend {
+    width: 100%;
+  }
+}
+
+.donut-center {
+  font-size: var(--text-xs);
+  fill: var(--text-3);
+}
+/* Words inside a drawing and the bar's page name keep Extra large's size: their room doesn't grow with the text. */
+:root[data-text-beyond] .donut-center {
+  font-size: calc(var(--text-xs) / var(--text-beyond, 1));
+}
+
+.donut-total {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  fill: var(--text);
+}
+:root[data-text-beyond] .donut-total {
+  font-size: calc(var(--text-md) / var(--text-beyond, 1));
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.legend-row {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto auto;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: var(--text-base);
+}
+.legend-row i {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-xs);
+}
+.legend-row span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.legend-row strong {
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.legend-row small {
+  min-width: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Monthly returns heatmap. */
+.heatmap-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+
+.heatmap-wrap {
+  overflow-x: auto;
+}
+
+.heatmap {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.heatmap th {
+  padding: var(--space-1) 2px;
+  color: var(--text-3);
+  font-weight: var(--weight-medium);
+  text-align: center;
+}
+.heatmap tbody th {
+  text-align: left;
+  color: var(--text-2);
+}
+.heatmap td {
+  padding: var(--space-2) 2px;
+  border-radius: var(--radius-xs);
+  color: var(--text);
+  text-align: center;
+}
+.heatmap td.heat-empty {
+  background: var(--surface-2);
+}
+.heatmap td.year-total {
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+.heatmap td.year-total small {
+  color: inherit; /* on a tinted cell, the secondary grey falls below readable contrast */
+  font-weight: var(--weight-regular);
+}
+
+/* On a phone: a block per year, its total beside the year, then twelve months six to a row. */
+.heat-years {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.heat-year h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.heat-year-total {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-xs);
+  font-variant-numeric: tabular-nums;
+}
+.heat-year-total small {
+  color: inherit;
+  font-weight: var(--weight-regular);
+}
+
+.heat-months {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.heat-months li {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: var(--space-1) 2px;
+  border-radius: var(--radius-xs);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.heat-months li > span {
+  color: inherit;
+}
+.heat-months li.heat-empty {
+  background: var(--surface-2);
+}
+
+.allocation-total {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0;
+}
+
+.allocation-bar {
+  grid-column: 2 / -1;
+  height: 6px;
+  background: var(--surface-2);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+}
+.allocation-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.allocation-chart .donut-wrap.vertical .legend {
+  width: 100%;
+}
+/* Under a full-width chart the legend flows into columns, keeping names near their figures. */
+.allocation-chart {
+  container-type: inline-size;
+}
+@container (min-width: 640px) {
+  .allocation-chart .donut-wrap.vertical .legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    column-gap: var(--space-8);
+    row-gap: var(--space-2);
+  }
+}
+
+/* Treemap: the 2px gap between tiles is the surface showing through the stroke. */
+.treemap {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+/* Keyboard focus on a treemap cell, as on a button. */
+.treemap g[role='button'] {
+  outline: none;
+}
+.treemap g[role='button']:focus-visible .treemap-cell > rect:first-of-type {
+  stroke: var(--focus);
+  stroke-width: 3;
+}
+
+.treemap-name {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  fill: var(--text);
+}
+
+.treemap-value {
+  font-size: var(--text-xs);
+  fill: var(--text-2);
+}
+
+.treemap-cell.clickable {
+  cursor: pointer;
+}
+
+.treemap-rest {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-2) var(--space-6);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.treemap-rest li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+.treemap-rest i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.treemap-rest span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.treemap-rest strong {
+  font-variant-numeric: tabular-nums;
+}
+.treemap-rest small {
+  min-width: 3.5em;
+  color: var(--text-3);
+  text-align: right;
+}
+
+.treemap-wrap {
+  width: 100%;
+}
+
+.treemap-tint {
+  margin-bottom: var(--space-2);
+}
+
+.treemap-caption {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
+}
+
+.legend-more {
+  justify-self: start;
+}
+
+.part-ring {
+  position: relative;
+  border-radius: var(--radius-sm);
+  touch-action: manipulation;
+}
+.part-ring:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.ring-part {
+  transition:
+    opacity var(--dur-quick) var(--ease),
+    stroke-width var(--dur-quick) var(--ease);
+}
+.ring-part.is-dim {
+  opacity: 0.28;
+}
+
+.donut-ring .ring-part.is-on {
+  stroke-width: 21;
+}
+
+.ring-hit {
+  fill: none;
+  stroke: transparent;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.part-card {
+  position: absolute;
+  z-index: 5;
+  width: max-content;
+  min-width: 150px;
+  max-width: min(240px, 80vw);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--text-sm);
+  text-align: left;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 8px));
+  animation: part-card-in var(--dur-quick) var(--ease);
+}
+.part-card.below {
+  transform: translate(-50%, 8px);
+}
+.part-card p {
+  margin: 0;
+}
+.part-card ul {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) 0 0;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+.part-card li span:last-child {
+  flex: none;
+}
+.part-card li {
+  min-width: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--text-2);
+}
+.part-card li span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.part-card-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-2);
+}
+.part-card-name i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-xs);
+}
+.part-card-name span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.part-card-figures {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+.part-card-figures strong {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--text);
+}
+.part-card-figures span {
+  color: var(--text-3);
+}
+
+@keyframes part-card-in {
+  from {
+    opacity: 0;
+  }
+}

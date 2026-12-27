@@ -1,0 +1,28 @@
+// SPDX-FileCopyrightText: 2026 The Olvos Authors
+// SPDX-License-Identifier: AGPL-3.0-only
+// A preview language (chosen in browser storage) loads before the first render, sets the page's language, falls
+// back to English for untranslated text, and offers a way back to English in Settings.
+import { expect, test } from './clock';
+
+test('a previewed language shows at once, and Settings switches back to English', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('language-set')) {
+      localStorage.setItem('olvos-language', 'de');
+      sessionStorage.setItem('language-set', '1');
+    }
+  });
+  await page.goto('/#/settings/display');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  // The sample-data banner shows on every screen size.
+  await expect(page.getByText('Du siehst dir Beispieldaten an.')).toBeVisible();
+  await expect(page.getByText('Die Sprache der Oberfläche.', { exact: false })).toBeVisible();
+  const choice = page.getByRole('combobox', { name: 'Sprache' });
+  await expect(choice).toContainText('Deutsch');
+  await choice.click();
+  await page.getByRole('option', { name: 'English', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByText('You’re exploring sample data.')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('combobox', { name: 'Language' })).toHaveCount(0);
+});

@@ -1,0 +1,236 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The period picker and its calendar. */
+
+.period-control {
+  display: inline-flex;
+  align-items: stretch;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border-color: transparent;
+  box-shadow: var(--shadow-sm);
+}
+:root[data-text-beyond] :is(.period-control, .page-period .period-control) {
+  height: auto;
+  min-height: 44px;
+}
+@media (max-width: 600px), (max-height: 480px) and (pointer: coarse) {
+  .bar-period .period-control {
+    border: 0;
+    background: none;
+  }
+}
+
+.period-step {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+}
+@media (hover: hover) {
+  .period-step:hover:not(:disabled) {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+}
+
+.date-range-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-inline: 1px solid var(--border);
+  background: none;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  color: var(--text);
+  white-space: nowrap;
+}
+:root[data-text-beyond] :is(.date-range-trigger, .select-trigger) {
+  height: auto;
+  min-height: 44px;
+  white-space: normal;
+  text-align: center;
+}
+@media (hover: hover) {
+  .date-range-trigger:hover {
+    background: var(--surface-hover);
+  }
+}
+@media (max-width: 600px), (max-height: 480px) and (pointer: coarse) {
+  .bar-period .date-range-trigger {
+    min-height: 36px;
+    margin-block: 4px;
+    padding-inline: var(--space-3) var(--space-2);
+    gap: var(--space-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+  }
+}
+
+.date-popover {
+  z-index: 100;
+  width: min(520px, calc(100vw - 24px));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+
+.date-popover-title {
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.date-popover-body {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+}
+@media (max-width: 600px) {
+  .date-popover-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.date-presets {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2);
+  border-right: 1px solid var(--border);
+}
+.date-presets button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-size: var(--text-base);
+  color: var(--text-2);
+  text-align: left;
+}
+@media (hover: hover) {
+  .date-presets button:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+}
+.date-presets button.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: var(--weight-semibold);
+}
+@media (max-width: 600px) {
+  .date-presets {
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+.date-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4);
+}
+
+.date-explanation {
+  font-size: var(--text-base);
+  color: var(--text-2);
+}
+
+.date-error {
+  font-size: var(--text-sm);
+  color: var(--negative);
+}
+
+.date-popover-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+:root[data-text-beyond] .page-period .date-range-trigger {
+  font-size: min(var(--text-lg), 7vw);
+}
+/* Phone period picker, upright or sideways (PHONE_BAR): full width at the top of the page; the arrows keep full-size
+   touch targets. */
+@media (max-width: 600px), (max-height: 480px) and (pointer: coarse) {
+  .page-period {
+    margin: 0 0 var(--space-2);
+  }
+  .page-period .period-control {
+    display: flex;
+    width: 100%;
+    height: 44px;
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+  }
+  .page-period .date-range-trigger {
+    border-inline-color: transparent;
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    flex: 1;
+    justify-content: center;
+  }
+  .page-period .period-step {
+    width: 44px;
+  }
+}
+@media (max-height: 480px) and (pointer: coarse) {
+  /* The period the bar no longer carries sits at the top of the page, as upright. */
+  .page-period.show-sm-block {
+    display: block;
+  }
+}
+
+/* The period on a phone, as a sheet: every choice a full-width pill two a row, the chosen one filled and ticked; dates
+   and Apply under them only for a choice that takes dates. */
+.period-sheet .date-popover-body {
+  display: grid;
+  gap: var(--space-4);
+}
+.period-sheet .date-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+}
+.period-sheet .date-presets button {
+  min-height: 44px;
+  justify-content: center;
+  gap: var(--space-1);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+.period-sheet .date-presets button.active {
+  border-color: transparent;
+}
+.period-sheet .date-fields {
+  padding: 0;
+}
+.period-sheet .date-fields:empty {
+  display: none;
+}
+.period-sheet .date-popover-footer {
+  padding: var(--space-4) 0 0;
+  border: 0;
+}

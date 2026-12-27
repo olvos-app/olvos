@@ -1,0 +1,44 @@
+# Licensing of files that can't carry an SPDX header (https://reuse.software). Source files keep their own headers,
+# which take precedence over these defaults. The logo files (docs/brand/, public/favicon.svg) are also covered by the
+# trademark policy in TRADEMARKS.md: the copyright licence grants no rights to the Olvos name or logo.
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 The Olvos Authors"
+SPDX-License-Identifier = "AGPL-3.0-only"
+
+# Other people's work kept in the repository. The last entry that matches a file is the one that counts.
+[[annotations]]
+path = "src/assets/world.json"
+SPDX-FileCopyrightText = "NONE (Natural Earth, public domain; reduced by scripts/world-map.mjs)"
+SPDX-License-Identifier = "LicenseRef-NaturalEarth-PublicDomain"
+
+[[annotations]]
+path = "mobile/android/gradle/wrapper/**"
+SPDX-FileCopyrightText = "the original author or authors of the Gradle Wrapper"
+SPDX-License-Identifier = "Apache-2.0"
+
+# The project files Capacitor's templates create, with Olvos's changes on top.
+[[annotations]]
+path = [
+  "mobile/android/*.gradle",
+  "mobile/android/.gitignore",
+  "mobile/android/gradle.properties",
+  "mobile/android/app/*.gradle",
+  "mobile/android/app/.gitignore",
+  "mobile/android/app/src/main/AndroidManifest.xml",
+  "mobile/android/app/src/main/res/xml/file_paths.xml",
+  "mobile/ios/.gitignore",
+  "mobile/ios/debug.xcconfig",
+  "mobile/ios/App/App.xcodeproj/**",
+  "mobile/ios/App/App/Base.lproj/**",
+  "mobile/ios/App/App/AppDelegate.swift",
+  "mobile/ios/App/App/Info.plist",
+  "mobile/ios/App/App/SceneDelegate.swift",
+  "mobile/ios/App/CapApp-SPM/**",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = ["2017-present Drifty Co.", "2026 The Olvos Authors"]
+SPDX-License-Identifier = "MIT AND AGPL-3.0-only"

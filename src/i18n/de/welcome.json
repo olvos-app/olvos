@@ -1,0 +1,38 @@
+{
+  "steps": {
+    "bank": {
+      "title": "Verbinde deine Bank",
+      "text": "Kontostände und Umsätze kommen automatisch.",
+      "brief": "Nur lesend, synchronisiert sich selbst."
+    },
+    "invest": {
+      "title": "Verbinde deine Investments",
+      "text": "Positionen, Gewinne und Verlauf von deinem Broker.",
+      "brief": "Broker und Apps, nur lesend."
+    },
+    "manual": {
+      "title": "Füge hinzu, was nicht online ist",
+      "text": "Immobilien, Gold, Bargeld, Kredite: alles, was du besitzt oder schuldest.",
+      "brief": "Bargeld, Immobilien, Gold, Kredite."
+    },
+    "file": {
+      "title": "Mit einer Datei beginnen",
+      "brief": "Ein Kontoauszug oder Export einer App."
+    }
+  },
+  "bringsIn": "Liefert:",
+  "title": "Willkommen bei Olvos",
+  "lead": "Dein ganzes Geld an einem Ort: was du besitzt, was du schuldest, was du ausgibst und warum es sich verändert. Privat, auf deinem eigenen Server.",
+  "currency": "Wähle deine Hauptwährung",
+  "currencyNote": "Summen werden darin angezeigt. Jedes Konto behält seine eigene Währung, und du kannst jederzeit wechseln.",
+  "firstAccount": "Füge dein erstes Konto hinzu",
+  "firstAccountNote": "Beginne mit dem, was am einfachsten ist; den Rest kannst du später hinzufügen.",
+  "foot": "Nur lesende Verbindungen, verschlüsselte Schlüssel, kein Tracking",
+  "explore": "Lieber erst umsehen? Mit Beispieldaten erkunden",
+  "checklist": "Erste Schritte",
+  "complete": "Vervollständige dein Bild",
+  "progress": "{{done}} von {{total}} erledigt. Je mehr du verbindest, desto mehr kann Olvos erklären.",
+  "hide": "Erste Schritte ausblenden",
+  "done": "Erledigt",
+  "restore": "Umzug von einem anderen Olvos? Sicherung wiederherstellen"
+}

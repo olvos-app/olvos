@@ -1,0 +1,340 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Importing files and statements, saved-data checks and data health. */
+
+.detail-limitations summary {
+  cursor: pointer;
+  font-size: var(--text-base);
+  color: var(--accent);
+}
+.detail-limitations p {
+  font-size: var(--text-sm);
+  color: var(--text-3);
+  margin-top: var(--space-2);
+}
+
+.statement-import,
+.backup-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.statement-counts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+}
+.statement-counts div {
+  padding: var(--space-3) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: var(--text-sm);
+  color: var(--text-3);
+}
+.statement-counts strong {
+  display: block;
+  font-size: var(--text-lg);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.statement-errors {
+  font-size: var(--text-sm);
+  color: var(--negative);
+}
+
+.statement-table td {
+  white-space: nowrap;
+}
+.statement-table td.statement-record {
+  white-space: normal;
+  min-width: 130px;
+}
+.statement-table td small {
+  display: block;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+
+.detail-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-3);
+}
+
+@media (max-width: 600px) {
+  .form-row,
+  .statement-counts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+.drop-zone.over {
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+.drop-zone strong {
+  overflow-wrap: anywhere;
+}
+.drop-zone small {
+  color: var(--text-3);
+}
+/* With a file in, one line: its name and a way to choose another, so the preview under it is in sight. */
+.drop-zone.has-file {
+  flex-direction: row;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+}
+.drop-zone.has-file > svg {
+  flex: none;
+}
+.drop-zone.has-file > strong {
+  flex: 1;
+  min-width: 0;
+}
+
+.import-summary {
+  margin: var(--space-3) 0 0;
+}
+
+.import-mapping {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-3);
+}
+@media (max-width: 640px) {
+  .import-mapping {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.import-sample {
+  margin: var(--space-3) 0 0;
+}
+
+/* The account a statement proposes: an inset under the file, its facts in a line and the name to keep. */
+.import-new {
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.import-new h3 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+.import-new p {
+  margin: var(--space-1) 0 0;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.import-new p:empty {
+  display: none;
+}
+.import-new input {
+  background: var(--surface);
+}
+.import-new .import-new-balance {
+  margin-top: var(--space-3);
+  color: var(--text);
+}
+
+/* Reconciliation states name what was checked; unknown is never presented as success. */
+.reconciliation-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+.reconciliation-summary > span {
+  background: var(--surface-2);
+  padding: var(--space-3) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+.reconciliation-account {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-top: var(--space-3);
+}
+.reconciliation-account > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  cursor: pointer;
+}
+.reconciliation-account > summary > strong {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.reconciliation-account > summary span {
+  color: var(--text-2);
+  font-size: var(--text-xs);
+}
+@media (max-width: 600px) {
+  /* Phone: the status wraps under the name, within the chevron's row. */
+  .reconciliation-account > summary {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+  .reconciliation-account > summary span {
+    flex-basis: 100%;
+  }
+}
+
+.reconciliation-check {
+  border-top: 1px solid var(--border);
+  padding: var(--space-4);
+}
+.reconciliation-check p,
+.reconciliation-check small {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.reconciliation-check dl {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.reconciliation-check dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.reconciliation-check dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .reconciliation-check dl > div {
+    flex-wrap: wrap;
+  }
+}
+
+.reconciliation-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+/* Data health: one row per area; issues fold out beneath. */
+.health-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.health-summary > svg {
+  flex: none;
+}
+.health-summary strong,
+.health-summary span {
+  display: block;
+}
+.health-summary strong {
+  font-size: var(--text-lg);
+}
+.health-summary span {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+.health-areas,
+.health-issues {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.health-areas > li {
+  border-bottom: 1px solid var(--border);
+}
+.health-areas > li:last-child {
+  border-bottom: 0;
+}
+.health-areas summary,
+.health-row {
+  display: grid;
+  /* Icon, area, state, fold-out arrow (empty when nothing to show). */
+  grid-template-columns: 16px minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+.health-areas summary {
+  cursor: pointer;
+  list-style: none;
+}
+.health-areas summary::-webkit-details-marker {
+  display: none;
+}
+.health-areas summary::before {
+  grid-row: 1;
+  grid-column: 4;
+  justify-self: center;
+}
+.health-areas details[open] > summary {
+  margin-bottom: 0;
+}
+
+.health-icon.ok {
+  color: var(--positive);
+}
+.health-icon.attention {
+  color: var(--warning);
+}
+.health-icon.note,
+.health-icon.unchecked {
+  color: var(--text-3);
+}
+
+.health-state {
+  color: var(--text-3);
+  font-size: var(--text-sm);
+}
+.health-state.attention {
+  color: var(--warning);
+  font-weight: var(--weight-medium);
+}
+
+.health-issues {
+  display: grid;
+  gap: var(--space-4);
+  padding: 0 0 var(--space-4) calc(16px + var(--space-3));
+}
+.health-issues p {
+  margin: var(--space-1) 0;
+  color: var(--text-2);
+}
+.health-issues .text-button {
+  display: inline-flex;
+  text-decoration: none;
+  align-items: center;
+  gap: var(--space-1);
+}

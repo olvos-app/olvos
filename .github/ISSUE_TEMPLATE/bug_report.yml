@@ -1,0 +1,36 @@
+name: Bug report
+description: Something doesn't work or shows a wrong number.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Never paste real account data, statements, keys or tokens**: use made-up numbers.
+        Security problems go through private reporting instead (see SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Go to …\n2. Click …"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Olvos version (Settings → About) or commit
+  - type: dropdown
+    id: install
+    attributes:
+      label: How do you run Olvos?
+      options: [Docker, Node (npm start), Hosting platform (Render, Railway, Fly.io), Development (npm run dev)]
+  - type: input
+    id: source
+    attributes:
+      label: Source involved (if any)
+      placeholder: e.g. Interactive Brokers, a bank via Enable Banking, CSV import

@@ -1,0 +1,25 @@
+<!doctype html>
+<!--
+  Olvos bank-sign-in return page (no tunnel needed).
+  Publish this single file on any https static host (e.g. GitHub Pages), register its URL as the
+  redirect URL in your bank app, and set the same URL as Olvos's return address.
+  It only forwards the bank's ?code=…&state=… to Olvos on this computer. It stores and sends nothing else.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Returning to Olvos…</title>
+  <style>body{font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;color:#14171c;background:#f5f6f8}a{color:#566a1a}</style>
+</head>
+<body>
+  <p>Returning to Olvos… If nothing happens, <a id="link" href="#">continue</a>.</p>
+  <script>
+    // Change the port if Olvos runs on a different one.
+    var target = 'http://127.0.0.1:5173/api/sources/callback' + window.location.search;
+    document.getElementById('link').href = target;
+    window.location.replace(target);
+  </script>
+</body>
+</html>

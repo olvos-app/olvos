@@ -1,0 +1,46 @@
+# Olvos — self-hosted personal finance.
+#   docker compose up -d      then open http://127.0.0.1:5173
+#
+# It uses the published image, so this file alone is enough. From a checkout, `docker compose up -d --build` builds
+# your own copy instead.
+#
+# By default Olvos is reachable only from this computer. To use it from other devices (home
+# server, NAS), copy .env.example to .env and set OLVOS_URL, OLVOS_PASSWORD and OLVOS_LISTEN.
+# Use HTTPS (a reverse proxy) for anything beyond your home network. See docs/self-hosting.md.
+services:
+  olvos:
+    image: ${OLVOS_IMAGE:-ghcr.io/olvos-app/olvos:latest}
+    build: .
+    container_name: olvos
+    restart: unless-stopped
+    ports:
+      - '${OLVOS_LISTEN:-127.0.0.1}:${OLVOS_PORT:-5173}:5173'
+    # Every setting in .env reaches Olvos (.env.example lists them); these also work from the shell.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: 5173
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+      OLVOS_URL: ${OLVOS_URL:-}
+      OLVOS_PASSWORD: ${OLVOS_PASSWORD:-}
+      OLVOS_2FA: ${OLVOS_2FA:-off}
+      TZ: ${TZ:-UTC}
+      OLVOS_LOG_LEVEL: ${OLVOS_LOG_LEVEL:-info}
+      OLVOS_LOG_FORMAT: ${OLVOS_LOG_FORMAT:-text}
+      OLVOS_METRICS_TOKEN: ${OLVOS_METRICS_TOKEN:-}
+      OLVOS_BACKUP_PASSWORD: ${OLVOS_BACKUP_PASSWORD:-}
+      OLVOS_BACKUP_EVERY: ${OLVOS_BACKUP_EVERY:-daily}
+      OLVOS_BACKUP_KEEP: ${OLVOS_BACKUP_KEEP:-30}
+    # Logs stay small on disk. See docs/operations.md.
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    volumes:
+      - olvos-data:/data
+
+volumes:
+  olvos-data:

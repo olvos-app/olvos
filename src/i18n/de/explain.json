@@ -1,0 +1,88 @@
+{
+  "netWorth": {
+    "title": "Woraus dein Vermögen besteht",
+    "open": "Woraus dein Vermögen besteht"
+  },
+  "flow": {
+    "in": "Woraus die Eingänge bestehen",
+    "out": "Woraus die Ausgänge bestehen",
+    "kept": "Woraus das Behaltene besteht",
+    "open": "Woraus {{label}} besteht"
+  },
+  "summary": {
+    "accounts_one": "{{count}} Konto",
+    "accounts_other": "{{count}} Konten",
+    "atShare_one": "{{count}} mit deinem Anteil",
+    "atShare_other": "{{count}} mit deinem Anteil",
+    "converted_one": "{{count}} in einer anderen Währung",
+    "converted_other": "{{count}} in anderen Währungen",
+    "byHand_one": "{{count}} von Hand bewertet",
+    "byHand_other": "{{count}} von Hand bewertet",
+    "old_one": "{{count}} länger nicht aktualisiert",
+    "old_other": "{{count}} länger nicht aktualisiert",
+    "left_one": "{{count}} nicht gezählt",
+    "left_other": "{{count}} nicht gezählt",
+    "partial_one": "{{count}} mit gespeicherten Zahlungen erst ab diesem Zeitraum",
+    "partial_other": "{{count}} mit gespeicherten Zahlungen erst ab diesem Zeitraum",
+    "unconverted_one": "{{count}} Zahlung ohne Wechselkurs nicht gezählt",
+    "unconverted_other": "{{count}} Zahlungen ohne Wechselkurs nicht gezählt",
+    "none": "Noch zählen keine Konten."
+  },
+  "accounts": "Konten",
+  "left": "Nicht gezählt",
+  "outside": "Nicht in diesen Summen",
+  "reason": {
+    "hidden": "Ausgeblendet",
+    "archived": "Geschlossen",
+    "unknown": "Noch kein Auszug hat den Saldo genannt",
+    "noRate": "Kein Wechselkurs für {{currency}}"
+  },
+  "meta": {
+    "source": "Von der Quelle, {{date}}",
+    "hand": "Von Hand eingetragen, {{date}}",
+    "noDate": "Ohne Datum",
+    "old": "seit {{date}} nicht aktualisiert",
+    "share": "{{share}} % gehören dir",
+    "convertedToday": "{{currency}} zum heutigen Kurs",
+    "atCost": "einige Positionen zum Kaufpreis",
+    "rows_one": "{{count}} Zahlung",
+    "rows_other": "{{count}} Zahlungen",
+    "dayRates": "{{currency}} zum Kurs des jeweiligen Tages",
+    "from": "erste gespeicherte Zahlung {{date}}",
+    "unconverted_one": "{{count}} ohne Kurs, nicht gezählt",
+    "unconverted_other": "{{count}} ohne Kurs, nicht gezählt",
+    "usual": "üblich {{amount}}",
+    "none": "nichts in diesem Zeitraum"
+  },
+  "transfers_one": "{{count}} Umbuchung zwischen deinen Konten: weder Eingang noch Ausgang",
+  "transfers_other": "{{count}} Umbuchungen zwischen deinen Konten: weder Eingang noch Ausgang",
+  "pending_one": "{{count}} vorgemerkte Zahlung, neben den Summen gezeigt, bis die Bank sie bucht",
+  "pending_other": "{{count}} vorgemerkte Zahlungen, neben den Summen gezeigt, bis die Bank sie bucht",
+  "total": "Summe",
+  "readWhat": "woraus diese Zahl besteht",
+  "investments": {
+    "title": "Woraus deine Anlagen bestehen",
+    "open": "Woraus deine Anlagen bestehen"
+  },
+  "unknownTotal": "Unbekannt, bis jeder Kurs bekannt ist",
+  "forecast": {
+    "title": "Wie das Geld zum Tiefpunkt kommt",
+    "open": "Wie das Geld zum Tiefpunkt kommt",
+    "start": "Geld heute",
+    "everyday": "Alltagsausgaben im üblichen Tempo",
+    "parts": {
+      "income": "Erwartete Eingänge",
+      "bills": "Rechnungen",
+      "cards": "Kartenrückzahlungen",
+      "loans": "Kreditraten",
+      "moves": "Umbuchungen in und aus verfügbarem Geld",
+      "freed": "Frei werdendes Geld"
+    },
+    "lowest": "Tiefpunkt, {{date}}",
+    "items": "Bis {{date}}",
+    "more_one": "und {{count}} weitere",
+    "more_other": "und {{count}} weitere"
+  },
+  "footnote": "Summen nutzen den zuletzt gespeicherten Wert jedes Kontos.",
+  "footnoteRates": "Summen nutzen den zuletzt gespeicherten Wert jedes Kontos, zu Wechselkursen vom {{date}}."
+}

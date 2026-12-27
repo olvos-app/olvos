@@ -1,0 +1,138 @@
+// SPDX-FileCopyrightText: 2026 The Olvos Authors
+// SPDX-License-Identifier: AGPL-3.0-only
+// The pictures in the README (PNG) and on the website (WebP), from a throwaway server with an empty data folder, so
+// they only ever show sample data. The logos come from the services the app itself uses, so it needs the internet.
+import { spawn } from 'node:child_process';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { chromium } from '@playwright/test';
+
+import { freePort, sampleReady } from './lib/sampleserver.mjs';
+
+const README = 'docs/screenshots';
+const SITE = 'docs/.vitepress/theme/shots';
+const DESKTOP = { width: 1280, height: 800 };
+const PHONE = { width: 390, height: 844 };
+const THEMES = ['light', 'dark'];
+const README_SHOTS = [
+  { name: 'overview-light', path: 'overview', theme: 'light', size: DESKTOP },
+  { name: 'cashflow-light', path: 'cash-flow', theme: 'light', size: DESKTOP },
+  { name: 'overview-dark', path: 'overview', theme: 'dark', size: DESKTOP },
+  { name: 'overview-phone', path: 'overview', theme: 'light', size: PHONE },
+];
+const SITE_PAGES = ['overview', 'cash-flow', 'investments', 'planning'];
+/** Single cards, found by their heading. `width` is the window's, which decides how wide the card is. */
+const SITE_CARDS = [
+  { name: 'changed', path: 'investments', heading: 'What changed', width: 1280 },
+  { name: 'holdings', path: 'investments', heading: 'Holdings', width: 1280 },
+  { name: 'usual', path: 'cash-flow', heading: 'Compared with usual', width: 1180 },
+  { name: 'recurring', path: 'cash-flow', heading: 'Recurring payments', width: 1180 },
+  { name: 'sits', path: 'overview', heading: 'Where it sits', width: 1900 },
+  { name: 'growth', path: 'planning', heading: 'Balance over time', width: 1100 },
+];
+
+const PORT = await freePort();
+const BASE = `http://127.0.0.1:${PORT}`;
+const data = await mkdtemp(join(tmpdir(), 'olvos-screenshots-'));
+const server = spawn(
+  'node',
+  [
+    '--import',
+    new URL('./showcase.mjs', import.meta.url).href,
+    '--disable-warning=ExperimentalWarning',
+    'server/index.mjs',
+  ],
+  {
+    env: { ...process.env, PORT: String(PORT), DATA_DIR: data, OLVOS_LOGOS: 'on', OLVOS_PRICES: 'off' },
+    stdio: 'ignore',
+  },
+);
+
+/** The page with last month chosen, as a whole month has more to show than one that just began. */
+async function open(browser, { path, theme, size }) {
+  const context = await browser.newContext({ viewport: size, deviceScaleFactor: 2, colorScheme: theme });
+  const page = await context.newPage();
+  await page.goto(`${BASE}/#/${path}`);
+  await page.waitForLoadState('networkidle');
+  const previous = page.getByRole('button', { name: 'Previous period' }).locator('visible=true');
+  if (await previous.count()) await previous.first().click();
+  await page.waitForLoadState('networkidle');
+  await page.mouse.move(0, 0); // nothing looks pressed or hovered in the picture
+  await page.waitForTimeout(800); // charts draw in
+  return page;
+}
+
+/** Playwright writes PNG and JPEG only, so the browser itself makes the WebP. */
+/* global Image, document */
+async function webp(page, png) {
+  const url = await page.evaluate(
+    async source => {
+      const image = new Image();
+      image.src = source;
+      await image.decode();
+      const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
+      canvas.getContext('2d').drawImage(image, 0, 0);
+      return canvas.toDataURL('image/webp', 0.9);
+    },
+    `data:image/png;base64,${png.toString('base64')}`,
+  );
+  return Buffer.from(url.split(',')[1], 'base64');
+}
+
+try {
+  await sampleReady(server, BASE);
+  await mkdir(SITE, { recursive: true });
+  const browser = await chromium.launch();
+  // The first look fetches the logos, which are kept; every picture after it has them.
+  const first = await open(browser, { path: 'investments', theme: 'light', size: { width: 1280, height: 3000 } });
+  await first.waitForTimeout(8000);
+  await first.context().close();
+  for (const shot of README_SHOTS) {
+    const page = await open(browser, shot);
+    await page.screenshot({ path: `${README}/${shot.name}.png` });
+    await page.context().close();
+  }
+  for (const theme of THEMES) {
+    const save = async (page, name, png) => writeFile(`${SITE}/${name}-${theme}.webp`, await webp(page, png));
+    // The website says once that the figures are samples, so its pictures leave the app's own notice out.
+    const withoutNotice = page =>
+      page.getByText('exploring sample data').evaluate(node => {
+        let notice = node;
+        while (!notice.querySelector('button')) notice = notice.parentElement;
+        notice.style.display = 'none';
+      });
+    for (const path of SITE_PAGES) {
+      for (const [suffix, size] of [
+        ['', DESKTOP],
+        ['-phone', PHONE],
+      ]) {
+        const page = await open(browser, { path, theme, size });
+        await withoutNotice(page);
+        await page.waitForTimeout(300);
+        await save(page, `${path}${suffix}`, await page.screenshot());
+        await page.context().close();
+      }
+    }
+    for (const { name, path, heading, width } of SITE_CARDS) {
+      // A tall window, so the whole card is on screen and no bar covers it.
+      for (const [suffix, window] of [
+        ['', width],
+        ['-small', PHONE.width],
+      ]) {
+        const page = await open(browser, { path, theme, size: { width: window, height: 3000 } });
+        const heads = page.getByRole('heading', { name: heading, exact: true });
+        const card = page.locator('.card').filter({ has: heads }).last();
+        // Its own height, not its neighbour's in the same row.
+        await card.evaluate(node => Object.assign(node.style, { alignSelf: 'start', height: 'auto', minHeight: '0' }));
+        await save(page, `${name}${suffix}`, await card.screenshot());
+        await page.context().close();
+      }
+    }
+  }
+  await browser.close();
+} finally {
+  server.kill();
+  await rm(data, { force: true, recursive: true });
+}

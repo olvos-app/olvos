@@ -1,0 +1,107 @@
+{
+  "bell": "Hinweise",
+  "bellCount": "Hinweise ({{count}})",
+  "title": "Hinweise",
+  "tryAgain": "Erneut versuchen",
+  "checking": "Hinweise werden geprüft…",
+  "nothing": "Nichts braucht deine Aufmerksamkeit",
+  "caughtUp": "Du bist auf dem neuesten Stand.",
+  "dismissLabel": "{{title}} ausblenden",
+  "dismiss": "Ausblenden",
+  "snoozeLabel": "{{title}} für einen Tag zurückstellen",
+  "tomorrow": "Morgen",
+  "settings": "Einstellungen für Hinweise",
+  "unnamed": {
+    "source": "Eine Quelle",
+    "bill": "Eine Rechnung",
+    "contribution": "Eine Einzahlungsgrenze"
+  },
+  "items": {
+    "budget": {
+      "title": "{{name}} ist über dem Budget",
+      "detail": "Die Ausgaben haben die volle Monatsgrenze überschritten, einschließlich eines bekannten Übertrags.",
+      "figures": "Ausgaben: {{spent}} {{currency}}; Grenze: {{limit}} {{currency}}.",
+      "action": "Budget ansehen"
+    },
+    "sourceExpired": {
+      "title": "{{name}} muss neu verbunden werden",
+      "detail": "Erlaube den Zugriff erneut, damit die Aktualisierungen weiterlaufen.",
+      "action": "Quellen ansehen"
+    },
+    "sourceFailed": {
+      "title": "{{name}} konnte nicht synchronisieren",
+      "detail": "Gespeicherte Daten bleiben unverändert. Prüfe die Quelle und versuche es erneut.",
+      "action": "Quellen ansehen"
+    },
+    "bill": {
+      "title": "{{name}} ist bald fällig",
+      "detail": "Eine bestätigte regelmäßige Zahlung ist innerhalb deines Erinnerungszeitraums fällig.",
+      "figures": "Fällig am {{date}}: {{amount}} {{currency}}.",
+      "action": "Rechnung ansehen"
+    },
+    "priceUp": {
+      "title": "{{name}} hat sich stark bewegt",
+      "detail": "Die bereinigten Tageskurse sind um mindestens 8 % gestiegen.",
+      "action": "Positionen ansehen"
+    },
+    "priceDown": {
+      "title": "{{name}} hat sich stark bewegt",
+      "detail": "Die bereinigten Tageskurse sind um mindestens 8 % gefallen.",
+      "action": "Positionen ansehen"
+    },
+    "contributionUsed": {
+      "title": "{{name}} ist ausgeschöpft",
+      "detail": "Die ganze jährliche Grenze ist genutzt, nach dem erfassten Verlauf.",
+      "figures": "Genutzt: {{used}} {{currency}}; übrig: {{remaining}} {{currency}}.",
+      "action": "Grenzen ansehen"
+    },
+    "contributionNearly": {
+      "title": "{{name}} ist fast ausgeschöpft",
+      "detail": "Mindestens 90 % einer jährlichen Grenze sind genutzt, nach dem erfassten Verlauf.",
+      "figures": "Genutzt: {{used}} {{currency}}; übrig: {{remaining}} {{currency}}.",
+      "action": "Grenzen ansehen"
+    },
+    "newsNegative": {
+      "title": "Nachrichten zu {{name}} fallen negativ aus",
+      "detail": "Die {{count}} bewerteten Schlagzeilen dieser Woche liegen im Schnitt bei {{score}} auf einer Skala von −1 bis 1. Eine Lesart der Schlagzeilen, keine Prognose und keine Finanzberatung.",
+      "action": "Nachrichten ansehen"
+    },
+    "newsPositive": {
+      "title": "Nachrichten zu {{name}} fallen positiv aus",
+      "detail": "Die {{count}} bewerteten Schlagzeilen dieser Woche liegen im Schnitt bei {{score}} auf einer Skala von −1 bis 1. Eine Lesart der Schlagzeilen, keine Prognose und keine Finanzberatung.",
+      "action": "Nachrichten ansehen"
+    },
+    "signalAbove": {
+      "title": "{{name}} hat seinen 200-Tage-Durchschnitt nach oben gekreuzt",
+      "detail": "Der Schlusskurs stieg am {{date}} über den Durchschnitt der letzten 200 Schlusskurse.",
+      "action": "Signale ansehen"
+    },
+    "signalBelow": {
+      "title": "{{name}} hat seinen 200-Tage-Durchschnitt nach unten gekreuzt",
+      "detail": "Der Schlusskurs fiel am {{date}} unter den Durchschnitt der letzten 200 Schlusskurse.",
+      "action": "Signale ansehen"
+    },
+    "signalFall": {
+      "title": "{{name}} liegt {{depth}} % unter seinem Jahreshoch",
+      "detail": "Der Schlusskurs fiel am {{date}} mindestens {{depth}} % unter den höchsten Schlusskurs des letzten Jahres.",
+      "action": "Signale ansehen"
+    }
+  },
+  "record": "Die letzten {{cases}} Male, als das geschah, stand der Kurs drei Monate später in {{higher}} Fällen höher.",
+  "recordFew": "Zu wenige frühere Fälle, um zu sagen, was folgte.",
+  "signalNote": "Was der Kurs tat, keine Prognose und keine Finanzberatung.",
+  "kinds": {
+    "budget": "Ein Budget ist über seiner Grenze",
+    "source": "Eine Quelle braucht Aufmerksamkeit",
+    "bill": "Eine Rechnung ist bald fällig",
+    "price": "Eine Position hat sich stark bewegt",
+    "contribution": "Eine Einzahlungsgrenze braucht Aufmerksamkeit",
+    "news": "Nachrichten zu einem Wertpapier fallen einseitig aus",
+    "signal": "Ein Wertpapier, dem du folgst, hat eine Linie gekreuzt"
+  },
+  "open": "Öffne Olvos, um diesen Hinweis anzusehen.",
+  "test": {
+    "title": "Olvos-Testbenachrichtigung",
+    "message": "Benachrichtigungen sind verbunden."
+  }
+}

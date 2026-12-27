@@ -1,0 +1,6 @@
+# HTTPS certificates are obtained and renewed automatically for OLVOS_DOMAIN.
+{$OLVOS_DOMAIN} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy olvos:5173
+}

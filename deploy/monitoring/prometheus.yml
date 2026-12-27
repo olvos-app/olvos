@@ -1,0 +1,15 @@
+# Scrape Olvos from Prometheus. Requires OLVOS_METRICS_TOKEN on the server; see docs/operations.md.
+global:
+  scrape_interval: 1m
+
+rule_files:
+  - alerts.yml
+
+scrape_configs:
+  - job_name: olvos
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/olvos_token
+    static_configs:
+      - targets: ['olvos:5173']

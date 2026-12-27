@@ -1,0 +1,327 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Accounts & assets: rows, an asset's page, loans and adding an account. */
+
+/* A hand-valued asset's page head. */
+.asset-page-head {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.asset-page-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.page-head .asset-page-title p {
+  display: block; /* what kind of asset it is: not the page's generic intro, so it stays beside the sidebar too */
+  color: var(--text-3);
+}
+
+.account-row {
+  gap: var(--space-1);
+  padding: 0 var(--space-3) 0 0;
+}
+/* A row's actions: buttons when wide; on a phone one menu, so the name and amount keep the row. */
+.account-row .phone-only {
+  display: none;
+}
+@media (max-width: 600px) {
+  .account-row .wide-only {
+    display: none;
+  }
+  .account-row .phone-only {
+    display: inline-grid;
+  }
+  /* An account's line on a phone: who holds it and when it was read run under the name and the amount, not in a narrow
+   column beside the amount. */
+  :root:not([data-text-size='xlarge'], [data-text-beyond]) .account-row > .account-main:has(> .end) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: var(--space-3);
+    row-gap: 0;
+  }
+  :root:not([data-text-size='xlarge'], [data-text-beyond]) .account-row > .account-main > .grow {
+    display: contents;
+  }
+  :root:not([data-text-size='xlarge'], [data-text-beyond]) .account-row > .account-main > :first-child {
+    grid-row: 1 / span 3;
+  }
+  :root:not([data-text-size='xlarge'], [data-text-beyond]) .account-row > .account-main > .grow > strong {
+    grid-area: 1 / 2;
+    align-self: start;
+    height: auto;
+  }
+  :root:not([data-text-size='xlarge'], [data-text-beyond]) .account-row > .account-main > .end {
+    grid-area: 1 / 3;
+    align-self: start;
+  }
+  :root:not([data-text-size='xlarge'], [data-text-beyond]) .account-row > .account-main > .grow > small {
+    grid-column: 2 / -1;
+  }
+}
+/* A fixed amount width lines the sparklines up in a column. */
+@media (min-width: 601px) {
+  .account-row .account-main > .end {
+    min-width: 9.5rem;
+  }
+}
+
+.account-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-5);
+  border: 0;
+  background: none;
+  text-align: left;
+  color: inherit;
+}
+.account-main .grow {
+  min-width: 0;
+}
+/* Two lines at most, then an ellipsis (the dialog shows it whole). */
+.account-main .grow > strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.account-main .grow strong {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+@media (hover: hover) {
+  .account-main:hover {
+    background: var(--surface-2);
+  }
+}
+@media (max-width: 600px) {
+  /* When a long name and the amount don't fit side by side, the amount moves under it. */
+  .account-main {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+  .account-main .grow {
+    flex: 1 1 4.5rem;
+  }
+  .account-main .grow small {
+    overflow-wrap: anywhere;
+  }
+  .account-main .end {
+    margin-left: auto;
+  }
+  /* At Extra large text the name and its source keep the row's width, the amount on its own line under them,
+   rather than three words a line beside it. */
+  :root:is([data-text-size='xlarge'], [data-text-beyond]) .account-main .grow {
+    flex-basis: calc(100% - 3.5rem);
+  }
+  /* Phone: an account's sub-line wraps to two lines at most. */
+  .account-main small {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+.account-gap {
+  flex: none;
+  width: 36px;
+}
+
+.loan-terms {
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.loan-terms legend {
+  font-weight: var(--weight-medium);
+}
+
+/* What to add: one tile per choice. */
+.type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+@media (max-width: 640px) {
+  .type-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.type-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  text-align: left;
+  color: var(--text);
+}
+.type-tile small {
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text-3);
+}
+.type-tile.debt .type-icon {
+  color: var(--negative);
+}
+@media (hover: hover) {
+  .type-tile:hover {
+    background: var(--surface-hover);
+  }
+}
+@media (max-width: 640px) {
+  .type-tile {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-3);
+    align-items: center;
+    padding: var(--space-3);
+  }
+  .type-tile .type-icon {
+    grid-row: span 2;
+    margin: 0;
+  }
+}
+
+.type-icon {
+  display: grid;
+  place-items: center;
+  margin-bottom: var(--space-2);
+  color: var(--accent);
+}
+
+.advanced summary {
+  cursor: pointer;
+  font-size: var(--text-base);
+  color: var(--text-2);
+}
+.advanced[open] summary {
+  margin-bottom: var(--space-3);
+}
+
+/* A saved value: the day with its change under it, the value, then delete, the same on every row. */
+.upcoming-row.value-row {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.value-row > .value-when {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: normal;
+}
+
+/* Accounts & assets filters. */
+.account-filters .search {
+  flex: 1 1 220px;
+  max-width: 360px;
+}
+
+.set-aside-empty {
+  padding: 0 var(--space-5) var(--space-4);
+}
+
+.set-aside .avatar {
+  opacity: 0.6;
+}
+
+/* Account dialog: each person's share side by side. */
+.owners-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.owners-field legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-2);
+}
+
+.owners-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr));
+  gap: var(--space-3);
+}
+
+.share-bar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+.share-bar i {
+  min-width: 2px;
+}
+
+/* Six-month sparkline per account (for a debt, falling is green); phones show only name and amount. */
+.account-line {
+  display: inline-flex;
+  flex: none;
+  width: 88px;
+  height: 28px;
+  margin-inline: var(--space-3);
+  color: var(--text-3);
+}
+.account-line.up {
+  color: var(--positive);
+}
+.account-line.down {
+  color: var(--negative);
+}
+.account-line .sparkline {
+  width: 100%;
+  height: 100%;
+}
+/* Partly rebuilt from statements: dashed, like every estimate. */
+.account-line.estimated .sparkline path {
+  stroke-dasharray: 3 2;
+}
+@media (max-width: 600px) {
+  .account-line {
+    display: none;
+  }
+}
+
+.owned-kinds .share-bar {
+  margin-bottom: var(--space-2);
+}
+
+.owned-kinds-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.owned-kinds-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.owned-kinds-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}

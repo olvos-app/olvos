@@ -1,0 +1,22 @@
+# Render Blueprint: started from the "Deploy to Render" link in docs/deploy.md.
+# Render runs the published image with a 1 GB persistent disk, generates OLVOS_PASSWORD (see it under
+# Environment) and gives the app an https address that Olvos detects by itself.
+services:
+  - type: web
+    name: olvos
+    runtime: image
+    image:
+      url: ghcr.io/olvos-app/olvos:latest
+    # Persistent disks need a paid instance; the free one would lose your data on every restart.
+    plan: starter
+    healthCheckPath: /healthz
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: OLVOS_PASSWORD
+        generateValue: true
+      - key: DATA_DIR
+        value: /data
+    disk:
+      name: olvos-data
+      mountPath: /data
+      sizeGB: 1

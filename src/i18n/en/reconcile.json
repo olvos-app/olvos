@@ -1,0 +1,37 @@
+{
+  "labels": {
+    "matched": "Amounts agree",
+    "difference": "Difference to review",
+    "unknown": "Can’t be checked yet"
+  },
+  "open": "Check saved data",
+  "failed": "Could not check saved data. Try again.",
+  "title": "Check saved data",
+  "intro": "Checks what is already saved, in each account’s own currency. Nothing is synced or changed.",
+  "loading": "Saved data checks",
+  "checkedOn": "Checked {{date}}, against the evidence named in each check. Not an audit of the provider.",
+  "noAccounts": "No accounts are saved yet.",
+  "coverage": "Transaction coverage: {{status}}",
+  "coverageRange": "{{from}} – {{to}}",
+  "pending": "{{count}} pending (excluded from checks)",
+  "coverageNote": "This is what the source sent, not a guarantee from the bank.",
+  "check": "{{account}}: {{title}}",
+  "valuationDate": "Valuation date: {{date}}",
+  "fields": {
+    "saved": "Saved amount",
+    "expected": "Compared amount",
+    "difference": "Difference (saved minus compared)",
+    "positions": "Known positions, added up",
+    "cash": "Cash the source reports",
+    "opening": "Opening booked balance",
+    "movements": "Money in and out, as the source sent it"
+  },
+  "again": "Run checks again",
+  "counted": "Accounts checked: {{accounts}}, checks: {{checks}}",
+  "mixed": "{{matched}} agree, {{unknown}} can’t be checked yet",
+  "coverageStatus": {
+    "complete": "complete",
+    "partial": "partial",
+    "missing": "missing"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["server/connectors/*/index.mjs", "scripts/*.mjs", "tests/**/*.{mjs,ts}"],
+  "project": ["src/**/*.{ts,tsx,mjs}", "server/**/*.mjs", "shared/**/*.mjs", "scripts/**/*.mjs", "tests/**/*.{mjs,ts}"],
+  "ignore": ["server/connectors/_template/**"],
+  "ignoreDependencies": ["tailwindcss", "react-resizable", "axe-core"],
+  "ignoreExportsUsedInFile": true
+}

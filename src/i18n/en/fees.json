@@ -1,0 +1,33 @@
+{
+  "types": {
+    "spread": "Spreads",
+    "commission": "Commissions",
+    "other": "Other fees"
+  },
+  "title": "Fees",
+  "thisPeriod": "{{amount}} this period",
+  "thisPeriodShare": "{{amount}} this period, {{share}}% of your portfolio",
+  "underShare": "under 0.01",
+  "none": "No fees reported for this period",
+  "reflected": "Already reflected in your values and returns, so they don’t come off a second time.",
+  "notReported": "Not reported here: {{names}}. Some sources only show fees on sold holdings, so the real cost may be higher.",
+  "mixed": "Overnight charges aren’t included: they’re reported together with dividends, so the cost can’t be separated.",
+  "byType": "By type",
+  "bySource": "By source",
+  "costliest": "Costliest holdings",
+  "byYear": "By year",
+  "readWhat": "fees and costs",
+  "unconverted_one": "{{count}} fee is in a currency with no exchange rate, so left out.",
+  "unconverted_other": "{{count}} fees are in a currency with no exchange rate, so left out.",
+  "gap": {
+    "title": "Compare two yearly charges",
+    "start": "Starting amount ({{currency}})",
+    "chargeA": "Charge A (% a year)",
+    "chargeB": "Charge B (% a year)",
+    "growth": "Growth first (% a year, optional)",
+    "difference": "{{amount}} apart after {{years}} years",
+    "end": "At {{charge}}%",
+    "invalid": "Enter an amount of zero or more in {{currency}}’s decimals, charges from 0 to under 100%, and growth above −100% and up to 100%, with up to four decimals. Very large results aren’t shown.",
+    "assumes": "A what-if, not a forecast or advice: each year the amount grows by the growth you enter, then the charge comes off. No money is added or taken out, and nothing is saved or read from your records."
+  }
+}

@@ -1,0 +1,40 @@
+# Alerts worth waking up for on a personal finance server. See docs/operations.md for what to do about each.
+groups:
+  - name: olvos
+    rules:
+      - alert: OlvosDown
+        expr: up{job="olvos"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: Olvos can't be reached
+
+      - alert: OlvosServerErrors
+        expr: sum(rate(olvos_http_requests_total{status=~"5.."}[10m])) > 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Olvos is returning server errors
+
+      - alert: OlvosSyncFailing
+        expr: increase(olvos_source_syncs_total{result="error"}[6h]) > 2
+        labels:
+          severity: warning
+        annotations:
+          summary: 'A source keeps failing to sync: {{ $labels.provider }}'
+
+      - alert: OlvosSyncStale
+        expr: time() - olvos_source_last_sync_timestamp_seconds > 172800
+        labels:
+          severity: warning
+        annotations:
+          summary: '{{ $labels.provider }} has not synced for two days'
+
+      - alert: OlvosSignInAttempts
+        expr: sum(increase(olvos_http_requests_total{route="/api/auth/login",status=~"4.."}[1h])) > 20
+        labels:
+          severity: warning
+        annotations:
+          summary: Many failed sign-ins in the last hour

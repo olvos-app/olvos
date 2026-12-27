@@ -1,0 +1,771 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The monthly plan: its lines, schedule, what was bought and the month's contributions. */
+
+/* Now against usual: two bars on one scale, the usual one quieter. */
+.pair-bars {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--space-1);
+}
+.usual-row .pair-bars > span {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px;
+  align-items: center;
+  gap: var(--space-3);
+}
+.pair-bars i {
+  display: block;
+  height: 8px;
+  border-radius: var(--radius-xs);
+}
+.pair-bars .usual i {
+  height: 6px;
+  background: var(--border-strong);
+}
+.usual-row .pair-bars small {
+  grid-column: auto;
+  margin: 0;
+  text-align: right;
+  color: var(--text-2);
+  font-size: var(--text-xs);
+}
+.pair-bars .usual small {
+  color: var(--text-3);
+}
+
+/* Investment plan: this month's buys by day and the budget split. */
+.buy-days {
+  margin-bottom: var(--space-4);
+  container-type: inline-size;
+}
+.buy-days .month-bars {
+  height: 120px;
+  gap: 1px;
+}
+.buy-days .month-bar {
+  padding-inline: 1px;
+}
+
+.target-pairs {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.target-pairs li {
+  display: grid;
+  gap: var(--space-1);
+}
+.target-pairs .pair-bars > span {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  align-items: center;
+  gap: var(--space-3);
+}
+.target-pairs small {
+  text-align: right;
+  color: var(--text-2);
+  font-size: var(--text-xs);
+}
+
+.target-mark {
+  background: var(--border-strong);
+}
+
+.target-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-3);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.target-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.target-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-xs);
+}
+
+:root[data-text-beyond] .plan-actual-field {
+  flex: 1 1 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+:root[data-text-beyond] .plan-actual-field input {
+  width: 100%;
+  min-width: 0;
+}
+:root[data-text-beyond] .plan-actual-field .segmented {
+  flex-wrap: wrap;
+  border-radius: var(--radius-sm);
+}
+/* The phone's own month picker keeps its width to its text, so the text keeps Extra large's size. */
+:root[data-text-beyond] .plan-actual-field input[type='month'] {
+  font-size: calc(var(--text-sm) / var(--text-beyond, 1));
+}
+.plan-actual-field {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+
+:root[data-text-beyond] .plan-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root[data-text-beyond] .plan-row.with-lead {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+:root[data-text-beyond] .plan-row.with-lead > .plan-row-action {
+  grid-column: 2;
+}
+.plan-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+}
+.plan-row:first-child {
+  border-top: 0;
+}
+/* With a logo before the name. */
+.plan-row.with-lead {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+/* What went wrong on a plan line spans the line. */
+.plan-row > :is(.read-failed, .form-error) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+/* A plan line on a phone: its amount under the name and schedule, as at large text, so the name keeps its line. */
+@media (max-width: 600px) {
+  .plan-row.with-lead {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .plan-row.with-lead > .plan-row-action {
+    grid-column: 2;
+  }
+  .plan-row:not(.with-lead) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* A short list has only the amount to show: it keeps to the name's line, at the end, as every other list does. */
+  :root:not([data-text-size='xlarge']) .plan-row.with-lead.plan-row-short {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  :root:not([data-text-size='xlarge']) .plan-row.with-lead.plan-row-short > .plan-row-action {
+    grid-column: 3;
+  }
+}
+
+:root[data-text-beyond] .plan-row-action {
+  align-items: flex-start;
+  white-space: normal;
+}
+.plan-row-action {
+  align-items: flex-end;
+  white-space: nowrap;
+}
+.plan-row-action .text-button {
+  font-size: var(--text-xs);
+}
+
+:root[data-text-beyond] .plan-comparison .chip.plan-status {
+  grid-row: auto;
+  grid-column: auto;
+  justify-self: start;
+}
+/* The same columns on every line, so they read down the list. */
+.plan-comparison {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) 220px 80px;
+  align-items: center;
+  gap: var(--space-3);
+}
+.plan-comparison .chip {
+  justify-self: start;
+  align-self: start;
+}
+@media (max-width: 640px) {
+  .plan-comparison {
+    display: contents;
+  }
+  .plan-comparison > :first-child:empty:not(.plan-actual-track) {
+    display: none;
+  }
+  /* One width for every status, the one still being checked too, so the name beside it wraps once and for all. */
+  .plan-comparison .chip.plan-status {
+    grid-row: 1;
+    grid-column: -2 / -1;
+    align-self: center;
+    justify-self: end;
+    justify-content: center;
+    min-width: 6.5em;
+    text-align: center;
+  }
+}
+
+:root[data-text-beyond] .plan-comparison-figures {
+  white-space: normal;
+}
+.plan-comparison-figures {
+  /* Wraps between its two pairs when they don't fit (large amounts, Extra large text), never under the status. */
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .plan-comparison > :first-child,
+  .plan-comparison-figures {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+}
+
+/* A reason, not figures: it may break anywhere. */
+.plan-comparison-figures.plan-comparison-reason {
+  overflow-wrap: anywhere;
+}
+
+/* The months followed keep Extra large's size, so all six share the row. */
+:root[data-text-beyond] .plan-followed-months {
+  font-size: calc(var(--text-xs) / var(--text-beyond, 1));
+}
+.plan-followed-months {
+  display: flex;
+  /* Six months fit a phone; at the largest zoom they go on to a second row instead of past the card. */
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+  color: var(--text-2);
+}
+.plan-followed-months li {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 34px;
+}
+
+@container (max-width: 480px) {
+  .plan-years .plan-rate {
+    display: block;
+  }
+  .plan-years .plan-rate-dot {
+    display: none;
+  }
+}
+
+.plan-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+}
+
+.plan-row-what,
+.plan-row-action {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* With room, a line's amount and its two actions share one row. */
+@media (min-width: 900px) {
+  .plan-row-action {
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: var(--space-3);
+  }
+}
+@media (max-width: 600px) {
+  .plan-row-action {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    white-space: normal;
+  }
+}
+
+.plan-row-what small {
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+
+.plan-row-edit {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.plan-row-edit .plan-field {
+  flex: 1 1 200px;
+}
+.plan-row-edit > .hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.plan-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  /* No scroller of its own: the sheet scrolls, so a swipe on a line moves the whole sheet and Add a line follows. */
+  margin: var(--space-3) 0;
+}
+
+/* Two rows of four on a wide screen, two columns on a phone. */
+.plan-line {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.plan-line .plan-line-limits {
+  margin: 0;
+}
+.plan-line .plan-line-remove {
+  margin-top: 22px;
+}
+/* A checkbox row, whatever the plan line's field labels do. */
+.plan-line .plan-account-links label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-base);
+  color: var(--text);
+}
+@media (max-width: 640px) {
+  .plan-line .plan-field {
+    min-width: 0;
+  }
+  .plan-line {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .plan-line .plan-spacer {
+    display: none;
+  }
+}
+
+.plan-mark {
+  background: var(--data);
+}
+
+.plan-cadence {
+  color: var(--text-3);
+}
+
+.plan-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-2);
+}
+.plan-split .plan-field {
+  min-width: 140px;
+}
+
+.plan-weights {
+  padding-bottom: var(--space-2);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.plan-weights.negative {
+  color: var(--negative);
+}
+
+/* Name, investment and remove lead each line; accounts and schedule follow. */
+.plan-line-head,
+.plan-line .plan-account-links,
+.plan-line .plan-line-limits {
+  grid-column: 1 / -1;
+}
+.plan-line-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+/* The optional pair keeps the line's columns once opened. */
+.plan-line-limit-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+@media (max-width: 640px) {
+  .plan-line-limit-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.plan-line-limits summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.plan-line-name {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.plan-line-name .plan-field {
+  max-width: 360px;
+}
+.plan-line-name > small {
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+
+/* Plan lines linked to an asset. */
+.plan-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--accent);
+}
+
+.plan-recorded {
+  color: var(--positive);
+}
+
+/* The plan followed: recent months as small meters. */
+.plan-followed {
+  margin: var(--space-3) 0;
+}
+
+.plan-followed-now {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.plan-followed-meter {
+  display: flex;
+  align-items: flex-end;
+  width: 14px;
+  height: 28px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.plan-followed-meter span {
+  width: 100%;
+  background: var(--accent);
+}
+
+.plan-actual {
+  margin-bottom: var(--space-6);
+}
+
+.plan-actual-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-5);
+  margin: var(--space-2) 0;
+}
+.plan-actual-controls label,
+.plan-account-links {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.plan-account-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  grid-column: 1 / -1;
+}
+.plan-account-links legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+
+.plan-actual-line,
+details.plan-actual-line:not(:first-child) {
+  margin-top: 0;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.plan-actual-line summary {
+  display: grid;
+  grid-template-columns: auto auto minmax(120px, 220px) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+/* A line without details keeps the columns, its name aligned past the others' open mark. */
+.plan-actual-line:not(details) {
+  display: grid;
+  grid-template-columns: minmax(120px, 220px) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding-left: calc(15px + var(--space-3));
+}
+
+.plan-comparison small,
+.plan-actual-track {
+  position: relative;
+  display: block;
+  height: 8px;
+  background: var(--surface-2);
+  border-radius: var(--radius-pill);
+}
+
+/* A line keeps the height of two rows of text with or without a second, so nothing moves when its figures come. */
+details.plan-actual-line[data-line] .plan-actual-name {
+  justify-content: center;
+  min-height: calc(1lh + var(--text-sm) * 1.5 + 2px);
+}
+@media (max-width: 640px) {
+  /* The status beside the name, the bar and the figures under them across the whole line: figures of any length, at any
+   text size, never push the status about. */
+  .plan-actual-line summary {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+  }
+  .plan-actual-line:not(details) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+/* The year and the deposits: totals on a panel of their own, so neither reads as one more thing to buy. */
+.plan-actual-totals {
+  margin-top: var(--space-4);
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.plan-actual-totals > .plan-actual-line,
+.plan-actual-totals > details.plan-actual-line:not(:first-child) {
+  border: 0;
+}
+.plan-actual-totals > .plan-actual-line summary {
+  grid-template-columns: auto minmax(120px, 240px) minmax(0, 1fr);
+}
+.plan-actual-totals .plan-actual-track,
+.plan-actual-totals .chip.unknown {
+  background: var(--surface);
+}
+@media (max-width: 640px) {
+  .plan-actual-totals > .plan-actual-line summary {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  /* Every bit of the width. */
+  .plan-actual-totals {
+    padding-inline: var(--space-2);
+  }
+  .plan-actual-totals > .plan-actual-line:not(details) {
+    padding-left: 0;
+  }
+}
+
+.plan-schedule > summary {
+  padding: var(--space-3) 0;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+.plan-schedule > summary .chip {
+  margin-left: var(--space-2);
+}
+.plan-schedule > summary .muted {
+  margin-left: var(--space-2);
+  font-weight: var(--weight-regular);
+}
+
+.plan-figure {
+  white-space: nowrap;
+}
+
+.plan-status {
+  justify-self: end;
+}
+.plan-status.on-plan,
+.plan-status.ahead {
+  color: var(--positive);
+  background: var(--positive-soft);
+}
+.plan-status.behind {
+  color: var(--warning);
+}
+
+.plan-actual-fill {
+  display: block;
+  height: 100%;
+  background: var(--data);
+  border-radius: var(--radius-pill);
+}
+
+.plan-actual-marker {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--text);
+  transform: translateX(-100%);
+}
+
+/* The investment a plan line buys: grouped suggestions in the asset search's list. */
+.investment-picker {
+  position: relative;
+  display: block;
+}
+.investment-picker .investment-picker-list {
+  /* In the flow, not floating: the lines' own scroll area would cut a floating list short. */
+  position: static;
+  max-height: 300px;
+  margin-top: var(--space-2);
+}
+
+.investment-picker-group {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.investment-picker-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.investment-picker-option.active {
+  background: var(--surface-2);
+}
+
+/* The month's contribution review: three short steps, the one that needs a look marked; each links to its card. */
+.contribution-review-steps {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Scoped to the contribution review: Month review's checks use .review-step for a row of their own. */
+.contribution-review-steps .review-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+.contribution-review-steps .review-step p {
+  margin: 0;
+}
+.contribution-review-steps .review-step p.muted {
+  font-size: var(--text-sm);
+}
+.contribution-review-steps .review-step-state {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.contribution-review-steps .review-step.done .review-step-state {
+  background: var(--positive-soft);
+  color: var(--positive);
+}
+.contribution-review-steps .review-step.look .review-step-state {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+@media (max-width: 600px) {
+  .contribution-review-steps .review-step > .text-button {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* A line's name with its one-line state (where its history ends, or why it can't be checked) under it. */
+.plan-actual-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.plan-actual-name .muted {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+
+/* The opened line lines up under the name, past the open mark. */
+.plan-actual-body {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  padding: var(--space-2) 0 0 calc(15px + var(--space-3));
+}
+.plan-actual-body p {
+  margin: 0;
+}
+
+.plan-actual-buys {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plan-actual-buys li {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+/* What several lines share, said once above them. */
+.plan-actual-notes {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  padding: var(--space-3);
+  list-style: none;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-size: var(--text-sm);
+}
+.plan-actual-notes li {
+  display: grid;
+  gap: 2px;
+}
+
+/* The month review sends you to these: each lands clear of the sticky top bar. */
+.plan-month-card,
+.plan-actual,
+.plan-actual-line,
+.contribution-limits {
+  scroll-margin-top: 76px;
+}

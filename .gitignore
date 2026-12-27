@@ -1,0 +1,61 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# Local data: database, encryption key, backups. Never commit.
+data/
+
+# Private notes kept next to the code but out of the repository
+private/
+CLAUDE.local.md
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Test and tool output
+test-results/
+playwright-report/
+.playwright-mcp/
+coverage/
+
+# OS / editor
+.DS_Store
+*.log
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Secrets and personal exports that must never be committed (also enforced by `npm run check:secrets`)
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite
+*.sqlite-*
+*.db
+source-key
+secrets/
+olvos-backup-*.json
+olvos-accounts-*.json
+/*.xlsx
+/*.xls
+/*.csv
+/*.pdf
+
+# Local agent settings and worktrees
+.claude/
+
+# Visual baselines are per machine (npm run test:visual:update)
+.visual-baselines/
+
+# The phone app: its packages and the screens built into it
+mobile/node_modules/
+mobile/www/
+
+# The documentation site's packages and build output
+docs/node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/

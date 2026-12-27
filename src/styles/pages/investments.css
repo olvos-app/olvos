@@ -1,0 +1,597 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Investments: holdings, portfolios, closed positions, activity, trades and lots. */
+
+.statement-compare dl {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-2) 0;
+}
+.statement-compare dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.statement-compare dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+}
+
+.statement-compare-status {
+  font-weight: var(--weight-medium);
+  margin: var(--space-2) 0 0;
+}
+
+/* The trade journal's groups. */
+.journal-groups li > span {
+  white-space: normal;
+}
+.journal-groups small {
+  display: block;
+  font-size: var(--text-xs);
+}
+
+/* A note on a closed position, under its name. */
+.trade-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 44ch;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trade-note .chip {
+  flex: none;
+}
+
+.trade-note-column {
+  width: 36px;
+  padding-inline: 0;
+  text-align: right;
+}
+
+/* Wins beside losses: two bars on one scale. */
+.journal-balance {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-3);
+}
+
+.journal-balance-part {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.journal-balance-part header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.journal-balance-part h4 {
+  margin: 0;
+  font-size: var(--label-size);
+  font-weight: var(--weight-medium);
+  color: var(--text-3);
+}
+.journal-balance-part header strong {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+}
+.journal-balance-part ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.journal-balance-part li {
+  display: grid;
+  grid-template-columns: minmax(84px, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+.journal-balance-part li.positive .journal-balance-track {
+  color: var(--positive);
+}
+.journal-balance-part li.negative .journal-balance-track {
+  color: var(--negative);
+}
+.journal-balance-part small {
+  font-size: var(--text-xs);
+}
+/* Names stay in the text colour; bars and figures carry the gain or loss. */
+.journal-balance-part li > span:first-child {
+  color: var(--text-2);
+}
+
+.journal-balance-track {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  overflow: hidden;
+}
+.journal-balance-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+}
+
+@media (max-width: 600px) {
+  .positions-table .position-gain {
+    display: block !important;
+    font-size: var(--text-xs);
+    margin-top: var(--space-1);
+  }
+  .position-gain > span {
+    display: block;
+    font-size: var(--text-2xs);
+  }
+}
+
+/* Source names in small type under a holding's name: tall enough, with their press area, for a finger. */
+@media (pointer: coarse) {
+  :is(.holding-sources, .secondary-text) .text-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
+}
+@media (max-width: 600px) {
+  .holding-sources .text-button {
+    white-space: normal;
+    text-align: left;
+    min-height: 44px;
+    font-size: var(--text-xs);
+  }
+}
+
+.flow-dot.kept {
+  background: var(--positive);
+}
+
+/* Lots in holding details. */
+.lots {
+  display: grid;
+  gap: var(--space-2);
+}
+/* Lots sit in something that already scrolls, so no scroll box of their own. */
+.lots .table-wrap {
+  max-height: none;
+}
+.lots h4 {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+
+.lots-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lots-table {
+  width: 100%;
+  font-size: var(--text-sm);
+}
+.lots-table th,
+.lots-table td {
+  padding: var(--space-2) var(--space-2);
+}
+.lots-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.lots-table .lot-gain small {
+  display: block;
+  font-size: var(--text-xs);
+}
+.lots-table .positive {
+  color: var(--positive);
+}
+.lots-table .negative {
+  color: var(--negative);
+}
+/* Phone: open lots drop the unit price. */
+@media (max-width: 600px) {
+  .lots-table.open-lots th:nth-child(3),
+  .lots-table.open-lots td:nth-child(3) {
+    display: none;
+  }
+}
+
+.lots-checks {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.lots-checks li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+.lots-checks small {
+  color: var(--text-3);
+}
+
+/* A row's main button is stretched over the row; other controls stay on top, and keyboard and screen readers still
+   meet the one real button. */
+tr:has(> td .row-open, > td .holding-name) {
+  position: relative;
+  cursor: pointer;
+}
+tr:has(> td .row-open, > td .holding-name) :is(.row-open, .holding-name)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+tr:has(> td .row-open, > td .holding-name) :is(button, a, input, select, summary):not(.row-open, .holding-name) {
+  position: relative;
+  z-index: 1;
+}
+/* Asset identity leads; secondary metadata stays quiet until it is needed. */
+.holding-name {
+  display: inline-block;
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: inherit;
+  font-weight: var(--weight-semibold);
+  text-align: left;
+}
+.holding-name:active {
+  transform: none;
+}
+@media (max-width: 600px) {
+  /* The whole row opens the holding, so the symbol needn't be tall. */
+  .holding-name {
+    padding-block: 0;
+  }
+}
+@media (hover: hover) {
+  tr:has(> td .row-open, > td .holding-name):hover > td {
+    background: var(--surface-2);
+  }
+  .holding-name:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* Investments → Activity. */
+.activity-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.activity-row-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.activity-row-filters input {
+  flex: 1 1 220px;
+}
+
+.activity-count {
+  margin-bottom: var(--space-2);
+}
+
+.activity-day ul {
+  list-style: none;
+  margin: var(--space-2) 0 var(--space-4);
+  padding: 0;
+}
+.activity-day li {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  padding: var(--space-3) 0;
+}
+.activity-day > .panel-label {
+  font-weight: var(--weight-semibold);
+  color: var(--text);
+}
+@media (max-width: 600px) {
+  /* Two lines a row: the name and its details left, the amount and its kind right. */
+  .activity-day li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'text amount' 'text kind';
+    row-gap: 2px;
+  }
+  .activity-day li > .activity-text {
+    grid-area: text;
+  }
+  .activity-day li > .num {
+    grid-area: amount;
+    align-self: end;
+    justify-self: end;
+  }
+}
+
+.activity-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+@media (max-width: 600px) {
+  .activity-kind {
+    grid-area: kind;
+    align-self: start;
+    justify-self: end;
+  }
+}
+
+/* A holding's gains wrap under one another instead of running into its name. */
+:root[data-text-beyond] .holdings-table .holding-gain {
+  flex-wrap: wrap;
+  white-space: normal;
+}
+/* Dense rows, a working list: the avatar and two lines set the height (phones keep more room to tap, below). */
+.holdings-table td {
+  padding-block: var(--space-2);
+}
+.holdings-table .primary-text {
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.015em;
+}
+.holdings-table .secondary-text {
+  margin-top: 2px;
+}
+/* Phones: a compact two-line list; the source line and class tag give way (the preview lists sources). */
+@media (max-width: 600px) {
+  .holdings-table td {
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+  }
+  .holdings-table .holding-sources,
+  .holdings-table .holding-line .class-tag,
+  .holdings-table .holding-line .strategy-tag {
+    display: none;
+  }
+  .holdings-table .holding-gain {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    white-space: nowrap;
+  }
+  .holdings-table .holding-gain > span + span {
+    padding-left: var(--space-2);
+    border-left: 1px solid var(--border);
+  }
+  /* On a phone the amounts end as far from the card's edge as the avatars start: the last column shown takes the
+   table's end inset, whichever columns after it are folded away. */
+  .holdings-table :is(td, th):not(:has(~ :not(.folds-sm, .hide-sm))) {
+    padding-right: var(--space-4);
+  }
+}
+/* Narrow table: P/L and Return fold into the value cell and some columns go, by class since the Columns menu changes
+   positions. */
+@container (max-width: 960px) {
+  .holdings-table {
+    table-layout: fixed;
+  }
+  .holdings-table th:first-child {
+    width: 56%;
+  }
+  .holdings-table .folds-sm,
+  .holdings-table .hide-sm:not(.keep-md) {
+    display: none;
+  }
+  .holdings-table .with-avatar > div {
+    min-width: 0;
+  }
+  .holdings-table .secondary-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Funds often share their first words: two lines tell them apart. */
+  .holdings-table .holding-line-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+}
+
+/* After you sold. */
+.after-sale-summary {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.after-sale-summary li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  align-items: baseline;
+}
+
+.after-sale-table .nowrap {
+  white-space: nowrap;
+}
+.after-sale-table th[scope='row'] {
+  font-weight: var(--weight-medium);
+  text-align: left;
+}
+
+.source-sections .segmented {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+/* Full length with sticky headings; clipped rather than scrolled sideways, since a scroll box would trap the
+   headings. Columns fold by the table's width instead (below). */
+.table-wrap.holdings-scroll {
+  max-height: none;
+  overflow-x: clip;
+  overflow-y: visible;
+  container-type: inline-size;
+}
+.holdings-scroll thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+}
+@media (max-width: 600px) {
+  .holdings-scroll {
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .table-wrap.holdings-scroll thead {
+    position: static;
+  }
+}
+
+@container (max-width: 960px) {
+  .holding-gain {
+    display: block;
+    font-size: var(--text-xs);
+  }
+  .holding-gain > span:not(.sr-only) {
+    display: block;
+  }
+}
+
+@media (max-width: 600px) {
+  .holdings-table .holding-gain > span {
+    display: inline;
+  }
+}
+
+/* A holding's second line: the name shortens first. */
+td .secondary-text.holding-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  overflow: visible;
+}
+.holding-line .class-tag,
+.holding-line .strategy-tag {
+  flex: none;
+  margin: 0;
+}
+.holding-line .strategy-tag {
+  padding: 0 var(--space-1);
+}
+
+.holding-line-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Closed positions: one table per source, under a rule rather than a nested card. */
+.closed-positions {
+  gap: 0;
+}
+.closed-positions > .card {
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+/* The source's name is a quiet label over its rows, not a second heading under Holdings. */
+.closed-positions > .card > .source-head h2 {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-2);
+}
+
+.source-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-5) var(--space-1);
+}
+.source-head h2 {
+  flex: 1;
+  margin: 0;
+}
+
+.closed-table .closed-on {
+  flex: none;
+  white-space: nowrap;
+}
+/* On a phone the date takes its own line, so a long date never squeezes the name to nothing or splits a word. */
+@media (max-width: 600px) {
+  .closed-table .holding-line {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .closed-table .holding-line .holding-line-name {
+    flex: 1 0 100%;
+    display: block;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+  /* Portfolios on a phone: the result stands under the value, so a name and its source keep their lines. */
+  .portfolios-table,
+  .portfolios-table :is(thead, tbody) {
+    display: block;
+  }
+  .portfolios-table thead tr {
+    display: flex;
+  }
+  .portfolios-table thead th:first-child {
+    flex: 1;
+  }
+  .portfolios-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--border);
+    padding-inline: var(--space-4);
+    column-gap: var(--space-2);
+  }
+  .card .table-wrap .portfolios-table tbody tr:is(tr, :hover) > td {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .portfolios-table tbody td:first-child {
+    grid-row: 1 / 3;
+  }
+  .portfolios-table tbody td:nth-child(2) {
+    font-weight: var(--weight-semibold);
+  }
+  .portfolios-table tbody td:nth-child(3),
+  .portfolios-table tbody td:nth-child(3) .secondary-text {
+    font-size: var(--text-xs);
+  }
+  .portfolios-table tbody td:nth-child(3) {
+    grid-column: 2;
+  }
+}

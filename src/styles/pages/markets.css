@@ -1,0 +1,729 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Markets: search, what is followed, markets today and the holdings' day. */
+
+/* Watchlist. */
+.watchlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.watchlist li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+}
+.watchlist li:first-child {
+  border-top: 0;
+}
+.watchlist li:has(.watch-line) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px minmax(max-content, 200px);
+}
+.watchlist li:has(.watch-line) .watch-quote {
+  justify-self: end;
+}
+@media (max-width: 640px) {
+  .watchlist li:has(.watch-line) {
+    grid-template-columns: minmax(0, 1fr) 56px auto;
+  }
+  /* The price over its change, so the name keeps its room; the line stays in its own column. */
+  .watchlist li:has(.watch-line) .watch-quote {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .watchlist .watch-line {
+    min-width: 0;
+    overflow: hidden;
+  }
+}
+
+.watch-open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+@media (hover: hover) {
+  .watch-open:hover strong {
+    text-decoration: underline;
+  }
+}
+
+.watch-quote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.similar-list .watch-quote {
+  display: grid;
+  justify-items: end;
+}
+
+/* Markets: the asset search, recent lookups and the year range. */
+.asset-search {
+  position: relative;
+}
+
+/* The Markets search is a plain field with a shadow instead of a border. */
+.asset-search-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text-3);
+  border-color: transparent;
+  box-shadow: var(--shadow-sm);
+}
+.asset-search-field input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-3) 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+  font-size: var(--text-md);
+  box-shadow: none;
+}
+.card .asset-search-field {
+  background: var(--surface-2);
+  box-shadow: none;
+}
+.asset-search-field:focus-within {
+  border-color: transparent;
+  background: var(--surface);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--focus);
+}
+
+.asset-results {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  max-height: min(60vh, 420px);
+  margin: 0;
+  padding: var(--space-2);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  list-style: none;
+}
+.asset-results li[role='option'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.asset-results li.active {
+  background: var(--surface-2);
+}
+
+.asset-result-name {
+  display: grid;
+  min-width: 0;
+}
+.asset-result-name strong {
+  overflow: hidden;
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.asset-result-name small {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+
+.asset-results-empty {
+  padding: var(--space-3);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+.recent-assets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.recent-asset {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+}
+.recent-asset button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.recent-asset > button:first-child {
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+}
+.recent-asset .recent-remove {
+  display: inline-flex;
+  padding: var(--space-1) var(--space-2) var(--space-1) 2px;
+  color: var(--text-3);
+}
+.recent-asset.current {
+  outline: 1px solid var(--focus);
+}
+
+.market-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.market-weights {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.market-weights li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.market-weight-track {
+  grid-column: 1 / -1;
+  background: var(--border);
+  height: var(--space-1);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+}
+.market-weight-track i {
+  display: block;
+  height: 100%;
+  background: var(--data);
+}
+
+/* Markets today: a tile per listing. */
+.market-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.market-tiles > li {
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+:root[data-text-beyond] .market-tiles {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 640px) {
+  .market-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.market-tile {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.market-tile:focus-visible {
+  background: var(--surface-hover);
+}
+@media (hover: hover) {
+  .market-tile:hover {
+    background: var(--surface-hover);
+  }
+}
+
+.market-tile-head {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.market-tile-head strong {
+  font-weight: var(--weight-medium);
+  overflow-wrap: break-word;
+}
+@media (max-width: 640px) {
+  .market-tile-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  /* Two tiles a row leave little room: an index's name wraps to a second line instead of losing its end. */
+  .market-tile-head strong {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* The name shortens, the picture never does. */
+.market-tile-name {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.market-glyph {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+svg.market-glyph.flag {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent);
+}
+/* A currency pair: the second flag overlaps the first with a rim in the tile's colour. */
+.market-glyph.pair {
+  position: relative;
+  border-radius: 0;
+}
+.market-glyph.pair > svg {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+}
+.market-glyph.pair > svg:first-child {
+  top: 0;
+  left: 0;
+}
+.market-glyph.pair > svg:last-child {
+  right: 0;
+  bottom: 0;
+  box-shadow: 0 0 0 1.5px var(--surface);
+}
+/* A metal's symbol on its colour; a fuel's drop or flame. */
+.market-glyph.element {
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.03em;
+  color: var(--glyph-ink);
+  background: var(--glyph-disc);
+}
+.market-glyph.fuel {
+  color: var(--glyph-ink);
+  background: var(--glyph-disc);
+}
+.market-glyph.gold {
+  --glyph-disc: var(--glyph-gold);
+  --glyph-ink: var(--glyph-ink-dark);
+}
+.market-glyph.silver {
+  --glyph-disc: var(--glyph-silver);
+  --glyph-ink: var(--glyph-ink-dark);
+}
+.market-glyph.platinum {
+  --glyph-disc: var(--glyph-platinum);
+  --glyph-ink: var(--glyph-ink-dark);
+}
+.market-glyph.copper {
+  --glyph-disc: var(--glyph-copper);
+  --glyph-ink: var(--glyph-ink-light);
+}
+.market-glyph.oil {
+  --glyph-disc: var(--glyph-oil);
+  --glyph-ink: var(--glyph-ink-light);
+}
+.market-glyph.gas {
+  --glyph-disc: var(--glyph-gas);
+  --glyph-ink: var(--glyph-ink-light);
+}
+
+.market-tile-price {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.market-change {
+  flex: none;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.market-change.up,
+.market-tile-line.up {
+  color: var(--positive);
+}
+.market-change.down,
+.market-tile-line.down {
+  color: var(--negative);
+}
+.market-change.flat,
+.market-tile-line.flat {
+  color: var(--text-3);
+}
+
+.market-tile-line .sparkline {
+  height: 32px;
+}
+
+/* Holdings today: a map of tiles (area by value, tint by move) or a list. */
+.held-today {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.held-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+}
+.held-summary .held-total {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+}
+.held-summary small {
+  flex-basis: 100%;
+}
+
+.held-map {
+  position: relative;
+  width: 100%;
+}
+
+.held-tile {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-1);
+  border: 2px solid var(--surface);
+  border-radius: var(--radius-xs);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+.held-tile strong,
+.held-tile .num {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.held-tile.small {
+  cursor: default;
+}
+.held-tile:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .held-tile:hover {
+    filter: brightness(0.96);
+  }
+}
+
+.held-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.held-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.held-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .held-row:hover {
+    background: var(--surface-2);
+  }
+}
+/* On a phone the name has the room: it wraps, and the day's line steps aside (the move is in the figures). */
+@media (max-width: 600px) {
+  .held-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .held-row .held-line {
+    display: none;
+  }
+}
+
+.held-name {
+  display: grid;
+  min-width: 0;
+}
+.held-name small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .held-name small {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* A long ticker wraps as a name does, and the move's two figures stack when they don't fit side by side. */
+  .held-name strong {
+    overflow-wrap: anywhere;
+  }
+}
+
+.held-line .sparkline {
+  height: 28px;
+}
+.held-line.up {
+  color: var(--positive);
+}
+.held-line.down {
+  color: var(--negative);
+}
+.held-line.flat {
+  color: var(--text-3);
+}
+
+.held-figures {
+  display: grid;
+  justify-items: end;
+  min-width: 6.5rem;
+}
+
+/* Today's move under the value: the share, then the money. */
+.held-move {
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .held-move {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    column-gap: var(--space-1);
+    white-space: normal;
+  }
+}
+
+/* Coming dates for what you hold. */
+.held-calendar {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.held-calendar li + li {
+  border-top: 1px solid var(--border);
+}
+
+.held-event {
+  display: grid;
+  grid-template-columns: 5.5rem auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-1);
+}
+/* A held event's date, then what it is, then its listings, one under another. */
+:root[data-text-beyond] .held-event {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.held-event-listings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+.held-event-listings .chip {
+  min-height: 24px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .held-event-listings .chip:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-2);
+  }
+}
+
+.held-event-date,
+.held-event-text {
+  display: grid;
+  min-width: 0;
+}
+
+.held-event-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.held-more {
+  justify-self: start;
+  min-height: 44px;
+  margin-top: var(--space-1);
+}
+
+/* Money coming free: a timeline marked where each account opens. */
+.free-totals {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  color: var(--text-2);
+}
+.free-totals strong {
+  color: var(--text);
+}
+
+.free-line {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 32rem;
+  margin-bottom: var(--space-2);
+}
+
+.free-track {
+  position: relative;
+  display: block;
+  height: 6px;
+  margin: 5px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+.free-track i {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--text-3);
+  transform: translate(-50%, -50%);
+}
+.free-track i.exact {
+  background: var(--text);
+}
+
+.free-row {
+  grid-template-columns: 6.5rem auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+.free-row .news-listing {
+  justify-self: start;
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+  text-align: left;
+}
+@media (max-width: 600px) {
+  .free-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .free-row .held-event-date {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: var(--space-2);
+    align-items: baseline;
+  }
+}
+
+.free-amount {
+  display: grid;
+  justify-items: end;
+}
+
+.similar-list li:has(.watch-line) {
+  grid-template-columns: minmax(0, 1fr) 72px minmax(max-content, 120px);
+}
+
+/* The ranges fill a narrow row: equal buttons, no side padding, and on a phone More at the end of the same row. */
+@media (max-width: 640px) {
+  .range-switch {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    width: 100%;
+  }
+  .range-switch .segmented {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
+  .range-switch .segmented button {
+    flex: 1;
+    justify-content: center;
+    padding-inline: 0;
+  }
+}
+/* Held sideways, a phone keeps More beside the three ranges too, not on a line of its own. */
+@media (max-height: 480px) and (pointer: coarse) {
+  .range-switch {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+}
+
+.widget .list-row .grow small > .held-at {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

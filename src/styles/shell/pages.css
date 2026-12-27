@@ -1,0 +1,429 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* A page's heading, actions, tabs and column layouts. */
+
+/* Page grids measure their holder, not the window, as the docked assistant takes part of it. Only direct holders:
+   a size container around the whole page delays the Overview's width reading in one browser. */
+:has(> .grid-3-1),
+:has(> .grid-2) {
+  container: grid-room / inline-size;
+}
+.grid-3-1 {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .grid-3-1 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+.page-head h1 {
+  font-size: var(--text-page);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.page-head p {
+  color: var(--text-3);
+  font-size: var(--text-sm);
+  margin-top: 2px;
+}
+.page-head > div {
+  min-width: 0;
+}
+/* A page's heading and its actions each take the full width, the actions wrapping as they need. */
+:root[data-text-beyond] .page-head,
+:root[data-text-beyond] .overview-head,
+:root[data-text-beyond] .page-actions {
+  flex-wrap: wrap;
+}
+:root[data-text-beyond] .page-head h1 {
+  font-size: min(var(--text-2xl), 11vw);
+  overflow-wrap: break-word;
+}
+/* Phones and narrow tablets: 24px, beside the page's actions. */
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .page-head h1 {
+    font-size: var(--text-2xl);
+  }
+  /* A page's add button stays in its header row, in reach as the page opens and never over a figure. */
+  .page-head .page-add {
+    min-height: 44px;
+  }
+  /* A page's actions share a row while they fit and wrap when they don't: none is ever scrolled to. */
+  .page-head {
+    align-items: center;
+    margin-bottom: var(--space-3);
+  }
+  /* Closer buttons, so three fit a narrow phone. */
+  .page-head .page-actions {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+    gap: 6px;
+  }
+  .page-head .page-actions > * {
+    flex: none;
+    align-self: center;
+  }
+  /* The view picker inside them is as wide as what it holds, so the row knows its true width and wraps only when full. */
+  .page-head .page-actions .page-views {
+    width: auto;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+  /* Something to review is a chip as tall as the buttons beside it, so the row reads as one line. */
+  .page-head .page-actions > .attention-chip {
+    min-height: 44px;
+    padding-inline: var(--space-4);
+  }
+  .content > .page-head {
+    order: -1;
+  }
+  /* The heading keeps to the name. */
+  .page-head p,
+  .page-head > div:first-child > .text-button {
+    display: none;
+  }
+  /* No row for an empty actions slot (Simple hides the view picker). */
+  .page-head .page-actions:not(:has(> :not(.page-slot:empty))) {
+    display: none;
+  }
+  /* Tabs in a heading stay one row and scroll sideways. */
+  .page-head .page-actions .segmented {
+    flex-wrap: nowrap;
+    max-width: none;
+    border-radius: var(--radius-pill);
+  }
+  .page-head .page-actions > button:not(.icon-btn) {
+    padding-inline: 10px;
+  }
+  .page-head .page-actions > .icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--text);
+  }
+}
+@media (min-width: 861px) and (min-height: 481px), (min-width: 861px) and (pointer: fine) {
+  :root[data-density='compact'] .page-head {
+    margin-bottom: var(--space-4);
+  }
+}
+/* Beside the sidebar a page's description is chrome: the title stays, the description goes. */
+@media (min-width: 861px) and (min-height: 481px),
+  (min-width: 861px) and (pointer: fine),
+  (min-width: 861px) and (pointer: none) {
+  .page-head p {
+    display: none;
+  }
+  .page-head {
+    align-items: center;
+  }
+}
+/* Something to review is as tall as the buttons beside it on a wide screen too (a phone gives it 44 px). */
+@media (min-width: 601px) {
+  .page-head .page-actions > .attention-chip {
+    min-height: 36px;
+  }
+}
+
+.page-actions {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+:root[data-text-beyond] .page-actions .select-trigger {
+  flex: 1 1 100%;
+}
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .page-actions .segmented {
+    flex-wrap: wrap;
+    overflow: visible;
+    max-width: 100%;
+  }
+  /* Customize lines up with the view picker at the top of its taller row. */
+  .page-actions > button {
+    align-self: flex-start;
+  }
+}
+/* Phone: header buttons show only their icon (words stay for screen readers and the tooltip), so three fit a row. */
+@media (max-width: 640px) {
+  .page-actions .narrow-hide {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+/* A page's More actions (src/components/ui/PageActions.tsx): a finger's width beside the main action. */
+@media (max-width: 600px) {
+  .page-actions .page-more {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.stack[hidden] {
+  display: none;
+}
+:root[data-density='compact'] .stack,
+:root[data-density='compact'] .grid-2,
+:root[data-density='compact'] .grid-3-1 {
+  gap: var(--space-3);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+/* The same, measured on the page column (the docked assistant takes width too). */
+@container grid-room (max-width: 812px) {
+  .grid-3-1,
+  .grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 1100px) {
+  /* Small laptop with the sidebar: one column, so tables have room. */
+  .grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.page-slot {
+  display: contents;
+}
+
+.section-list {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-4) 0;
+  padding: 0;
+  list-style: none;
+  margin-top: var(--space-2);
+}
+.section-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+.section-list li:first-child {
+  border-top: 0;
+}
+.section-list .check {
+  flex: 1;
+  min-width: 0;
+}
+/* Customize: a line shows where a dragged section will land. */
+.section-list .drag-grip {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  color: var(--text-3);
+  cursor: grab;
+}
+.section-list li.dragging {
+  opacity: 0.45;
+}
+.section-list li.drop-before {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+.section-list li.drop-after {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+@media (pointer: coarse) {
+  /* Touch can't drag natively: the arrows replace the grip. */
+  .section-list .drag-grip {
+    display: none;
+  }
+}
+
+.dialog > .segmented + .muted,
+.dialog > .segmented + .section-list {
+  margin-top: var(--space-3);
+}
+
+.page-views .segmented {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.page-views .segmented button {
+  min-height: 38px;
+}
+.page-views {
+  display: flex;
+  flex-wrap: wrap;
+  /* The view picker, Saved views and Customize share one centre line. */
+  align-items: center;
+  gap: var(--space-3);
+}
+.page-views > button {
+  border-radius: var(--radius-pill);
+}
+/* The picker and its buttons share one height. */
+.page-views > .select-trigger,
+.page-views > button {
+  height: 38px;
+}
+.dialog .page-views {
+  margin-top: var(--space-3);
+}
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .page-views .segmented button,
+  .dialog-heading .dialog-close {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  /* A page's tabs: one row to the screen's edges, the next tab peeking in to show there is more. */
+  .page-views {
+    width: calc(100% + 2 * var(--space-4));
+    margin-inline: calc(-1 * var(--space-4));
+    padding-inline: var(--space-4);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .page-views::-webkit-scrollbar {
+    display: none;
+  }
+  .page-views .segmented {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    width: max-content;
+    max-width: none;
+    border-radius: var(--radius-pill);
+  }
+  .page-views .segmented > button {
+    flex: none;
+    padding-inline: var(--space-4);
+  }
+}
+/* A page's own tabs share the row evenly, so all of them stay in sight without scrolling. */
+@media (max-width: 600px) {
+  .page-views > .segmented {
+    display: flex;
+    width: 100%;
+  }
+  .page-views > .segmented > button {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding-inline: var(--space-1);
+    text-align: center;
+  }
+}
+
+.advanced-note {
+  font-size: var(--text-sm);
+  margin-top: var(--space-3);
+}
+
+.panel-label {
+  margin-top: var(--space-3);
+  font-weight: var(--weight-medium);
+  color: var(--text-3);
+}
+
+.tools-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+.tools-workspace > .segmented {
+  justify-self: start;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.tool-body {
+  min-width: 0;
+}
+.tool-body > .card {
+  margin: 0;
+}
+
+/* A page's sections wrap to a second row instead of running off the screen's edge. */
+:root[data-text-beyond] :is(.page-views, .plan-tabs) {
+  overflow-x: visible;
+}
+
+@media (max-width: 860px) {
+  .overview-head > div:first-child {
+    flex: none;
+  }
+}
+
+.page-head > div:has(> .page-title-line) {
+  flex: 1 1 auto;
+  align-self: stretch;
+}
+
+/* On a phone the main action and More share the title's line. */
+.page-title-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.page-title-line > h1 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.page-title-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* More is a round button beside the main action, as tall as it. */
+.page-title-actions > .icon-btn,
+.page-actions > .page-main ~ .icon-btn {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+.page-title-actions > .page-main {
+  min-height: 44px;
+}

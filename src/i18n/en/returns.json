@@ -1,0 +1,32 @@
+{
+  "note": "Time-weighted: money you add or take out never counts as a gain or a loss.",
+  "title": "Month by month",
+  "needsValues": "This needs daily values and every deposit. Connect or import a source with both to see it.",
+  "monthsUp": "{{up}} of {{total}} months up",
+  "best": "Best {{month}} {{percent}}",
+  "worst": "Worst {{month}} {{percent}}",
+  "style": "Monthly returns",
+  "return": "Return",
+  "year": "Year",
+  "noData": "{{month}} {{year}}: no data",
+  "months_one": "{{count}} month",
+  "months_other": "{{count}} months",
+  "monthsShort": "({{count}} mo)",
+  "rollingTitle": "Rolling 12-month return",
+  "rollingNote": "Each point is the return over the twelve months ending that month.",
+  "rolling": "Rolling 12 months",
+  "calendar": {
+    "title": "Day by day",
+    "note": "What your investments gained or lost each day, in money and as a share of the day before. Money you add or take out never counts. A day after a weekend or holiday carries the change since the last value.",
+    "previous": "Earlier month",
+    "next": "Later month",
+    "basis": "Gained or lost, money added left out",
+    "table": "Daily gains and losses, {{month}}",
+    "upDown": "{{up}} days up, {{down}} down",
+    "day": "{{date}}: {{amount}}",
+    "dayPercent": "{{date}}: {{amount}} ({{percent}})",
+    "dayName": "{{number}} {{percent}}, {{date}}: {{amount}}",
+    "pick": "Choose a day to see its change."
+  },
+  "readWhat": "your returns"
+}

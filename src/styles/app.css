@@ -1,0 +1,59 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* The app's styles, one file an area, in the order they apply: the page and shared components, the frame, each page,
+   then what wins over them all. A later file overrides an earlier one, so a new file goes with its own kind and the
+   last three stay last. A selector lives in one file, its phone rules beside it.
+
+   Breakpoints (mirrored in src/lib/breakpoints.ts): ≤860px no sidebar, and a phone held sideways (at most 480px high,
+   on touch) neither; ≤600px a phone (sheets, folded tables); ≤640px two-column grids go to one; ≤1100px side-by-side
+   cards stack. */
+@import './tokens.css';
+@import './base/base.css';
+@import './components/controls.css';
+@import './components/forms.css';
+@import './components/cards.css';
+@import './components/dialogs.css';
+@import './shell/shell.css';
+@import './shell/phone-bars.css';
+@import './shell/pages.css';
+@import './components/tables.css';
+@import './components/states.css';
+@import './components/identity.css';
+@import './components/bars.css';
+@import './components/breakdowns.css';
+@import './components/charts.css';
+@import './components/period.css';
+@import './shell/command-palette.css';
+@import './pages/auth.css';
+@import './pages/inbox.css';
+@import './pages/welcome.css';
+@import './pages/net-worth.css';
+@import './pages/overview.css';
+@import './pages/widgets.css';
+@import './pages/cash-flow.css';
+@import './pages/bills.css';
+@import './pages/spending.css';
+@import './pages/month-review.css';
+@import './pages/reports.css';
+@import './pages/accounts.css';
+@import './pages/investments.css';
+@import './pages/returns.css';
+@import './pages/allocation.css';
+@import './pages/holding.css';
+@import './pages/planning.css';
+@import './pages/monthly-plan.css';
+@import './pages/decisions.css';
+@import './pages/listing.css';
+@import './pages/markets.css';
+@import './pages/signals.css';
+@import './pages/price-chart.css';
+@import './pages/assistant-answers.css';
+@import './pages/assistant.css';
+@import './pages/settings-data.css';
+@import './pages/settings.css';
+@import './pages/household.css';
+@import './pages/sources.css';
+@import './pages/data-checks.css';
+@import './components/touch.css';
+@import './components/helpers.css';
+@import './components/phone-sheets.css';

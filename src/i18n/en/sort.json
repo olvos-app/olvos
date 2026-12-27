@@ -1,0 +1,42 @@
+{
+  "title": "Sort uncategorised",
+  "intro": "Pick a category for a merchant and all its transactions follow, later ones too.",
+  "introMember": "Pick a category for a merchant and all your transactions from it follow.",
+  "loading": "Transactions to sort",
+  "emptyTitle": "Nothing left to sort",
+  "emptyBody": "Every transaction has a category.",
+  "sorted_one": "{{sorted}} of {{count}} transaction sorted.",
+  "sorted_other": "{{sorted}} of {{count}} transactions sorted.",
+  "transactions_one": "{{count}} transaction without a category",
+  "transactions_other": "{{count}} transactions without a category",
+  "merchants_one": "{{count}} merchant",
+  "merchants_other": "{{count}} merchants",
+  "others_one": "{{count}} other",
+  "others_other": "{{count}} others",
+  "summary": "{{transactions}}: {{merchants}}.",
+  "summaryWithOthers": "{{transactions}}: {{merchants}}, {{others}}.",
+  "noMerchant": "No merchant name to match; sorted on its own",
+  "undoLabel": "Undo {{name}}",
+  "undo": "Undo",
+  "categoryFor": "Category for {{name}}",
+  "saving": "Saving…",
+  "choose": "Choose…",
+  "showMore": "Show {{count}} more",
+  "done": "Done",
+  "auto": {
+    "offer": "Let your AI provider sort these. Only merchant names are sent.",
+    "setUp": "An AI provider can sort these for you.",
+    "settings": "Set one up",
+    "turnOn": "Turn it on",
+    "run": "Sort for me",
+    "running": "Sorting…",
+    "done_one": "{{count}} transaction sorted for you. The rest are yours to pick.",
+    "done_other": "{{count}} transactions sorted for you. The rest are yours to pick."
+  },
+  "unnamed": {
+    "label": "Lines without a merchant, by account",
+    "title": "{{account}}, no merchant",
+    "hint": "No name from the bank. One category for all, later ones too."
+  },
+  "readWhat": "what is left to sort"
+}

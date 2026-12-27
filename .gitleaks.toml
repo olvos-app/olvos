@@ -1,0 +1,16 @@
+# gitleaks configuration (CI secret scan). Extends the default rules; only synthetic test data is exempt.
+title = "Olvos"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic fixtures and the secret scanner's own tests contain fake keys by design."
+paths = [
+  '''^tests/connectors/.*\.fixture\.mjs$''',
+  '''^tests/secrets\.test\.mjs$''',
+  '''^server/connectors/_template/fixture\.mjs$''',
+]
+# Made-up values spelled out as such, and names of saved settings (lowercase words and a version), wherever they appear.
+# Exempting these, not whole files, keeps real keys caught.
+regexes = ['''^SYNTHETIC[A-Z0-9]+$''', '''^[a-z]+(-[a-z]+)+-v\d+$''']

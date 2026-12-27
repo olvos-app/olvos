@@ -1,0 +1,175 @@
+{
+  "figures": {
+    "marketCap": {
+      "label": "Marktkapitalisierung",
+      "info": "Der Marktwert aller umlaufenden Aktien oder Coins."
+    },
+    "trailingPE": {
+      "label": "KGV, vergangen",
+      "info": "Kurs geteilt durch den Gewinn je Aktie des letzten Jahres."
+    },
+    "forwardPE": {
+      "label": "KGV, erwartet",
+      "info": "Kurs geteilt durch den geschätzten Gewinn je Aktie für das kommende Jahr."
+    },
+    "priceToSales": {
+      "label": "Kurs-Umsatz-Verhältnis",
+      "info": "Marktwert geteilt durch den Umsatz des letzten Jahres."
+    },
+    "priceToBook": {
+      "label": "Kurs-Buchwert-Verhältnis",
+      "info": "Kurs geteilt durch den bilanziellen Wert des Nettovermögens je Aktie."
+    },
+    "eps": {
+      "label": "Gewinn je Aktie",
+      "info": "Der Gewinn des letzten Jahres, der auf jede Aktie entfällt, in der berichteten Finanzwährung."
+    },
+    "dividendYield": {
+      "label": "Dividendenrendite",
+      "info": "Jährliche Dividenden im Verhältnis zum Aktienkurs; künftige Zahlungen sind nicht garantiert."
+    },
+    "payoutRatio": {
+      "label": "Ausschüttungsquote",
+      "info": "Der Anteil des Gewinns, der als Dividende ausgezahlt wird; er kann über 100 % liegen."
+    },
+    "beta": {
+      "label": "Beta",
+      "info": "Wie stark sich der Kurs im Verhältnis zum Marktindex des Anbieters bewegt hat."
+    },
+    "profitMargin": {
+      "label": "Gewinnmarge",
+      "info": "Der Anteil des Umsatzes, der nach Ausgaben als Gewinn bleibt."
+    },
+    "revenueGrowth": {
+      "label": "Umsatzwachstum",
+      "info": "Die Veränderung des Umsatzes gegenüber dem entsprechenden Vorjahreszeitraum."
+    },
+    "yearLow": {
+      "label": "52-Wochen-Tief",
+      "info": "Der niedrigste gemeldete Handelskurs der letzten 52 Wochen."
+    },
+    "yearHigh": {
+      "label": "52-Wochen-Hoch",
+      "info": "Der höchste gemeldete Handelskurs der letzten 52 Wochen."
+    },
+    "averageVolume": {
+      "label": "Durchschnittliches Volumen",
+      "info": "Die durchschnittliche tägliche Zahl gehandelter Einheiten laut Anbieter."
+    },
+    "expenseRatio": {
+      "label": "Gesamtkostenquote",
+      "info": "Die jährlichen laufenden Kosten des Fonds als Anteil am Vermögen, keine gesonderte Rechnung."
+    },
+    "totalAssets": {
+      "label": "Fondsvolumen",
+      "info": "Der Gesamtwert des Vermögens, das der Fonds hält."
+    },
+    "yield": {
+      "label": "Gemeldete Rendite",
+      "info": "Die vom Anbieter gemeldete Rendite des Fonds. Der Anbieter sagt nicht, wie sie berechnet wird."
+    },
+    "circulatingSupply": {
+      "label": "Umlaufmenge",
+      "info": "Die Zahl der Coins, die derzeit öffentlich im Umlauf sind."
+    },
+    "maxSupply": {
+      "label": "Maximale Menge",
+      "info": "Die gemeldete maximale Zahl an Coins, die es geben kann."
+    },
+    "volume24h": {
+      "label": "24-Stunden-Volumen",
+      "info": "Der gemeldete Handelswert der letzten 24 Stunden."
+    },
+    "duration": {
+      "label": "Duration",
+      "info": "Die gemeldete Zinsempfindlichkeit in Jahren; länger bedeutet stärkere Kursschwankungen."
+    },
+    "averageMaturity": {
+      "label": "Durchschnittliche Restlaufzeit",
+      "info": "Die gemeldete durchschnittliche Zeit, bis die Anleihen des Fonds fällig werden, in Jahren."
+    }
+  },
+  "years": "{{value}} Jahre",
+  "profile": {
+    "sector": "Sektor",
+    "industry": "Branche",
+    "country": "Land",
+    "employees": "Beschäftigte",
+    "category": "Kategorie",
+    "inception": "Auflagedatum"
+  },
+  "employeesInfo": "Die vom Anbieter gemeldete Zahl der Vollzeitbeschäftigten.",
+  "inceptionInfo": "Das Datum, an dem der Fonds aufgelegt wurde, laut Anbieter.",
+  "section": "Kennzahlen",
+  "title": "Kennzahlen",
+  "loading": "Öffentliche Kennzahlen werden geladen…",
+  "none": "Für diese Notierung sind keine öffentlichen Kennzahlen verfügbar.",
+  "about": "Über das Unternehmen",
+  "less": "Weniger",
+  "more": "Mehr",
+  "website": "Website des Unternehmens",
+  "topHoldings": "Größte Positionen",
+  "topHoldingsInfo": "Die vom Anbieter gemeldeten größten Positionen als Anteil am Fonds, nicht sein vollständiges Portfolio.",
+  "sectorWeights": "Sektorgewichte",
+  "sectorWeightsInfo": "Der vom Anbieter gemeldete Anteil des Fonds je Sektor; fehlende Sektoren werden nicht abgeleitet.",
+  "quoteAsOf": "Kurs vom {{date}}",
+  "retrieved": "Kennzahlen abgerufen am {{date}}",
+  "stale": "gespeicherte Kennzahlen, womöglich veraltet",
+  "offline": "Marktpreise sind aus",
+  "dates": {
+    "earnings": "Nächste Zahlen",
+    "earningsInfo": "Wann der Anbieter den nächsten Quartalsbericht erwartet; eine Spanne, solange der Tag nicht feststeht.",
+    "range": "{{from}} – {{to}}",
+    "exDividend": "Ex-Dividenden-Tag",
+    "exDividendInfo": "Aktien, die ab diesem Tag gekauft werden, erhalten die nächste Dividende nicht.",
+    "dividendPay": "Dividendenzahlung",
+    "dividendPayInfo": "Wann die nächste Dividende gezahlt wird, laut Anbieter."
+  },
+  "earnings": {
+    "title": "Gewinne nach Quartal",
+    "info": "Gemeldeter Gewinn je Aktie im Vergleich zur Schätzung der Analysten für jedes Quartal, in der berichteten Finanzwährung.",
+    "quarter": "Quartal",
+    "estimate": "Schätzung",
+    "actual": "Gemeldet",
+    "surprise": "Überraschung",
+    "row": "{{quarter}}: Schätzung {{estimate}}, gemeldet {{actual}}",
+    "showTable": "Als Tabelle zeigen",
+    "showRows": "Als Zeilen zeigen"
+  },
+  "analysts": {
+    "title": "Einschätzungen der Analysten",
+    "info": "Die Umfrage des Anbieters unter den Analysten, die diese Notierung beobachten. Eine Tatsache über den Markt, keine Beratung: Olvos empfiehlt nie, zu kaufen oder zu verkaufen.",
+    "count_one": "{{count}} Analyst",
+    "count_other": "{{count}} Analysten",
+    "countView_one": "{{count}} Analyst: {{view}}",
+    "countView_other": "{{count}} Analysten: {{view}}",
+    "target": "Kursziel {{low}} bis {{high}}, im Schnitt {{mean}}",
+    "targetMean": "durchschnittliches Kursziel {{mean}}",
+    "views": {
+      "strongBuy": "starker Kauf",
+      "buy": "kaufen",
+      "hold": "halten",
+      "underperform": "unterdurchschnittlich",
+      "sell": "verkaufen"
+    },
+    "bar": "Kursziele von {{low}} bis {{high}}, Durchschnitt {{mean}}",
+    "barNow": "Kursziele von {{low}} bis {{high}}, Durchschnitt {{mean}}, Kurs jetzt {{price}}",
+    "meanLegend": "Durchschnittliches Kursziel {{mean}}",
+    "nowLegend": "Kurs jetzt {{price}}"
+  },
+  "yearRange": {
+    "title": "52-Wochen-Spanne",
+    "label": "Tiefst {{low}} und Höchst {{high}} im letzten Jahr; jetzt {{price}}, {{percent}} % des Wegs nach oben"
+  },
+  "otherFigures_one": "Weitere Kennzahlen ({{count}})",
+  "otherFigures_other": "Weitere Kennzahlen ({{count}})",
+  "groups": {
+    "valuation": "Bewertung",
+    "income": "Erträge",
+    "business": "Geschäft",
+    "fund": "Fondsdetails",
+    "trading": "Handel"
+  },
+  "otherBasis": "Der heutige Kurs ist in {{price}}, diese Zahlen in {{facts}}, daher wird er hier nicht markiert.",
+  "readWhat": "die öffentlichen Angaben"
+}

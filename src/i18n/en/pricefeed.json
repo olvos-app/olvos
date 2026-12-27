@@ -1,0 +1,72 @@
+{
+  "readSavedError": "Could not read saved price links.",
+  "readError": "Could not read the price link.",
+  "summary": "Price from a link",
+  "summaryLinked": "Price from a link, linked",
+  "lastPrice": "Last price {{price}}, {{date}}",
+  "lastSuccess": "Last successful check {{date}}",
+  "template": "Start from a template",
+  "templatePlaceholder": "Start from a template (optional)",
+  "templateTerms": "{{hint}} Check that the site’s terms allow it.",
+  "fillIn": "Fill in the link",
+  "url": "HTTPS link",
+  "urlLabel": "Price feed URL",
+  "format": "Price feed format",
+  "webPage": "Web page",
+  "selector": "Price selector",
+  "selectorPlaceholder": "#price or .quote .value",
+  "selectorHint": "The CSS selector of the element showing the price. Numbers like 1.234,56 € or $1,234.56 are read.",
+  "dateSelector": "Date selector (optional)",
+  "dateSelectorHint": "The element must read YYYY-MM-DD. Without one, today is used.",
+  "pricePath": "Price path",
+  "priceColumn": "Price column",
+  "datePath": "Date path (optional)",
+  "dateColumn": "Date column",
+  "dateHint": "Dates must be YYYY-MM-DD. Without a date path, today is used.",
+  "headers": "Request headers (optional)",
+  "headersHint": "For a source that needs an API key. Values are kept sealed on your server and never shown again.",
+  "headerSaved": "{{name}}: saved",
+  "headerName": "Header {{n}} name",
+  "headerValue": "Header {{n}} value",
+  "remove": "Remove",
+  "replaceHeaders": "Replace headers",
+  "addHeader": "Add a header",
+  "multiplier": "Multiplier",
+  "multiplierLabel": "Price multiplier",
+  "multiplierHint": "Priced in {{currency}}. Use 0.01 to turn pence into pounds.",
+  "found": "Found {{price}}, {{date}}",
+  "checking": "Checking…",
+  "test": "Test",
+  "save": "Save link",
+  "checkNow": "Check now",
+  "stop": "Stop using link",
+  "savedWithHolding": "The link will be saved with this holding.",
+  "templates": {
+    "coingecko": {
+      "name": "CoinGecko (crypto)",
+      "code": "Coin ID",
+      "hint": "As in CoinGecko’s address, e.g. bitcoin or usd-coin. No key needed."
+    },
+    "euronext": {
+      "name": "Euronext (European shares and funds)",
+      "code": "ISIN-market",
+      "hint": "The ISIN and market code, e.g. NL0010273215-XAMS."
+    },
+    "ft-etf": {
+      "name": "Financial Times (London ETFs)",
+      "code": "Ticker",
+      "hint": "The London ticker, e.g. VWRL. Prices come in pence and are turned into pounds."
+    },
+    "ft-fund": {
+      "name": "Financial Times (funds)",
+      "code": "ISIN",
+      "hint": "The fund’s ISIN, e.g. GB00B3X7QG63. The price is in the currency you hold it in."
+    },
+    "twelvedata": {
+      "name": "Twelve Data (your key)",
+      "code": "Symbol",
+      "hint": "The symbol as Twelve Data lists it, e.g. AAPL or VWCE:XETR."
+    }
+  },
+  "stopNote": "Its saved headers can’t be shown again. To use the link later, you’d enter them again."
+}

@@ -1,0 +1,152 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # On main a run may be publishing: it finishes, and the next push waits.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# A pull request runs the quick set: one Node version, Chromium, no image. A push to main runs everything: three Node
+# versions, four browsers and the image, then publishes (release.yml).
+
+jobs:
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/check-secrets.mjs
+      - name: gitleaks (full history)
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3@sha256:e1b35e12a8c6fa8901f060459cfb6b2fc4c484d3afbe3b029733a3bbfab07055 git /repo --redact --no-banner
+
+  workflows:
+    name: Workflow lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: actionlint (mistakes)
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+      - name: zizmor (unsafe patterns)
+        run: docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516 --offline --min-severity medium .github
+
+  licensing:
+    name: Licensing (REUSE)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # Every file states its copyright and licence (a header, or REUSE.toml), and each licence's text is in LICENSES/.
+      - run: docker run --rm -v "$PWD:/data" fsfe/reuse:5.1.1@sha256:11eb8a423ea82776bc2890bb255b61736bec277ef6e2141f8c91d6d88864f9da lint
+
+  check:
+    name: Lint, typecheck, unit tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        node: ${{ fromJSON(github.event_name == 'push' && '[22, 24, 26]' || '[26]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run test:scale
+      - run: npm run build
+
+  browser:
+    name: Browser tests (${{ matrix.browser }}, ${{ matrix.part }} of 4)
+    # WebKit on macOS: closer to real Safari, and Linux WebKit stalls on CI machines.
+    runs-on: ${{ matrix.browser == 'webkit' && 'macos-latest' || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: ${{ fromJSON(github.event_name == 'push' && '["chromium","firefox","webkit","phone"]' || '["chromium"]') }}
+        # The whole suite is over half an hour on one machine; four share it, each with a server of its own.
+        part: [1, 2, 3, 4]
+    env:
+      TEST_BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # The phone project is Chromium at a phone's size.
+      - run: npx playwright install --with-deps "${TEST_BROWSER/phone/chromium}"
+      - run: npm run build
+      - run: npm run test:browser -- --shard=${{ matrix.part }}/4
+      # The HTML report, plus traces of any test that needed a retry: open with `npx playwright show-report <folder>`.
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: playwright-report-${{ matrix.browser }}-${{ matrix.part }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  docker:
+    name: Docker image
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: docker build -t olvos:ci .
+      - name: Scan the image
+        # Fails on high or critical issues with a fix available. Pinned, as the scanner sees every layer.
+        run: >-
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          anchore/grype:v0.121.0@sha256:621d56d1d68106b787022c81546f7e0a36202a25d1239f0c20195fab8c16f7ea
+          docker:olvos:ci --only-fixed --fail-on high
+      - name: Smoke test
+        run: |
+          docker run -d --name olvos -p 127.0.0.1:5173:5173 olvos:ci
+          for _ in $(seq 1 30); do curl -fs http://127.0.0.1:5173/healthz && break; sleep 1; done
+          curl -fs http://127.0.0.1:5173/ > /dev/null
+          # The build passes without its style configuration, leaving the utilities out: look for one, and for leftovers.
+          docker exec olvos sh -c 'grep -q "\.bg-primary{" dist/assets/index-*.css && ! grep -q "@tailwind" dist/assets/index-*.css'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: other.example' http://127.0.0.1:5173/api/workspace)" = 403
+
+  release:
+    name: Publish
+    # Only main, and only what passed everything above.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [secrets, workflows, licensing, check, browser, docker]
+    permissions:
+      contents: write
+      packages: write
+      attestations: write
+      id-token: write
+    uses: ./.github/workflows/release.yml

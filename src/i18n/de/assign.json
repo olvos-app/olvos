@@ -1,0 +1,23 @@
+{
+  "updated": "Gruppen aktualisiert.",
+  "onePerClassification": "Eine Gruppe je Klassifizierung.",
+  "currentGroup": "Aktuelle Gruppe: {{group}}.",
+  "unassigned": "Nicht zugeordnet",
+  "applyToSelected": "Zuordnungen gelten für die gewählten Positionen über alle Quellen.",
+  "classification": "Klassifizierung für die Zuordnung",
+  "assignTo": "Einer Gruppe zuordnen",
+  "chooseGroup": "Gruppe wählen",
+  "search": "Zuzuordnende Positionen suchen",
+  "selectMatches": "Alle Treffer auswählen",
+  "clear": "Auswahl aufheben",
+  "selected_one": "{{count}} Position ausgewählt",
+  "selected_other": "{{count}} Positionen ausgewählt",
+  "noMatch": "Keine Positionen passen zu dieser Suche.",
+  "reload": "Klassifizierungen neu laden",
+  "close": "Schließen",
+  "saving": "Wird gespeichert…",
+  "assign": "Gruppe zuordnen",
+  "dialog": "Positionen Gruppen zuordnen",
+  "section": "Klassifizierungen der Positionen",
+  "title": "Klassifizierungen"
+}

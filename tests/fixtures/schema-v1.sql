@@ -1,0 +1,24 @@
+-- The database as it was at schema version 1. Synthetic data only. Never edit: it is a saved old file.
+CREATE TABLE auth (id TEXT PRIMARY KEY, payload TEXT NOT NULL, expires_at INTEGER);
+CREATE TABLE cache (id TEXT PRIMARY KEY, payload TEXT NOT NULL);
+CREATE TABLE fx_history (date TEXT NOT NULL, code TEXT NOT NULL, rate TEXT NOT NULL, PRIMARY KEY (code, date));
+CREATE TABLE history_records (archive_id TEXT NOT NULL,kind TEXT NOT NULL,identity TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(archive_id,kind,identity));
+CREATE TABLE logos (id TEXT PRIMARY KEY, type TEXT, bytes BLOB, fetched_at INTEGER NOT NULL);
+CREATE TABLE price_history (listing TEXT NOT NULL, date TEXT NOT NULL, close TEXT NOT NULL, adj_close TEXT NOT NULL, PRIMARY KEY(listing,date)) WITHOUT ROWID;
+CREATE TABLE price_series (symbol TEXT NOT NULL, currency TEXT NOT NULL, listing TEXT, wanted_from TEXT NOT NULL, filled_from TEXT, first_date TEXT, last_date TEXT, checked_at INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'waiting', PRIMARY KEY(symbol,currency));
+CREATE TABLE source_archives (id TEXT PRIMARY KEY,payload TEXT NOT NULL);
+CREATE TABLE source_connections (id TEXT PRIMARY KEY, payload TEXT NOT NULL, secret TEXT);
+CREATE TABLE source_details (connection_id TEXT PRIMARY KEY,payload TEXT NOT NULL);
+CREATE TABLE source_previews (id TEXT PRIMARY KEY, connection_id TEXT NOT NULL, payload TEXT NOT NULL);
+CREATE TABLE source_runs (id TEXT PRIMARY KEY, connection_id TEXT NOT NULL, payload TEXT NOT NULL);
+CREATE TABLE source_valuations (id TEXT PRIMARY KEY, connection_id TEXT NOT NULL, payload TEXT NOT NULL);
+CREATE TABLE statement_imports (id TEXT PRIMARY KEY,archive_id TEXT NOT NULL,payload TEXT NOT NULL);
+CREATE TABLE transactions ( id TEXT PRIMARY KEY, account_id TEXT NOT NULL, date TEXT NOT NULL, signature TEXT NOT NULL, payload TEXT NOT NULL );
+CREATE TABLE workspace (id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT NOT NULL);
+CREATE INDEX transactions_by_date ON transactions(date);
+CREATE UNIQUE INDEX transactions_by_signature ON transactions(account_id, signature);
+INSERT INTO cache VALUES('settings','{"syncEvery":"daily"}');
+INSERT INTO workspace VALUES(1,'{"version":1,"demo":false,"accounts":[{"id":"old-account","name":"Old savings","institution":"Sample Bank","kind":"Cash","currency":"EUR","amount":"12450.00","fx":"1","asOf":"2026-10-30","fxDate":"2026-10-30"}],"transactions":[]}');
+INSERT INTO transactions VALUES('old-transaction','old-account','2026-05-01','synthetic-signature','{"id":"old-transaction","date":"2026-05-01","description":"Salary","amount":"4200.00","kind":"Income","category":"Salary","accountId":"old-account"}');
+PRAGMA user_version=1;
+INSERT INTO price_history VALUES('SAMPLE','2026-01-02','25','24');

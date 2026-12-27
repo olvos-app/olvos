@@ -1,0 +1,23 @@
+{
+  "name": "olvos-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The phone app: the same screens as the web app, carried in a native shell that talks to your own server.",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "sync": "cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/core": "8.6.2",
+    "@capacitor/ios": "8.6.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.1",
+    "plist": "5.2.2",
+    "tar": "8.0.2"
+  }
+}

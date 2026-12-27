@@ -1,0 +1,33 @@
+{
+  "types": {
+    "spread": "Spreads",
+    "commission": "Provisionen",
+    "other": "Sonstige Gebühren"
+  },
+  "title": "Gebühren",
+  "thisPeriod": "{{amount}} in diesem Zeitraum",
+  "thisPeriodShare": "{{amount}} in diesem Zeitraum, {{share}} % deines Portfolios",
+  "underShare": "unter 0,01",
+  "none": "Für diesen Zeitraum wurden keine Gebühren gemeldet",
+  "reflected": "Schon in deinen Werten und Renditen enthalten, sie werden also nicht ein zweites Mal abgezogen.",
+  "notReported": "Hier nicht gemeldet: {{names}}. Manche Quellen zeigen Gebühren nur bei verkauften Positionen, die tatsächlichen Kosten können also höher sein.",
+  "mixed": "Übernachtgebühren sind nicht enthalten: Sie werden zusammen mit Dividenden gemeldet, daher lassen sich die Kosten nicht trennen.",
+  "byType": "Nach Art",
+  "bySource": "Nach Quelle",
+  "costliest": "Teuerste Positionen",
+  "byYear": "Nach Jahr",
+  "readWhat": "Gebühren und Kosten",
+  "unconverted_one": "{{count}} Gebühr ist in einer Währung ohne Wechselkurs und fehlt daher.",
+  "unconverted_other": "{{count}} Gebühren sind in einer Währung ohne Wechselkurs und fehlen daher.",
+  "gap": {
+    "title": "Zwei jährliche Kosten vergleichen",
+    "start": "Anfangsbetrag ({{currency}})",
+    "chargeA": "Kosten A (% pro Jahr)",
+    "chargeB": "Kosten B (% pro Jahr)",
+    "growth": "Wachstum vorher (% pro Jahr, optional)",
+    "difference": "{{amount}} Unterschied nach {{years}} Jahren",
+    "end": "Bei {{charge}} %",
+    "invalid": "Gib einen Betrag ab null mit den Nachkommastellen von {{currency}} ein, Kosten von 0 bis unter 100 % und Wachstum über −100 % bis 100 %, mit bis zu vier Nachkommastellen. Sehr große Ergebnisse werden nicht gezeigt.",
+    "assumes": "Ein Gedankenspiel, keine Prognose und keine Beratung: Jedes Jahr wächst der Betrag um das eingegebene Wachstum, dann gehen die Kosten ab. Es wird kein Geld ein- oder ausgezahlt, und nichts wird gespeichert oder aus deinen Daten gelesen."
+  }
+}

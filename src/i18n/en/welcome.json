@@ -1,0 +1,43 @@
+{
+  "steps": {
+    "bank": {
+      "title": "Connect your bank",
+      "text": "Balances and transactions arrive automatically.",
+      "brief": "Read-only, syncs by itself."
+    },
+    "invest": {
+      "title": "Connect your investments",
+      "text": "Holdings, gains and history from your broker.",
+      "brief": "Brokers and apps, read-only."
+    },
+    "manual": {
+      "title": "Add what isn’t online",
+      "text": "Property, gold, cash, loans: anything you own or owe.",
+      "brief": "Cash, property, gold, loans."
+    },
+    "file": {
+      "title": "Start from a file",
+      "brief": "A bank statement or app export."
+    }
+  },
+  "bringsIn": "Brings in:",
+  "title": "Welcome to Olvos",
+  "lead": "All your money in one place: what you own, what you owe, what you spend, and why it changes. Private, on your own server.",
+  "currency": "Choose your main currency",
+  "currencyNote": "Totals are shown in it. Each account keeps its own currency, and you can switch any time.",
+  "firstAccount": "What would you like to understand first?",
+  "firstAccountNote": "One source is enough to start; the rest can follow.",
+  "goals": {
+    "spending": "Where my money goes",
+    "investments": "How my investments do",
+    "worth": "What I own and owe"
+  },
+  "foot": "Read-only connections, keys encrypted, no tracking",
+  "explore": "Prefer to look around first? Explore with sample data",
+  "checklist": "Getting started",
+  "complete": "Complete your picture",
+  "progress": "{{done}} of {{total}} done. The more you connect, the more Olvos can explain.",
+  "hide": "Hide getting started",
+  "done": "Done",
+  "restore": "Moving from another Olvos? Restore a backup"
+}

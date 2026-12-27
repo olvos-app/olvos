@@ -1,0 +1,37 @@
+{
+  "labels": {
+    "matched": "Beträge stimmen überein",
+    "difference": "Differenz zu prüfen",
+    "unknown": "Noch nicht prüfbar"
+  },
+  "open": "Gespeicherte Daten prüfen",
+  "failed": "Die gespeicherten Daten ließen sich nicht prüfen. Versuche es erneut.",
+  "title": "Gespeicherte Daten prüfen",
+  "intro": "Vergleicht Belege, die auf dieser Installation schon gespeichert sind. Nichts wird synchronisiert oder korrigiert. Die Prüfungen nutzen die vollen Kontobeträge in ihrer Originalwährung, vor Eigentumsanteilen oder Umrechnung für die Anzeige.",
+  "loading": "Prüfungen der gespeicherten Daten",
+  "checkedOn": "Geprüft am {{date}}. Übereinstimmung beschränkt sich auf die in jeder Prüfung genannten Belege; es ist keine Prüfung des Anbieters.",
+  "noAccounts": "Noch keine Konten gespeichert.",
+  "coverage": "Abdeckung der Umsätze: {{status}}",
+  "coverageRange": "{{from}} – {{to}}",
+  "pending": "{{count}} vorgemerkt (nicht in den Prüfungen)",
+  "coverageNote": "Das hat die Quelle geschickt; die Bank garantiert es nicht.",
+  "check": "{{account}}: {{title}}",
+  "valuationDate": "Bewertungsdatum: {{date}}",
+  "fields": {
+    "saved": "Gespeicherter Betrag",
+    "expected": "Verglichener Betrag",
+    "difference": "Differenz (gespeichert minus verglichen)",
+    "positions": "Zwischensumme bekannter Positionen",
+    "cash": "Gesondert gemeldetes Guthaben",
+    "opening": "Gebuchter Anfangssaldo",
+    "movements": "Ursprüngliche Bewegungen mit Vorzeichen"
+  },
+  "again": "Prüfungen erneut ausführen",
+  "counted": "Geprüfte Konten: {{accounts}}, Prüfungen: {{checks}}",
+  "mixed": "{{matched}} stimmen, {{unknown}} noch nicht prüfbar",
+  "coverageStatus": {
+    "complete": "vollständig",
+    "partial": "teilweise",
+    "missing": "fehlt"
+  }
+}

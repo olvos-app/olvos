@@ -1,0 +1,28 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Helpers that win over any component: hidden on a phone, hidden without a keyboard, a warning's colour. */
+
+@media (max-width: 600px) {
+  .hide-sm {
+    display: none;
+  }
+}
+
+.danger-text {
+  align-self: flex-start;
+  color: var(--negative);
+}
+
+@media (max-width: 600px), (max-height: 480px) and (pointer: coarse) {
+  /* Two classes, and last in the cascade: a page's own layout for its buttons doesn't bring them back. */
+  .segmented.choice-buttons {
+    display: none;
+  }
+}
+
+/* Keyboard shortcuts, said where there is no keyboard to press them on. */
+@media (hover: none) and (pointer: coarse) {
+  .keyboard-only {
+    display: none;
+  }
+}

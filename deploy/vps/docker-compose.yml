@@ -1,0 +1,49 @@
+# Olvos on a server with your own domain and automatic HTTPS (Caddy + Let's Encrypt).
+# Set up by deploy/install.sh, or by hand: copy this folder, create .env (OLVOS_DOMAIN, OLVOS_PASSWORD),
+# point the domain's DNS at the server, then `docker compose up -d`.
+services:
+  olvos:
+    image: ${OLVOS_IMAGE:-ghcr.io/olvos-app/olvos:latest}
+    restart: unless-stopped
+    # Every other setting in .env reaches Olvos too, such as OLVOS_2FA (.env.example lists them).
+    env_file: .env
+    environment:
+      PORT: 5173
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+      OLVOS_URL: https://${OLVOS_DOMAIN:?Set OLVOS_DOMAIN in .env}
+      OLVOS_PASSWORD: ${OLVOS_PASSWORD:?Set OLVOS_PASSWORD in .env}
+      # Only Caddy can reach Olvos, so the visitor's address it passes on is the real one (sign-in limits use it).
+      OLVOS_TRUST_PROXY: 'true'
+      OLVOS_METRICS_TOKEN: ${OLVOS_METRICS_TOKEN:-}
+      OLVOS_BACKUP_PASSWORD: ${OLVOS_BACKUP_PASSWORD:-}
+      OLVOS_BACKUP_EVERY: ${OLVOS_BACKUP_EVERY:-daily}
+      OLVOS_BACKUP_KEEP: ${OLVOS_BACKUP_KEEP:-30}
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    volumes:
+      - olvos-data:/data
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      OLVOS_DOMAIN: ${OLVOS_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - olvos
+
+volumes:
+  olvos-data:
+  caddy-data:
+  caddy-config:

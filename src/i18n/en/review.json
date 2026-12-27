@@ -1,0 +1,64 @@
+{
+  "others": {
+    "oneoffs_one": "{{count}} large payment",
+    "oneoffs_other": "{{count}} large payments",
+    "matches_one": "{{count}} possible transfer or refund",
+    "matches_other": "{{count}} possible transfers or refunds",
+    "sort_one": "{{count}} transaction without a category",
+    "sort_other": "{{count}} transactions without a category"
+  },
+  "title": "To review",
+  "loading": "Review inbox",
+  "caughtUp": "All caught up",
+  "caughtUpBody": "New transactions show up here after each sync or import.",
+  "fresh_one": "{{count}} new transaction. Does the category look right? Press C to confirm the top one.",
+  "fresh_other": "{{count}} new transactions. Does the category look right? Press C to confirm the top one.",
+  "allConfirmed": "All new transactions confirmed.",
+  "undo": "Undo",
+  "confirmLabel": "Confirm {{description}}",
+  "looksRight": "Looks right",
+  "allLookRight": "All look right",
+  "done": "Done",
+  "matches": {
+    "transfer": {
+      "title": "Transfer between accounts",
+      "effect": "Won’t count as income or spending."
+    },
+    "refund": {
+      "title": "Refund of a purchase",
+      "effect": "Reduces spending instead of counting as income."
+    },
+    "title": "Review matches",
+    "intro": "These look like money that isn’t really income or spending. Nothing changes until you confirm it.",
+    "out": "Out: {{description}}, {{account}}, {{date}}",
+    "in": "In: {{description}}, {{account}}, {{date}}",
+    "confirmed": "Confirmed",
+    "undo": "Undo",
+    "notMatch": "Not a match",
+    "confirm": "Confirm",
+    "done": "Done",
+    "readWhat": "the suggested matches",
+    "none": "No matches to review"
+  },
+  "oneoffs": {
+    "decided": {
+      "moved": "Money you moved: not income or spending",
+      "oneoff": "One-off: left out of averages",
+      "normal": "Normal"
+    },
+    "title": "Large payments",
+    "intro": "These are far bigger than your usual month, so they can distort your income, spending and averages. What were they?",
+    "in": "In",
+    "out": "Out",
+    "where": "{{description}}, {{account}}, {{date}}",
+    "countedAs": "Counted as {{category}}",
+    "undo": "Undo",
+    "normal": "Normal",
+    "oneoff": "One-off",
+    "moved": "Money I moved",
+    "done": "Done",
+    "readWhat": "your large payments",
+    "none": "No large payments to review"
+  },
+  "readWhat": "what needs a look"
+}

@@ -1,0 +1,23 @@
+{
+  "updated": "Groups updated.",
+  "onePerClassification": "One group per classification.",
+  "currentGroup": "Current group: {{group}}.",
+  "unassigned": "Unassigned",
+  "applyToSelected": "Assignments apply to the selected holdings across sources.",
+  "classification": "Assignment classification",
+  "assignTo": "Assign to group",
+  "chooseGroup": "Choose a group",
+  "search": "Search holdings to assign",
+  "selectMatches": "Select all matches",
+  "clear": "Clear selection",
+  "selected_one": "{{count}} holding selected",
+  "selected_other": "{{count}} holdings selected",
+  "noMatch": "No holdings match this search.",
+  "reload": "Reload classifications",
+  "close": "Close",
+  "saving": "Saving…",
+  "assign": "Assign group",
+  "dialog": "Assign holding groups",
+  "section": "Holding classifications",
+  "title": "Classifications"
+}

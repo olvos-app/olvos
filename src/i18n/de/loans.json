@@ -1,0 +1,54 @@
+{
+  "card": {
+    "title": "{{name}}, Kreditschätzung",
+    "linked": "Verknüpft mit {{name}}",
+    "edit": "Bedingungen bearbeiten",
+    "editLabel": "Bedingungen für {{name}} bearbeiten",
+    "notes": {
+      "rate": "Geht von einem festen nominalen Jahreszins aus, geteilt durch die Zahl der Raten pro Jahr, mit Zinsen, die je Rate gerundet werden. Ohne Gebühren, Versicherung, Zinsänderungen oder Sondertilgungen.",
+      "dates": "Die Raten beginnen eine Periode nach Kreditbeginn. Monatliche Termine bleiben am ursprünglichen Tag, begrenzt auf das Monatsende. Die letzte Rate fällt auf das Laufzeitende; auch eine unregelmäßige letzte Periode trägt die Zinsen einer vollen Periode.",
+      "schedule": "Verbleibende Zinsen und Ende der Tilgung folgen dem ursprünglichen Plan, nicht dem tatsächlichen Saldo. Abweichungen können auf ausgelassene oder zusätzliche Zahlungen, Gebühren oder einen älteren erfassten Wert hinweisen."
+    },
+    "noSchedule": "Noch kein Tilgungsplan. Gib unter Kreditbedingungen den ursprünglichen Betrag, den Jahreszins, den Beginn und die Laufzeit oder das Enddatum an.",
+    "remaining": "Restschuld",
+    "recorded": "Erfasst am {{date}}",
+    "remainingInfo": "Dein tatsächlich erfasster Saldo, nie durch diese Schätzung ersetzt.",
+    "payoff": "Geschätztes Tilgungsende",
+    "payoffInfo": "Die letzte Rate nach dem ursprünglichen Plan, wenn jede Rate gezahlt wird.",
+    "interestLeft": "Verbleibende Zinsen",
+    "interestLeftInfo": "Zinsen auf die geplanten Raten nach heute, nicht aus deinem erfassten Saldo neu berechnet.",
+    "chartHidden": "Das Kreditdiagramm ist verborgen, solange Beträge verborgen sind.",
+    "chartLabel": "Erwarteter Saldo von {{name}}",
+    "expectedBalance": "Erwarteter Saldo",
+    "expectedToday": "Heute erwartet",
+    "expectedTodayInfo": "Saldo nach allen bis heute fälligen Raten. Vor Kreditbeginn unbekannt.",
+    "difference": "Tatsächlich minus erwartet",
+    "differenceInfo": "Positiv heißt mehr Schulden als erwartet, negativ weniger. Das vergleicht den zuletzt erfassten Saldo mit dem heutigen Plan, auch wenn der Eintrag älter ist.",
+    "next": "Nächste geschätzte Rate {{date}}: {{payment}}, Tilgung {{principal}}, Zinsen {{interest}}"
+  },
+  "terms": {
+    "legend": "Kreditbedingungen",
+    "optional": "(optional)",
+    "estimate": "Einen Tilgungsplan schätzen",
+    "fixed": "Nur eine Schätzung mit festem Zins. Fehlende Bedingungen lassen den Plan unbekannt. Dein erfasster Saldo ändert sich dadurch nie.",
+    "principal": "Ursprünglicher Betrag",
+    "rate": "Jahreszins (%)",
+    "start": "Beginn des Kredits",
+    "frequency": "Zahlungsrhythmus",
+    "frequencies": {
+      "monthly": "Monatlich",
+      "weekly": "Wöchentlich",
+      "fortnightly": "Alle zwei Wochen",
+      "quarterly": "Vierteljährlich",
+      "annually": "Jährlich"
+    },
+    "duration": "Laufzeit des Kredits",
+    "inMonths": "Laufzeit in Monaten",
+    "endDate": "Enddatum",
+    "months": "Laufzeit (Monate)",
+    "end": "Ende des Kredits",
+    "asset": "Verknüpfter Vermögenswert",
+    "noAsset": "Kein verknüpfter Vermögenswert",
+    "currency": "Der Betrag nutzt die Währung dieses Kontos. Gebühren, Versicherung, Zinsänderungen und Sondertilgungen sind nicht enthalten."
+  }
+}

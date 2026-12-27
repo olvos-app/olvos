@@ -1,0 +1,21 @@
+{
+  "noneYet": "Noch enthält kein Umsatz diesen Text; künftige werden zugeordnet.",
+  "transactions_one": "{{count}} Umsatz",
+  "transactions_other": "{{count}} Umsätze",
+  "withoutCategory": "{{count}} ohne Kategorie",
+  "byHand": "{{count}} von Hand gewählte bleiben, wie sie sind",
+  "split": "Aufgeteilt ({{count}})",
+  "change": "Kategorie: {{category}}. Ändern",
+  "category": "Kategorie",
+  "choose": "Kategorie wählen…",
+  "remember": "Alle ähnlichen kategorisieren, jetzt und künftig",
+  "rememberNow": "Alle ähnlichen kategorisieren, die du jetzt hast",
+  "noneYetNow": "Kein anderer deiner Umsätze enthält diesen Text.",
+  "containing": "Umsätze mit",
+  "textToMatch": "Zu suchender Text",
+  "tooShort": "Verwende mindestens 3 Zeichen.",
+  "examples": "Beispiele",
+  "cancel": "Abbrechen",
+  "saving": "Wird gespeichert…",
+  "save": "Speichern"
+}

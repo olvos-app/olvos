@@ -1,0 +1,5 @@
+date,description,amount,type,category,external_id
+2026-10-01,Salary,4200.00,Income,Salary,sample-1
+2026-10-02,Supermarket,84.50,Expense,Groceries,sample-2
+2026-10-03,Own account transfer,300.00,Transfer,Internal transfer,sample-3
+2026-10-04,ETF contribution,500.00,Contribution,Investing,sample-4

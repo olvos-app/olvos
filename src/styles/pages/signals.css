@@ -1,0 +1,378 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Signals: a listing's readings and the cards of followed listings. */
+
+/* Two dials and the year's chart in a row, then one tile per indicator. */
+.signal-readings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: stretch;
+  margin-bottom: var(--space-3);
+}
+
+/* A dial keeps its width; the chart takes the rest, or its own row. */
+.signal-reading {
+  flex: 1 1 9rem;
+  max-width: 13rem;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+.signal-reading,
+.signal-chart,
+.signal-tile {
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.signal-reading h3,
+.signal-chart h3 {
+  justify-self: stretch;
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-2);
+  text-align: left;
+}
+/* Phone: dials side by side, the chart under them, tiles two across. */
+@media (max-width: 600px) {
+  .signal-reading {
+    max-width: none;
+    padding: var(--space-3);
+  }
+}
+
+.signal-chart {
+  flex: 1 1 24rem;
+}
+@media (max-width: 600px) {
+  .signal-chart {
+    flex-basis: 100%;
+    padding: var(--space-3);
+  }
+}
+
+.signal-dial-wrap {
+  display: grid;
+  width: 100%;
+  max-width: 10rem;
+}
+
+.signal-dial {
+  width: 100%;
+}
+
+.dial-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: calc(-1 * var(--space-1));
+  color: var(--text-3);
+}
+
+.dial-step {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: butt;
+  opacity: 0.28;
+  stroke: var(--step);
+}
+.dial-step.on {
+  opacity: 1;
+}
+.dial-step.strongSell {
+  --step: var(--negative);
+}
+.dial-step.sell {
+  --step: color-mix(in srgb, var(--negative) 55%, var(--surface-2));
+}
+.dial-step.neutral {
+  --step: var(--text-3);
+}
+.dial-step.buy {
+  --step: color-mix(in srgb, var(--positive) 55%, var(--surface-2));
+}
+.dial-step.strongBuy {
+  --step: var(--positive);
+}
+
+.dial-needle {
+  stroke: var(--text);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.dial-hub {
+  fill: var(--text);
+}
+
+.reading-step {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+.reading-step.strongSell,
+.reading-step.sell {
+  color: var(--negative);
+}
+.reading-step.buy,
+.reading-step.strongBuy {
+  color: var(--positive);
+}
+
+.reading-counts {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+.reading-counts b {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+
+.signal-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 600px) {
+  .signal-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+}
+
+.signal-tile {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+}
+@media (max-width: 600px) {
+  .signal-tile {
+    padding: var(--space-3);
+  }
+}
+
+.tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+@media (max-width: 600px) {
+  .tile-head {
+    flex-wrap: wrap;
+  }
+}
+
+.tile-title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-2);
+}
+
+.tile-figure {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.tile-detail {
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+
+/* A track from 0 to 100 with a marker; shaded ends where a reading has a weak and a strong zone. */
+.signal-meter {
+  position: relative;
+  display: block;
+  height: 6px;
+  margin: var(--space-2) 0 var(--space-1);
+  border-radius: var(--radius-xs);
+  background: var(--surface-2);
+}
+.signal-meter .zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--border-strong);
+}
+.signal-meter .zone.low {
+  left: 0;
+  border-radius: var(--radius-xs) 0 0 var(--radius-xs);
+}
+.signal-meter .zone.high {
+  right: 0;
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+}
+.signal-meter .marker {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--text);
+  transform: translate(-50%, -50%);
+}
+
+.meter-ends {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* How often the price was higher afterwards, as a filled bar. */
+.signal-record {
+  display: grid;
+  gap: 2px;
+  margin-top: var(--space-1);
+}
+
+.record-bar {
+  display: block;
+  height: 4px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.record-bar i {
+  display: block;
+  height: 100%;
+  background: var(--data);
+}
+
+/* How the readings split, then one card per listing. */
+.signal-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 600px) {
+  .signal-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+}
+
+.signal-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.signal-card.changed {
+  border-color: var(--border-strong);
+}
+.signal-card .tile-head {
+  min-width: 0;
+}
+.signal-card .tile-head .chip {
+  flex: none;
+}
+.signal-card .news-listing {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.signal-card .sparkline {
+  display: block;
+  width: 100%;
+  height: 36px;
+}
+@media (max-width: 600px) {
+  .signal-card {
+    padding: var(--space-3);
+  }
+}
+
+.card-month strong {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.card-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+@media (max-width: 600px) {
+  .card-sides {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+.card-range {
+  display: grid;
+}
+
+.card-side {
+  display: grid;
+  min-width: 0;
+}
+
+/* What changed this week, at the card's foot. */
+.card-changed {
+  display: grid;
+  gap: 2px;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+.card-note {
+  color: var(--text-2);
+}
+.card-note::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: var(--space-2);
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+
+.analyst-targets {
+  width: 100%;
+  margin-top: var(--space-2);
+}
+.analyst-targets .year-range {
+  margin-top: 0;
+}
+/* With no figures under the track, the legend stays clear of the marks. */
+.analyst-targets .year-range-track:last-child {
+  margin-bottom: var(--space-2);
+}
+.analyst-targets .fact-legend {
+  justify-content: center;
+}
+.analyst-targets .fact-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}

@@ -1,0 +1,104 @@
+{
+  "netWorth": {
+    "title": "What makes up your net worth",
+    "open": "What makes up your net worth"
+  },
+  "flow": {
+    "in": "What makes up Money in",
+    "out": "What makes up Money out",
+    "kept": "What makes up Kept",
+    "open": "What makes up {{label}}"
+  },
+  "summary": {
+    "accounts_one": "{{count}} account",
+    "accounts_other": "{{count}} accounts",
+    "atShare_one": "{{count}} at your share",
+    "atShare_other": "{{count}} at your share",
+    "converted_one": "{{count}} in another currency",
+    "converted_other": "{{count}} in other currencies",
+    "byHand_one": "{{count}} valued by hand",
+    "byHand_other": "{{count}} valued by hand",
+    "old_one": "{{count}} not updated lately",
+    "old_other": "{{count}} not updated lately",
+    "left_one": "{{count}} left out",
+    "left_other": "{{count}} left out",
+    "partial_one": "{{count}} whose saved payments start in this period",
+    "partial_other": "{{count}} whose saved payments start in this period",
+    "unconverted_one": "{{count}} payment without an exchange rate left out",
+    "unconverted_other": "{{count}} payments without an exchange rate left out",
+    "none": "No accounts count yet."
+  },
+  "accounts": "Accounts",
+  "left": "Left out",
+  "outside": "Not in these totals",
+  "reason": {
+    "hidden": "Hidden",
+    "archived": "Closed",
+    "unknown": "No statement has said its balance yet",
+    "noRate": "No exchange rate for {{currency}}"
+  },
+  "meta": {
+    "source": "From its source, {{date}}",
+    "hand": "Typed by hand, {{date}}",
+    "noDate": "No date",
+    "old": "not updated since {{date}}",
+    "share": "{{share}}% yours",
+    "convertedToday": "{{currency}} at today’s rate",
+    "atCost": "some holdings at what was paid",
+    "rows_one": "{{count}} payment",
+    "rows_other": "{{count}} payments",
+    "dayRates": "{{currency}} at each day’s rate",
+    "from": "first saved payment {{date}}",
+    "unconverted_one": "{{count}} without a rate, left out",
+    "unconverted_other": "{{count}} without a rate, left out",
+    "usual": "usually {{amount}}",
+    "none": "nothing this period",
+    "sourceUndated": "From its source",
+    "handUndated": "Typed by hand",
+    "cashPartial": "cash movements not all known",
+    "convertedPlain": "in {{currency}}, converted",
+    "cost": "At what was paid, {{date}}",
+    "typed": "Typed price, {{date}}",
+    "quoted": "Market price, {{date}}",
+    "costUndated": "At what was paid",
+    "typedUndated": "Typed price",
+    "quotedUndated": "Market price",
+    "stale": {
+      "typed": "a typed price not updated since {{date}}",
+      "quoted": "a market price not updated since {{date}}",
+      "refresh": "not refreshed since {{date}}"
+    }
+  },
+  "transfers_one": "{{count}} move between your accounts: neither money in nor out",
+  "transfers_other": "{{count}} moves between your accounts: neither money in nor out",
+  "pending_one": "{{count}} pending payment, shown beside the totals until the bank books it",
+  "pending_other": "{{count}} pending payments, shown beside the totals until the bank books them",
+  "total": "Total",
+  "readWhat": "what makes up this figure",
+  "investments": {
+    "title": "What makes up your investments",
+    "open": "What makes up your investments"
+  },
+  "unknownTotal": "Unknown until every rate is known",
+  "forecast": {
+    "title": "How cash gets to its lowest point",
+    "open": "How cash gets to its lowest point",
+    "start": "Cash today",
+    "everyday": "Everyday spending, at the usual pace",
+    "parts": {
+      "income": "Income expected",
+      "bills": "Bills",
+      "cards": "Card repayments",
+      "loans": "Loan repayments",
+      "moves": "Moves in and out of reachable cash",
+      "freed": "Money coming free"
+    },
+    "lowest": "Lowest point, {{date}}",
+    "items": "By {{date}}",
+    "more_one": "and {{count}} more",
+    "more_other": "and {{count}} more"
+  },
+  "sameDate": "All values from {{date}}.",
+  "footnote": "Totals use each account’s latest saved value.",
+  "footnoteRates": "Totals use each account’s latest saved value, at exchange rates from {{date}}."
+}

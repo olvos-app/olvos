@@ -1,0 +1,813 @@
+/* SPDX-FileCopyrightText: 2026 The Olvos Authors */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Planning: the tools, their inputs and answers, scenarios and life events. */
+
+/* Planning → Retirement: the compared plan's numbers. */
+.compare-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items: end;
+  gap: var(--space-3);
+}
+
+/* Row labels read as text, not as column headings. */
+.compare-table th[scope='row'] {
+  font-size: var(--text-base);
+  font-weight: var(--weight-regular);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text-2);
+}
+@media (max-width: 600px) {
+  .compare-table {
+    width: 100%;
+    table-layout: fixed;
+  }
+  .compare-table th,
+  .compare-table td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Planning → Retirement: life events. */
+.life-events {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.life-events li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.life-events li > div {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.fire-levels {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.fire-level {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+}
+.fire-level .usual-bars,
+.fire-level > small {
+  grid-column: 1 / -1;
+}
+.fire-level > small {
+  font-size: var(--text-xs);
+  /* A breath under the bar, so the note reads as the bar's, not as part of it. */
+  margin-top: var(--space-1);
+}
+
+/* Calculator cards share a row height; four sit two by two on a laptop, never three and a straggler. */
+.quick-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: stretch;
+}
+/* Two answers a row; an odd one out takes the whole row. */
+@media (min-width: 1100px) {
+  .quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .quick-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+.quick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.quick .muted {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.quick .quick-rests {
+  display: flex;
+  margin: var(--space-2) 0;
+}
+
+.quick-answer {
+  font-size: var(--text-xl);
+  line-height: 1.25;
+}
+
+/* Whether the numbers are still examples, above the answer; what else it rests on, between its two sentences. */
+.quick-example {
+  align-self: flex-start;
+}
+
+/* The label of what a quick answer is compared with, right above its bars. */
+.quick-share {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.quick-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.debt-fields {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  margin-bottom: var(--space-4);
+}
+.debt-fields > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.locked-fields {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  margin-top: var(--space-4);
+}
+
+.contribution-limit {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.contribution-limit .usual-bars > span:first-child {
+  background: var(--data);
+}
+
+.assumption-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.assumption-chips .chip {
+  font-size: var(--text-2xs);
+}
+details[open] > summary .assumption-chips {
+  display: none;
+}
+
+.assumption-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-3);
+  align-items: start;
+}
+.assumption-grid .plan-field small {
+  line-height: 1.35;
+  white-space: normal;
+}
+.assumption-grid .plan-field {
+  white-space: nowrap;
+}
+
+.case-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--space-2);
+  border-radius: 50%;
+  vertical-align: 1px;
+}
+
+.case-label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.quick-chart {
+  margin: var(--space-2) 0 var(--space-3);
+}
+
+:root[data-text-beyond] :is(.page-views, .plan-tabs) .segmented {
+  flex-wrap: wrap;
+  width: auto;
+  border-radius: var(--radius-sm);
+}
+/* The tabs wrap in a narrow window (a phone scrolls them instead, further down). */
+.plan-tabs > * {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .plan-tabs {
+    width: calc(100% + 2 * var(--space-4));
+    margin-inline: calc(-1 * var(--space-4));
+    padding-inline: var(--space-4) var(--space-8);
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* The strip fades out at its edge, so a tab past it reads as more to scroll to; scrolled to the end, the last tab
+       sits clear of the fade (the end padding). */
+    mask-image: linear-gradient(to right, var(--text) calc(100% - var(--space-8)), transparent);
+  }
+  .plan-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .plan-tabs > .segmented {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    width: max-content;
+    max-width: none;
+    overflow: visible;
+    border-radius: var(--radius-pill);
+  }
+  .plan-tabs > .segmented > button {
+    flex: none;
+    padding-inline: var(--space-4);
+  }
+}
+/* As one chooser on a phone, the tools' picker is as wide as the cards under it, with no fade to scroll past. */
+@media (max-width: 640px) {
+  .plan-tabs:has(> .choice-select) {
+    width: auto;
+    margin-inline: 0;
+    padding-inline: 0;
+    mask-image: none;
+  }
+}
+
+/* Planning's number fields come one a row, each with its hint under it. */
+:root[data-text-beyond] .plan-form {
+  grid-template-columns: minmax(0, 1fr);
+}
+.plan-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+/* A folding form's fields live in its details' content box, not in the details itself: the spacing (and on a phone
+   the two columns) go on that box, or every field lands in one cell with no gap between a hint and the next label. */
+details.plan-form[open]::details-content,
+details.plan-assumptions[open]::details-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+details.plan-form[open]::details-content {
+  margin-top: var(--space-3);
+}
+/* Phone: short number fields sit two across, so the answer is in sight sooner. */
+@media (max-width: 600px) {
+  .plan-form:not(details),
+  details.plan-form[open]::details-content,
+  details.plan-assumptions[open]::details-content {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  details.plan-form {
+    display: block;
+  }
+  .plan-form > :not(.plan-field),
+  .plan-form > .plan-field.budget-field,
+  .plan-assumptions > :not(.plan-field) {
+    grid-column: 1 / -1;
+  }
+}
+/* The inputs stay in reach while the answers scroll. */
+@container (min-width: 701px) {
+  .plan-form {
+    position: sticky;
+    top: var(--space-4);
+    max-height: calc(100dvh - 2 * var(--space-4));
+    overflow-y: auto;
+  }
+}
+
+/* Planning scenarios. */
+.dialog form.scenario-save {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+}
+.dialog form.scenario-save label {
+  display: grid;
+  gap: var(--space-1);
+}
+@media (max-width: 600px) {
+  .dialog form.scenario-save {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.scenario-list {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+}
+.scenario-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+.scenario-list li:last-child {
+  border-bottom: 0;
+}
+.scenario-list .grow {
+  display: grid;
+  min-width: 0;
+}
+
+.plan-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+@container (max-width: 700px) {
+  .plan-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Amounts are masked; an age, a rate or a number of years is not an amount and stays readable. The field being typed
+   in shows its number: editing digits you can't see goes wrong. */
+.plan-hidden .plan-input:not(.plain) input:not(:focus) {
+  -webkit-text-security: disc;
+}
+
+/* The form sits beside the answers when the page (not the window) is wide enough; otherwise inputs come first. */
+.plan-tool {
+  container-type: inline-size;
+}
+
+.plan-assumptions {
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+.plan-assumptions summary {
+  cursor: pointer;
+  padding: 2px 0;
+}
+.plan-assumptions[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+/* Planning assumptions: values in sight while folded. */
+.plan-assumptions > summary {
+  flex-wrap: wrap;
+}
+
+.plan-today {
+  display: block;
+  font-size: var(--text-xs);
+}
+
+@container (max-width: 480px) {
+  .plan-years td:first-child {
+    white-space: nowrap;
+  }
+}
+
+/* Planning → Retirement → Plan as a couple. */
+.plan-couple {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+.plan-couple span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.plan-couple small {
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+.plan-couple .switch {
+  flex: none;
+}
+
+/* An answer's amounts on one scale (Bars in QuickTools); only the answer's own amount takes the data colour. */
+.quick-bars {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+.quick-bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--space-3);
+  align-items: baseline;
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+.quick-bars strong {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+.quick-bars .lead .quick-bar > i {
+  background: var(--data);
+}
+
+.quick-bar {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.quick-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--chart-other);
+}
+
+/* One bar per starting year, by what is left at the end, in a single row that fills the card. */
+.past-headline {
+  margin: 0 0 var(--space-3);
+}
+.past-headline strong {
+  font-size: var(--text-2xl);
+}
+
+.past-strip {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 96px;
+  border-bottom: 1px solid var(--border);
+}
+.past-strip i {
+  flex: 1 1 0;
+  min-width: 1px;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  background: var(--positive);
+  opacity: 0.75;
+}
+.past-strip i.is-on {
+  background: var(--text);
+  opacity: 1;
+}
+.past-strip i.short {
+  height: 10%;
+  background: var(--negative);
+  opacity: 1;
+}
+
+.past-top {
+  display: block;
+  margin-bottom: var(--space-2);
+  min-height: 1.4em;
+}
+
+.past-plot {
+  position: relative;
+}
+.past-plot:focus-within .past-strip {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: var(--radius-xs);
+}
+
+/* The slider lies over the bars unseen; the bars show what is chosen and take its focus ring. */
+.past-pick {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.past-reading {
+  margin: var(--space-2) 0 0;
+  font-weight: var(--weight-medium);
+}
+
+.past-all {
+  margin-top: var(--space-3);
+}
+.past-all .table-wrap {
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+.past-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+}
+
+/* Each amount over its value in today's money, said once in the caption. */
+.plan-years-caption {
+  caption-side: bottom;
+  padding-top: var(--space-2);
+  text-align: left;
+  font-size: var(--text-xs);
+  color: var(--text-3);
+}
+
+/* Narrow: the inputs fold under the first answers, with the values that drive them in the summary. */
+.plan-inputs > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  cursor: pointer;
+}
+.plan-inputs[open] > summary {
+  margin-bottom: var(--space-3);
+}
+/* Gone the moment the inputs open, before their toggle event arrives: the inputs carry their own way back. */
+.plan-inputs[open] + .plan-changed {
+  display: none;
+}
+
+.plan-example {
+  margin: 0 0 var(--space-2);
+}
+
+/* Saving… beside the page's actions; empty, it takes no room. */
+.plan-save-state {
+  color: var(--text-3);
+  font-size: var(--text-sm);
+}
+
+/* Year by year: a table with room, a list per year on a phone. */
+.plan-years-list {
+  display: none;
+}
+@container plan-years (max-width: 480px) {
+  .plan-years-list {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .plan-years-list h3 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+  }
+  .plan-years-list dl {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+  }
+  .plan-years-list dl > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+  .plan-years-list dt {
+    color: var(--text-2);
+    font-size: var(--text-sm);
+  }
+  .plan-years-list dd {
+    margin: 0;
+    text-align: right;
+  }
+  .plan-years-list dd small {
+    display: block;
+  }
+  .plan-years-list > p {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+}
+
+/* The table while the card is wide enough for all its cases side by side (a phone, or a tablet with the assumptions
+   beside it, isn't); a list per year below that. */
+.plan-years-box {
+  container: plan-years / inline-size;
+}
+
+@container plan-years (max-width: 480px) {
+  .plan-years-wrap {
+    display: none;
+  }
+}
+
+.limit-room {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-lg);
+}
+
+/* Typed numbers named under the closed inputs on a phone, with the way back to yours beside them. */
+.plan-changed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: calc(-1 * var(--space-2));
+  padding-inline: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+/* An answer built on example terms: a small mark before its note. */
+.illustrative-mark {
+  margin-right: var(--space-1);
+  vertical-align: 0.05em;
+}
+
+/* Two saved scenarios side by side: each outcome under its picker, the line's colour and dash as its key. */
+.compare-head {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-1);
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.compare-start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+}
+
+.scenario-pair,
+.scenario-detail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.scenario-pair {
+  align-items: stretch;
+}
+
+.scenario-pick {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+.scenario-pick > .select-trigger {
+  flex: 1;
+  min-width: 0;
+}
+
+.scenario-key {
+  flex: none;
+  width: 22px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--data);
+}
+.scenario-key.is-b {
+  background: repeating-linear-gradient(90deg, var(--chart-compare) 0 6px, transparent 6px 9px);
+}
+
+.scenario-lead {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+}
+
+.scenario-line {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+
+.scenario-bar {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+.scenario-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--data);
+}
+.scenario-bar.is-b > i {
+  background: var(--chart-compare);
+}
+
+.scenario-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+}
+.scenario-figures dt {
+  font-size: var(--text-sm);
+  color: var(--text-2);
+}
+.scenario-figures dd {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.scenario-differs {
+  width: 100%;
+  border-collapse: collapse;
+}
+.scenario-differs :is(th, td) {
+  padding: var(--space-2) 0 var(--space-2) var(--space-3);
+  overflow-wrap: anywhere;
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.scenario-differs thead th {
+  font-size: var(--text-sm);
+  color: var(--text-2);
+  vertical-align: bottom;
+}
+.scenario-differs tbody :is(th, td) {
+  border-top: 1px solid var(--border);
+}
+.scenario-differs tbody th {
+  width: 42%;
+  padding-left: 0;
+  font-weight: var(--weight-regular);
+  text-align: left;
+}
+
+.scenario-same > summary {
+  min-height: 44px;
+  line-height: 44px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+.scenario-same dl {
+  margin: 0;
+}
+.scenario-same dl > div {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+  padding: var(--space-2) 0;
+}
+.scenario-same dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tables a phone can't fit side by side read as one block per row: its name, then each figure under its label. */
+@media (max-width: 600px) {
+  .differ-table thead {
+    display: none;
+  }
+  .differ-table,
+  .differ-table tbody {
+    display: block;
+  }
+  .differ-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-1) var(--space-3);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--border);
+  }
+  .differ-table tr:last-child {
+    border-bottom: 0;
+  }
+  .differ-table td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: start;
+    /* "Runs out at 70" wraps in a third of a small phone rather than being cut. */
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .differ-table td:first-child {
+    grid-column: 1 / -1;
+    font-weight: var(--weight-semibold);
+  }
+  .differ-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--text-3);
+  }
+}
