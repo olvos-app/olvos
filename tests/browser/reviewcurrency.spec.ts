@@ -123,7 +123,8 @@ for (const order of ['older first', 'newer first'] as const) {
       // What was recorded can't be read this time, in the plan against actual card either.
       reads.state.fail = true;
       reads.state.hold = false;
-      await reads.release('actual', { failure: true });
+      // Asked only once a plan in dollars is there to compare, so there may be none to answer yet.
+      await reads.release('actual', { failure: true, asked: false });
       await reads.release('plan USD');
       await expect(recorded).toContainText('Couldn’t read what was recorded this month.');
       await expect(recorded).toHaveAttribute('aria-current', 'step');
