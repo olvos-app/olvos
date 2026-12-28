@@ -8,7 +8,7 @@ useDefault = true
 description = "Synthetic fixtures and the secret scanner's own tests contain fake keys by design."
 paths = [
   '''^tests/connectors/.*\.fixture\.mjs$''',
-  '''^tests/secrets\.test\.mjs$''',
+  '''^tests/project/secrets\.test\.mjs$''',
   '''^server/connectors/_template/fixture\.mjs$''',
 ]
 # Made-up values spelled out as such, and names of saved settings (lowercase words and a version), wherever they appear.
