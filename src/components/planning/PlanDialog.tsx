@@ -132,6 +132,11 @@ export function PlanDialog({
     setRows(rows.map((r, i) => ({ ...r, weight: mix[i] ?? 0 })));
     setSplit({ amount: Math.round(total) || 0, every: 'month' });
   }
+  /** The budget's shares become the lines' own amounts; one with no rate keeps what it had. */
+  function endSplit() {
+    setRows(rows.map((r, i) => (rate(currency, lineCurrency(r)) === null ? r : { ...r, perBuy: amounts[i] })));
+    setSplit(null);
+  }
   async function save() {
     // Text in a field that isn't a number is never saved as 0: the field is shown and explained instead.
     if (unreadableField(fields.current?.closest('[role="dialog"]'))) return;
@@ -196,7 +201,7 @@ export function PlanDialog({
             <span className={`plan-weights${Math.abs(weights - 100) > 0.01 ? ' negative' : ''}`} aria-live="polite">
               {t('dialog.weights', { value: Math.round(weights * 100) / 100 })}
             </span>
-            <button type="button" className="text-button" onClick={() => setSplit(null)}>
+            <button type="button" className="text-button" onClick={endSplit}>
               {t('dialog.amountsInstead')}
             </button>
           </>

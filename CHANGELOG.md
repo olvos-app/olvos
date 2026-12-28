@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Monthly plan: entering amounts instead of a budget starts from what the budget came to, not from the amounts before it.
+
 ## [0.1.0] - 2026-12-28
 
 The first public release, in beta. What Olvos does:

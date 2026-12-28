@@ -944,3 +944,35 @@ test('at 360 px Retirement’s If returns differ keeps every answer whole', asyn
   expect(cut).toEqual([]);
   expect(await table.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBeTruthy();
 });
+
+test('investment plan: entering amounts instead of a budget starts from what the budget came to', async ({ page }) => {
+  const line = (name: string, weight: number, perBuy: number) => ({
+    name,
+    group: '',
+    assetClass: 'ETF',
+    every: 'month',
+    day: 1,
+    perBuy,
+    minTrade: 0,
+    weight,
+  });
+  const plan = {
+    currency: 'EUR',
+    lines: [line('First fund', 50, 50), line('Second fund', 50, 50)],
+    split: { amount: 100, every: 'month' },
+  };
+  expect((await page.request.post('/api/plan/save', { data: plan })).ok()).toBeTruthy();
+  await page.goto('/#/planning/month');
+  await page.reload();
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Your investment plan' });
+  await dialog.getByRole('textbox', { name: 'Budget to split' }).fill('200');
+  await dialog.getByRole('textbox', { name: 'First fund weight' }).fill('75');
+  await dialog.getByRole('textbox', { name: 'Second fund weight' }).fill('25');
+  await dialog.getByRole('button', { name: 'Enter amounts instead' }).click();
+  await expect(dialog.getByLabel('First fund each buy')).toHaveValue(/^150/);
+  await expect(dialog.getByLabel('Second fund each buy')).toHaveValue(/^50/);
+  await dialog.getByRole('button', { name: 'Save plan' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator('.stat').filter({ hasText: 'Planned for October' })).toContainText(/200[.,]00/);
+});
