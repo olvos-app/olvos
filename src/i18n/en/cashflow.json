@@ -156,6 +156,7 @@
     "readWhat": "this month’s estimate",
     "billsStill": "Bills still due"
   },
+  "monthsWhat": "your income and spending by month",
   "totalsWhat": "this period’s totals",
   "transactionsWhat": "these transactions",
   "noMatch": "Nothing matches “{{query}}” in this period",

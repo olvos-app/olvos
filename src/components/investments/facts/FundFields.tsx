@@ -226,11 +226,14 @@ export function FundFields({
       <Button
         variant="secondary"
         type="button"
-        onClick={() =>
+        onClick={() => {
           patch({
             constituents: [...facts.constituents, { name: '', isin: '', sector: '', country: '', weight: '' }],
-          })
-        }
+          });
+          // The new row is empty and last: shown whatever the search and page were.
+          setRowQuery('');
+          setRowPage(Math.floor(facts.constituents.length / ROWS));
+        }}
       >
         <Plus size={15} /> {t('fund.add')}
       </Button>

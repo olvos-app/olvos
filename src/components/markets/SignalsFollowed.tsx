@@ -60,7 +60,9 @@ export function SignalsFollowed({ onOpen }: { onOpen: (listing: { symbol: string
     };
   }, [attempt]);
   const failure = failed && <ReadFailed what={t('followed.readWhat')} onRetry={() => setAttempt(n => n + 1)} />;
-  if (!data && failure) return <Card title={t('followed.title')}>{failure}</Card>;
+  if (failure && (!data || (data.followed > 0 && !data.rows.length))) {
+    return <Card title={t('followed.title')}>{failure}</Card>;
+  }
   // Not known yet whether anything is followed: its place says it is being read, unheard.
   if (!data) return <span hidden aria-busy="true" />;
   // Nothing followed, or nothing to show once reading is over: the page does without the card.

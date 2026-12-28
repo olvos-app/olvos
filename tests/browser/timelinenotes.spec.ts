@@ -61,3 +61,29 @@ test('a note is added to the net worth chart, changed, kept across a reload, and
   await page.keyboard.press('Escape');
   await expect(chart.locator('.plot-mark')).toHaveCount(0);
 });
+
+test('words typed while a note is saved stay, as a change to that note', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>(resolve => (release = resolve));
+  await page.route(/\/api\/timeline\/notes\/save/, async route => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/#/');
+  await notes(page, 'Notes');
+  const dialog = page.getByRole('dialog', { name: 'Notes on your net worth' });
+  const text = dialog.getByRole('textbox', { name: 'Note' });
+  await text.fill('Synthetic flat');
+  await dialog.getByRole('button', { name: 'Add note' }).click();
+  await text.fill('Synthetic flat bought');
+  release();
+  await expect(dialog.getByRole('listitem')).toHaveCount(1);
+  await expect(text).toHaveValue('Synthetic flat bought');
+  await dialog.getByRole('button', { name: 'Save note' }).click();
+  await expect(dialog.getByRole('listitem')).toHaveCount(1);
+  await expect(dialog.getByRole('listitem')).toContainText('Synthetic flat bought');
+  await expect(text).toHaveValue('');
+  await dialog.getByRole('button', { name: 'Remove note: Synthetic flat bought' }).click();
+  await choose(dialog, 'Remove this note?', 'Remove');
+  await expect(dialog).toContainText('No notes yet.');
+});

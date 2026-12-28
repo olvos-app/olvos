@@ -85,7 +85,7 @@ import {
 import { listText } from '../lib/listText';
 import { earnedFromStart, netWorthSeries, shortDate, topWithOther } from '../lib/model';
 import { drawnShare, formatNumber, formatPercent, toneOf } from '../lib/numbers.mjs';
-import { portfolioTotal } from '../lib/portfolio';
+import { inPortfolio, portfolioTotal } from '../lib/portfolio';
 import { HoldingPage } from './HoldingPage';
 import { SourceView, TradesTable } from './SourceView';
 
@@ -287,9 +287,7 @@ function Combined({ format, loading }: { format: ReturnType<typeof usePreference
 
   // Investment accounts that can't be shown in the reporting currency yet (its rate is missing): the total is unknown
   // until they can, never a figure that leaves them out.
-  const unconverted = model.totals.unconverted.filter(
-    a => (a.kind === 'Investments' || a.kind === 'Crypto') && Number(owned(a)) !== 0,
-  ).length;
+  const unconverted = model.totals.unconverted.filter(a => inPortfolio(a) && Number(owned(a)) !== 0).length;
   const total = portfolioTotal(model.totals);
   // What the holdings shown add up to: shares of them are of this.
   const listed = (model.totals.byKind.Investments || 0) + (model.totals.byKind.Crypto || 0);
@@ -522,7 +520,11 @@ function Combined({ format, loading }: { format: ReturnType<typeof usePreference
               loading ? (
                 <HeldText later={<Delta value={1} percent={1} format={n => format(n, undefined, { sign: true })} />} />
               ) : total === null ? (
-                t('stats.noRates', { count: unconverted })
+                unconverted ? (
+                  t('stats.noRates', { count: unconverted })
+                ) : (
+                  t('stats.noBalance', { count: model.totals.unknown.filter(inPortfolio).length })
+                )
               ) : change?.change != null ? (
                 <Delta value={change.change} percent={percent} format={n => format(n, undefined, { sign: true })} />
               ) : undefined

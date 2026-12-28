@@ -51,7 +51,7 @@ export function budgetSummary(t: TFunction<'budgets'>, data: BudgetStatus, forma
 
 export function BudgetRow({ item, elapsed, onClick }: { item: BudgetItem; elapsed: number; onClick?: () => void }) {
   const { t } = useTranslation('budgets');
-  const { format } = usePreferences();
+  const { format, hidden } = usePreferences();
   return (
     <button
       className="usual-row"
@@ -77,7 +77,7 @@ export function BudgetRow({ item, elapsed, onClick }: { item: BudgetItem; elapse
       <span className="usual-bars" aria-hidden="true">
         <span
           style={{
-            width: `${Math.max(0, Math.min(100, item.share * 100))}%`,
+            width: hidden ? 0 : `${Math.max(0, Math.min(100, item.share * 100))}%`,
             background:
               item.state === 'over'
                 ? 'var(--negative)'
@@ -111,7 +111,7 @@ export function BudgetRow({ item, elapsed, onClick }: { item: BudgetItem; elapse
 function BudgetHistory({ history }: { history: BudgetStatus['history'] }) {
   const barWidth = useBarWidth();
   const { t } = useTranslation('budgets');
-  const { format } = usePreferences();
+  const { format, hidden } = usePreferences();
   if (history.length < 2) return null;
   const within = history.filter(h => h.spent <= h.limit).length;
   const max = Math.max(1, ...history.map(h => Math.max(h.spent, h.limit)));
@@ -129,7 +129,12 @@ function BudgetHistory({ history }: { history: BudgetStatus['history'] }) {
                   background: h.spent > h.limit ? 'var(--negative)' : 'var(--data)',
                 }}
               />
-              <span className="usual-mark" style={{ left: `${Math.max(0, Math.min(100, (h.limit / max) * 100))}%` }} />
+              {!hidden && (
+                <span
+                  className="usual-mark"
+                  style={{ left: `${Math.max(0, Math.min(100, (h.limit / max) * 100))}%` }}
+                />
+              )}
             </span>
             <small className={`num${h.spent > h.limit ? ' negative' : ' muted'}`}>{format(h.spent)}</small>
           </li>

@@ -297,6 +297,7 @@
     "actualLine": "Actual",
     "note": "The plan assumes {{rate}}% a year and {{monthly}} a month; markets move, so being ahead or behind for a while is normal. Investments and crypto you can reach today, at your share.",
     "readWhat": "your saved plan",
+    "historyWhat": "how it went since then",
     "replaceNote": "The plan saved on {{date}} is replaced, and the comparison starts again today. This can’t be undone.",
     "replaceYes": "Replace it",
     "forgetNote": "The plan saved on {{date}} and its comparison are deleted. This can’t be undone.",

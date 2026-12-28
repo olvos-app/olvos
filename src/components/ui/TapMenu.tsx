@@ -25,7 +25,7 @@ export function TapMenu(props: Omit<ComponentPropsWithoutRef<typeof Menu.Root>, 
 }
 
 /** In place of Menu.Trigger inside a TapMenu: every pointer opens it on click, a key on Enter, Space or Down. On press
- * a phone's sheet could open under the pointer and take the release as a choice, as a narrow window's mouse did. */
+ * a phone's sheet could open under the pointer and take the release as a choice. */
 export const TapTrigger = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<typeof Menu.Trigger>>(
   function TapTrigger({ onPointerDown, onKeyDown, onClick, ...props }, ref) {
     const toggle = useContext(Toggle);

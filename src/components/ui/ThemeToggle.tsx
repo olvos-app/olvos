@@ -11,7 +11,7 @@ export function ThemeToggle() {
   const { theme, setTheme } = usePreferences();
   const next = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
   const Icon = theme === 'dark' ? Moon : theme === 'light' ? Sun : Monitor;
-  const label = t('preferences.themeLabel', { theme, next });
+  const label = t('preferences.themeLabel', { theme: t(`shell.${theme}`), next: t(`shell.${next}`) });
   return (
     <button className="icon-btn" aria-label={label} title={label} onClick={() => setTheme(next)}>
       <Icon size={18} />

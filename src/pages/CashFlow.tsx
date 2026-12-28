@@ -985,7 +985,8 @@ function MoneyByMonth({ accountId }: { accountId?: string }) {
     [Boolean(workspace), revision],
   );
   const months = read.data;
-  if (read.failed && !months) return null;
+  const again = read.failed && <ReadFailed what={t('monthsWhat')} onRetry={read.retry} />;
+  if (again && !months) return <Card title={t('sections.months')}>{again}</Card>;
   // Until the figures come, the twelve months they will be for: the chart's frame holds its room with empty columns.
   const loading = !months;
   const thisMonth = localDate().slice(0, 7);
@@ -1043,6 +1044,7 @@ function MoneyByMonth({ accountId }: { accountId?: string }) {
         />
       }
     >
+      {again}
       {show === 'flow' || loading ? (
         <MonthBars
           loading={loading}

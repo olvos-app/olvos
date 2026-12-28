@@ -97,3 +97,33 @@ test('a card repaid from a set account: its repayment leaves that account, which
   );
   expect([after.name, after.paidFrom]).toEqual(['Credit card renamed', 'everyday']);
 });
+
+test('a chosen payer stays chosen when accounts added elsewhere make the list long enough to search', async ({
+  page,
+}) => {
+  const cash = (n: number) => manual(`cash${n}`, `Synthetic cash ${n}`, 'Cash', '100.00');
+  const accounts = Array.from({ length: 9 }, (_, i) => cash(i + 1));
+  const card = manual('card', 'Credit card', 'Debt', '300.00', { repaymentDay: 25 });
+  await loadWorkspace(page, { version: 1, demo: false, accounts: [...accounts, card], transactions: [] });
+  await page.goto('/#/assets');
+  await accountAction(page, 'Credit card', 'Edit');
+  const dialog = page.getByRole('dialog', { name: /Credit card|account/i });
+  const payer = dialog.getByRole('combobox', { name: 'Repaid from', exact: true });
+  await payer.click();
+  await page.getByRole('option', { name: 'Synthetic cash 3', exact: true }).click();
+  // A tenth account arrives while the dialog is open: the list is read again, now with a search.
+  const more = { demo: false, add: [cash(10)] };
+  const added = await page.request.post('/api/workspace/change', { data: more });
+  expect(added.ok(), await added.text()).toBeTruthy();
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await payer.click();
+  await expect(page.getByRole('option')).toHaveCount(11);
+  await page.keyboard.press('Escape');
+  await expect(payer).toContainText('Synthetic cash 3');
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog).toHaveCount(0);
+  const kept = (await (await page.request.get('/api/workspace')).json()).accounts.find(
+    (a: { id: string }) => a.id === 'card',
+  );
+  expect(kept.paidFrom).toBe('cash3');
+});

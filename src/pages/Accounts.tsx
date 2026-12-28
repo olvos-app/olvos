@@ -535,7 +535,7 @@ export function Accounts() {
                   value={
                     ratesPending
                       ? '…'
-                      : noneKnown(false) && (noneKnown(true) || !counted.some(a => a.kind === 'Debt'))
+                      : counted.length > 0 && counted.every(a => missing.includes(a))
                         ? '—'
                         : format(netWorth)
                   }

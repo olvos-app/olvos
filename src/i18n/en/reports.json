@@ -10,6 +10,12 @@
     "account": "Account",
     "tag": "Tag"
   },
+  "byName": {
+    "category": "category",
+    "merchant": "merchant",
+    "account": "account",
+    "tag": "tag"
+  },
   "over": {
     "total": "Whole period",
     "month": "By month",

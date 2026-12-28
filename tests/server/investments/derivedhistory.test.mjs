@@ -21,7 +21,7 @@ import { createSources } from '../../../server/sources/sources.mjs';
 import { recordIdentity } from '../../../server/storage/history.mjs';
 import { createStore } from '../../../server/storage/store.mjs';
 import { demoWorkspace } from '../../../shared/app/seed.mjs';
-import { utcDay } from '../../../shared/core/period.mjs';
+import { localDate } from '../../../shared/core/period.mjs';
 import { rawClose } from '../../../shared/investments/splits.mjs';
 import { localClient } from '../../lib/http.mjs';
 import { withStore } from '../../lib/store.mjs';
@@ -918,7 +918,7 @@ test('a fund kept by hand: the periods it could show are judged on all its saved
       warnings: [],
     };
     store.sources.putDetails('hand', details);
-    const today = utcDay();
+    const today = localDate();
     const back = days => new Date(Date.parse(today) - days * 86_400_000).toISOString().slice(0, 10);
     const buy = (symbol, id) =>
       store.history.put(archiveId, 'activity', {

@@ -370,7 +370,6 @@ export function PlanActual({
               </>
             );
           })()}
-          {/* Totals, not more lines: a block of their own under the list. */}
           <div className="plan-actual-totals">
             <div className="plan-actual-line">
               <span className="plan-actual-name">

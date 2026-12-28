@@ -65,7 +65,6 @@ export function GoalRow({ goal, actions, inflation }: { goal: Goal; actions?: Re
           <span className="usual-mark" style={{ left: `${goal.expectedShare * 100}%` }} />
         )}
       </span>
-      {/* The amount leads; what it takes from here is one line, and what the figure leaves out has its own. */}
       <span className="goal-amount">
         {/* Nothing of it known is not €0 saved; a part of it is said to be one. */}
         <strong className="num">

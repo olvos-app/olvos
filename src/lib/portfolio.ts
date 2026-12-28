@@ -5,7 +5,7 @@ import { owned } from '../../shared/core/domain.mjs';
 import type { Account } from '../types';
 import type { Totals } from './model';
 
-const inPortfolio = (a: Account) => a.kind === 'Investments' || a.kind === 'Crypto';
+export const inPortfolio = (a: Account) => a.kind === 'Investments' || a.kind === 'Crypto';
 
 /**
  * What a holding's share is of: everything in investment accounts, cash included. Null while any of it is unknown (an

@@ -218,7 +218,6 @@ export function PlanDialog({
               <div className="plan-line-name">
                 <label className="plan-field">
                   {t('dialog.investment')}
-                  {/* Picking one fills in what it buys and where it's held. */}
                   <InvestmentPicker
                     value={row.name}
                     label={t('dialog.investment')}

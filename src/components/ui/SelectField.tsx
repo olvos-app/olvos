@@ -24,20 +24,24 @@ type Props = {
 
 const SEARCHABLE_AFTER = 10;
 
-export function SelectField(props: Props) {
-  return props.options.length > SEARCHABLE_AFTER ? <SearchableSelect {...props} /> : <SimpleSelect {...props} />;
+export function SelectField({ value, defaultValue, onChange, ...props }: Props) {
+  // Held here, not in either list: options that grow past the limit swap one list for the other, and the choice stays.
+  const [own, setOwn] = useState(defaultValue ?? '');
+  const field = {
+    ...props,
+    value: value ?? own,
+    onChange: (next: string) => {
+      setOwn(next);
+      onChange?.(next);
+    },
+  };
+  return props.options.length > SEARCHABLE_AFTER ? <SearchableSelect {...field} /> : <SimpleSelect {...field} />;
 }
+type Field = Omit<Props, 'defaultValue' | 'value' | 'onChange'> & { value: string; onChange: (value: string) => void };
 
-function SimpleSelect({ label, value, defaultValue, onChange, options, name, required, disabled, placeholder }: Props) {
+function SimpleSelect({ label, value, onChange, options, name, required, disabled, placeholder }: Field) {
   return (
-    <Select.Root
-      value={value}
-      defaultValue={defaultValue}
-      onValueChange={onChange}
-      name={name}
-      required={required}
-      disabled={disabled}
-    >
+    <Select.Root value={value} onValueChange={onChange} name={name} required={required} disabled={disabled}>
       {/* On the trigger, so a guarded dialog can tell the form changed. */}
       <Select.Trigger className="select-trigger" aria-label={label} data-value={value}>
         <Select.Value placeholder={<span className="select-placeholder">{placeholder}</span>} />
@@ -79,25 +83,13 @@ function SimpleSelect({ label, value, defaultValue, onChange, options, name, req
   );
 }
 
-function SearchableSelect({
-  label,
-  value,
-  defaultValue,
-  onChange,
-  options,
-  name,
-  required,
-  disabled,
-  placeholder,
-}: Props) {
+function SearchableSelect({ label, value: current, onChange, options, name, required, disabled, placeholder }: Field) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const [own, setOwn] = useState(defaultValue ?? '');
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const list = useRef<HTMLDivElement>(null);
   const id = useId();
-  const current = value ?? own;
   const selected = options.find(o => o.value === current);
   // In the order drawn, so the arrow keys follow what is seen; a search lists its matches without their groups.
   const sections = useMemo((): (readonly [string, Option[]])[] => {
@@ -108,8 +100,7 @@ function SearchableSelect({
   const shown = sections.flatMap(([, items]) => items);
 
   function choose(next: string) {
-    setOwn(next);
-    onChange?.(next);
+    onChange(next);
     setOpen(false);
   }
   function onKey(event: KeyboardEvent<HTMLInputElement>) {
@@ -149,12 +140,12 @@ function SearchableSelect({
         aria-expanded={open}
         aria-required={required}
         disabled={disabled}
-        data-value={current ?? ''}
+        data-value={current}
       >
         {selected ? <span>{selected.label}</span> : <span className="select-placeholder">{placeholder ?? ''}</span>}
         <ChevronDown size={15} className="select-chevron" />
       </Popover.Trigger>
-      {name && <input type="hidden" name={name} value={current} />}
+      {name && <input type="hidden" name={name} value={current} disabled={disabled} />}
       <Popover.Portal>
         <Popover.Content
           className="select-content searchable"

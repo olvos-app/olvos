@@ -87,7 +87,8 @@ export function Risk({ accountId }: { accountId?: string }) {
       </Card>
     ) : null;
   }
-  if (!data.drawdown && !data.checks.length) return null;
+  const again = read.failed && <ReadFailed what={t('readWhat')} onRetry={read.retry} />;
+  if (!data.drawdown && !data.checks.length) return again ? <Card title={t('title')}>{again}</Card> : null;
 
   const fall = data.drawdown;
   const vol = data.volatility;
@@ -103,6 +104,7 @@ export function Risk({ accountId }: { accountId?: string }) {
       subtitle={data.included.length > 1 ? t('subtitleOf', { list: listText(data.included) }) : t('subtitle')}
       notes={[t('pastOnly')]}
     >
+      {again}
       <div className="risk-dashboard">
         {fall && (
           <div className="stats answer">
@@ -261,7 +263,6 @@ function RuleCard({ check, onSaved }: { check: RiskCheck; onSaved: () => void })
   return (
     <div className={`risk-check-card${tone ? ` ${tone}` : ''}`}>
       <div className="risk-check-top">
-        {/* The status and its sign in one chip, with room between them. */}
         <span
           className={`risk-badge ${check.off ? 'muted' : check.unknown ? 'muted' : check.look ? 'warning' : 'positive'}`}
         >

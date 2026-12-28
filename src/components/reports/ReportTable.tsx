@@ -73,7 +73,10 @@ export function TableReport() {
   useEffect(loadSaved, []);
   const set = (key: keyof ReportChoice) => (value: string) => setChoice(c => ({ ...c, [key]: value }));
   async function save() {
-    const label = t('table.savedName', { show: t(`show.${choice.show as (typeof SHOW)[number]}`), by: choice.by });
+    const label = t('table.savedName', {
+      show: t(`show.${choice.show as (typeof SHOW)[number]}`),
+      by: t(`byName.${choice.by as (typeof BY)[number]}`),
+    });
     setError('');
     try {
       const report = await saveReport({ ...choice, name: label });

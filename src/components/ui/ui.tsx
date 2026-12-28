@@ -210,7 +210,7 @@ export function Stat({
         {label}
         {info && <InfoTip label={label}>{info}</InfoTip>}
       </span>
-      {/* A worded figure ("33 years 5 months", "On track") may wrap; an amount always stays on one line. */}
+      {/* Words may wrap; amounts shrink first, then wrap only between digit groups. */}
       <strong ref={figure} className={[tone, words ? 'words' : ''].filter(Boolean).join(' ') || undefined}>
         {explain && !onClick ? (
           <button type="button" className="figure-explain" aria-haspopup="dialog" onClick={explain.onOpen}>

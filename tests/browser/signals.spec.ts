@@ -400,6 +400,24 @@ test('with no signals to show, the view across listings takes no room', async ({
   await expect(page.getByRole('heading', { name: 'Signals on what you follow' })).toHaveCount(0);
 });
 
+test('followed signals that could not be refreshed say so, even with none kept from before', async ({ page }) => {
+  let broken = true;
+  await page.route('**/api/markets/signals/followed', route =>
+    (route.request().postDataJSON() as { read: boolean }).read && broken
+      ? route.fulfill({ status: 502, json: { error: 'No answer' } })
+      : route.fulfill({ json: { followed: 1, unread: 1, rows: [] } }),
+  );
+  await page.goto('/#/markets');
+  const card = page.locator('.card').filter({ has: page.getByRole('heading', { name: 'Signals on what you follow' }) });
+  const again = card.getByRole('button', { name: 'Try again' });
+  await expect(again).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  await expect(again).toBeVisible();
+  broken = false;
+  await again.click();
+  await expect(card).toHaveCount(0);
+});
+
 test('a long list of followed listings starts with eight signal cards and a way to show the rest', async ({ page }) => {
   const row = (i: number) => ({
     symbol: `S${i}`,

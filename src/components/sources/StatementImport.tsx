@@ -30,7 +30,7 @@ type Row = {
     amount?: string;
     currency: string;
   };
-  saved?: { pnl?: string; amount?: string };
+  saved?: { pnl?: string; amount?: string; invested?: string };
 };
 type Preview = {
   id: string;
@@ -274,17 +274,17 @@ export function StatementImport({
                       {shortDate((row.record.closedAt || row.record.date)?.slice(0, 10) ?? '')}
                       <small>{(row.record.closedAt || row.record.date)?.slice(11, 19)}</small>
                     </td>
-                    <td>{money(row.record.invested || row.record.amount, row)}</td>
+                    <td>
+                      {money(row.record.invested || row.record.amount, row)}
+                      {/* A conflict shows what is saved beside what the file says, in the column it is about. */}
+                      {row.saved && !row.saved.pnl && (
+                        <small>{t('saved', { value: money(row.saved.invested || row.saved.amount, row) })}</small>
+                      )}
+                    </td>
                     {trades && (
                       <td>
                         {money(row.record.pnl, row, true)}
-                        {row.saved && (
-                          <small>
-                            {t('saved', {
-                              value: money(row.saved.pnl || row.saved.amount, row, Boolean(row.saved.pnl)),
-                            })}
-                          </small>
-                        )}
+                        {row.saved?.pnl && <small>{t('saved', { value: money(row.saved.pnl, row, true) })}</small>}
                       </td>
                     )}
                   </tr>

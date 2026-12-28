@@ -4,7 +4,7 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './clock';
-import { accountAction, choose, chooseView, openHolding } from './controls';
+import { accountAction, backFromPage, choose, chooseView, openHolding } from './controls';
 import { fitsWidth } from './setup';
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`holding facts update exposure and undo safely on phones in ${colorScheme}`, async ({ page }) => {
@@ -29,7 +29,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy();
     await dialog.getByRole('button', { name: 'Close', exact: true }).click();
     // Closing the editor leaves the holding's page.
-    await page.goBack();
+    await backFromPage(page);
     await chooseView(page, 'Allocation');
     const sectors = page.getByRole('region', { name: 'Sectors', exact: true });
     await expect(sectors).toContainText('Technology');
@@ -122,7 +122,7 @@ test('issuer CSV, charges and announced dates produce dated research without alt
     ),
   ).toEqual(['IE']);
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
-  await page.goBack();
+  await backFromPage(page);
   await chooseView(page, 'Facts and overlap');
   await expect(page.getByRole('heading', { name: 'Ongoing fund charges', exact: true })).toBeVisible();
   // The dated fact reads as the security, its source beneath and its date apart.
@@ -313,6 +313,10 @@ test('a long fund list is reviewed, searched and paged, and bad rows are named',
   await dialog.getByLabel('Search fund holdings').fill('Holding 49');
   await expect(dialog.getByRole('group', { name: /^Fund holding/ })).toHaveCount(1);
   expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+  // One added by hand is shown to be filled in, whatever was searched for.
+  await dialog.getByRole('button', { name: 'Add fund holding', exact: true }).click();
+  await expect(dialog.getByRole('group', { name: 'Fund holding 51', exact: true })).toBeVisible();
+  await expect(dialog.getByText('51–51 of 51', { exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
 });
 
@@ -327,7 +331,7 @@ test('an unsaved draft comes back after closing, until saved or discarded', asyn
   const close = async () => {
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog', { name: 'Facts for AAPL', exact: true })).toHaveCount(0);
-    await page.goBack();
+    await backFromPage(page);
   };
   let dialog = await open();
   expect(

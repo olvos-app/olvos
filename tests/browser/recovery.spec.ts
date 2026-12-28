@@ -44,6 +44,38 @@ test('import a statement, back up, restore and keep history after removing the s
     .getByLabel('Account statement', { exact: true })
     .setInputFiles({ name: 'synthetic-closed.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
   await importer.getByRole('checkbox').check();
+  // A conflict in a statement of cash alone shows the amount already saved beside the file's.
+  await page.route('**/api/statements/preview', route =>
+    route.fulfill({
+      json: {
+        id: 'synthetic',
+        archiveId: 'synthetic',
+        rows: [
+          {
+            kind: 'activity',
+            sheet: 'Activity',
+            row: 2,
+            identity: 'synthetic-1',
+            status: 'conflict',
+            record: { description: 'Synthetic deposit', date: '2026-01-05', amount: '120.00', currency: 'USD' },
+            saved: { amount: '100.00' },
+          },
+        ],
+        errors: [],
+        ignored: [],
+        warnings: [],
+        counts: { new: 0, duplicates: 0, conflicts: 1, invalid: 0 },
+      },
+    }),
+  );
+  await importer.getByRole('button', { name: 'Preview statement', exact: true }).click();
+  await expect(importer.getByRole('row', { name: /Synthetic deposit/ })).toContainText(/120\.00.*100\.00/);
+  await page.unroute('**/api/statements/preview');
+  await importer.getByRole('button', { name: 'Choose another file', exact: true }).click();
+  await importer
+    .getByLabel('Account statement', { exact: true })
+    .setInputFiles({ name: 'synthetic-closed.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await importer.getByRole('checkbox').check();
   await importer.getByRole('button', { name: 'Preview statement', exact: true }).click();
   await expect(importer.getByRole('cell', { name: /^already saved/i })).toHaveCount(1);
   await expect(importer.getByRole('cell', { name: /^new/i })).toHaveCount(1);

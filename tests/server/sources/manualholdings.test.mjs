@@ -13,7 +13,7 @@ import { createPriceHistory } from '../../../server/markets/pricehistory.mjs';
 import { createPrices } from '../../../server/markets/prices.mjs';
 import { createSources } from '../../../server/sources/sources.mjs';
 import { fullExport } from '../../../server/storage/export.mjs';
-import { utcDay } from '../../../shared/core/period.mjs';
+import { localDate } from '../../../shared/core/period.mjs';
 import { buildLots } from '../../../shared/investments/lots.mjs';
 import { emptyWorkspace } from '../../fixtures/providers.mjs';
 import { withStore } from '../../lib/store.mjs';
@@ -309,7 +309,7 @@ test('prices entered by hand are the fund’s price history in its own account, 
     const composed = store.history.compose(connection.archiveId, store.sources.details(account.source.connectionId));
     const ahead = createDerivedHistory(store).estimate(account, composed, { from: '2026-01-15', to: '2999-12-31' });
     assert.ok(ahead?.points.length, 'an estimate is drawn');
-    assert.ok(ahead.points.at(-1).date <= utcDay(), 'and ends today');
+    assert.ok(ahead.points.at(-1).date <= localDate(), 'and ends today');
     // Taking every price back leaves no history, and nothing is ever fetched for it.
     for (const p of sources.holdings.prices()) await sources.holdings.remove({ id: p.id });
     assert.deepEqual(sources.dailyPrices(fund.symbol, 'GBP', '2026-01-01', '2026-12-31', added.accountId), []);

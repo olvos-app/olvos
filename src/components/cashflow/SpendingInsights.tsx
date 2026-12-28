@@ -137,7 +137,7 @@ function ComparedWithUsual({
 }) {
   const barWidth = useBarWidth();
   const { t } = useTranslation('insights');
-  const { format } = usePreferences();
+  const { format, hidden } = usePreferences();
   const [all, setAll] = useState(false);
   const compared = data.compared.length;
   const unit = data.unit === 'month' ? 'month' : 'period';
@@ -229,7 +229,7 @@ function ComparedWithUsual({
                   {/* One bar for this period, with a tick where usual spending would reach. */}
                   <span className="usual-bars" aria-hidden="true">
                     <span style={{ width: barWidth(c.current ?? 0, max), background: colorFor(c.name) }} />
-                    {c.usual ? (
+                    {c.usual && !hidden ? (
                       <span className="usual-mark" style={{ left: `${Math.min(100, (c.usual / max) * 100)}%` }} />
                     ) : null}
                   </span>

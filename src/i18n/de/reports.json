@@ -10,6 +10,12 @@
     "account": "Konto",
     "tag": "Schlagwort"
   },
+  "byName": {
+    "category": "Kategorie",
+    "merchant": "Händler",
+    "account": "Konto",
+    "tag": "Schlagwort"
+  },
   "over": {
     "total": "Ganzer Zeitraum",
     "month": "Nach Monat",

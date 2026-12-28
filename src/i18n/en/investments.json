@@ -63,6 +63,8 @@
     "incomeInfo": "Cash paid to you by your investments in the selected period: dividends, interest and staking rewards.",
     "thisPeriod": "This period",
     "unavailable": "Unavailable",
+    "noBalance_one": "{{count}} account has no known balance",
+    "noBalance_other": "{{count}} accounts have no known balance",
     "noRates_one": "{{count}} account waits for an exchange rate",
     "noRates_other": "{{count}} accounts wait for an exchange rate",
     "notLoaded": "Couldn’t load: try again above"

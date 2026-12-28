@@ -4,7 +4,7 @@
 import '../../i18n/text/overview';
 
 import { StickyNote } from 'lucide-react';
-import { type FormEvent, useCallback, useEffect, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { localDate } from '../../../shared/core/period.mjs';
@@ -67,7 +67,12 @@ export function TimelineNotes({
   const [asking, setAsking] = useState<string | null>(null);
   // Raised whenever the form is saved or put back: what it holds then is nothing typed (Dialog's `saved`).
   const [saved, setSaved] = useState(0);
+  // Which draft the form holds, and its words now: a save that ends later leaves what was typed since.
+  const draft = useRef({ n: 0, date, text });
+  draft.current.date = date;
+  draft.current.text = text;
   const clear = () => {
+    draft.current.n++;
     setSaved(n => n + 1);
     setEditing(null);
     setDate(localDate());
@@ -77,9 +82,16 @@ export function TimelineNotes({
     event.preventDefault();
     setBusy(true);
     setError('');
+    const sent = { ...draft.current };
     try {
-      setNotes((await saveTimelineNote({ ...(editing ? { id: editing } : {}), date, text })).notes);
-      clear();
+      const answer = await saveTimelineNote({ ...(editing ? { id: editing } : {}), date, text });
+      setNotes(answer.notes);
+      const now = draft.current;
+      if (now.n === sent.n) {
+        if (now.date === sent.date && now.text === sent.text) clear();
+        // Typed on while it was saved: the rest is a change to that note, not another one.
+        else setEditing(answer.saved);
+      }
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -184,6 +196,7 @@ export function TimelineNotes({
                         disabled={dirty}
                         aria-describedby={dirty ? 'timeline-note-finish' : undefined}
                         onClick={() => {
+                          draft.current.n++;
                           setEditing(note.id);
                           setDate(note.date);
                           setText(note.text);

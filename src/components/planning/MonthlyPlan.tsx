@@ -4,7 +4,7 @@
 // trades. Months are assumed to go as planned; only a different month needs an entry.
 import '../../i18n/text/monthly';
 
-import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { appLocale } from '../../../shared/core/locale.mjs';
@@ -13,7 +13,8 @@ import { investPlan, targetsOn } from '../../../shared/investments/allocation.mj
 import { useData } from '../../app/data';
 import { usePreferences } from '../../app/preferences';
 import { useModel } from '../../app/useModel';
-import { getAllocation, getMonthlyPlan, type MonthlyPlanStatus, type ReadFailure, readFailure } from '../../lib/api';
+import { useRead } from '../../app/useRead';
+import { getAllocation, getMonthlyPlan, type MonthlyPlanStatus } from '../../lib/api';
 import { assetClassName } from '../../lib/assetClasses';
 import { monthLong } from '../../lib/dates';
 import { combinedHoldings, combinedPortfolios, isValued, unvaluedParts } from '../../lib/investments';
@@ -29,21 +30,16 @@ import { buysDue, PlanLogo, PlanRow } from './PlanRow';
 const dayName = (iso: string) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString(appLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
 export function useMonthlyPlan() {
-  const { workspace } = useData();
+  const { revision } = useData();
   const { currency, fx } = usePreferences();
-  const [plan, setPlan] = useState<MonthlyPlanStatus | null>(null);
-  const [failed, setFailed] = useState<ReadFailure>(false);
-  const load = useCallback(() => {
-    setFailed(false);
-    getMonthlyPlan(currency)
-      .then(setPlan)
-      .catch(error => {
-        setPlan(null);
-        setFailed(readFailure(error));
-      });
-  }, [currency]);
-  useEffect(load, [load, fx, workspace]);
-  return { plan, failed, load };
+  // Its amounts are in the currency asked for: another currency's answer never stands under this one's sign.
+  const read = useRead(
+    () => getMonthlyPlan(currency),
+    ['plan', currency],
+    () => null,
+    [fx, revision],
+  );
+  return { plan: read.data, failed: read.failed, load: read.retry };
 }
 
 /** This month's buys, day by day: what's done, what's next, and how much each day takes. */

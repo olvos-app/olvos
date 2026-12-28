@@ -75,6 +75,9 @@ export function useDrawings(
     chart.getOverlays({ groupId: DRAWN }).filter(overlay => overlay.id !== pendingId.current);
   const [magnet, setMagnet] = useState(false);
   const [shown, setShown] = useState(true);
+  // Read by a chart made or filled later, which puts the drawings back as they were: seen or hidden.
+  const shownRef = useRef(shown);
+  shownRef.current = shown;
   const [drawn, setDrawn] = useState(0);
   // The drawings last removed all at once, to put back.
   const [cleared, setCleared] = useState<{ symbol: string; drawings: ChartDrawing[]; at: number } | null>(null);
@@ -100,6 +103,7 @@ export function useDrawings(
             name: drawing.name,
             groupId: DRAWN,
             points: drawing.points,
+            visible: shownRef.current,
             onPressedMoveEnd: () => saveRef.current(),
             onRemoved: () => saveRef.current(),
           });

@@ -9,6 +9,21 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 
 - Monthly plan: entering amounts instead of a budget starts from what the budget came to, not from the amounts before it.
+- Monthly plan: changing the reporting currency never shows the last currency's amounts under the new sign.
+- Saved plan: its chart goes when the plan is replaced, a history that can't be read says so and can be tried again, and
+  the monthly amount is named in the currency it was saved in.
+- Net worth notes: words typed while a note is being saved are kept, as a change to that note.
+- Fund holdings: adding one shows it to be filled in, whatever the search and page were.
+- Signals on what you follow: a refresh that fails says so, even with none kept from before.
+- Price chart: hidden drawings stay hidden when the interval or period changes.
+- Statement import: a conflict in a statement without trades shows the amount already saved.
+- Choice lists: what was picked stays picked when the options grow past ten while a form is open.
+- Reports and the theme button: names use the app's language throughout.
+- Hide amounts: budget bars, budget limits and the mark of usual spending are hidden too, as their lengths gave the
+  proportions away.
+- By month and Risk: a failed reading says so and can be tried again, also when earlier figures are still shown.
+- Accounts & assets: net worth is unknown, not zero, when no balance is known and there are only debts.
+- Investments: a total missing a balance says so instead of blaming an exchange rate.
 
 ## [0.1.0] - 2026-12-28
 

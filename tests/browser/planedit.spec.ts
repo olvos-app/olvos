@@ -162,3 +162,34 @@ test('a plan of many long-named lines fits a phone at Extra large text and saves
   await expect(dialog.locator('.plan-line').first().locator('input').first()).toHaveValue(long(1));
   await dialog.getByRole('button', { name: 'Cancel' }).click();
 });
+
+test('a plan read for the last currency never shows under the new one', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  let hold = false;
+  const late: (() => void)[] = [];
+  await page.route('**/api/plan', async route => {
+    const { currency } = route.request().postDataJSON() as { currency: string };
+    const answer = await route.fetch();
+    const plan = await answer.json();
+    // The euro answer is told apart by its amount and comes last.
+    if (currency === 'EUR') plan.invest = 777;
+    if (hold && currency === 'EUR') await new Promise<void>(done => late.push(done));
+    await route.fulfill({ json: plan });
+  });
+  await page.goto('/#/planning/month');
+  const invest = page.locator('.stat').filter({ hasText: 'Planned for October' });
+  await expect(invest).toContainText('777');
+  hold = true;
+  // Asked again in euros, answered only after the dollars.
+  await page.reload();
+  await expect.poll(() => late.length).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Display options', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Reporting currency', exact: true }).click();
+  await page.getByRole('option', { name: 'USD', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(invest).toContainText('$');
+  for (const answer of late) answer();
+  await page.waitForTimeout(500);
+  await expect(invest).toContainText('$');
+  await expect(invest).not.toContainText('777');
+});

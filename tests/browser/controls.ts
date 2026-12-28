@@ -235,6 +235,13 @@ export async function openHolding(page: Page, symbol: string) {
   await expect(page).toHaveURL(/#\/investments\/holding\?key=/);
 }
 
+/** Back from a page whose dialog has just closed: its step in the history goes a moment later, and takes no press. */
+export async function backFromPage(page: Page) {
+  const steps = () => page.evaluate(() => (history.state as { dialogs?: number } | null)?.dialogs ?? 0);
+  await expect.poll(steps).toBe(0);
+  await page.goBack();
+}
+
 /** Opens the search of pages, accounts and commands from the page's own button. */
 export async function openSearch(page: Page) {
   await page

@@ -14,11 +14,11 @@ import { projectedAfter } from '../../../shared/planning/planning.mjs';
 import { useData } from '../../app/data';
 import { usePreferences } from '../../app/preferences';
 import { useModel } from '../../app/useModel';
+import { useRead } from '../../app/useRead';
 import {
   clearProjection,
   getInsights,
   getProjection,
-  type Insights,
   type ReadFailure,
   readFailure,
   type SavedProjection,
@@ -43,12 +43,11 @@ export function SavedPlan({
 }) {
   const { t } = useTranslation('planning');
   const model = useModel();
-  const { currency, estimateHistory } = usePreferences();
+  const { currency, estimateHistory, format: money } = usePreferences();
   const { revision } = useData();
   const [plan, setPlan] = useState<SavedProjection | null | undefined>(undefined);
   const [failed, setFailed] = useState<ReadFailure>(false);
   const [attempt, setAttempt] = useState(0);
-  const [insights, setInsights] = useState<Insights | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const today = localDate();
@@ -62,16 +61,15 @@ export function SavedPlan({
       live = false;
     };
   }, [attempt]);
-  useEffect(() => {
-    if (!plan || plan.currency !== currency || plan.savedOn >= today) return;
-    let live = true;
-    getInsights(plan.savedOn, today, currency)
-      .then(result => live && setInsights(result))
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [plan, currency, today, revision]);
+  // What happened since this plan was saved; nothing to read for one saved today or in another currency.
+  const since = plan && plan.currency === currency && plan.savedOn < today ? plan.savedOn : null;
+  const history = useRead(
+    async () => (since ? await getInsights(since, today, currency) : null),
+    ['since plan', since, today, currency],
+    () => null,
+    [revision],
+  );
+  const insights = history.data;
   async function save() {
     setBusy(true);
     setError('');
@@ -148,7 +146,7 @@ export function SavedPlan({
     <Card
       title={t('saved.title')}
       subtitle={plan ? t('saved.since', { date: shortDate(plan.savedOn) }) : t('saved.intro')}
-      notes={[plan && t('saved.note', { rate: plan.rate, monthly: format(plan.monthly) })]}
+      notes={[plan && t('saved.note', { rate: plan.rate, monthly: money(plan.monthly, plan.currency) })]}
       action={
         <div className="saved-plan-actions">
           <ConfirmStep
@@ -222,6 +220,9 @@ export function SavedPlan({
               />
             )}
           </div>
+          {history.failed && (
+            <ReadFailed what={t('saved.historyWhat')} failed={history.failed} onRetry={history.retry} />
+          )}
           {chart && (
             <LinesChart
               floor={null}

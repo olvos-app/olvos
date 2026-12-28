@@ -782,3 +782,37 @@ test('a day read before full screen gives way to the latest, so the reading neve
   await expect(page.getByRole('button', { name: 'Leave full screen', exact: true })).toBeVisible();
   await expect(read).toHaveText(latest ?? '');
 });
+
+test('hidden drawings stay hidden when the chart is made again', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const symbol = 'EXON.DE';
+  const put = (drawings: unknown[]) => page.request.post('/api/markets/drawings/save', { data: { symbol, drawings } });
+  await put([]);
+  await page.goto(`/#/markets/${symbol}`);
+  const card = page.locator('.card').filter({ has: page.getByRole('heading', { name: 'Price history' }) });
+  const plot = card.locator('.pro-plot');
+  await expect(plot).toHaveAttribute('data-ready', 'true');
+  await card.getByRole('button', { name: 'Drawing tools', exact: true }).click();
+  await drawLine(card, 0.3, 0.6);
+  await expect(plot).toHaveAttribute('data-drawn', '1');
+  await page.mouse.move(0, 0);
+  const look = async () => {
+    await page.waitForTimeout(500);
+    // Without the last price at the right, whose dot pulses.
+    const box = (await plot.boundingBox())!;
+    return (await page.screenshot({ clip: { ...box, width: box.width * 0.7 } })).toString('base64');
+  };
+  await card.getByRole('button', { name: 'Hide drawings', exact: true }).click();
+  for (const every of ['Week', 'Day']) {
+    await card.getByRole('button', { name: every, exact: true }).click();
+    await expect(plot).toHaveAttribute('data-ready', 'true');
+  }
+  await page.mouse.move(0, 0);
+  const hidden = await look();
+  // Shown and hidden once more, the picture is the same again: they weren't on it.
+  await card.getByRole('button', { name: 'Show drawings', exact: true }).click();
+  await card.getByRole('button', { name: 'Hide drawings', exact: true }).click();
+  await page.mouse.move(0, 0);
+  expect((await look()) === hidden).toBe(true);
+  await put([]);
+});

@@ -15,6 +15,7 @@ import {
   validBase,
 } from '../../../server/assistant/assistant.mjs';
 import { demoWorkspace } from '../../../shared/app/seed.mjs';
+import { localDate } from '../../../shared/core/period.mjs';
 import { withStore } from '../../lib/store.mjs';
 import { until } from '../../lib/until.mjs';
 
@@ -25,6 +26,8 @@ async function setup(fn) {
   });
 }
 const now = () => new Date('2026-10-31T12:00:00Z');
+// The day where the tests run: far enough east it is already the next one.
+const TODAY = localDate(now());
 
 test('off until a provider is ready; keys are sealed and never listed', () =>
   setup(async store => {
@@ -1017,7 +1020,7 @@ test('any provider set up can answer a question, and the last question can be an
         .body.messages.slice(1)
         .map(m => [m.role, m.content]),
       // Answered again: the question as asked, with the day it is answered (the system prompt stays the same).
-      [['user', 'Today is 2026-10-31.\n\nHow was my spending?']],
+      [['user', `Today is ${TODAY}.\n\nHow was my spending?`]],
     );
     const thread = assistant.thread({ id: first.threadId });
     assert.deepEqual(
@@ -1173,7 +1176,7 @@ test('the last question can be edited: it and its answers make way for the new o
         .messages.slice(1)
         .map(m => m.content),
       // Earlier turns as words; the new question with the day it is asked.
-      ['First?', 'Answer to First?', 'Today is 2026-10-31.\n\nSecond, better?'],
+      ['First?', 'Answer to First?', `Today is ${TODAY}.\n\nSecond, better?`],
     );
     failing = true;
     await assert.rejects(assistant.ask({ threadId, question: 'Third take?', edit: true }));
@@ -1199,7 +1202,7 @@ test('what the person is looking at goes with the question, in words, and with i
     const system = requests.at(-1).messages[0].content;
     const asked = () => requests.at(-1).messages.at(-1).content;
     assert.doesNotMatch(system, /Today is|looking at/);
-    assert.match(asked(), /^Today is 2026-10-31\./);
+    assert.ok(asked().startsWith(`Today is ${TODAY}.`));
     assert.match(asked(), /looking at: Investments · Apple \(AAPL\)\./);
     assert.match(asked(), /How much of this do I have\?$/);
     assert.equal(assistant.thread({ id: threadId }).messages[0].context, 'Investments · Apple (AAPL)');
