@@ -22,7 +22,8 @@ const PAGES: { page: string; first?: Record<string, number> }[] = [
   },
   {
     page: 'cash-flow',
-    first: { 'Recurring payments': 60, 'Spending by category': 95, Transactions: 95, Accounts: 660 },
+    // A long payment name takes one line or two depending on how the system draws text, so there is a line to spare.
+    first: { 'Recurring payments': 60, 'Spending by category': 118, Transactions: 118, Accounts: 683 },
   },
   { page: 'assets' },
   { page: 'investments' },
