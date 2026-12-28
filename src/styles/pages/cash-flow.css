@@ -370,6 +370,10 @@
 }
 
 /* A payment on a phone is two lines: its name and amount, then its date and account beside its category. */
+/* The line under a name wraps, so a long account or kind never pushes the amount out of view. */
+.transactions-table td .secondary-text {
+  white-space: normal;
+}
 .transactions-table td.amount .row-category {
   font-weight: var(--weight-regular);
   color: var(--text);
