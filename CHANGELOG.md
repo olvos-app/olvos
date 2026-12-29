@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-29
+
 ### Added
 
 - Simple: Planning has the month's plan and the debts, and Investments and Planning say there is more in Advanced.
@@ -87,5 +89,6 @@ The first public release, in beta. What Olvos does:
 - **Deployment**: container images for amd64 and arm64, configurations for Render, Railway and Fly.io, a one-command VPS
   install, and guides for Tailscale and Cloudflare Tunnel.
 
-[Unreleased]: https://github.com/olvos-app/olvos/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/olvos-app/olvos/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/olvos-app/olvos/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/olvos-app/olvos/releases/tag/v0.1.0
