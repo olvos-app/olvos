@@ -4,10 +4,9 @@ The phone app (mobile/) is distributed with the libraries below, in addition to 
 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md), whose browser libraries are built into its screens. Both files
 are packaged inside the app.
 
-## Capacitor 8.6.2 (`@capacitor/android`, `@capacitor/ios`, `@capacitor/core`)
+## Capacitor 9.2.0 (`@capacitor/android`, `@capacitor/ios`, `@capacitor/core`)
 
-Licence: MIT · https://github.com/ionic-team/capacitor · on iPhone, built from
-https://github.com/ionic-team/capacitor-swift-pm (MIT, Copyright (c) 2022-present Drifty Co.)
+Licence: MIT · https://github.com/ionic-team/capacitor
 
 ```text
 MIT License
@@ -31,20 +30,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-```
-
-## Apache Cordova (iPhone only: part of Capacitor's Cordova layer)
-
-Licence: Apache-2.0 (full text below) · https://github.com/apache/cordova-ios
-
-Some files of Capacitor's iOS Cordova layer (`CapacitorCordova`) come from Apache Cordova. Its notice:
-
-```text
-Apache Cordova
-Copyright 2012 The Apache Software Foundation
-
-This product includes software developed at
-The Apache Software Foundation (http://www.apache.org/).
 ```
 
 ## AndroidX libraries and the Kotlin standard library

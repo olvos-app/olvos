@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Phone app: built on Capacitor 9. Building it now takes Node 24 or newer and, for Android, SDK platform 37.
+
 ## [0.1.1] - 2026-12-29
 
 ### Added
