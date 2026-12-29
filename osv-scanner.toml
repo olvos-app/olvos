@@ -1,0 +1,10 @@
+# Alerts the vulnerability scanners (OSV-Scanner, OpenSSF Scorecard) raise that don't apply, each with the reason.
+
+# SheetJS publishes its fixes on its own site, not on npm, so the advisories name no fixed version and match every one.
+[[IgnoredVulns]]
+id = "GHSA-4r6h-8v6p-xvw6"
+reason = "Fixed in SheetJS 0.19.3; Olvos uses 0.20.3 from cdn.sheetjs.com."
+
+[[IgnoredVulns]]
+id = "GHSA-5pgg-2g8v-p4x9"
+reason = "Fixed in SheetJS 0.20.2; Olvos uses 0.20.3 from cdn.sheetjs.com."

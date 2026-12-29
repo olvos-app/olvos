@@ -45,6 +45,16 @@ and give us reasonable time to fix the problem before disclosing it.
 Olvos is in beta. Security fixes go into the latest release only, so [update](docs/operations.md#upgrades-and-rollback)
 regularly.
 
+## Checking a release
+
+Container images, and the source archive attached to each release after 0.1.0, are signed when GitHub builds them. With the
+[GitHub CLI](https://cli.github.com):
+
+```sh
+gh attestation verify oci://ghcr.io/olvos-app/olvos:latest --repo olvos-app/olvos
+gh attestation verify olvos-<version>.tar.gz --repo olvos-app/olvos
+```
+
 ## Keeping secrets out of the repository
 
 - Configuration lives in environment variables / `.env` (git-ignored); see `.env.example`.

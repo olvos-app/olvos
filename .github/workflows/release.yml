@@ -99,10 +99,29 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
+      attestations: write
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - name: Pack the source
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          mkdir release-files
+          git archive --format=tar.gz --prefix="olvos-$VERSION/" -o "release-files/olvos-$VERSION.tar.gz" HEAD
+      - id: attest
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-path: release-files/*.tar.gz
+      - name: Keep the signature beside the source
+        if: ${{ !github.event.repository.private }}
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: cp "$BUNDLE" "release-files/olvos-$VERSION.tar.gz.sigstore.json"
       - name: Make the tag and the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -110,4 +129,4 @@ jobs:
           COMMIT: ${{ github.sha }}
         run: |
           node scripts/release.mjs --notes "$VERSION" > notes.md
-          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$COMMIT" --title "Olvos $VERSION" --notes-file notes.md
+          gh release create "v$VERSION" release-files/* --repo "$GITHUB_REPOSITORY" --target "$COMMIT" --title "Olvos $VERSION" --notes-file notes.md

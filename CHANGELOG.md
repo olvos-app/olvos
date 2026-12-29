@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Releases carry a signed source archive; [how to check one](SECURITY.md#checking-a-release).
+
 ### Fixed
 
 - Monthly plan: entering amounts instead of a budget starts from what the budget came to, not from the amounts before it.
