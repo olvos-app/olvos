@@ -18,5 +18,5 @@
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true
   },
-  "include": ["src", "shared"]
+  "include": ["src", "shared", "demo/main.ts"]
 }

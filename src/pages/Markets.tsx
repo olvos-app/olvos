@@ -50,7 +50,7 @@ import { assetClassName } from '../lib/assetClasses';
 import { combinedHoldings } from '../lib/investments';
 import { shortDate } from '../lib/model';
 import { formatNumber, toneOf } from '../lib/numbers.mjs';
-import { APP, serverUrl } from '../lib/server';
+import { APP, DEMO, serverUrl } from '../lib/server';
 
 const RANGES = ['1d', '5d', '1m', '6m', 'ytd', '1y', '5y', 'max'] as const satisfies readonly MarketRange[];
 /** Ranges within the day or week: prices every few minutes, measured from the previous close. */
@@ -866,7 +866,7 @@ function useLivePrice(symbol: string) {
   useEffect(() => {
     setTick(null);
     // The phone app can't carry the session into this stream: it keeps the delayed price.
-    if (APP || !LIVE_PAIR.test(symbol) || typeof EventSource === 'undefined') return;
+    if (APP || DEMO || !LIVE_PAIR.test(symbol) || typeof EventSource === 'undefined') return;
     const source = new EventSource(serverUrl(`/api/markets/live?symbol=${encodeURIComponent(symbol)}`));
     let quiet: number | undefined;
     source.addEventListener('price', event => {

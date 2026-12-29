@@ -6,8 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A [live demo](https://olvos.app/demo/): the app with sample data, running only in the visitor’s browser.
+
 ### Changed
 
+- Website: a new front page, with the live demo in it, and search in the middle of the bar.
 - Phone app: built on Capacitor 9. Building it now takes Node 24 or newer and, for Android, SDK platform 37.
 
 ### Fixed
@@ -19,6 +24,7 @@ All notable changes to this project are documented here. The format follows
   the money in and out tiles is no longer cut off.
 - Charts: orange, light blue and the grey for Other stand out more from their card, and two lines compared no longer
   share almost the same colour with the Amber accent. A decision's first and fourth options differ in dark mode.
+- Overview: at some window widths the chart’s range covered the title “Net worth over time”.
 - Sources on a small phone: the first list of sources is no longer cut off at the right edge.
 
 ## [0.1.1] - 2026-12-29

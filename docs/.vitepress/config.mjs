@@ -112,7 +112,7 @@ export default defineConfig({
     return [
       ['link', { rel: 'canonical', href: address }],
       ['meta', { property: 'og:type', content: front ? 'website' : 'article' }],
-      ['meta', { property: 'og:title', content: front ? 'Olvos: all your money, in one place' : title }],
+      ['meta', { property: 'og:title', content: front ? 'Olvos: know what you have, and why it changed' : title }],
       ['meta', { property: 'og:description', content: description }],
       ['meta', { property: 'og:url', content: address }],
     ];

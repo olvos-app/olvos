@@ -16,6 +16,7 @@
 </p>
 
 <p align="center">
+  <a href="https://olvos.app/demo/"><strong>Live demo</strong></a> |
   <a href="#quick-start">Quick start</a> |
   <a href="docs/deploy.md">Deploy</a> |
   <a href="#features">Features</a> |

@@ -48,6 +48,8 @@
     "showAmountsShortcut": "Show amounts (Shift H)",
     "hideAmountsShortcut": "Hide amounts (Shift H)",
     "sampleTitle": "You’re exploring sample data.",
+    "demoTitle": "This is the live demo, with sample data. Nothing you do is kept.",
+    "demoGet": "Get Olvos",
     "startOwn": "Start with my own data",
     "dismiss": "Dismiss",
     "retryHistory": "Retry history",

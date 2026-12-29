@@ -50,6 +50,7 @@ flowchart TB
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
 | Browser app          | `src/` (pages, components, styles), `public/sw.js` (works offline)                                                                                  | [Client](#client)                     |
 | Phone app            | `mobile/`: the same app in a native shell, signed in with a bearer token                                                                            | [Phone app](phone-app.md)             |
+| Live demo            | `demo/`: the app and its server together in the visitor's browser, with sample data in memory                                                       | [try it](https://olvos.app/demo/)     |
 | AI tools and scripts | `server/assistant/mcp.mjs`, `server/assistant/api.mjs`, scoped tokens in `accesstokens.mjs`                                                         | [REST API](api.md)                    |
 | Routes and sign-in   | `server/http/handler.mjs`, `endpoints/`, `auth.mjs`, `oidc.mjs`, `people.mjs`                                                                       | [Threat model](threat-model.md)       |
 | Sources              | `server/sources/sources.mjs` over `sourceread.mjs`, `sourceapply.mjs`, `filesources.mjs` and `banksignin.mjs`; `connectors/<id>/`, `statements.mjs` | [Connectors](connectors.md)           |

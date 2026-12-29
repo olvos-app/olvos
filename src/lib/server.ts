@@ -7,6 +7,8 @@ export { tidyAddress } from '../../shared/app/address.mjs';
 
 /** Is this the build that runs inside the phone app? */
 export const APP = import.meta.env.VITE_APP === '1';
+/** Is this the website's live demo, whose server runs in the page (demo/)? */
+export const DEMO = import.meta.env.VITE_DEMO === '1';
 /** The API level this app understands; the server says its own before sign-in (server/access/auth.mjs). */
 export const APP_API_LEVEL = 2;
 

@@ -7,7 +7,7 @@ import { fail } from '../lib/errors.mjs';
 import { readText } from '../lib/http.mjs';
 // ECB reference rates served by Frankfurter; a currency in UNRATED has none (manual only).
 const quotes = Object.keys(currencies).filter(c => c !== 'EUR' && !UNRATED.has(c));
-const endpoint = `https://api.frankfurter.dev/v2/providers/ecb/rates?base=EUR&quotes=${quotes.join(',')}`;
+export const ENDPOINT = `https://api.frankfurter.dev/v2/providers/ecb/rates?base=EUR&quotes=${quotes.join(',')}`;
 const historyEndpoint = (codes, from, to) =>
   `https://api.frankfurter.dev/v2/providers/ecb/rates?base=EUR&quotes=${codes.join(',')}&from=${from}&to=${to}`;
 const HISTORY_CHECK = 12 * 3600000;
@@ -79,7 +79,7 @@ export function createFX(store, { fetchImpl = fetch, now = () => new Date() } = 
     const generation = store.generation();
     pending = (async () => {
       try {
-        const r = await fetchImpl(endpoint, {
+        const r = await fetchImpl(ENDPOINT, {
           method: 'GET',
           redirect: 'error',
           signal: AbortSignal.timeout(12000),

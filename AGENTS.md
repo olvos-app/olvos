@@ -34,6 +34,7 @@ Node 26 (see `.nvmrc`; minimum 22.13 for `node:sqlite`).
 | New connector              | `npm run new-connector -- <id> "<Name>" <category>`                                                                  |
 | New Overview widget        | `npm run new-widget -- <id> "<Name>"`                                                                                |
 | Website and docs           | `npm run docs:dev` (once: `npm --prefix docs ci`)                                                                    |
+| The website’s live demo    | `npm run build:demo && npm run test:demo` (into the built website, at `/demo/`)                                      |
 | Prepare a release          | `npm run release -- minor`, then commit and push; CI tags and publishes                                              |
 | Docker                     | `docker compose up -d --build`                                                                                       |
 
@@ -90,6 +91,8 @@ src/                 React app
 tests/               server/, shared/, src/ (*.test.mjs, in the folders of what they test), project/ (docs, scripts and
                      deploy files), connectors/ (*.fixture.mjs), browser/ (*.spec.ts; their server is
                      browser/source-browser-server.mjs)
+demo/                The website's live demo: the app and its server together in the visitor's browser, with stand-ins for
+                     what Node gives the server (node/)
 docs/                The website: a front page (.vitepress/theme/Landing.vue) and these pages: architecture, code and design guidelines, connectors, self-hosting, deploy, operations, data export,
                      investment data, known limits, threat model, REST API
 deploy/              Docker entrypoint, VPS (Caddy, install.sh, cloud-init), Cloudflare Tunnel, Kubernetes, monitoring

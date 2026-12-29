@@ -1,85 +1,113 @@
 <!-- SPDX-FileCopyrightText: 2026 The Olvos Authors -->
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-<!-- The website's front page. Its pictures are the app itself with sample data (scripts/screenshots.mjs). -->
+<!-- The website's front page: the live demo (demo/), one change explained, and the questions Olvos answers. Its pictures
+     are the app itself with sample data (scripts/screenshots.mjs). -->
 <script setup>
-import {
-  ArrowRight,
-  ArrowRightLeft,
-  Calculator,
-  ChartNoAxesCombined,
-  Check,
-  Copy,
-  EyeOff,
-  FolderOutput,
-  Laptop,
-  LayoutDashboard,
-  LockKeyhole,
-  ScanEye,
-  Server,
-} from '@lucide/vue';
+import { ArrowRight, Check, Copy, Maximize2, Minus, Play, Plus } from '@lucide/vue';
 import { withBase } from 'vitepress';
-import { ref, shallowRef } from 'vue';
+import { nextTick, ref, shallowRef } from 'vue';
 
 import Shot from './Shot.vue';
 
 const REPOSITORY = 'https://github.com/olvos-app/olvos';
+/** Outside VitePress's own pages, so links to it need a target or its router would look for a page. */
+const DEMO = withBase('/demo/');
 
-const VIEWS = [
+const running = ref(false);
+const stage = ref();
+/** Starts the demo in the page where there is room for it; a small screen follows the link and gets all of it. */
+async function tryHere(event) {
+  if (window.innerWidth < 960 || event.metaKey || event.ctrlKey) return;
+  event.preventDefault();
+  running.value = true;
+  await nextTick();
+  stage.value.scrollIntoView({ block: 'center' });
+  stage.value.querySelector('iframe').focus();
+}
+
+/** An example month, in the order it adds up: each step starts where the one before it ended. */
+const STEPS = [
+  { name: 'You saved', amount: 2580, from: 0, to: 2580, kind: 'saved' },
+  { name: 'Dividends paid', amount: 110, from: 2580, to: 2690, kind: 'earned' },
+  { name: 'Markets fell', amount: -740, from: 1950, to: 2690, kind: 'lost' },
+  { name: 'Your wealth grew', amount: 1950, from: 0, to: 1950, kind: 'total' },
+];
+const share = value => `${(value / 2690) * 100}%`;
+const euros = value => `${value < 0 ? '−' : '+'}€${Math.abs(value).toLocaleString('en')}`;
+
+const QUESTIONS = [
   {
-    name: 'Overview',
-    shot: 'overview',
-    icon: LayoutDashboard,
-    says: 'Your net worth, what moved it, and the one thing to look at next.',
+    ask: 'What am I worth?',
+    says: 'Accounts, investments, property and pensions, less what you owe. A shared account counts at your share.',
+    shot: 'sits',
+    alt: 'Investments, cash, other assets and debts',
+    open: 'overview',
   },
   {
-    name: 'Cash flow',
-    shot: 'cash-flow',
-    icon: ArrowRightLeft,
-    says: 'What came in, what went out and what you kept.',
+    ask: 'Where did the money go?',
+    says: 'Each category against your own usual month, so the odd one stands out.',
+    shot: 'usual',
+    alt: 'Spending by category, each marked with its usual amount',
+    open: 'cash-flow',
   },
   {
-    name: 'Investments',
-    shot: 'investments',
-    icon: ChartNoAxesCombined,
-    says: 'Every holding across every broker, wallet and pension.',
+    ask: 'Which bills are coming?',
+    says: 'Found from their rhythm, with price rises pointed out.',
+    shot: 'recurring',
+    alt: 'Recurring payments with their next dates',
+    open: 'cash-flow',
   },
   {
-    name: 'Planning',
-    shot: 'planning',
-    icon: Calculator,
-    says: 'What to buy this month, and where your own numbers lead over the years.',
+    ask: 'What do I own, across everything?',
+    says: 'Stocks, ETFs, funds, bonds, crypto and metals from every broker, in one list.',
+    shot: 'holdings',
+    alt: 'A list of holdings with value, gain and share',
+    open: 'investments',
+  },
+  {
+    ask: 'Am I good, or was it the market?',
+    says: 'Returns by day, month and year, without the money you added, and against an index.',
+    shot: 'days',
+    alt: 'A month’s calendar with each day’s gain or loss',
+    open: 'investments',
+  },
+  {
+    ask: 'How far could it fall?',
+    says: 'How far it fell before, how long that lasted, and what it leans on.',
+    shot: 'risk',
+    alt: 'The biggest fall, yearly swings and days below the high',
+    open: 'investments',
+  },
+  {
+    ask: 'What do my shares pay me?',
+    says: 'What was paid, who paid it, and what to expect.',
+    shot: 'dividends',
+    alt: 'Dividends by month and by payer',
+    open: 'investments',
+  },
+  {
+    ask: 'Where will I be in twenty years?',
+    says: 'Growth, retirement, goals and debts, from your own numbers and three cases.',
+    shot: 'growth',
+    alt: 'A balance growing over twenty years in three cases',
+    open: 'planning',
+  },
+  {
+    ask: 'Should I rent or buy?',
+    says: 'Or invest or repay. Both sides with your own assumptions, and what would change the answer.',
+    shot: 'rent',
+    alt: 'Buying a home compared with renting and investing',
+    open: 'planning',
   },
 ];
-const view = shallowRef(VIEWS[0]);
-
-const PROMISES = [
-  {
-    icon: Server,
-    title: 'It runs on your server',
-    says: 'Your data stays on a machine you choose. There is no Olvos account.',
-  },
-  { icon: ScanEye, title: 'It can only read', says: 'No connection can move money or place a trade.' },
-  {
-    icon: EyeOff,
-    title: 'It reports to nobody',
-    says: 'No telemetry and no ads. Every service it can contact is listed.',
-  },
-  {
-    icon: LockKeyhole,
-    title: 'Keys are encrypted',
-    says: 'So are backups. Sign in with two factors or your own identity provider.',
-  },
-];
+const question = shallowRef(QUESTIONS[0]);
 
 const SOURCES = [
-  { kind: 'Banks and cards', names: 'Europe, the US and Canada, Latin America, Africa, Australia and Asia' },
-  {
-    kind: 'Brokers',
-    names: 'Interactive Brokers, eToro, Trading 212, Alpaca, tastytrade, Questrade, and more through SnapTrade',
-  },
-  { kind: 'Crypto', names: 'Binance, Coinbase, Kraken, OKX, Bybit, and wallets by public address' },
-  { kind: 'Files', names: 'OFX, QFX, QIF, CAMT.053 and any bank’s CSV' },
-  { kind: 'By hand', names: 'A home, a car, gold, a pension or a loan' },
+  ['Banks and cards', 'Europe, the US and Canada, Latin America, Africa, Australia and Asia'],
+  ['Brokers', 'Interactive Brokers, eToro, Trading 212, Alpaca, tastytrade, Questrade, and more through SnapTrade'],
+  ['Crypto', 'Binance, Coinbase, Kraken, OKX, Bybit, and wallets by public address'],
+  ['Files', 'OFX, QFX, QIF, CAMT.053 and any bank’s CSV'],
+  ['By hand', 'A home, a car, gold, a pension or a loan'],
 ];
 
 const COMMANDS = [
@@ -154,146 +182,116 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
   <div class="front">
     <main>
       <section class="hero">
-        <h1>All your money, in one place.</h1>
-        <p class="lead">
-          Olvos is a private, open-source finance app that runs on your own server. See what you own, what you spend,
-          and why it changed.
+        <h1>Know what you have, and why it changed.</h1>
+        <div class="intro">
+          <p>
+            Olvos brings your banks, brokers, crypto and everything else you own onto a server of your own. It’s free
+            and open source.
+          </p>
+          <div class="actions">
+            <a class="button sun" :href="DEMO" target="_self" @click="tryHere">Try the live demo</a>
+            <a class="button" href="#run">Install Olvos</a>
+          </div>
+        </div>
+      </section>
+
+      <div ref="stage" class="stage">
+        <iframe v-if="running" :src="DEMO" title="Olvos, running with sample data"></iframe>
+        <a v-else class="poster" :href="DEMO" target="_self" @click="tryHere">
+          <span class="wide"
+            ><Shot name="overview" alt="Olvos’s Overview on a computer" :width="2560" :height="1600"
+          /></span>
+          <span class="tall"
+            ><Shot name="overview-phone" alt="Olvos’s Overview on a phone" :width="780" :height="1688"
+          /></span>
+          <span class="start"><Play :size="20" fill="currentColor" aria-hidden="true" />Use it right here</span>
+        </a>
+        <p class="note">
+          <span
+            >The real app with sample data, running only in your browser. It forgets everything when you leave.</span
+          >
+          <a :href="DEMO" target="_self"><Maximize2 :size="16" aria-hidden="true" />Full page</a>
         </p>
-        <div class="actions">
-          <a class="button main" href="#run">Get started</a>
-          <a class="button" :href="REPOSITORY">View on GitHub</a>
-        </div>
+      </div>
 
-        <div class="views" role="group" aria-label="Show a page of the app">
-          <button v-for="v in VIEWS" :key="v.shot" type="button" :aria-pressed="v === view" @click="view = v">
-            <component :is="v.icon" :size="17" aria-hidden="true" />{{ v.name }}
-          </button>
-        </div>
-        <div class="stage">
-          <Transition name="fade" mode="out-in">
-            <div :key="view.shot" class="screens">
-              <div class="desktop">
-                <Shot :name="view.shot" :alt="`${view.name} on a computer`" :width="2560" :height="1600" />
-              </div>
-              <div class="phone">
-                <span class="island" aria-hidden="true"></span>
-                <Shot :name="`${view.shot}-phone`" :alt="`${view.name} on a phone`" :width="780" :height="1688" />
-              </div>
-            </div>
-          </Transition>
-        </div>
-        <p class="caption">{{ view.says }} Shown with sample data.</p>
-      </section>
-
-      <section class="why">
-        <div>
-          <h2>Know why it changed</h2>
+      <section class="month">
+        <div class="says">
+          <h2>€1,950 more this month. Well done, or just lucky?</h2>
           <p>
-            A bigger number isn’t always good news. Olvos splits every change into what you added, what you earned and
-            what the markets did, so saving and luck never look the same.
+            Most apps show you the total. Olvos takes it apart: here the saving did all the work, and the markets took
+            some of it back.
           </p>
-          <p>When part of the answer is missing, it says so instead of guessing.</p>
+          <p>When a part can’t be known, it says so instead of guessing.</p>
         </div>
-        <div class="card-shot">
-          <Shot name="changed" small alt="What changed: a start value, each part, and the end value" />
-        </div>
+        <figure>
+          <ol>
+            <li v-for="s in STEPS" :key="s.name" :class="s.kind">
+              <span>{{ s.name }}</span>
+              <strong>{{ euros(s.amount) }}</strong>
+              <span class="track" aria-hidden="true">
+                <i :style="{ left: share(s.from), width: share(s.to - s.from) }"></i>
+              </span>
+            </li>
+          </ol>
+          <figcaption>An example month.</figcaption>
+        </figure>
       </section>
 
-      <section>
-        <h2 class="center">Every part of your finances</h2>
-        <div class="bento">
-          <article class="wide">
-            <h3>Investments</h3>
-            <p>Stocks, ETFs, funds, bonds, crypto and metals from every broker, in one list.</p>
-            <div class="peek"><Shot name="holdings" small alt="A list of holdings with value, gain and share" /></div>
-          </article>
-          <article>
-            <h3>Spending</h3>
-            <p>Each category against your usual month.</p>
-            <div class="peek">
-              <Shot name="usual" small alt="Spending by category, each marked with its usual amount" />
-            </div>
-          </article>
-          <article>
-            <h3>Bills</h3>
-            <p>Found from their rhythm, with price rises pointed out.</p>
-            <div class="peek"><Shot name="recurring" small alt="Recurring payments with their next dates" /></div>
-          </article>
-          <article>
-            <h3>Net worth</h3>
-            <p>Accounts, property, pensions and debts, at your share.</p>
-            <div class="peek"><Shot name="sits" small alt="Investments, cash, other assets and debts" /></div>
-          </article>
-          <article>
-            <h3>Planning</h3>
-            <p>Growth, retirement, goals and debts, from your own numbers.</p>
-            <div class="peek">
-              <Shot name="growth" small alt="A balance growing over twenty years in three cases" />
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section>
-        <div class="deeper">
-          <h2>Start simple, go as deep as you like</h2>
-          <p>
-            Olvos opens with the essentials. Switch to Advanced and every page has the rest, yours to arrange: returns
-            against an index, risk, fees, a trade journal, custom classifications and more.
-          </p>
-        </div>
-        <div class="bento">
-          <article>
-            <h3>Returns</h3>
-            <p>By day, month and year, without the money you added.</p>
-            <div class="peek">
-              <Shot name="days" small alt="A month’s calendar with each day’s gain or loss" />
-            </div>
-          </article>
-          <article>
-            <h3>Risk</h3>
-            <p>How far it fell, how long it took, and what it leans on.</p>
-            <div class="peek">
-              <Shot name="risk" small alt="The biggest fall, yearly swings and days below the high" />
-            </div>
-          </article>
-          <article>
-            <h3>Dividends</h3>
-            <p>What was paid, who paid it, and what to expect.</p>
-            <div class="peek"><Shot name="dividends" small alt="Dividends by month and by payer" /></div>
-          </article>
-          <article>
-            <h3>Decisions</h3>
-            <p>Rent or buy, invest or repay, with your own assumptions.</p>
-            <div class="peek"><Shot name="rent" small alt="Buying a home compared with renting and investing" /></div>
-          </article>
-        </div>
-      </section>
-
-      <section class="private">
-        <div class="panel">
-          <h2>Your finances stay yours</h2>
+      <section class="asks">
+        <h2>The questions it answers</h2>
+        <div class="desk">
           <ul>
-            <li v-for="p in PROMISES" :key="p.title">
-              <component :is="p.icon" :size="22" :stroke-width="1.8" aria-hidden="true" />
-              <div>
-                <h3>{{ p.title }}</h3>
-                <p>{{ p.says }}</p>
+            <li v-for="q in QUESTIONS" :key="q.shot" :class="{ open: q === question }">
+              <button type="button" :aria-expanded="q === question" @click="question = q">
+                {{ q.ask }}
+                <component :is="q === question ? Minus : Plus" :size="20" aria-hidden="true" />
+              </button>
+              <div v-if="q === question" class="answer">
+                <p>{{ q.says }}</p>
+                <a class="more" :href="`${DEMO}#/${q.open}`" target="_self"
+                  >See it in the demo<ArrowRight :size="17" aria-hidden="true"
+                /></a>
+                <div class="picture inline"><Shot :name="q.shot" small :alt="q.alt" /></div>
               </div>
             </li>
           </ul>
-          <a class="more" :href="withBase('/security-model')"
-            >Read the security model<ArrowRight :size="17" aria-hidden="true"
-          /></a>
+          <div class="picture beside">
+            <Shot :key="question.shot" :name="`${question.shot}-small`" :alt="question.alt" />
+          </div>
         </div>
+      </section>
+
+      <section class="path">
+        <h2>It lives on your server, not ours</h2>
+        <ol>
+          <li>
+            <h3>Your banks and brokers</h3>
+            <p>
+              Olvos can only read: it can’t move money or place a trade. Some connect through a service you sign up
+              with.
+            </p>
+          </li>
+          <li class="yours">
+            <h3>Your server</h3>
+            <p>Everything is kept here, with keys and backups encrypted.</p>
+          </li>
+          <li>
+            <h3>Your screens</h3>
+            <p>Computer or phone, behind your password and a second factor.</p>
+          </li>
+        </ol>
+        <p class="aside">
+          There is no Olvos account, no telemetry and no ads. Every outside service it can contact is
+          <a :href="withBase('/outside-services')">listed</a>, and the
+          <a :href="withBase('/security-model')">security model</a> is public.
+        </p>
       </section>
 
       <section class="sources">
         <div>
-          <h2>Connect what you have</h2>
+          <h2>Bring what you have</h2>
           <p>
-            Link an account, import a file, or type a value in. Your history stays with you, even if a bank only shares
-            a few months.
+            Link an account, import a file or type a value in. Your history stays, even if a bank only shares months.
           </p>
           <p>Many sources are in beta until people confirm them with real accounts.</p>
           <a class="more" :href="withBase('/sources')"
@@ -301,122 +299,113 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
           /></a>
         </div>
         <dl>
-          <div v-for="s in SOURCES" :key="s.kind">
-            <dt>{{ s.kind }}</dt>
-            <dd>{{ s.names }}</dd>
+          <div v-for="[kind, names] in SOURCES" :key="kind">
+            <dt>{{ kind }}</dt>
+            <dd>{{ names }}</dd>
           </div>
         </dl>
       </section>
 
       <section id="run" class="run">
-        <h2 class="center">Run it your way</h2>
-        <p class="center">It opens with sample data, so you can look around first.</p>
-        <div class="ways">
-          <article>
-            <h3><Laptop :size="20" aria-hidden="true" />On your computer</h3>
-            <p>Run this, then open <strong>127.0.0.1:5173</strong>.</p>
-            <div class="terminal">
-              <div class="bar">
-                <button
-                  v-for="c in COMMANDS"
-                  :key="c.name"
-                  type="button"
-                  :aria-pressed="c === command"
-                  @click="command = c"
-                >
-                  {{ c.name }}
-                </button>
-                <button type="button" class="copy" @click="copy">
-                  <component :is="copied ? Check : Copy" :size="15" aria-hidden="true" />{{
-                    copied ? 'Copied' : 'Copy'
-                  }}
-                </button>
-              </div>
-              <pre tabindex="0"><code>{{ command.lines.join('\n') }}</code></pre>
-            </div>
-          </article>
-          <article>
-            <h3><Server :size="20" aria-hidden="true" />Always on</h3>
-            <p>At home or hosted, and open on your phone too. Each has a step-by-step guide.</p>
-            <ul class="hosts">
-              <li v-for="[name, anchor] in HOSTS" :key="name">
-                <a :href="withBase(`/deploy#${anchor}`)">{{ name }}<ArrowRight :size="16" aria-hidden="true" /></a>
-              </li>
-            </ul>
-          </article>
+        <div class="says">
+          <h2>Yours in one command</h2>
+          <p>
+            Run this, then open <strong>127.0.0.1:5173</strong>. It starts with sample data, so nothing is at stake.
+          </p>
         </div>
-      </section>
-
-      <section class="open">
-        <FolderOutput :size="26" :stroke-width="1.7" aria-hidden="true" />
-        <h2>Open source, and never a trap</h2>
-        <p>
-          Olvos is free software under the AGPL. Export everything whenever you like, in a documented format. It’s in
-          beta, so keep backups and read the <a :href="withBase('/known-limits')">known limits</a>.
+        <div class="terminal">
+          <div class="bar">
+            <button
+              v-for="c in COMMANDS"
+              :key="c.name"
+              type="button"
+              :aria-pressed="c === command"
+              @click="command = c"
+            >
+              {{ c.name }}
+            </button>
+            <button type="button" class="copy" @click="copy">
+              <component :is="copied ? Check : Copy" :size="16" aria-hidden="true" />{{ copied ? 'Copied' : 'Copy' }}
+            </button>
+          </div>
+          <pre tabindex="0"><code>{{ command.lines.join('\n') }}</code></pre>
+        </div>
+        <div class="hosts">
+          <h3>Or keep it always on, at home or hosted</h3>
+          <ul>
+            <li v-for="[name, anchor] in HOSTS" :key="name">
+              <a :href="withBase(`/deploy#${anchor}`)">{{ name }}</a>
+            </li>
+          </ul>
+        </div>
+        <p class="aside">
+          Olvos is in beta: keep backups and read the <a :href="withBase('/known-limits')">known limits</a>. You can
+          <a :href="withBase('/data-export')">export everything</a> whenever you like, in a documented format.
         </p>
-        <div class="actions">
-          <a class="button main" href="#run">Get started</a>
-          <a class="button" :href="withBase('/deploy')">Read the docs</a>
-        </div>
       </section>
     </main>
 
     <footer>
       <div class="about">
-        <img :src="withBase('/olvos-mark.svg')" alt="" width="30" height="30" />
-        <strong>Olvos</strong>
-        <p>Private, self-hosted personal finance.</p>
+        <img :src="withBase('/olvos-mark.svg')" alt="" width="36" height="36" />
+        <p>Olvos is free software under the AGPL. It is not financial advice.</p>
+        <p>© 2026 The Olvos Authors</p>
       </div>
       <nav v-for="[title, links] in FOOTER" :key="title" :aria-label="title">
         <h2>{{ title }}</h2>
         <a v-for="[text, link] in links" :key="text" :href="to(link)">{{ text }}</a>
       </nav>
-      <p class="small">© 2026 The Olvos Authors. AGPL-3.0. Olvos is not financial advice.</p>
     </footer>
   </div>
 </template>
 
 <style scoped>
 .front {
-  --page: #fcfcfa;
-  --tint: #f2f2ec;
-  --line: #e4e4db;
-  --ink: #1a1c17;
-  --soft: #5b5f55;
-  --olive: #4c5c17;
-  --edge: max(24px, calc((100vw - 1136px) / 2));
+  --grove: #2c3712;
+  --sun: #f2bf2a;
+  --page: #ffffff;
+  --tint: #edf1e1;
+  --line: #d5dbc4;
+  --ink: #1b2010;
+  --soft: #555c47;
+  --leaf: #4f6b19;
+  --clay: #b5522f;
+  --edge: max(24px, calc((100vw - 1200px) / 2));
   background: var(--page);
   color: var(--ink);
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.6;
 }
 .dark .front {
-  --page: #141412;
-  --tint: #1e1e1b;
-  --line: #31312c;
-  --ink: #f0f0ea;
-  --soft: #a9aca1;
-  --olive: #c0d070;
+  --grove: #242d10;
+  --page: #13150e;
+  --tint: #1e2216;
+  --line: #363c28;
+  --ink: #f1f3e9;
+  --soft: #abb19c;
+  --leaf: #b7cc6a;
+  --clay: #e58a68;
 }
 section {
-  padding: clamp(80px, 10vw, 136px) var(--edge) 0;
+  padding: clamp(88px, 11vw, 152px) var(--edge) 0;
 }
 h1,
 h2 {
-  font-weight: 700;
-  letter-spacing: -0.035em;
+  font-weight: 750;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(40px, 5.4vw, 68px);
-  line-height: 1.06;
+  max-width: 13em;
+  font-size: clamp(42px, 6.6vw, 88px);
+  line-height: 1;
 }
 h2 {
-  font-size: clamp(29px, 3.2vw, 42px);
-  line-height: 1.14;
+  font-size: clamp(31px, 4vw, 52px);
+  line-height: 1.08;
 }
 h3 {
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.015em;
   line-height: 1.35;
@@ -425,258 +414,332 @@ p {
   color: var(--soft);
   text-wrap: pretty;
 }
-.center {
-  text-align: center;
-}
 a:focus-visible,
 button:focus-visible,
 pre:focus-visible {
-  outline: 3px solid var(--olive);
+  outline: 3px solid var(--leaf);
   outline-offset: 3px;
 }
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  padding: 0 24px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--page);
-  color: var(--ink);
-  font-size: 16px;
+.more,
+.aside a {
+  color: var(--leaf);
   font-weight: 650;
-  transition: background-color 0.15s;
-}
-.button:hover {
-  background: var(--tint);
-}
-.button.main {
-  border-color: transparent;
-  background: var(--olive);
-  color: var(--page);
-}
-.button.main:hover {
-  background: color-mix(in srgb, var(--olive) 86%, var(--ink));
-}
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 32px;
 }
 .more {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--olive);
-  font-weight: 650;
+  min-height: 44px;
+}
+.aside a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .more:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
+/* The grove: a dark band the app rises out of, as the sun does in the logo. */
 .hero {
-  padding-top: clamp(56px, 7vw, 96px);
-  text-align: center;
+  padding-top: clamp(48px, 7vw, 104px);
+  background: var(--grove);
+  color: #fff;
 }
-.lead {
-  max-width: 41em;
-  margin: 22px auto 0;
-  font-size: clamp(17px, 1.5vw, 20px);
+.hero a:focus-visible {
+  outline-color: #fff;
 }
-.views {
-  display: inline-flex;
-  gap: 4px;
-  margin-top: clamp(44px, 5vw, 64px);
-  padding: 5px;
-  border-radius: 999px;
-  background: var(--tint);
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 28px 64px;
+  margin-top: clamp(28px, 3.4vw, 48px);
 }
-.views button {
+.intro p {
+  flex: 1 1 380px;
+  max-width: 31em;
+  color: #d3dabf;
+  font-size: clamp(18px, 1.5vw, 21px);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.button {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: 999px;
-  color: var(--soft);
-  font-size: 15px;
-  font-weight: 600;
-  white-space: nowrap;
+  min-height: 52px;
+  padding: 0 24px;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 10px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
 }
-.views [aria-pressed='true'] {
-  background: var(--page);
-  box-shadow: 0 1px 4px rgb(26 28 23 / 0.14);
-  color: var(--ink);
+.button:hover {
+  border-color: #fff;
 }
-.dark .views [aria-pressed='true'] {
-  background: #3a3a34;
+.sun {
+  border-color: var(--sun);
+  background: var(--sun);
+  color: #1b2010;
+}
+.sun:hover {
+  border-color: #ffd252;
+  background: #ffd252;
 }
 .stage {
-  margin-top: 26px;
+  padding: clamp(40px, 5vw, 64px) var(--edge) 0;
+  background: linear-gradient(var(--grove) 62%, var(--page) 62%);
 }
-.screens {
-  position: relative;
-  padding: 0 clamp(0px, 3vw, 36px) 36px 0;
-}
-.desktop,
-.phone {
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: var(--tint);
-}
-.desktop {
-  aspect-ratio: 16 / 10;
-  border-radius: 16px;
-  box-shadow: 0 40px 80px -40px rgb(40 48 16 / 0.35);
-}
-.phone {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  box-sizing: content-box;
-  width: 22%;
-  border: 7px solid #1a1c17;
-  border-radius: clamp(26px, 3.1vw, 40px);
-  box-shadow: 0 30px 60px -20px rgb(26 28 23 / 0.45);
-}
-/* Room for the status bar, as on a real phone, in the app's own background. */
-.phone {
-  background: #eeebe1;
-}
-.island {
+.poster,
+iframe {
   display: block;
-  width: 28%;
-  height: clamp(8px, 1.15vw, 16px);
-  margin: 4.5% auto 1%;
-  border-radius: 99px;
-  background: #1a1c17;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 86vh;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: #eeebe1;
+  box-shadow: 0 24px 60px -24px rgb(20 26 6 / 0.55);
 }
-.dark .island {
-  background: #000;
-}
-.dark .phone {
+.dark :is(.poster, iframe) {
   background: #121311;
-  border-color: #3a3a34;
 }
-.caption {
-  margin-top: 28px;
+.poster .tall {
+  display: none;
 }
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.16s ease;
+.start {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 26px;
+  border-radius: 10px;
+  background: var(--sun);
+  box-shadow: 0 10px 30px -8px rgb(20 26 6 / 0.6);
+  color: #1b2010;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateX(-50%);
 }
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
+.poster:hover .start {
+  background: #ffd252;
+}
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-top: 18px;
+  font-size: 16px;
+}
+.note a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--leaf);
+  font-weight: 650;
 }
 
-.why,
-.sources {
+.month {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 40px clamp(40px, 7vw, 96px);
+  grid-template-columns: 5fr 6fr;
+  gap: 48px clamp(40px, 7vw, 104px);
   align-items: center;
 }
-.why p,
+.says p {
+  max-width: 32em;
+  margin-top: 20px;
+}
+figure {
+  margin: 0;
+}
+.month li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 16px;
+  align-items: baseline;
+  padding-bottom: 22px;
+}
+.month li strong {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.track {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 34px;
+  background: var(--tint);
+}
+.track i {
+  position: absolute;
+  inset-block: 0;
+  background: var(--leaf);
+}
+.earned i {
+  background: var(--sun);
+}
+.lost i {
+  background: var(--clay);
+}
+.lost strong {
+  color: var(--clay);
+}
+.month .total {
+  padding-top: 20px;
+  border-top: 2px solid var(--ink);
+  font-weight: 700;
+}
+.total strong {
+  font-size: 30px !important;
+}
+.total i {
+  background: var(--ink);
+}
+figcaption {
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.desk {
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  gap: 0 clamp(40px, 5vw, 72px);
+  align-items: start;
+  margin-top: clamp(32px, 4vw, 56px);
+}
+.desk li {
+  border-top: 1px solid var(--line);
+}
+.desk li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.desk button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 62px;
+  color: var(--ink);
+  font-size: clamp(18px, 1.6vw, 21px);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  text-align: left;
+}
+.desk button:hover,
+.desk .open button {
+  color: var(--leaf);
+}
+.desk button :deep(svg) {
+  flex: none;
+}
+.answer {
+  padding: 0 40px 14px 0;
+}
+.picture {
+  overflow: hidden;
+  background: var(--tint);
+}
+.beside {
+  position: sticky;
+  top: 96px;
+  display: grid;
+  align-items: center;
+  height: 640px;
+  padding: 40px;
+  border-radius: 14px;
+}
+.picture :deep(.shot) {
+  border-radius: 14px;
+  box-shadow: 0 20px 44px -28px rgb(20 26 6 / 0.5);
+}
+.beside :deep(.shot) {
+  max-height: 560px;
+  object-fit: cover;
+  object-position: top left;
+}
+.inline {
+  display: none;
+}
+
+.path ol {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  margin-top: clamp(36px, 4vw, 60px);
+}
+.path li {
+  position: relative;
+  padding: 32px clamp(20px, 3vw, 40px);
+  border: 1px solid var(--line);
+}
+.path li:not(.yours) {
+  margin-block: 28px;
+}
+.path li:first-child {
+  border-right: 0;
+  border-radius: 14px 0 0 14px;
+}
+.path li:last-child {
+  border-left: 0;
+  border-radius: 0 14px 14px 0;
+}
+.path .yours {
+  align-content: center;
+  padding-block: clamp(48px, 6vw, 84px);
+  border: 0;
+  border-radius: 14px;
+  background: var(--grove);
+  color: #fff;
+}
+.yours h3 {
+  font-size: clamp(26px, 2.6vw, 34px);
+}
+.yours p {
+  color: #d3dabf;
+}
+.path li p {
+  margin-top: 8px;
+}
+.aside {
+  max-width: 44em;
+  margin-top: 32px;
+}
+
+.sources {
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  gap: 40px clamp(40px, 7vw, 104px);
+}
 .sources p {
   max-width: 30em;
   margin-top: 18px;
 }
-.card-shot {
-  padding: clamp(18px, 3vw, 40px);
-  border-radius: 24px;
-  background: var(--tint);
-}
-.card-shot :deep(.shot) {
-  border-radius: 18px;
-  box-shadow: 0 18px 40px -24px rgb(40 48 16 / 0.35);
-}
-
-.deeper {
-  max-width: 40em;
-  margin-inline: auto;
-  text-align: center;
-}
-.deeper p {
-  margin-top: 18px;
-}
-
-.bento {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 20px;
-  margin-top: clamp(36px, 4vw, 52px);
-}
-.bento article {
-  grid-column: span 3;
-  display: flex;
-  flex-direction: column;
-  height: 470px;
-  padding: 28px 28px 0;
-  overflow: hidden;
-  border-radius: 24px;
-  background: var(--tint);
-}
-.bento .wide {
-  grid-column: 1 / -1;
-  height: 740px;
-}
-.bento p {
-  margin-top: 4px;
-}
-.peek {
-  flex: 1;
-  min-height: 0;
-  margin-top: 24px;
-  overflow: hidden;
-  border-radius: 18px 18px 0 0;
-  box-shadow: 0 18px 40px -20px rgb(40 48 16 / 0.35);
-}
-
-.panel {
-  padding: clamp(32px, 5vw, 64px);
-  border-radius: 28px;
-  background: linear-gradient(160deg, #4f5d27, #3a441d);
-  color: #fff;
-}
-.panel ul {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 32px clamp(32px, 5vw, 64px);
-  margin: 36px 0;
-}
-.panel li {
-  display: flex;
-  gap: 16px;
-}
-.panel li :deep(svg) {
-  flex: none;
-  margin-top: 2px;
-  color: #f2bf2a;
-}
-.panel p {
-  color: rgb(255 255 255 / 0.82);
-}
-.panel .more {
-  color: #fff;
-}
-
-.sources {
-  align-items: start;
-}
 .sources .more {
-  margin-top: 22px;
+  margin-top: 14px;
+}
+.sources dl {
+  margin: 0;
 }
 .sources dl div {
-  padding: 18px 0;
+  display: grid;
+  grid-template-columns: 9em 1fr;
+  gap: 4px 24px;
+  padding: 20px 0;
   border-bottom: 1px solid var(--line);
 }
 .sources dl div:first-child {
-  padding-top: 4px;
+  padding-top: 10px;
 }
 .sources dl div:last-child {
   border: 0;
@@ -685,116 +748,80 @@ pre:focus-visible {
   font-weight: 700;
 }
 .sources dd {
-  margin: 2px 0 0;
+  margin: 0;
   color: var(--soft);
 }
 
 .run {
-  scroll-margin-top: 0;
+  padding-bottom: clamp(88px, 11vw, 152px);
 }
-.run > p {
-  margin-top: 14px;
-}
-.ways {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  margin-top: clamp(32px, 4vw, 48px);
-}
-.ways article {
-  min-width: 0;
-  padding: 28px;
-  border-radius: 24px;
-  background: var(--tint);
-}
-.ways h3 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.ways p {
-  margin-top: 6px;
+.says strong {
+  color: var(--ink);
 }
 .terminal {
-  margin-top: 22px;
+  margin-top: clamp(28px, 3.4vw, 44px);
   overflow: hidden;
-  border-radius: 16px;
-  background: #1a1c17;
-  color: #f0f0ea;
+  border-radius: 14px;
+  background: var(--grove);
+  color: #f1f3e9;
 }
 .terminal .bar {
   display: flex;
   gap: 4px;
-  padding: 8px;
-  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  padding: 10px 14px 0;
 }
 .terminal button {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 40px;
+  gap: 8px;
+  min-height: 44px;
   padding: 0 14px;
-  border-radius: 10px;
-  color: #b9bcb1;
-  font-size: 14px;
-  font-weight: 600;
+  border-bottom: 2px solid transparent;
+  color: #bcc5a4;
+  font-size: 15px;
+  font-weight: 650;
+}
+.terminal button:hover {
+  color: #fff;
+}
+.terminal button:focus-visible,
+.terminal pre:focus-visible {
+  outline-color: var(--sun);
+  outline-offset: -3px;
 }
 .terminal [aria-pressed='true'] {
-  background: rgb(255 255 255 / 0.12);
+  border-color: var(--sun);
   color: #fff;
 }
 .terminal .copy {
   margin-left: auto;
 }
 .terminal pre {
-  min-height: 148px;
+  min-height: 218px;
   margin: 0;
-  padding: 20px;
+  padding: 24px 28px 32px;
   overflow-x: auto;
   font-family: var(--vp-font-family-mono);
-  font-size: 14px;
-  line-height: 1.8;
+  font-size: clamp(14px, 1.3vw, 17px);
+  line-height: 1.9;
 }
 .hosts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 22px;
+  margin-top: 44px;
+}
+.hosts ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 32px;
+  margin-top: 8px;
 }
 .hosts a {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 48px;
-  padding: 0 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--page);
-  font-size: 15px;
-  font-weight: 600;
+  min-height: 44px;
+  color: var(--leaf);
+  font-weight: 650;
 }
 .hosts a:hover {
-  border-color: var(--olive);
-}
-.hosts :deep(svg) {
-  color: var(--soft);
-}
-
-.open {
-  padding-bottom: clamp(80px, 10vw, 136px);
-  text-align: center;
-}
-.open > :deep(svg) {
-  margin: 0 auto 18px;
-  color: var(--olive);
-}
-.open p {
-  max-width: 36em;
-  margin: 18px auto 0;
-}
-.open p a {
-  color: var(--olive);
-  font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -803,75 +830,89 @@ footer {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1fr;
   gap: 40px 32px;
-  padding: 56px var(--edge) 40px;
-  border-top: 1px solid var(--line);
-  font-size: 15px;
+  padding: 64px var(--edge) 56px;
+  background: var(--grove);
+  color: #fff;
+  font-size: 16px;
 }
-.about strong {
-  display: block;
-  margin-top: 10px;
-  font-size: 18px;
+footer p {
+  max-width: 22em;
+  margin-top: 14px;
+  color: #bcc5a4;
 }
 footer h2 {
-  font-size: 15px;
+  margin-bottom: 6px;
+  font-size: 16px;
   letter-spacing: 0;
 }
 footer nav a {
   display: block;
-  padding: 5px 0;
-  color: var(--soft);
-}
-footer nav h2 {
-  margin-bottom: 6px;
+  padding: 6px 0;
+  color: #d3dabf;
 }
 footer nav a:hover {
-  color: var(--ink);
+  color: #fff;
 }
-.small {
-  grid-column: 1 / -1;
-  font-size: 14px;
+footer a:focus-visible {
+  outline-color: var(--sun);
 }
 
-@media (max-width: 860px) {
-  .why,
+@media (max-width: 959px) {
+  .month,
   .sources,
-  .ways {
+  .desk {
     grid-template-columns: 1fr;
+  }
+  .beside {
+    display: none;
+  }
+  .inline {
+    display: block;
+    max-height: 460px;
+    margin-top: 12px;
+    padding: 18px 18px 0;
+    border-radius: 14px;
+  }
+  .answer {
+    padding: 0 0 24px;
+  }
+  .path ol {
+    grid-template-columns: 1fr;
+  }
+  .path li:first-child {
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 14px 14px 0 0;
+  }
+  .path li:last-child {
+    border: 1px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+  }
+  .path li:not(.yours) {
+    margin: 0 14px;
   }
 }
 @media (max-width: 640px) {
-  .views {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    border-radius: 26px;
-  }
-  .views button {
+  .actions,
+  .actions .button {
+    width: 100%;
     justify-content: center;
   }
-  /* On a phone, the phone is the picture. */
-  .desktop {
+  .poster {
+    aspect-ratio: 10 / 13;
+  }
+  .start {
     display: none;
   }
-  .screens {
-    padding: 0;
+  .poster .wide {
+    display: none;
   }
-  .phone {
-    position: static;
-    width: min(270px, 74vw);
-    margin: 0 auto;
-    border-radius: 38px;
+  .poster .tall {
+    display: block;
   }
-  .panel ul {
+  .sources dl div {
     grid-template-columns: 1fr;
-  }
-  .bento article,
-  .bento .wide {
-    grid-column: 1 / -1;
-    height: 440px;
-    padding: 24px 20px 0;
-  }
-  .ways article {
-    padding: 24px 18px;
   }
   footer {
     grid-template-columns: 1fr 1fr;
@@ -881,12 +922,6 @@ footer nav a:hover {
   }
   footer nav a {
     padding: 9px 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .fade-enter-active,
-  .fade-leave-active {
-    transition: none;
   }
 }
 </style>

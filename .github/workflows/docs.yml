@@ -1,13 +1,21 @@
 name: Docs
 
-# Builds docs/ into the documentation site, which fails on a link that leads nowhere, and publishes it to GitHub Pages
-# from main. A pull request only builds it.
+# Builds docs/ into the website, which fails on a link that leads nowhere, adds the live demo (demo/) at /demo/, and
+# publishes both to GitHub Pages from main. A pull request only builds and tries them.
 on:
   push:
     branches: [main]
-    paths: ['docs/**', '.github/workflows/docs.yml']
+    paths: &paths
+      - '.github/workflows/docs.yml'
+      - 'demo/**'
+      - 'docs/**'
+      - 'package-lock.json'
+      - 'server/**'
+      - 'shared/**'
+      - 'src/**'
+      - 'tests/demo/**'
   pull_request:
-    paths: ['docs/**', '.github/workflows/docs.yml']
+    paths: *paths
   workflow_dispatch:
 
 permissions:
@@ -21,7 +29,7 @@ jobs:
   build:
     name: Build the site
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -35,6 +43,10 @@ jobs:
         working-directory: docs
       - run: npm run build
         working-directory: docs
+      - run: npm ci
+      - run: npm run build:demo
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run test:demo
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

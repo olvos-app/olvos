@@ -434,11 +434,11 @@
 :root[data-text-beyond] .demo-banner {
   flex-wrap: wrap;
 }
-:root[data-text-beyond] .demo-banner > button {
+:root[data-text-beyond] .demo-banner > :is(button, a) {
   flex: 1 1 100%;
 }
 @media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
-  .demo-banner > button {
+  .demo-banner > :is(button, a) {
     min-height: 36px;
     padding-inline: var(--space-3);
     font-size: var(--text-sm);
@@ -469,7 +469,7 @@
   .demo-banner .demo-icon {
     display: none;
   }
-  .demo-banner > button {
+  .demo-banner > :is(button, a) {
     flex: none;
   }
   :root[data-text-size='xlarge'] .demo-banner {

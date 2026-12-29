@@ -22,10 +22,9 @@ const README_SHOTS = [
   { name: 'overview-dark', path: 'overview', theme: 'dark', size: DESKTOP },
   { name: 'overview-phone', path: 'overview', theme: 'light', size: PHONE },
 ];
-const SITE_PAGES = ['overview', 'cash-flow', 'investments', 'planning'];
+const SITE_PAGES = ['overview'];
 /** Single cards, found by their heading. `width` is the window's, which decides how wide the card is. */
 const SITE_CARDS = [
-  { name: 'changed', path: 'investments', heading: 'What changed', width: 1280 },
   { name: 'holdings', path: 'investments', heading: 'Holdings', width: 1280 },
   { name: 'usual', path: 'cash-flow', heading: 'Compared with usual', width: 1180 },
   { name: 'recurring', path: 'cash-flow', heading: 'Recurring payments', width: 1180 },

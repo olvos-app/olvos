@@ -48,15 +48,17 @@ import { CurrencySelect } from '../components/ui/CurrencySelect';
 import { NotFound } from '../components/ui/NotFound';
 import { PageSkeleton } from '../components/ui/PageSkeleton';
 import { PeriodPicker } from '../components/ui/PeriodPicker';
-import { Button } from '../components/ui/primitives/button';
+import { Button, buttonVariants } from '../components/ui/primitives/button';
 import { ThemeToggle } from '../components/ui/ThemeToggle';
 import { Dialog, Segmented } from '../components/ui/ui';
 import type { Resources } from '../i18n';
 import { assistantSession, useAssistantSession } from '../lib/assistantSession';
 import { openAttention, useAttention } from '../lib/attention';
 import { PHONE, PHONE_BAR } from '../lib/breakpoints';
+import { cn } from '../lib/cn';
 import { handOver } from '../lib/handoff.mjs';
 import { reducedMotion } from '../lib/motion';
+import { DEMO } from '../lib/server';
 import { watchSheetSteps } from '../lib/sheetsteps';
 import { onStartOwn } from '../lib/startOwn';
 import { AppLock } from './AppLock';
@@ -654,17 +656,28 @@ function Shell() {
               <div className="demo-banner" role="note">
                 <Sparkles size={18} className="demo-icon" />
                 <span className="grow">
-                  <strong>{t('shell.sampleTitle')}</strong>
+                  <strong>{t(DEMO ? 'shell.demoTitle' : 'shell.sampleTitle')}</strong>
                 </span>
                 {/* Starting over is the household admin's. Beside a page whose header has its own add button it steps
                     back to secondary, so one action leads. */}
-                {status.person?.role !== 'member' && (
-                  <Button
-                    variant={PAGES_WITH_ADD.has(page) ? 'secondary' : 'primary'}
-                    onClick={() => setStartOwn(true)}
+                {DEMO ? (
+                  <a
+                    className={cn(buttonVariants({ variant: 'primary' }), 'no-underline')}
+                    data-variant="primary"
+                    href="/#run"
+                    target="_top"
                   >
-                    {t('shell.startOwn')}
-                  </Button>
+                    {t('shell.demoGet')}
+                  </a>
+                ) : (
+                  status.person?.role !== 'member' && (
+                    <Button
+                      variant={PAGES_WITH_ADD.has(page) ? 'secondary' : 'primary'}
+                      onClick={() => setStartOwn(true)}
+                    >
+                      {t('shell.startOwn')}
+                    </Button>
+                  )
                 )}
               </div>
             )}

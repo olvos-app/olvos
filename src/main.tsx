@@ -12,7 +12,7 @@ import { storedLanguage } from './app/preferences';
 import { CrashScreen } from './components/ui/CrashScreen';
 import { applyLanguage } from './i18n';
 import { servedPage } from './lib/api';
-import { APP } from './lib/server';
+import { APP, DEMO } from './lib/server';
 import { followSystemTextSize } from './lib/textsize';
 
 // A tab left open across an update asks for page files that no longer exist: reload once to get the new ones,
@@ -83,8 +83,9 @@ void applyLanguage(storedLanguage())
   };
 }
 
-// The built web app opens offline (public/sw.js keeps its own files, never data); the phone app carries its files.
+// The built web app opens offline (public/sw.js keeps its own files, never data); the phone app carries its files,
+// and the demo is part of the website.
 // Not while developing, where files change on every save.
-if (import.meta.env.PROD && !APP && 'serviceWorker' in navigator) {
+if (import.meta.env.PROD && !APP && !DEMO && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => void navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }

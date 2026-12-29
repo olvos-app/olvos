@@ -35,6 +35,10 @@ export default tseslint.config(
     rules: { 'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'warn' },
   },
   {
+    files: ['demo/**/*.{mjs,ts}'],
+    languageOptions: { globals: { ...globals.browser, Buffer: 'readonly' } },
+  },
+  {
     files: ['server/**/*.mjs', 'shared/**/*.mjs', 'scripts/**/*.mjs', 'tests/**/*.{mjs,ts}', '*.{mjs,ts}'],
     languageOptions: { globals: { ...globals.node } },
   },

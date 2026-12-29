@@ -1,8 +1,23 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["server/connectors/*/index.mjs", "scripts/*.mjs", "tests/**/*.{mjs,ts}"],
-  "project": ["src/**/*.{ts,tsx,mjs}", "server/**/*.mjs", "shared/**/*.mjs", "scripts/**/*.mjs", "tests/**/*.{mjs,ts}"],
+  "entry": [
+    "server/connectors/*/index.mjs",
+    "scripts/*.mjs",
+    "demo/{main.ts,server.mjs,vite.config.ts}",
+    "demo/node/*.mjs",
+    "playwright.*.config.ts",
+    "tests/**/*.{mjs,ts}"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx,mjs}",
+    "server/**/*.mjs",
+    "shared/**/*.mjs",
+    "scripts/**/*.mjs",
+    "demo/**/*.{mjs,ts}",
+    "tests/**/*.{mjs,ts}"
+  ],
   "ignore": ["server/connectors/_template/**"],
+  "ignoreIssues": { "demo/node/system.mjs": ["duplicates"] },
   "ignoreDependencies": ["tailwindcss", "react-resizable", "axe-core"],
   "ignoreExportsUsedInFile": true
 }
