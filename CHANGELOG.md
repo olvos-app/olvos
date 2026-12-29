@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Simple: Planning has the month's plan and the debts, and Investments and Planning say there is more in Advanced.
 - Releases carry a signed source archive; [how to check one](SECURITY.md#checking-a-release).
 
 ### Fixed

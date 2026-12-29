@@ -244,7 +244,8 @@
     "fxUnavailableIn": "Exchange rates unavailable. Amounts that need converting to {{currency}} are unknown until they return."
   },
   "advanced": {
-    "switch": "Switch to Advanced"
+    "switch": "Switch to Advanced",
+    "more": "More in Advanced"
   },
   "select": {
     "search": "Search {{label, midsentence}}",

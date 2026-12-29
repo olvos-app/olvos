@@ -81,6 +81,9 @@ from your phone or other devices, set `OLVOS_URL` and `OLVOS_PASSWORD`: see
 
 ## Features
 
+Olvos opens in **Simple**, with each page's essentials. Switch to **Advanced** in the sidebar's display options, or under
+**More** on a phone, for everything below.
+
 <details open>
 <summary><strong>Overview</strong>: net worth and what moved it</summary>
 

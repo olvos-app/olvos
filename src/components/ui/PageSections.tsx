@@ -30,7 +30,7 @@ export const PageSlot = () => <span id={PAGE_SLOT} className="page-slot" />;
 const EVERYTHING = 'all';
 
 export function usePageSections(page: string, sections: Section[], presets: SectionPreset[]) {
-  const { pageLayouts, setPageLayout, namedViews, detail } = usePreferences();
+  const { pageLayouts, setPageLayout, namedViews, detail, setDetail } = usePreferences();
   const { t } = useTranslation();
   const simple = detail === 'simple';
   const [open, setOpen] = useState(false);
@@ -124,6 +124,26 @@ export function usePageSections(page: string, sections: Section[], presets: Sect
       />
     </div>
   );
+  // Simple leaves some of this page out: say where it is, and open it all unless the person arranged the page before.
+  const beyond =
+    simple && simpleViews.length > 0 && known.some(id => !simpleViews.some(view => view.show.includes(id)));
+  const more = beyond && (
+    <Button
+      variant="ghost"
+      className="page-more"
+      onClick={e => {
+        const row = e.currentTarget.parentElement;
+        if (!saved && presets.some(p => p.id === EVERYTHING)) choose(EVERYTHING);
+        setDetail('advanced');
+        // This button goes with Simple, so the focus moves to the views it opened.
+        requestAnimationFrame(() =>
+          [...(row?.querySelectorAll('button') ?? [])].find(button => button.offsetParent)?.focus(),
+        );
+      }}
+    >
+      {t('advanced.more')}
+    </Button>
+  );
   const views = simple ? (
     simpleViews.length > 1 ? (
       <div className="page-views">
@@ -139,6 +159,7 @@ export function usePageSections(page: string, sections: Section[], presets: Sect
           mobileSelect={false}
           options={simpleViews.map(p => ({ value: p.id, label: p.label }))}
         />
+        {more}
       </div>
     ) : null
   ) : (
@@ -256,5 +277,5 @@ export function usePageSections(page: string, sections: Section[], presets: Sect
     );
   }
   // The view shown, so a page can shape what sits above its sections for that task.
-  return { visible, button, dialog, views, empty, reveal, preset };
+  return { visible, button, dialog, views, more, empty, reveal, preset };
 }

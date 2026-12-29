@@ -47,7 +47,7 @@ const VIEWS = [
     name: 'Planning',
     shot: 'planning',
     icon: Calculator,
-    says: 'Where your own numbers lead, with a cautious case beside the hopeful one.',
+    says: 'What to buy this month, and where your own numbers lead over the years.',
   },
 ];
 const view = shallowRef(VIEWS[0]);
@@ -226,10 +226,46 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
           </article>
           <article>
             <h3>Planning</h3>
-            <p>Growth, retirement, rent or buy, from your own numbers.</p>
+            <p>Growth, retirement, goals and debts, from your own numbers.</p>
             <div class="peek">
               <Shot name="growth" small alt="A balance growing over twenty years in three cases" />
             </div>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <div class="deeper">
+          <h2>Start simple, go as deep as you like</h2>
+          <p>
+            Olvos opens with the essentials. Switch to Advanced and every page has the rest, yours to arrange: returns
+            against an index, risk, fees, a trade journal, custom classifications and more.
+          </p>
+        </div>
+        <div class="bento">
+          <article>
+            <h3>Returns</h3>
+            <p>By day, month and year, without the money you added.</p>
+            <div class="peek">
+              <Shot name="days" small alt="A month’s calendar with each day’s gain or loss" />
+            </div>
+          </article>
+          <article>
+            <h3>Risk</h3>
+            <p>How far it fell, how long it took, and what it leans on.</p>
+            <div class="peek">
+              <Shot name="risk" small alt="The biggest fall, yearly swings and days below the high" />
+            </div>
+          </article>
+          <article>
+            <h3>Dividends</h3>
+            <p>What was paid, who paid it, and what to expect.</p>
+            <div class="peek"><Shot name="dividends" small alt="Dividends by month and by payer" /></div>
+          </article>
+          <article>
+            <h3>Decisions</h3>
+            <p>Rent or buy, invest or repay, with your own assumptions.</p>
+            <div class="peek"><Shot name="rent" small alt="Buying a home compared with renting and investing" /></div>
           </article>
         </div>
       </section>
@@ -558,6 +594,15 @@ pre:focus-visible {
 .card-shot :deep(.shot) {
   border-radius: 18px;
   box-shadow: 0 18px 40px -24px rgb(40 48 16 / 0.35);
+}
+
+.deeper {
+  max-width: 40em;
+  margin-inline: auto;
+  text-align: center;
+}
+.deeper p {
+  margin-top: 18px;
 }
 
 .bento {

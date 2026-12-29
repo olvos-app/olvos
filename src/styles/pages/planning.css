@@ -197,6 +197,22 @@ details[open] > summary .assumption-chips {
   width: auto;
   border-radius: var(--radius-sm);
 }
+.plan-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.plan-tabs > .page-more,
+.page-views > .page-more {
+  flex: none;
+}
+@media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
+  .plan-tabs > .page-more,
+  .page-views > .page-more {
+    height: auto;
+    min-height: 44px;
+  }
+}
 /* The tabs wrap in a narrow window (a phone scrolls them instead, further down). */
 .plan-tabs > * {
   flex-wrap: wrap;

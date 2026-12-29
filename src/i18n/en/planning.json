@@ -11,6 +11,7 @@
   },
   "views": {
     "all": "Everything",
+    "essentials": "Essentials",
     "future": "The long term",
     "month": "This month"
   },

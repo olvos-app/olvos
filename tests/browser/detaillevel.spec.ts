@@ -85,6 +85,35 @@ test.describe('simple detail level', () => {
     }
   });
 
+  test('Planning starts with the month and has the debts, and says there is more in Advanced', async ({ page }) => {
+    await page.goto('/#/planning');
+    await expect(page.getByRole('heading', { name: 'Did the buys happen?' })).toBeVisible();
+    const main = page.locator('main');
+    await choose(main, 'Planning', 'Debt');
+    await expect(page).toHaveURL(/planning\/loan/);
+    const more = main.getByRole('button', { name: 'More in Advanced', exact: true });
+    await more.focus();
+    await page.keyboard.press('Enter');
+    await expect(more).toHaveCount(0);
+    // The page stays on the tool, the focus on its views, which now offer the rest.
+    await expect(page).toHaveURL(/planning\/loan/);
+    await expect(main.locator('.plan-tabs button:visible').first()).toBeFocused();
+    await choose(main, 'Planning', 'Decisions');
+    await expect(page).toHaveURL(/planning\/decisions/);
+  });
+
+  test('Investments opens everything from More in Advanced; a page with nothing left out has no such button', async ({
+    page,
+  }) => {
+    await page.goto('/#/cash-flow');
+    await expect(page.getByRole('group', { name: 'Page view', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'More in Advanced', exact: true })).toHaveCount(0);
+    await page.goto('/#/investments');
+    await page.getByRole('button', { name: 'More in Advanced', exact: true }).click();
+    await expect(page.getByRole('combobox', { name: 'Page view', exact: true })).toContainText('Everything');
+    await expect(page.getByRole('heading', { name: 'Risk', exact: true })).toBeVisible();
+  });
+
   test('the chosen view is highlighted right after Advanced turns to Simple', async ({ page }) => {
     // The display menu's switch, so the page stays: Advanced draws its views as a dropdown, Simple as buttons.
     await page.setViewportSize({ width: 1280, height: 900 });

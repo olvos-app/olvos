@@ -52,7 +52,8 @@ const COMPARE = 'compare';
 const TOOL_IDS: Tool[] = ['month', 'growth', 'retirement', 'goal', 'loan', 'decisions', 'choices'];
 const PLANNING_VIEWS = [
   { id: 'all', show: TOOL_IDS as string[] },
-  { id: 'future', simple: true, show: ['growth', 'retirement', 'goal'] },
+  { id: 'essentials', simple: true, show: ['month', 'growth', 'retirement', 'goal', 'loan'] },
+  { id: 'future', show: ['growth', 'retirement', 'goal'] },
   { id: 'month', show: ['month', 'loan', 'decisions', 'choices'] },
 ] as const;
 
@@ -75,7 +76,7 @@ function PlanningPage() {
   const { t: text } = useTranslation('planning');
   // Customize lists the tools by the same names as the chooser.
   const TOOLS = TOOL_IDS.map(value => ({ value, label: text(`tools.${value}`) }));
-  const { visible, button, dialog } = usePageSections(
+  const { visible, button, dialog, more } = usePageSections(
     'planning',
     TOOLS.map(t => ({ id: t.value, title: t.label, node: null })),
     PLANNING_VIEWS.map(view => ({ ...view, show: [...view.show], label: text(`views.${view.id}`) })),
@@ -290,6 +291,7 @@ function PlanningPage() {
               options={tabs}
               onChange={next => navigate('planning', next)}
             />
+            {more}
           </div>
           {leftOut.length > 0 && ['growth', 'retirement', 'goal', 'loan'].includes(tool) && (
             <p className="form-hint">{text('without', { names: listText(leftOut) })}</p>

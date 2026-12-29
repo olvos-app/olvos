@@ -30,8 +30,20 @@ const SITE_CARDS = [
   { name: 'usual', path: 'cash-flow', heading: 'Compared with usual', width: 1180 },
   { name: 'recurring', path: 'cash-flow', heading: 'Recurring payments', width: 1180 },
   { name: 'sits', path: 'overview', heading: 'Where it sits', width: 1900 },
-  { name: 'growth', path: 'planning', heading: 'Balance over time', width: 1100 },
+  { name: 'growth', path: 'planning/growth', heading: 'Balance over time', width: 1100 },
 ];
+/** Cards only Advanced shows. */
+const SITE_ADVANCED_CARDS = [
+  { name: 'days', path: 'investments', heading: 'Day by day', width: 700 },
+  { name: 'dividends', path: 'investments', heading: 'Dividends', width: 700, now: true },
+  { name: 'risk', path: 'investments', heading: 'Risk', width: 1100 },
+  { name: 'rent', path: 'planning/choices', heading: 'Rent or buy?', width: 1180 },
+];
+/** What Advanced keeps in the browser: the level, and Investments with every section. */
+const ADVANCED = {
+  'olvos-detail': 'advanced',
+  'olvos-page-layouts': JSON.stringify({ investments: { preset: 'all' } }),
+};
 
 const PORT = await freePort();
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -50,14 +62,22 @@ const server = spawn(
   },
 );
 
-/** The page with last month chosen, as a whole month has more to show than one that just began. */
-async function open(browser, { path, theme, size }) {
+/**
+ * The page with last month chosen, as a whole month has more to show than one that just began (`now` keeps this month).
+ * A new visitor's Simple level, unless `advanced`.
+ */
+async function open(browser, { path, theme, size, advanced = false, now = false }) {
   const context = await browser.newContext({ viewport: size, deviceScaleFactor: 2, colorScheme: theme });
+  if (advanced) {
+    await context.addInitScript(kept => {
+      for (const [key, value] of Object.entries(kept)) localStorage.setItem(key, value);
+    }, ADVANCED);
+  }
   const page = await context.newPage();
   await page.goto(`${BASE}/#/${path}`);
   await page.waitForLoadState('networkidle');
   const previous = page.getByRole('button', { name: 'Previous period' }).locator('visible=true');
-  if (await previous.count()) await previous.first().click();
+  if (!now && (await previous.count())) await previous.first().click();
   await page.waitForLoadState('networkidle');
   await page.mouse.move(0, 0); // nothing looks pressed or hovered in the picture
   await page.waitForTimeout(800); // charts draw in
@@ -81,6 +101,44 @@ async function webp(page, png) {
   return Buffer.from(url.split(',')[1], 'base64');
 }
 
+async function photograph(browser, { theme, advanced }) {
+  const save = async (page, name, png) => writeFile(`${SITE}/${name}-${theme}.webp`, await webp(page, png));
+  // The website says once that the figures are samples, so its pictures leave the app's own notice out.
+  const withoutNotice = page =>
+    page.getByText('exploring sample data').evaluate(node => {
+      let notice = node;
+      while (!notice.querySelector('button')) notice = notice.parentElement;
+      notice.style.display = 'none';
+    });
+  for (const path of advanced ? [] : SITE_PAGES) {
+    for (const [suffix, size] of [
+      ['', DESKTOP],
+      ['-phone', PHONE],
+    ]) {
+      const page = await open(browser, { path, theme, size });
+      await withoutNotice(page);
+      await page.waitForTimeout(300);
+      await save(page, `${path}${suffix}`, await page.screenshot());
+      await page.context().close();
+    }
+  }
+  for (const { name, path, heading, width, now } of advanced ? SITE_ADVANCED_CARDS : SITE_CARDS) {
+    // A tall window, so the whole card is on screen and no bar covers it.
+    for (const [suffix, window] of [
+      ['', width],
+      ['-small', PHONE.width],
+    ]) {
+      const page = await open(browser, { path, theme, size: { width: window, height: 3000 }, advanced, now });
+      const heads = page.getByRole('heading', { name: heading, exact: true });
+      const card = page.locator('.card').filter({ has: heads }).last();
+      // Its own height, not its neighbour's in the same row.
+      await card.evaluate(node => Object.assign(node.style, { alignSelf: 'start', height: 'auto', minHeight: '0' }));
+      await save(page, `${name}${suffix}`, await card.screenshot());
+      await page.context().close();
+    }
+  }
+}
+
 try {
   await sampleReady(server, BASE);
   await mkdir(SITE, { recursive: true });
@@ -94,42 +152,9 @@ try {
     await page.screenshot({ path: `${README}/${shot.name}.png` });
     await page.context().close();
   }
-  for (const theme of THEMES) {
-    const save = async (page, name, png) => writeFile(`${SITE}/${name}-${theme}.webp`, await webp(page, png));
-    // The website says once that the figures are samples, so its pictures leave the app's own notice out.
-    const withoutNotice = page =>
-      page.getByText('exploring sample data').evaluate(node => {
-        let notice = node;
-        while (!notice.querySelector('button')) notice = notice.parentElement;
-        notice.style.display = 'none';
-      });
-    for (const path of SITE_PAGES) {
-      for (const [suffix, size] of [
-        ['', DESKTOP],
-        ['-phone', PHONE],
-      ]) {
-        const page = await open(browser, { path, theme, size });
-        await withoutNotice(page);
-        await page.waitForTimeout(300);
-        await save(page, `${path}${suffix}`, await page.screenshot());
-        await page.context().close();
-      }
-    }
-    for (const { name, path, heading, width } of SITE_CARDS) {
-      // A tall window, so the whole card is on screen and no bar covers it.
-      for (const [suffix, window] of [
-        ['', width],
-        ['-small', PHONE.width],
-      ]) {
-        const page = await open(browser, { path, theme, size: { width: window, height: 3000 } });
-        const heads = page.getByRole('heading', { name: heading, exact: true });
-        const card = page.locator('.card').filter({ has: heads }).last();
-        // Its own height, not its neighbour's in the same row.
-        await card.evaluate(node => Object.assign(node.style, { alignSelf: 'start', height: 'auto', minHeight: '0' }));
-        await save(page, `${name}${suffix}`, await card.screenshot());
-        await page.context().close();
-      }
-    }
+  // Advanced last: the server keeps the level it was given, and the pictures before it are of what a new visitor sees.
+  for (const advanced of [false, true]) {
+    for (const theme of THEMES) await photograph(browser, { theme, advanced });
   }
   await browser.close();
 } finally {
