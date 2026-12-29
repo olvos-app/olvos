@@ -9,7 +9,6 @@ import { fields } from '../../connectors/enablebanking.fixture.mjs';
 import { client } from '../../lib/http.mjs';
 import { withStore } from '../../lib/store.mjs';
 
-// Through a public tunnel (ngrok), only the bank's sign-in return path may answer; the API stays local.
 test('public return address: only the callback is reachable from the configured public host', async () => {
   await withStore(async store => {
     const handler = createHandler(store);

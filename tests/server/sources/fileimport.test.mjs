@@ -398,8 +398,45 @@ test('card statement: purchases read as spending, and one already synced isn’t
     const result = importer.commit(input);
     assert.deepEqual([result.added, result.skipped], [4, 1]);
     assert.equal(store.transactions.all().filter(t => t.description === 'QORVEX MARKET').length, 1);
-    assert.equal(store.transactions.all().find(t => t.description === 'PAYMENT THANK YOU').kind, 'Income');
+    const paid = store.transactions.all().find(t => t.description === 'PAYMENT THANK YOU');
+    assert.deepEqual([paid.kind, paid.category], ['Transfer', 'Card repayment'], 'a repayment is no income');
     assert.equal(importer.preview(input).fresh, 0, 'importing again adds nothing');
+  }));
+
+test('card statement: a repayment is a transfer too when the file already shows purchases as negative', () =>
+  withCard((importer, store) => {
+    const text = 'Date,Details,Amount\n2026-04-02,NORD FUEL,-40.00\n2026-04-03,CAFE,-4.50\n2026-04-20,THANK YOU,44.50';
+    const input = { name: 'april.csv', text, accountId: 'card' };
+    assert.equal(importer.preview(input).flipped, false);
+    importer.commit(input);
+    const rows = store.transactions.all().filter(t => t.date.startsWith('2026-04'));
+    assert.deepEqual(rows.map(t => [t.amount, t.kind]).sort(), [
+      ['4.50', 'Expense'],
+      ['40.00', 'Expense'],
+      ['44.50', 'Transfer'],
+    ]);
+    assert.equal(rows.find(t => t.kind === 'Transfer').category, 'Card repayment');
+  }));
+
+test('card statement: a repayment an earlier version saved as income isn’t added again', () =>
+  withCard((importer, store) => {
+    const old = {
+      id: 'old',
+      accountId: 'card',
+      date: '2026-03-25',
+      description: 'PAYMENT THANK YOU',
+      amount: '69.00',
+      kind: 'Income',
+      category: 'Uncategorized',
+      sourceEvidence: { origin: 'file', date: '2026-03-25', amount: '69.00', currency: 'EUR' },
+    };
+    store.transactions.insert([old]);
+    const repaid = () => store.transactions.all().filter(t => t.amount === '69.00').length;
+    importer.commit({ name: 'card.csv', text: statement, accountId: 'card' });
+    assert.equal(repaid(), 1, 'the same file');
+    const reworded = statement.replace('PAYMENT THANK YOU', 'THANKS FOR PAYING');
+    importer.commit({ name: 'card-2.csv', text: reworded, accountId: 'card' });
+    assert.equal(repaid(), 1, 'another export of the same weeks');
   }));
 
 test('back-to-back statements keep every payment: last file’s rows aren’t taken as already synced', () =>

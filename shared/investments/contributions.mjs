@@ -38,12 +38,12 @@ export function contributions({
   }
   let unknown = 0;
   for (const p of positions) {
+    const opened = p.openedAt?.slice(0, 10);
+    if (to && opened > to) continue; // not held yet in this period
     if (p.pnl === null) {
       unknown++;
       continue;
     }
-    const opened = p.openedAt?.slice(0, 10);
-    if (to && opened > to) continue; // not held yet in this period
     // A source's gain is as of today, so it only answers for a period that runs to today.
     const whole = (!to || to >= today) && (!from || (opened && opened >= from));
     const gain = whole ? p.pnl : priceChange(p);

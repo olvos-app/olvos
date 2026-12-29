@@ -74,9 +74,11 @@ test('the top few are shown and the rest summed; a missing amount is unknown, no
   assert.equal(r.unknown, 1);
 });
 
-test('a position opened after the period is left out', () => {
-  const r = contributions({ from, to, today: '2026-10-01', positions: [position('LATER', '2026-06-01', 500)] });
-  assert.deepEqual([r.items.length, r.unknown], [0, 0]);
+test('a position opened after the period is left out, whether or not its gain is known', () => {
+  for (const pnl of [500, null]) {
+    const r = contributions({ from, to, today: '2026-10-01', positions: [position('LATER', '2026-06-01', pnl)] });
+    assert.deepEqual([r.items.length, r.unknown], [0, 0]);
+  }
 });
 
 test('a position opened in a past period has an unknown gain, since its reported gain runs to today', () => {

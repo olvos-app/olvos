@@ -1020,8 +1020,18 @@ test('selling more than the known lots shows missing history, even after the per
 });
 
 test('a buy and a sale on one day are not mistaken for a missing position, in either order', () => {
-  const result = rebuildKnownLots([sell('2026-01-02', '5'), buy('2026-01-02', '5')], prices, window);
-  assert.equal(result.status, 'partial');
+  const [sold, bought] = [sell('2026-01-02', '5'), buy('2026-01-02', '5')];
+  for (const rows of [
+    [sold, bought],
+    [bought, sold],
+  ]) {
+    const result = rebuildKnownLots(rows, prices, window);
+    assert.equal(result.status, 'partial');
+    assert.deepEqual(
+      result.series.map(p => p.value),
+      ['0.00', '0.00', '0.00'],
+    );
+  }
 });
 
 test('activity in another currency is withheld, not valued at this listing', () => {

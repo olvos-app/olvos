@@ -457,6 +457,13 @@ test('undoing a member’s sorting puts the category back and keeps what was edi
 
 test('a match that can’t be saved changes nothing, for the admin and a member', async () => {
   await withStore(store => {
+    const [account] = store.accounts().accounts;
+    store.save({
+      ...store.get(),
+      demo: false,
+      accounts: [{ ...account, owners: { admin: 50, sam: 50 } }],
+      transactions: [],
+    });
     const categories = createCategorization(store);
     const splits = [
       { category: 'Groceries', amount: '6.00' },
@@ -477,13 +484,17 @@ test('a match that can’t be saved changes nothing, for the admin and a member'
     ]);
     const before = store.transactions.get('p');
     const rules = categories.rules();
-    for (const viewer of [null, { id: 'admin', role: 'admin', mode: 'all' }]) {
+    for (const viewer of [
+      null,
+      { id: 'admin', role: 'admin', mode: 'all' },
+      { id: 'sam', role: 'member', mode: 'me' },
+    ]) {
       for (const match of ['x', 'x'.repeat(81)]) {
         const set = () => categories.set({ id: 'p', category: 'Housing', match });
         assert.throws(() => (viewer ? asViewer(viewer, set) : set()), /3–80 characters/);
+        assert.deepEqual(store.transactions.get('p'), before);
+        assert.deepEqual(categories.rules(), rules);
       }
     }
-    assert.deepEqual(store.transactions.get('p'), before);
-    assert.deepEqual(categories.rules(), rules);
   });
 });

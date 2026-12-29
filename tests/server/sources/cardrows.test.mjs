@@ -39,7 +39,7 @@ const synced = (id, signed, description, extra = {}) => {
     date: '2026-11-10',
     description,
     amount: out ? signed.slice(1) : signed,
-    // As the rows were read before the mark: money in on a card is a repayment, money out is spending.
+    // The fixture starts with purchases treated as repayments and repayments treated as spending.
     kind: out ? 'Expense' : 'Transfer',
     category: out ? 'Uncategorized' : 'Card repayment',
     externalId: id,

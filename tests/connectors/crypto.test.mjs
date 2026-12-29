@@ -179,10 +179,17 @@ test('a trade’s legs keep a dollar price only for the coin the pair prices, so
       currency: 'USD',
       now: '2026-12-31',
     });
-    for (const row of report.disposals.filter(d => d.symbol === 'USDT')) {
-      assert.ok(row.proceeds == null || Number(row.proceeds) <= 12_000, `${id}: ${row.proceeds}`);
-      assert.ok(row.realisedGain == null || Math.abs(Number(row.realisedGain)) < 1, `${id}: ${row.realisedGain}`);
-    }
+    // USDT has no dollar price here: no disposal is made up, and the totals say they are incomplete.
+    assert.deepEqual(
+      report.disposals.filter(d => d.symbol === 'USDT'),
+      [],
+      id,
+    );
+    assert.ok(
+      report.unknowns.some(u => u.symbol === 'USDT' && u.reason === 'unknown price'),
+      id,
+    );
+    assert.deepEqual([report.accounts[0].summary.net, report.total.net, report.total.known.net], [null, null, '0.00']);
   }
 });
 

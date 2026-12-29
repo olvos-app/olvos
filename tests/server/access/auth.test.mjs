@@ -44,7 +44,7 @@ test('authenticator setup, sign-in with codes, no replays, recovery codes and re
     assert.equal((await call('/api/workspace', { cookie })).status, 401, 'half signed in is not signed in');
     const setup = (await call('/api/auth/enroll', { body: {}, cookie })).json;
     assert.match(setup.uri, /^otpauth:\/\/totp\/Olvos\?secret=[A-Z2-7]{32}&issuer=Olvos/);
-    assert.equal((await call('/api/auth/enroll/confirm', { body: { code: '000000' }, cookie })).status, 401);
+    assert.equal((await call('/api/auth/enroll/confirm', { body: { code: 'invalid-code' }, cookie })).status, 401);
     const used = code(setup.secret);
     res = await call('/api/auth/enroll/confirm', { body: { code: used }, cookie });
     assert.equal(res.json.recoveryCodes.length, 10);
@@ -131,7 +131,7 @@ test('knowing the password buys no extra tries at the code: signing in again doe
       if (res.status !== 200) break;
       cookie = res.cookie.split(';')[0];
       for (let i = 0; i < 4; i++) {
-        answers.push((await call('/api/auth/verify', { body: { code: '000000' }, cookie, ip })).status);
+        answers.push((await call('/api/auth/verify', { body: { code: 'invalid-code' }, cookie, ip })).status);
       }
     }
     assert.equal(answers.at(-1), 429, answers.join(' '));

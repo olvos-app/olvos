@@ -738,16 +738,37 @@ test('applying a suggestion makes the change once and records it; a failed chang
         ['applied', 'goal-1'],
       ],
     );
-    // What the change wrote goes back with it when recording fails: nothing is half done.
+    // A change that throws after writing is rolled back.
     const answer2 = await assistant.ask({ question: 'More ideas?' });
     const [rule2] = answer2.reply.proposals;
     assert.throws(() =>
       assistant.decide({ threadId: answer2.threadId, proposalId: rule2.id, status: 'applied' }, () => {
         store.cache.put('synthetic-change', { made: true });
-        throw new Error('the record could not be written');
+        throw new Error('the change stopped');
       }),
     );
     assert.equal(store.cache.get('synthetic-change') ?? null, null);
+    // So is one that worked but couldn't be recorded: the suggestion stays open, and nothing is half done.
+    const { put } = store.cache;
+    store.cache.put = (key, value) => {
+      if (value?.made) return put(key, value);
+      throw new Error('the record could not be written');
+    };
+    try {
+      assert.throws(
+        () =>
+          assistant.decide({ threadId: answer2.threadId, proposalId: rule2.id, status: 'applied' }, () => {
+            store.cache.put('synthetic-change', { made: true });
+            return { updated: 1 };
+          }),
+        /the record could not be written/,
+      );
+    } finally {
+      store.cache.put = put;
+    }
+    assert.equal(store.cache.get('synthetic-change') ?? null, null);
+    const last = assistant.thread({ id: answer2.threadId }).messages.at(-1);
+    assert.equal(last.proposals.find(p => p.id === rule2.id).status, 'pending');
   }));
 
 test('an applied suggestion can be taken back once, in one step, and offered again; how stays on the server', () =>

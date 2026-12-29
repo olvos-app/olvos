@@ -229,10 +229,13 @@ test('a holding whose cost isn’t known leaves the yield on cost unknown, never
         return { ...details, positions: details.positions.map((p, i) => (i ? p : { ...p, ...change })) };
       };
       const { yieldOnCost, yield: onValue } = createAnalytics(store).dividends(query);
-      return [yieldOnCost > 0, onValue > 0];
+      return { yieldOnCost, onValue };
     };
-    assert.deepEqual(yields({}), [true, true]);
-    assert.deepEqual(yields({ pnl: null, investedIsValue: true }), [false, true]);
+    const known = yields({});
+    assert.ok(known.yieldOnCost > 0 && known.onValue > 0);
+    const unknown = yields({ pnl: null, investedIsValue: true });
+    assert.equal(unknown.yieldOnCost, null);
+    assert.ok(unknown.onValue > 0);
   });
 });
 

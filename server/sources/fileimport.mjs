@@ -13,6 +13,7 @@ import { isObject, kept, putQuietly } from '../lib/kept.mjs';
 import { createChanges } from '../storage/changes.mjs';
 import { hash } from '../storage/history.mjs';
 import { signature } from '../storage/transactions.mjs';
+import { kindFor, startingCategory } from './cardrows.mjs';
 import { FORMAT_NAMES, readFile } from './fileformats.mjs';
 
 const KEY = kept('importMappings', 'imports', isObject);
@@ -79,6 +80,17 @@ export function createImporter(store, categories, fx, { changes = createChanges(
    */
   function overlaps(transactions) {
     const found = new Set();
+    const cards = new Set(
+      store
+        .accounts()
+        .accounts.filter(a => a.kind === 'Debt')
+        .map(a => a.id),
+    );
+    // Money into a card is a repayment, also where an earlier import saved it as income.
+    const directionOf = t => {
+      const kind = t.originalKind ?? t.kind;
+      return kind === 'Income' && cards.has(t.accountId) ? 'Transfer' : kind;
+    };
     for (const [accountId, rows] of Map.groupBy(transactions, t => t.accountId)) {
       const taken = new Set(rows.map(signature));
       // An earlier file's row answers only inside this file's own dates: the same weeks exported again (another
@@ -90,12 +102,12 @@ export function createImporter(store, categories, fx, { changes = createChanges(
         .filter(t => !t.pending && within(t) && !taken.has(signature(t)));
       for (const t of rows) {
         if (store.transactions.exists(t)) continue;
-        const direction = t.originalKind ?? t.kind;
+        const direction = directionOf(t);
         // The nearest in date answers, so a reworded export can't pair one payment with its neighbour's twin.
         const gap = s => Math.abs(Date.parse(s.date) - Date.parse(t.date));
         let at = -1;
         free.forEach((s, i) => {
-          if ((s.originalKind ?? s.kind) !== direction || Number(s.amount) !== Number(t.amount)) return;
+          if (directionOf(s) !== direction || Number(s.amount) !== Number(t.amount)) return;
           if (gap(s) <= OVERLAP_DAYS * DAY && (at === -1 || gap(s) < gap(free[at]))) at = i;
         });
         if (at === -1) continue;
@@ -167,7 +179,8 @@ export function createImporter(store, categories, fx, { changes = createChanges(
       if (repeat && repeats.has(repeat)) repeat = `${repeat}:${hash([r.description])}`;
       if (repeat) repeats.add(repeat);
       const externalId = r.externalId ?? repeat;
-      transactions.push({
+      const kind = r.kind ?? kindFor(r.amount < 0, account);
+      const row = {
         id: randomUUID(),
         sourceEvidence: {
           externalId: `file:${hash([target, r.date, r.description, r.amount, nth])}`,
@@ -183,12 +196,19 @@ export function createImporter(store, categories, fx, { changes = createChanges(
         date: r.date,
         description: (r.description || 'Imported transaction').slice(0, 300),
         amount: Math.abs(r.amount).toFixed(currencies[account.currency]),
-        kind: r.kind ?? (r.amount > 0 ? 'Income' : 'Expense'),
-        category: CATEGORIES.includes(r.category) ? r.category : 'Uncategorized',
+        kind,
+        category: CATEGORIES.includes(r.category) ? r.category : startingCategory(kind),
         ...(externalId ? { externalId } : {}),
         ...(r.note ? { note: r.note.slice(0, 500) } : {}),
         ...splitOf(r, decimals),
-      });
+      };
+      // Imported by a version that read a card's repayment as income: the same row, so it isn't added again.
+      const earlier = {
+        ...row,
+        kind: 'Income',
+        category: r.category && row.category === r.category ? r.category : 'Uncategorized',
+      };
+      transactions.push(!r.kind && kind === 'Transfer' && store.transactions.exists(earlier) ? earlier : row);
     });
     return {
       file,
