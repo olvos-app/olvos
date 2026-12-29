@@ -4,7 +4,7 @@
 import '../../i18n/text/settings';
 
 import { Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useIsMember } from '../../app/auth';
@@ -42,10 +42,13 @@ type RulePreview = {
 /** A rule's conditions, edited and checked against the history before they're saved. */
 function RuleConditions({
   rule,
+  waits,
   onSave,
   onCancel,
 }: {
   rule: Rule;
+  /** A change to another rule is being saved: this one's waits for its answer. */
+  waits: boolean;
   onSave: (rule: Rule) => void;
   onCancel: () => void;
 }) {
@@ -58,12 +61,16 @@ function RuleConditions({
     max: rule.max && editableText(rule.max),
   });
   const { format, currency } = usePreferences();
-  const [preview, setPreview] = useState<RulePreview | null>(null);
+  // What was checked, with what it would do: only that is saved, never an edit made since.
+  const [checked, setChecked] = useState<{ rule: Rule; preview: RulePreview } | null>(null);
+  const preview = checked?.preview;
+  const edits = useRef(0);
   const [error, setError] = useState('');
   const accounts = (workspace?.accounts ?? []).filter(a => a.kind === 'Cash' || a.kind === 'Debt');
   const change = (patch: Partial<Rule>) => {
     setDraft(d => ({ ...d, ...patch }));
-    setPreview(null);
+    edits.current++;
+    setChecked(null);
   };
   // Amounts as typed, in the region's format: "1,234" is 1234 where a comma groups thousands, never 1.234.
   const sent = (): Rule => ({
@@ -73,10 +80,13 @@ function RuleConditions({
   });
   async function check() {
     setError('');
+    const rule = sent();
+    const asked = ++edits.current;
     try {
-      setPreview(await api<RulePreview>('categories/rules/preview', { rule: sent(), currency }));
+      const preview = await api<RulePreview>('categories/rules/preview', { rule, currency });
+      if (asked === edits.current) setChecked({ rule, preview });
     } catch (e) {
-      setError((e as Error).message);
+      if (asked === edits.current) setError((e as Error).message);
     }
   }
   return (
@@ -140,7 +150,12 @@ function RuleConditions({
         <Button variant="secondary" type="button" onClick={() => void check()}>
           {t('rules.check')}
         </Button>
-        <Button variant="primary" type="button" disabled={!preview} onClick={() => onSave(sent())}>
+        <Button
+          variant="primary"
+          type="button"
+          disabled={!checked || waits}
+          onClick={() => checked && onSave(checked.rule)}
+        >
           {t('rules.save')}
         </Button>
         <Button variant="ghost" type="button" onClick={onCancel}>
@@ -217,7 +232,18 @@ export function CategoryRules() {
   useEffect(() => {
     void load();
   }, []);
+  // The whole list is saved each time, so another rule's change made before the last one's answer would undo it: the
+  // other rules wait. The rule being saved stays open to change, and keeps the focus.
+  const [saving, setSaving] = useState<number | 'new' | null>(null);
+  const waits = (row: number | 'new') => saving !== null && saving !== row;
+  const latest = useRef(0);
+  function begin(row: number | 'new') {
+    const ticket = ++latest.current;
+    setSaving(row);
+    return () => ticket === latest.current && setSaving(null);
+  }
   async function add() {
+    const done = begin('new');
     try {
       const { updated } = await addCategoryRule(match.trim(), category);
       setMatch('');
@@ -227,16 +253,24 @@ export function CategoryRules() {
       await reload();
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      done();
     }
   }
-  async function save(rules: Rule[]) {
+  /** Saves the list with the rule in this row changed or gone; whether it was saved. */
+  async function save(row: number, rules: Rule[]) {
+    const done = begin(row);
     try {
       const result = await api<{ rules: Rule[] }>('categories/rules', { rules });
       setData(d => (d ? { ...d, rules: result.rules } : d));
       setError('');
+      done();
       await reload();
+      return true;
     } catch (e) {
       setError((e as Error).message);
+      done();
+      return false;
     }
   }
   return (
@@ -279,7 +313,7 @@ export function CategoryRules() {
               options={data.categories.map(c => ({ value: c, label: c }))}
             />
           </div>
-          <Button variant="secondary" type="submit" disabled={!match.trim() || !category}>
+          <Button variant="secondary" type="submit" disabled={waits('new') || !match.trim() || !category}>
             {t('rules.add')}
           </Button>
         </form>
@@ -302,10 +336,17 @@ export function CategoryRules() {
             {editing === i && (
               <RuleConditions
                 rule={rule}
+                waits={waits(i)}
                 onCancel={() => setEditing(null)}
-                onSave={next => {
-                  setEditing(null);
-                  void save(data.rules.map((r, j) => (j === i ? next : r)));
+                onSave={async next => {
+                  if (
+                    await save(
+                      i,
+                      data.rules.map((r, j) => (j === i ? next : r)),
+                    )
+                  ) {
+                    setEditing(null);
+                  }
                 }}
               />
             )}
@@ -323,15 +364,38 @@ export function CategoryRules() {
               <SelectField
                 label={t('rules.categoryFor', { text: rule.text })}
                 value={rule.category}
-                onChange={category => void save(data.rules.map((r, j) => (j === i ? { ...r, category } : r)))}
+                disabled={waits(i)}
+                onChange={category =>
+                  void save(
+                    i,
+                    data.rules.map((r, j) => (j === i ? { ...r, category } : r)),
+                  )
+                }
                 options={data.categories.map(c => ({ value: c, label: c }))}
               />
               <ConfirmStep
                 note={t('rules.deleteNote')}
                 action={t('rules.delete', { text: rule.text })}
-                onConfirm={() => save(data.rules.filter((_, j) => j !== i))}
+                busy={waits(i)}
+                onConfirm={async () => {
+                  if (
+                    !(await save(
+                      i,
+                      data.rules.filter((_, j) => j !== i),
+                    ))
+                  ) {
+                    return;
+                  }
+                  // An open editor stays with its own rule.
+                  setEditing(open => (open === null || open === i ? null : open > i ? open - 1 : open));
+                }}
                 trigger={ask => (
-                  <button className="icon-btn" aria-label={t('rules.delete', { text: rule.text })} onClick={ask}>
+                  <button
+                    className="icon-btn"
+                    aria-label={t('rules.delete', { text: rule.text })}
+                    disabled={waits(i)}
+                    onClick={ask}
+                  >
                     <Trash2 size={15} />
                   </button>
                 )}

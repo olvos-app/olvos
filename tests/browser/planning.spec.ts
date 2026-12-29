@@ -471,6 +471,9 @@ test('retirement as a couple: the partner’s years and saving join the plan, an
   await page.getByRole('textbox', { name: /Partner’s retirement age/ }).fill('65');
   // The last of them retires when the partner is 65: the person is 67 then.
   await expect(page.locator('.stat', { hasText: 'When you’re both retired, at 67' })).toBeVisible();
+  // The cases give the balance of the same age.
+  const cell = page.locator('.differ-table tbody tr').first().locator('td').nth(1);
+  await expect(cell).toHaveAttribute('data-label', 'When you’re both retired, at 67');
   await page.reload();
   await openInputs(page);
   await expect(page.getByRole('switch', { name: 'Plan as a couple', exact: true })).toHaveAttribute(

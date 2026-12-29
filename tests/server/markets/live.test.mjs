@@ -108,6 +108,24 @@ test('one feed connection serves every page, sends at most one update a second, 
   assert.deepEqual(live.watching(), []);
 });
 
+test('a page that opens during an outage is not given a price from before it', () => {
+  const { FakeSocket, sockets } = fakeFeed();
+  const traded = Date.parse('2026-11-03T12:00:00Z');
+  let clock = traded + 1000;
+  const live = createLive({ WebSocketImpl: FakeSocket, now: () => clock });
+  const first = page();
+  live.stream(first.req, first.res, 'BTC-EUR');
+  sockets[0].open();
+  sockets[0].push(tick('BTC-EUR', 101));
+  const soon = page();
+  live.stream(soon.req, soon.res, 'BTC-EUR');
+  assert.equal(soon.events()[0].data.price, 101);
+  clock = traded + 5 * 60_000;
+  const late = page();
+  live.stream(late.req, late.res, 'BTC-EUR');
+  assert.deepEqual(late.events(), []);
+});
+
 test('a pair the feed doesn’t trade is reported to its page; bad symbols and prices off are refused', () => {
   const { FakeSocket, sockets } = fakeFeed();
   const live = createLive({ WebSocketImpl: FakeSocket });

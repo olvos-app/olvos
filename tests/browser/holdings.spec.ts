@@ -535,3 +535,52 @@ test('the holdings map names every tile it lets you press', async ({ page }) => 
   );
   expect(blank).toBe(0);
 });
+
+test('closed holdings in an order that couldn’t be read are not shown in the last one; a failed page keeps its rows', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  let failing = false;
+  let hold: Promise<void> | null = null;
+  await page.route('**/api/history', async route => {
+    const asked = route.request().postDataJSON();
+    if (asked?.kind !== 'trades') return route.continue();
+    await hold;
+    if (failing) return route.fulfill({ status: 500, json: { error: 'Synthetic failure.' } });
+    const row = {
+      externalId: `P${asked.page}`,
+      symbol: `PG${asked.page}`,
+      name: `Synthetic page ${asked.page + 1}`,
+      assetClass: 'Stock',
+      currency: 'EUR',
+      invested: '100.00',
+      pnl: '1.00',
+      openedAt: '2026-10-01',
+      closedAt: '2026-10-02',
+      quantity: 1,
+      leverage: 1,
+    };
+    await route.fulfill({ json: { total: 60, page: asked.page, pages: 3, rows: [row] } });
+  });
+  await page.goto('/#/investments');
+  await page.getByRole('button', { name: 'Closed', exact: true }).first().click();
+  const source = page.locator('.closed-positions .card').first();
+  await expect(source).toContainText('PG0');
+  // The next page fails: the rows stay, under the page they are from.
+  failing = true;
+  await source.getByRole('button', { name: /^Next/ }).first().click();
+  await expect(source.getByRole('button', { name: 'Try again' })).toBeVisible();
+  await expect(source).toContainText('PG0');
+  failing = false;
+  await source.getByRole('button', { name: 'Try again' }).click();
+  await expect(source).toContainText('PG1');
+  // Another order: the last one's rows are marked as waiting, and go when it can't be read.
+  let release = () => {};
+  hold = new Promise<void>(resolve => (release = resolve));
+  failing = true;
+  await choose(source, /^Sort/, 'Name A–Z');
+  await expect(source.locator('.table-wrap')).toHaveAttribute('aria-busy', 'true');
+  release();
+  await expect(source.getByRole('button', { name: 'Try again' })).toBeVisible();
+  await expect(source.locator('.table-wrap')).toHaveCount(0);
+});

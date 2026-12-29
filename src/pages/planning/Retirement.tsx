@@ -96,6 +96,12 @@ export function Retirement({
   );
   const percent = Math.round(stress.success * 100);
   const endsFirst = input.endAge < (input.partner ? plan.allRetiredAge : input.retireAge);
+  // A plan that ends before retiring has no balance at retirement: its last year's is shown, at its own age.
+  const balanceAt = endsFirst
+    ? t('retirement.at', { age: input.endAge })
+    : input.partner
+      ? t('retirement.atBoth', { age: plan.allRetiredAge })
+      : t('retirement.at', { age: input.retireAge });
   return (
     <Layout
       summary={[
@@ -190,15 +196,8 @@ export function Retirement({
                 }
               />
             )}
-            {/* A plan that ends before retiring has no balance at retirement: its last year's is shown, at its own age. */}
             <Stat
-              label={
-                endsFirst
-                  ? t('retirement.at', { age: input.endAge })
-                  : input.partner
-                    ? t('retirement.atBoth', { age: plan.allRetiredAge })
-                    : t('retirement.at', { age: input.retireAge })
-              }
+              label={balanceAt}
               value={savingUnknown ? '—' : format(plan.atRetirement)}
               hint={
                 savingUnknown
@@ -292,7 +291,7 @@ export function Retirement({
                     <thead>
                       <tr>
                         <th>{t('retirement.case')}</th>
-                        <th className="right">{t('retirement.at', { age: input.retireAge })}</th>
+                        <th className="right">{balanceAt}</th>
                         <th className="right">{t('retirement.fullFire')}</th>
                         <th className="right">{t('retirement.lastsTo', { age: input.endAge })}</th>
                       </tr>
@@ -303,7 +302,7 @@ export function Retirement({
                           <td>
                             {t(`cases.${c.key}`)}, {v[c.key]}%
                           </td>
-                          <td className="right num" data-label={t('retirement.at', { age: input.retireAge })}>
+                          <td className="right num" data-label={balanceAt}>
                             {format(c.plan.atRetirement)}
                           </td>
                           <td className="right" data-label={t('retirement.fullFire')}>

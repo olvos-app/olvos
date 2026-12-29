@@ -10,7 +10,6 @@ import { useRoute } from '../../app/router';
 import { Button } from '../../components/ui/primitives/button';
 import { assistantSession } from '../../lib/assistantSession';
 
-/** Before any provider is set up: what the assistant does, and the way to set one up. */
 export function AssistantSetup() {
   const { t } = useTranslation('assistant');
   const { navigate } = useRoute();

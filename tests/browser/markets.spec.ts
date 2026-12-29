@@ -258,3 +258,16 @@ test('Find an asset finds what you hold even when the price service finds nothin
   await look('zzzz');
   await expect(page.getByText(/Nothing found/)).toBeVisible();
 });
+
+test('a holding found by the search, and opened again from the recent ones, says where it trades', async ({ page }) => {
+  const twin = { symbol: 'TWIN', name: 'Synthetic Twin', kind: 'Stock', exchange: 'XETR', currency: 'EUR' };
+  await page.route('**/api/markets/watchlist', route => route.fulfill({ json: { items: [twin] } }));
+  const hinted = /#\/markets\/TWIN\?exchange=XETR&currency=EUR$/;
+  await page.goto('/#/markets');
+  await page.getByRole('combobox', { name: 'Find an asset' }).fill('TWIN');
+  await page.getByRole('option', { name: /TWIN/ }).first().click();
+  await expect(page).toHaveURL(hinted);
+  await page.goto('/#/markets');
+  await page.locator('.recent-asset').getByRole('button', { name: 'TWIN', exact: true }).click();
+  await expect(page).toHaveURL(hinted);
+});

@@ -555,7 +555,13 @@ export function AssistantChat({
               decisions={decisions}
               onDecided={() => setDecisions(n => n + 1)}
               proposals={m.proposals}
-              onChange={next => setMessages(list => list.map((x, j) => (j === i ? { ...x, proposals: next } : x)))}
+              onChange={next =>
+                setMessages(list =>
+                  list.map((x, j) =>
+                    j === i ? { ...x, proposals: x.proposals?.map(p => (p.id === next.id ? next : p)) } : x,
+                  ),
+                )
+              }
             />
           )}
           <div className="assistant-meta">

@@ -20,11 +20,6 @@ import { shortDate } from '../../lib/model';
 /** Why the server refused to apply or undo a suggestion (server: refuse()), each said in proposals.refused. */
 const REFUSALS = ['admin-only', 'rule-changed', 'goal-changed', 'too-old', 'account-changed'];
 
-/**
- * Changes the assistant suggested: Apply uses the same calls as the app's forms, Dismiss sets it aside; the
- * conversation remembers either choice. A rule says what it would match before it's applied, and an applied change
- * links to where it is kept and can be taken back.
- */
 export function Proposals({
   threadId,
   decisions,
@@ -37,11 +32,14 @@ export function Proposals({
   decisions: number;
   onDecided: () => void;
   proposals: AssistantProposal[];
-  onChange: (next: AssistantProposal[]) => void;
+  /** One suggestion as the server now has it; another's answer may arrive in between. */
+  onChange: (next: AssistantProposal) => void;
 }) {
   const { t } = useTranslation('assistant');
   const { format } = usePreferences();
-  const [busy, setBusy] = useState('');
+  const [busy, setBusy] = useState<ReadonlySet<string>>(() => new Set());
+  const mark = (id: string, on: boolean) =>
+    setBusy(ids => new Set(on ? [...ids, id] : [...ids].filter(other => other !== id)));
   const [error, setError] = useState('');
   const [done, setDone] = useState<Record<string, string>>({});
   const [undone, setUndone] = useState('');
@@ -112,7 +110,7 @@ export function Proposals({
     else navigate('planning', 'goal');
   };
   async function decide(p: AssistantProposal, status: 'applied' | 'dismissed') {
-    setBusy(p.id);
+    mark(p.id, true);
     setError('');
     setUndone('');
     try {
@@ -127,16 +125,16 @@ export function Proposals({
       if (status === 'applied' && proposal.kind === 'rule') {
         setDone(d => ({ ...d, [p.id]: t('proposals.ruleDone', { count: proposal.updated ?? 0 }) }));
       }
-      onChange(proposals.map(x => (x.id === p.id ? proposal : x)));
+      onChange(proposal);
     } catch (e) {
       setError(refusal(e));
     } finally {
-      setBusy('');
+      mark(p.id, false);
       onDecided();
     }
   }
   async function undo(p: AssistantProposal) {
-    setBusy(p.id);
+    mark(p.id, true);
     setError('');
     setUndone('');
     try {
@@ -144,11 +142,11 @@ export function Proposals({
       const { proposal, updated } = await undoAssistantProposal({ threadId, proposalId: p.id });
       setDone(({ [p.id]: _was, ...rest }) => rest);
       setUndone(p.kind === 'rule' ? t('proposals.undoneRule', { count: updated }) : t('proposals.undoneGoal'));
-      onChange(proposals.map(x => (x.id === p.id ? proposal : x)));
+      onChange(proposal);
     } catch (e) {
       setError(refusal(e));
     } finally {
-      setBusy('');
+      mark(p.id, false);
       onDecided();
     }
   }
@@ -186,14 +184,14 @@ export function Proposals({
           </span>
           {p.status === 'pending' ? (
             <span className="assistant-proposal-actions">
-              <button className="text-button" disabled={busy === p.id} onClick={() => void decide(p, 'dismissed')}>
+              <button className="text-button" disabled={busy.has(p.id)} onClick={() => void decide(p, 'dismissed')}>
                 {t('proposals.dismiss')}
               </button>
               <Button
                 variant="primary"
                 size="sm"
                 // A goal waits for its card to say what it would follow: Apply links that, nothing else.
-                disabled={busy === p.id || (p.kind === 'goal' && shownFor(p.currency) === undefined)}
+                disabled={busy.has(p.id) || (p.kind === 'goal' && shownFor(p.currency) === undefined)}
                 onClick={() => void decide(p, 'applied')}
               >
                 {t('proposals.apply')}
@@ -212,7 +210,7 @@ export function Proposals({
                 </button>
               )}
               {p.status === 'applied' && p.undoable && (
-                <button className="text-button" disabled={busy === p.id} onClick={() => void undo(p)}>
+                <button className="text-button" disabled={busy.has(p.id)} onClick={() => void undo(p)}>
                   {t('proposals.undo')}
                 </button>
               )}

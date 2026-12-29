@@ -168,7 +168,26 @@ test('a phone moves a widget a place up or down by trading places, sizes kept', 
     { i: 'c', x: 0, y: 4, w: 12, h: 5 },
   ];
   assert.deepEqual(readingOrder(moveWidget(layout, 'c', -1)), ['a', 'c', 'b']);
-  assert.deepEqual(moveWidget(layout, 'c', -1)[2], { i: 'c', x: 6, y: 0, w: 12, h: 5 });
+  // Places that can't hold the two widths are laid out again: every widget stays on the grid, at its own size.
+  const places = moved => moved.map(({ i, x, y, w }) => [i, x, y, w]);
+  assert.deepEqual(places(moveWidget(layout, 'c', -1)), [
+    ['a', 0, 0, 6],
+    ['b', 0, 9, 6],
+    ['c', 0, 4, 12],
+  ]);
+  const uneven = [
+    { i: 'flow', x: 0, y: 0, w: 7, h: 10, o: { rows: '3' } },
+    { i: 'spending', x: 7, y: 0, w: 5, h: 10 },
+    { i: 'goals', x: 0, y: 10, w: 7, h: 6 },
+  ];
+  const down = moveWidget(uneven, 'flow', 1);
+  assert.deepEqual(places(down), [
+    ['flow', 5, 0, 7],
+    ['spending', 0, 0, 5],
+    ['goals', 0, 10, 7],
+  ]);
+  assert.deepEqual(down[0].o, { rows: '3' });
+  assert.deepEqual(places(moveWidget(down, 'flow', -1)), places(uneven));
   assert.deepEqual(readingOrder(moveWidget(layout, 'a', 1)), ['b', 'a', 'c']);
   // At either end, and for a widget not there, nothing moves.
   assert.equal(moveWidget(layout, 'a', -1), layout);

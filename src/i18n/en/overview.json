@@ -206,6 +206,8 @@
     "review_one": "{{count}} item to review",
     "review_other": "{{count}} items to review",
     "healthy": "No rule needs a look",
+    "unchecked_one": "{{count}} more couldn’t be checked",
+    "unchecked_other": "{{count}} more couldn’t be checked",
     "fall": "Biggest fall",
     "recovered": "Recovered",
     "unrecovered": "Unrecovered",

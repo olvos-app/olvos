@@ -405,6 +405,57 @@ test('Overview’s year ahead and independence wait for the average month too', 
   await expect(fire).toContainText('All your spending');
 });
 
+test('the year ahead waits for the life events, and says when they can’t be read', async ({ page }) => {
+  let release: () => void = () => {};
+  const held = new Promise<void>(resolve => (release = resolve));
+  let failing = true;
+  await page.route('**/api/planning/events', async route => {
+    await held;
+    await (failing ? route.fulfill({ status: 500, json: { error: 'Synthetic failure' } }) : route.fallback());
+  });
+  const months = page.waitForResponse('**/api/cashflow/months');
+  await showWidgets(page, ['outlook']);
+  await months;
+  const outlook = page.locator('[data-widget="outlook"]');
+  await expect(outlook.locator('.card-body')).toBeVisible();
+  await expect(outlook).not.toContainText('(an estimate)');
+  release();
+  await expect(outlook.getByRole('button', { name: 'Try again' })).toBeVisible();
+  await expect(outlook).not.toContainText('(an estimate)');
+  failing = false;
+  await outlook.getByRole('button', { name: 'Try again' }).click();
+  await expect(outlook).toContainText('(an estimate)');
+});
+
+test('risk names what couldn’t be checked before what is healthy', async ({ page }) => {
+  const check = (id: string, over = {}) => ({
+    id,
+    title: `Synthetic ${id}`,
+    detail: `About ${id}`,
+    look: false,
+    unknown: false,
+    ...over,
+  });
+  await page.route('**/api/risk', async route => {
+    const real = await (await route.fetch()).json();
+    const unknown = { unknown: true };
+    const checks = [
+      check('one'),
+      check('two'),
+      check('three', unknown),
+      check('four', unknown),
+      check('five', unknown),
+    ];
+    await route.fulfill({ json: { ...real, checks } });
+  });
+  await showWidgets(page, ['risk']);
+  const risk = page.locator('[data-widget="risk"]');
+  await expect(risk.locator('.risk-checks li')).toHaveCount(2);
+  await expect(risk.locator('.risk-checks')).toContainText('Synthetic three');
+  await expect(risk.locator('.risk-checks')).toContainText('Synthetic four');
+  await expect(risk).toContainText('1 more couldn’t be checked');
+});
+
 test('no preset view repeats the hero’s money in and out or the runway beside Key numbers', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('olvos-detail', 'advanced'));
   await page.goto('/#/overview');

@@ -8,6 +8,8 @@ export const PAIR = /^[A-Z0-9]{2,10}-(USD|EUR|GBP|USDC|USDT)$/;
 const MAX_PAIRS = 20;
 const MAX_CLIENTS = 50;
 const HEARTBEAT_MS = 25_000;
+/** A last price older than this isn't given to a page that opens: it would pass for live. */
+const LAST_FOR_MS = 60_000;
 
 /** A ticker message → { pair, price, open, at }, or null for anything else or anything odd. */
 export function normalizeTicker(message) {
@@ -135,7 +137,7 @@ export function createLive({
       if (open) message('subscribe', [pair]);
     }
     entry.clients.add(res);
-    if (entry.last) send(res, 'price', entry.last);
+    if (entry.last && now() - Date.parse(entry.last.at) < LAST_FOR_MS) send(res, 'price', entry.last);
     connect();
     const heartbeat = setInterval(() => res.write(': ping\n\n'), HEARTBEAT_MS);
     heartbeat.unref?.();

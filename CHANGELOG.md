@@ -29,6 +29,17 @@ All notable changes to this project are documented here. The format follows
 - By month and Risk: a failed reading says so and can be tried again, also when earlier figures are still shown.
 - Accounts & assets: net worth is unknown, not zero, when no balance is known and there are only debts.
 - Investments: a total missing a balance says so instead of blaming an exchange rate.
+- Category rules: changing two rules quickly keeps both changes, a change that can't be saved keeps what was typed, and
+  a rule edited while it is being checked has to be checked again.
+- Live crypto prices: an older price never replaces a newer one, and one that stops arriving no longer says Live.
+- Markets: a listing opened from the search or the recent ones is found by where it trades, as from your holdings.
+- Why net worth changed: the causes are always those of the dates and currency shown.
+- Net worth in a year: waits for the life events, and says when they can't be read.
+- Risk card: checks that couldn't be made come before the healthy ones, and those left out are counted.
+- Retirement: the cases name the age their balance is for, also for a couple or a plan that ends before retiring.
+- A source's tables: rows in an order that couldn't be read are not shown in the last one.
+- Assistant: suggestions decided at the same time each keep their own answer.
+- Customise on a phone: moving a card past one of another width keeps every card on the grid.
 
 ## [0.1.0] - 2026-12-28
 

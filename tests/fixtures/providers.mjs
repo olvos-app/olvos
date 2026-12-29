@@ -89,12 +89,14 @@ function marketFixture(path) {
   if (path.pathname.endsWith('/spark')) {
     // Today's line for any symbol asked: made-up prices, a little up or down by the symbol's length. The example
     // listings are quoted in euros, as their charts are, at prices of their own, so a page shows which answer it drew.
-    const start = Date.UTC(2026, 9, 20, 13, 30) / 1000;
-    const timestamp = Array.from({ length: 8 }, (_, i) => start + i * 900);
+    // The example coin trades around the clock: its line ends before the suite's noon, so its live prices are newer.
+    const opens = symbol => Date.UTC(2026, 9, 20, symbol === 'EXCN-EUR' ? 8 : 13, 30) / 1000;
     const result = (path.searchParams.get('symbols') ?? '')
       .split(',')
       .filter(Boolean)
       .map(symbol => {
+        const start = opens(symbol);
+        const timestamp = Array.from({ length: 8 }, (_, i) => start + i * 900);
         const up = symbol.length % 2 === 0;
         const close = timestamp.map((_, i) => 100 + (up ? i : -i));
         return {

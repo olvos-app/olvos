@@ -99,7 +99,13 @@ export function Markets() {
     const next = [asset, ...recent.filter(a => a.symbol !== asset.symbol)];
     setRecent(next);
     saveRecent(next);
-    navigate('markets', asset.symbol, range === '1y' ? {} : { range });
+    // A bare ticker is found by where it trades and in what; one that names its exchange (EXON.DE) needs neither.
+    const bare = !/[.=-]/.test(asset.symbol);
+    navigate('markets', asset.symbol, {
+      ...(bare && asset.exchange ? { exchange: asset.exchange } : {}),
+      ...(bare && asset.currency ? { currency: asset.currency } : {}),
+      ...(range === '1y' ? {} : { range }),
+    });
   };
   const phone = useHandheld();
   // The parts whose length isn't known before they are read: what is held, then those with what is followed.
@@ -221,18 +227,9 @@ export function Markets() {
             <Steady id="markets-held" className="steady-part">
               <div className="stack">
                 <HoldingsToday
-                  onOpen={pick => {
-                    const next = [
-                      { symbol: pick.symbol, name: pick.name, kind: pick.kind, exchange: pick.exchange },
-                      ...recent.filter(a => a.symbol !== pick.symbol),
-                    ];
-                    setRecent(next);
-                    saveRecent(next);
-                    const hints: Record<string, string> = {};
-                    if (pick.exchange) hints.exchange = pick.exchange;
-                    if (pick.currency) hints.currency = pick.currency;
-                    navigate('markets', pick.symbol, hints);
-                  }}
+                  onOpen={({ symbol, name, kind, exchange, currency }) =>
+                    open({ symbol, name, kind, exchange, currency })
+                  }
                 />
               </div>
             </Steady>
@@ -737,12 +734,15 @@ function snapshot(
   // What became of the day's feed, for tests (which answer a card drew is otherwise only its figures).
   const used = feed === undefined ? 'waiting' : !feed ? 'none' : !fromFeed ? 'other' : newer ? 'used' : 'older';
   const pair = LIVE_PAIR.exec(chart.symbol);
-  const live = tick && pair && pair[1] === chart.currency && timed(tick.at) ? tick : null;
+  // A price from before the one already read is not the latest, however it arrived.
+  const ticked = tick && timed(tick.at) && !(latest.at && Date.parse(tick.at) < Date.parse(latest.at));
+  const live = ticked && pair && pair[1] === chart.currency ? tick : null;
   if (live) {
     const same = latest.session?.day === latest.date && within(live.at, latest.session);
     return {
       ...latest,
       price: live.price,
+      at: live.at,
       previous: same ? latest.previous : null,
       stale: false,
       live,
@@ -859,6 +859,8 @@ function YearRange({
 
 /** Coins priced in USD, EUR or GBP stream live from the server while the page is open; others return null. */
 const LIVE_PAIR = /^[A-Z0-9]{2,10}-(USD|EUR|GBP|USDC|USDT)$/;
+/** A stream quiet for this long no longer passes for live: the page goes back to the dated price. */
+const LIVE_FOR = 60_000;
 function useLivePrice(symbol: string) {
   const [tick, setTick] = useState<{ price: number; at: string } | null>(null);
   useEffect(() => {
@@ -866,20 +868,30 @@ function useLivePrice(symbol: string) {
     // The phone app can't carry the session into this stream: it keeps the delayed price.
     if (APP || !LIVE_PAIR.test(symbol) || typeof EventSource === 'undefined') return;
     const source = new EventSource(serverUrl(`/api/markets/live?symbol=${encodeURIComponent(symbol)}`));
+    let quiet: number | undefined;
     source.addEventListener('price', event => {
       try {
         const data = JSON.parse((event as MessageEvent).data);
-        if (Number.isFinite(data.price)) setTick({ price: data.price, at: data.at });
+        if (!Number.isFinite(data.price)) return;
+        setTick({ price: data.price, at: data.at });
+        window.clearTimeout(quiet);
+        quiet = window.setTimeout(() => setTick(null), LIVE_FOR);
       } catch {
         // A malformed message: keep the last price.
       }
     });
     // Not traded on the feed, or prices off: stay on the delayed price, without retrying.
-    source.addEventListener('unavailable', () => source.close());
+    source.addEventListener('unavailable', () => {
+      source.close();
+      setTick(null);
+    });
     source.onerror = () => {
       if (source.readyState === EventSource.CLOSED) setTick(null);
     };
-    return () => source.close();
+    return () => {
+      window.clearTimeout(quiet);
+      source.close();
+    };
   }, [symbol]);
   return tick;
 }

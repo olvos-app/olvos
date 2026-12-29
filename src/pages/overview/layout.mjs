@@ -124,7 +124,8 @@ export function addWidget(layout, widget, heights = {}, cols = 12) {
 
 /**
  * Moves a widget one place up (-1) or down (1) in reading order by trading places with its neighbour, so a phone,
- * which shows one column, can reorder without dragging. The two keep their own sizes.
+ * which shows one column, can reorder without dragging. The two keep their own sizes; when their places can't hold
+ * them, every widget is laid out again, row by row, in the new order.
  */
 export function moveWidget(layout, id, step) {
   const order = readingOrder(layout);
@@ -133,9 +134,15 @@ export function moveWidget(layout, id, step) {
   if (at === -1 || !other) return layout;
   const a = layout.find(item => item.i === id);
   const b = layout.find(item => item.i === other);
-  return layout.map(item =>
+  const traded = layout.map(item =>
     item.i === id ? { ...item, x: b.x, y: b.y } : item.i === other ? { ...item, x: a.x, y: a.y } : item,
   );
+  if (a.w === b.w) return traded;
+  order[at] = other;
+  order[at + step] = id;
+  const items = new Map(layout.map(item => [item.i, item]));
+  const places = new Map(defaultLayout(order.map(i => ({ ...items.get(i), id: i }))).map(place => [place.i, place]));
+  return layout.map(item => ({ ...item, x: places.get(item.i).x, y: places.get(item.i).y }));
 }
 
 /** Reading order for single-column (mobile) rendering. */

@@ -187,3 +187,18 @@ test('a part whose causes are not all known shows what is not split yet, so its 
   const sum = children.reduce((total, c) => total + money(c.value), 0);
   expect(Math.round(sum * 100)).toBe(Math.round(money(rows[cash].value) * 100));
 });
+
+test('another period’s causes never explain the change once the first day moves', async ({ page }) => {
+  const { sheet } = await openWhy(page, workspace());
+  await expect(line(sheet, 'Money in')).toBeVisible();
+  // The history now starts earlier, and its causes can't be read.
+  const earlier = workspace();
+  for (const a of earlier.accounts) for (const v of a.valuations ?? []) v.date = '2026-08-01';
+  await loadWorkspace(page, earlier);
+  await page.route('**/api/networth/changes', route =>
+    route.fulfill({ status: 500, json: { error: 'Synthetic failure' } }),
+  );
+  await page.evaluate(() => dispatchEvent(new Event('online')));
+  await expect(sheet.getByRole('button', { name: 'Retry causes' })).toBeVisible();
+  await expect(line(sheet, 'Money in')).toHaveCount(0);
+});

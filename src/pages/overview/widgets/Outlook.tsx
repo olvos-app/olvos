@@ -29,7 +29,9 @@ function OutlookWidget() {
   const { v, unset, waiting, failedRead, monthlyFrom } = usePlanning();
   // With the saving unread and none typed in, the estimate would start from nothing saved: it waits, or says it can't.
   const savingUnread = Boolean(waiting) && unset.includes('monthly');
+  // Nor without the life events, which can cost more than a year saves.
   const life = useLifeEvents();
+  const unread = savingUnread || !life.events;
   const rows = useNetWorthMonths().data;
   const money = (n: number) => format(n, undefined, { compact: true });
   const byKind = model.totals.byKind;
@@ -65,10 +67,7 @@ function OutlookWidget() {
     <>
       <Head
         title={t('outlook.title')}
-        subtitle={
-          savingUnread ? undefined : flat ? t('outlook.flat') : t('outlook.subtitle', { amount: money(year.base) })
-        }
-        // Without the life events the estimate would leave out what they cost: said, rather than quietly drawn.
+        subtitle={unread ? undefined : flat ? t('outlook.flat') : t('outlook.subtitle', { amount: money(year.base) })}
         failed={
           savingUnread && failedRead
             ? { what: tp(failedRead.what), retry: failedRead.retry }
@@ -80,12 +79,12 @@ function OutlookWidget() {
         sub="growth"
         label={t('outlook.assumptions')}
       />
-      {savingUnread && !failedRead && (
+      {unread && !(savingUnread && failedRead) && !life.failed && (
         <div className="card-body">
           <LoadState kind="chart" label={t('outlook.title')} />
         </div>
       )}
-      {!flat && !savingUnread && (
+      {!flat && !unread && (
         <div className="card-body outlook">
           <Plot
             label={t('outlook.chart')}

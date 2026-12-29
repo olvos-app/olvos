@@ -294,6 +294,50 @@ test('a coin’s live price shows a day’s move only when the previous close is
   await expect(quote.locator('.listing-move')).toHaveText('+€10.00 (+10.0%) today');
 });
 
+test('a coin’s older live price never replaces a newer one, and a stream gone quiet stops passing for live', async ({
+  page,
+}) => {
+  await page.clock.install();
+  let at = '2026-10-20T10:00:00.000Z';
+  let answered = false;
+  await page.route(
+    url => url.pathname.endsWith('/api/markets/live'),
+    route => {
+      // One price, then a connection that says nothing more.
+      if (answered) return;
+      answered = true;
+      return route.fulfill({
+        headers: { 'Content-Type': 'text/event-stream' },
+        body: `event: price\ndata: ${JSON.stringify({ price: 110, at })}\n\n`,
+      });
+    },
+  );
+  await page.route('**/api/markets/spark', route =>
+    route.fulfill({
+      json: {
+        quotes: { 'EXCN-EUR': feed('EXCN-EUR', { price: 105, at: '2026-10-20T11:00:00.000Z' }) },
+        online: true,
+      },
+    }),
+  );
+  const told = page.waitForResponse('**/api/markets/live*');
+  await page.goto('/#/markets/EXCN-EUR');
+  await told;
+  const quote = page.getByRole('group', { name: 'Price', exact: true });
+  await expect(quote).toHaveAttribute('data-feed', 'used');
+  await expect(quote.locator('.listing-price')).toHaveText('€105.00');
+  await expect(quote).not.toContainText('Live');
+  // One newer than the feed is used, until the stream has said nothing for a minute.
+  at = '2026-10-20T12:00:00.000Z';
+  answered = false;
+  await page.reload();
+  await expect(quote).toContainText('Live');
+  await expect(quote.locator('.listing-price')).toHaveText('€110.00');
+  await page.clock.fastForward(61_000);
+  await expect(quote).not.toContainText('Live');
+  await expect(quote.locator('.listing-price')).toHaveText('€105.00');
+});
+
 // One date for the quote, above the price, whatever state it is in; the move beside it says only what it is measured
 // from. A saved older price says so with its own day, and a quote with no day says none rather than borrowing today.
 for (const [width, scheme] of [

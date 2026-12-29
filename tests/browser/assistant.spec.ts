@@ -183,6 +183,34 @@ test('a suggested rule and goal wait for the person, who applies one and dismiss
   await expect(page.getByText('Emergency fund').first()).toBeVisible();
 });
 
+test('two suggestions decided at once each keep their own answer', async ({ page }) => {
+  await setUpAssistant(page);
+  await openAssistant(page);
+  await page.getByRole('textbox', { name: 'Your question', exact: true }).fill('Suggest a rule and a goal');
+  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  const answer = page.locator('.assistant-message.assistant').last();
+  await expect(answer).toContainText('Two suggestions are waiting for you.', { timeout: 15_000 });
+  const rule = answer.locator('.assistant-proposal').filter({ hasText: 'Supermarket' });
+  const goal = answer.locator('.assistant-proposal').filter({ hasText: 'Emergency fund' });
+  // The first decision's answer waits until the second's is in.
+  let release = () => {};
+  const held = new Promise<void>(resolve => (release = resolve));
+  let first = true;
+  await page.route('**/api/assistant/proposal', async route => {
+    const wait = first;
+    first = false;
+    if (wait) await held;
+    await route.continue();
+  });
+  await rule.getByRole('button', { name: 'Dismiss', exact: true }).click();
+  await goal.getByRole('button', { name: 'Dismiss', exact: true }).click();
+  await expect(goal).toContainText('Dismissed');
+  await expect(rule.getByRole('button', { name: 'Dismiss', exact: true })).toBeDisabled();
+  release();
+  await expect(rule).toContainText('Dismissed');
+  await expect(goal).toContainText('Dismissed');
+});
+
 test('an applied suggestion can be undone: the rule and the goal go, and Apply is offered again', async ({ page }) => {
   await setUpAssistant(page);
   const goalNamed = async () =>

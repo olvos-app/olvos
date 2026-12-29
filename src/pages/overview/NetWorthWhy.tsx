@@ -4,11 +4,12 @@
 import '../../i18n/text/overview';
 
 import { TriangleAlert } from 'lucide-react';
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useData } from '../../app/data';
 import { usePreferences } from '../../app/preferences';
+import { useRead } from '../../app/useRead';
 import { LoadState } from '../../components/ui/LoadState';
 import { Dialog, InfoTip, useBarWidth } from '../../components/ui/ui';
 import { getNetWorthChanges, type Insights, type NetWorthChanges, peek } from '../../lib/api';
@@ -37,22 +38,16 @@ export function NetWorthWhy({ insights, onClose }: { insights: Insights; onClose
   const first = points[0];
   const last = points.at(-1);
   const ask = first && last ? { from: first.date, to: last.date, currency } : null;
-  const [changes, setChanges] = useState<NetWorthChanges | null>(() =>
-    ask ? (peek<NetWorthChanges>('networth/changes', ask) ?? null) : null,
+  // The causes of these two days in this currency only: another question's never explain this change.
+  const {
+    data: changes,
+    failed,
+    retry,
+  } = useRead<NetWorthChanges | null>(
+    () => (ask ? getNetWorthChanges(ask.from, ask.to, ask.currency) : Promise.resolve(null)),
+    [ask?.from, ask?.to, ask?.currency],
+    () => (ask ? (peek<NetWorthChanges>('networth/changes', ask) ?? null) : null),
   );
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    if (!ask) return;
-    let live = true;
-    setFailed(false);
-    getNetWorthChanges(ask.from, ask.to, ask.currency)
-      .then(result => live && setChanges(result))
-      .catch(() => live && setFailed(true));
-    return () => {
-      live = false;
-    };
-  }, [ask?.from, ask?.to, ask?.currency, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
   const bridge = useMemo(
     () => (workspace && first && last ? whyBridge(workspace, histories, first, last, currency, changes) : null),
     [workspace, histories, first, last, currency, changes],
@@ -140,7 +135,7 @@ export function NetWorthWhy({ insights, onClose }: { insights: Insights; onClose
           </div>
         </div>
         {failed && !known ? (
-          <LoadState label={t('why.causesLabel')} error={t('why.failed')} retry={() => setAttempt(n => n + 1)} />
+          <LoadState label={t('why.causesLabel')} error={t('why.failed')} retry={retry} />
         ) : !known ? (
           <LoadState label={t('why.causesLabel')} rows={2} />
         ) : (

@@ -18,6 +18,9 @@ import { formatNumber, formatPercent, maskPercents, SHARE_CHECKS } from '../../.
 import { type WidgetDefinition } from './index';
 import { Head, PAGE } from './shared';
 
+/** How many checks the card has room for. */
+const SHOWN = 2;
+
 function RiskWidget() {
   const { t } = useTranslation('overview');
   const { workspace, revision } = useData();
@@ -61,13 +64,14 @@ function RiskWidget() {
   const fall = data.drawdown;
   const vol = data.volatility;
   const attentionCount = data.checks.filter(c => c.look).length;
+  // What needs a look comes first, then what couldn't be checked; the healthy ones fill what room is left.
+  const rank = (check: RiskResult['checks'][number]) => (check.look ? 0 : check.unknown ? 1 : 2);
+  const ranked = [...data.checks].sort((a, b) => rank(a) - rank(b));
+  const uncheckedLeft = ranked.slice(SHOWN).filter(check => !check.look && check.unknown).length;
   const checksList = data.checks.length > 0 && (
-    <ul className="risk-checks">
-      {/* What needs a look comes first: the heading counts those, so they are the ones to show. */}
-      {[...data.checks]
-        .sort((a, b) => Number(b.look) - Number(a.look))
-        .slice(0, 2)
-        .map(check => (
+    <>
+      <ul className="risk-checks">
+        {ranked.slice(0, SHOWN).map(check => (
           <li key={check.id} className={check.look ? 'look' : ''}>
             {check.look ? (
               <AlertCircle size={15} />
@@ -82,7 +86,9 @@ function RiskWidget() {
             </span>
           </li>
         ))}
-    </ul>
+      </ul>
+      {uncheckedLeft > 0 && <p className="muted">{t('risk.unchecked', { count: uncheckedLeft })}</p>}
+    </>
   );
 
   return (

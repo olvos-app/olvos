@@ -529,9 +529,10 @@ function usePaged<T>(
   const [page, setPage] = useState(0);
   const [ownPageSize, setPageSize] = useKeptChoice(`${kind}-per-page`, PAGE_SIZES, 25);
   const pageSize = extra.shared?.pageSize ?? ownPageSize;
-  // What the rows were found by. An answer or a failure for other words or another period says nothing about these.
-  const asked = JSON.stringify([account.id, kind, query, extra.group, period.start, period.end]);
-  const [answer, setAnswer] = useState<{ asked: string; data: HistoryPage<T> } | null>(null);
+  // What the rows were found by. An answer or a failure for other words, order or period says nothing about these; one
+  // for another page still does, as the pager names the page the rows are from.
+  const asked = JSON.stringify([account.id, kind, query, sort, pageSize, extra.group, period.start, period.end]);
+  const [answer, setAnswer] = useState<{ asked: string; page: number; data: HistoryPage<T> } | null>(null);
   const [failure, setFailure] = useState<{ asked: string; message: string } | null>(null);
   const [again, setAgain] = useState(0);
   useEffect(() => setPage(0), [account.id, query, sort, pageSize, extra.group, period.start, period.end]);
@@ -549,7 +550,7 @@ function usePaged<T>(
           group: extra.group,
           ...(kind === 'positions' ? {} : { from: period.start, to: period.end }),
         })
-          .then(data => live && (setAnswer({ asked, data }), setFailure(null)))
+          .then(data => live && (setAnswer({ asked, page, data }), setFailure(null)))
           .catch(e => live && setFailure({ asked, message: (e as Error).message }));
       },
       query ? 200 : 0,
@@ -571,6 +572,8 @@ function usePaged<T>(
     data: answer?.data ?? null,
     /** False while the rows held are still the last search's: they stay in place, but count for nothing. */
     current: answer?.asked === asked,
+    /** Rows of another page or question, shown until the ones asked for arrive. */
+    waiting: answer?.asked !== asked || answer.page !== page,
     error: failure?.asked === asked ? failure.message : '',
     retry: () => setAgain(n => n + 1),
   };
@@ -597,7 +600,7 @@ function TableShell<T>({
 }) {
   const { t } = useTranslation('source');
   const { t: common } = useTranslation('common');
-  const { data, current, page, setPage, query, setQuery, pageSize, setPageSize, error, retry } = paged;
+  const { data, current, waiting, page, setPage, query, setQuery, pageSize, setPageSize, error, retry } = paged;
   const name = title.toLowerCase();
   // A source with nothing found stays out while the next search is asked, so typing doesn't flash it in and out; a
   // search that failed says so.
@@ -671,7 +674,7 @@ function TableShell<T>({
         </div>
       )}
       {(shown || !error) && (
-        <div className="table-wrap" aria-busy={!current || undefined}>
+        <div className="table-wrap" aria-busy={waiting || undefined}>
           {children}
         </div>
       )}
