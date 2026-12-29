@@ -38,6 +38,16 @@ test('every page opens with sample data, and nothing leaves the website', async 
   expect(outside).toEqual([]);
 });
 
+test('past exchange rates come with the demo, and Markets says why it has no prices', async ({ page }) => {
+  await page.goto('./#/planning');
+  const main = page.locator('main');
+  await expect(main).toContainText('Year so far');
+  await expect(main).not.toContainText('exchange rate is missing');
+  await page.goto('./#/markets');
+  await expect(main).toContainText('The live demo doesn’t fetch prices');
+  await expect(main).not.toContainText('isn’t answering');
+});
+
 test('a change is kept until the page is reloaded', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('main')).toContainText(/€\d/);

@@ -5,21 +5,39 @@ import { fileURLToPath } from 'node:url';
 
 import { defineConfig, mergeConfig } from 'vite';
 
-import { ENDPOINT } from '../server/markets/fx.mjs';
+import { ENDPOINT, historyEndpoint } from '../server/markets/fx.mjs';
+import { DAY, utcDay } from '../shared/core/period.mjs';
 import app from '../vite.config';
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const SYSTEM = 'assert/strict|async_hooks|dns/promises|fs|http|https|net|os|path|stream|util|worker_threads|zlib';
 const LEFT_OUT = '@anthropic-ai/sdk|exceljs|jszip|nodemailer|xlsx';
 
-/** The day's exchange rates, so the demo can convert without asking anyone; without them it says a rate is missing. */
-async function rates() {
+const PAST_DAYS = 400;
+
+async function ask(url: string) {
   try {
-    const answer = await fetch(ENDPOINT, { signal: AbortSignal.timeout(12_000) });
-    return answer.ok ? { url: ENDPOINT, body: await answer.text() } : null;
+    const answer = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+    return answer.ok ? await answer.json() : null;
   } catch {
     return null;
   }
+}
+
+/**
+ * The exchange rates of today and the year before, so the demo can convert without asking anyone; without them it says
+ * a rate is missing. Past ones are kept as a list of days and each currency's rates on them, a tenth of the size.
+ */
+async function rates() {
+  const codes = new URL(ENDPOINT).searchParams.get('quotes')!.split(',');
+  const since = utcDay(new Date(Date.now() - PAST_DAYS * DAY));
+  const [latest, rows] = await Promise.all([ask(ENDPOINT), ask(historyEndpoint(codes, since, utcDay(new Date())))]);
+  if (!latest) return null;
+  const days = [...new Set<string>((rows ?? []).map((row: { date: string }) => row.date))].sort();
+  const past = Object.fromEntries(codes.map(code => [code, days.map((): number | null => null)]));
+  const at = new Map(days.map((day, i) => [day, i]));
+  for (const { date, quote, rate } of rows ?? []) past[quote][at.get(date)!] = rate;
+  return { service: ENDPOINT.split('?')[0], latest, days, past };
 }
 
 export default defineConfig(async () =>

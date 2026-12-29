@@ -8,7 +8,7 @@ import { readText } from '../lib/http.mjs';
 // ECB reference rates served by Frankfurter; a currency in UNRATED has none (manual only).
 const quotes = Object.keys(currencies).filter(c => c !== 'EUR' && !UNRATED.has(c));
 export const ENDPOINT = `https://api.frankfurter.dev/v2/providers/ecb/rates?base=EUR&quotes=${quotes.join(',')}`;
-const historyEndpoint = (codes, from, to) =>
+export const historyEndpoint = (codes, from, to) =>
   `https://api.frankfurter.dev/v2/providers/ecb/rates?base=EUR&quotes=${codes.join(',')}&from=${from}&to=${to}`;
 const HISTORY_CHECK = 12 * 3600000;
 const HISTORY_RECENT = 36 * 3600000;

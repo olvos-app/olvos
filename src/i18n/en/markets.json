@@ -67,6 +67,7 @@
     "unavailable": "No prices for your holdings right now",
     "noPrices": "None of your holdings has a price from the public price service today.",
     "offline": "The price service isn’t answering. Try again later.",
+    "demo": "The live demo doesn’t fetch prices, so these are the sample’s own",
     "view": "Show holdings as",
     "map": "Map",
     "list": "List",
@@ -100,6 +101,7 @@
     "subtitle": "The day’s move, from a public price service.",
     "asOf": "As of {{time}}",
     "unavailable": "Prices aren’t available right now. Search still works from what’s kept here.",
+    "demo": "The live demo doesn’t fetch prices.",
     "groups": "Markets",
     "line": "{{name}} today, against the previous close",
     "group": {

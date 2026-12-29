@@ -12,6 +12,7 @@ import { usePreferences } from '../../app/preferences';
 import type enMarkets from '../../i18n/en/markets.json';
 import { getMarketQuotes, type MarketQuote, onReadsRenewed } from '../../lib/api';
 import { formatPercent } from '../../lib/numbers.mjs';
+import { DEMO } from '../../lib/server';
 import { Sparkline } from '../charts/Sparkline';
 import { MarketGlyph } from '../identity/MarketGlyph';
 import { LoadState } from '../ui/LoadState';
@@ -81,7 +82,7 @@ export function MarketOverview({ onOpen }: { onOpen: (symbol: string, name: stri
       title={t('overview.title')}
       subtitle={
         data && !known.length
-          ? t('overview.unavailable')
+          ? t(DEMO ? 'overview.demo' : 'overview.unavailable')
           : latest
             ? t('overview.asOf', {
                 time: new Date(latest).toLocaleString(appLocale(), { dateStyle: 'medium', timeStyle: 'short' }),
