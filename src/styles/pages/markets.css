@@ -297,7 +297,7 @@
   }
 }
 
-/* The name shortens, the picture never does. */
+/* The picture keeps its size when the name wraps. */
 .market-tile-name {
   display: flex;
   min-width: 0;

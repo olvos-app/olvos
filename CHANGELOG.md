@@ -13,6 +13,8 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 
 - Search: Escape closes it in Safari after Tab has moved the focus out of the panel.
+- Overview on a phone: a payment's long category no longer covers its date, and with large text a very long amount in
+  the money in and out tiles is no longer cut off.
 
 ## [0.1.1] - 2026-12-29
 

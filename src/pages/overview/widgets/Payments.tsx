@@ -73,7 +73,7 @@ function PaymentsWidget({ options }: WidgetProps) {
                   {tx.category ? (
                     <span className="payment-category">
                       <i aria-hidden="true" style={{ background: colorFor(tx.category) }} />
-                      {tx.category}
+                      <span>{tx.category}</span>
                     </span>
                   ) : (
                     <span />

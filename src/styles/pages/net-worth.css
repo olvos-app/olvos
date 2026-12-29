@@ -499,10 +499,8 @@
   white-space: nowrap;
 }
 
-/* The top row: the figure and its line on a filled panel of the preset's ink, with what was kept on its foot, then the
-   one thing to do next. The second row: the line over time in its own card, and beside it where the money sits. The panel
-   re-points the text and change tokens, so everything inside reads on the fill; its popovers and dialogs open outside
-   the page and keep the usual colours. */
+/* The top row's filled panel re-points the text and change tokens, so everything inside reads on the fill; its popovers
+   and dialogs open outside the page and keep the usual colours. */
 .hero-top,
 .hero-mid {
   display: grid;

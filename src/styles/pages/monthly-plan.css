@@ -328,7 +328,7 @@
   margin: var(--space-3) 0;
 }
 
-/* Two rows of four on a wide screen, two columns on a phone. */
+/* Three columns on a wide screen, two on a phone. */
 .plan-line {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -638,7 +638,7 @@ details.plan-actual-line[data-line] .plan-actual-name {
   display: block;
 }
 .investment-picker .investment-picker-list {
-  /* In the flow, not floating: the lines' own scroll area would cut a floating list short. */
+  /* In the flow, not floating: the sheet's scroll area would cut a floating list short. */
   position: static;
   max-height: 300px;
   margin-top: var(--space-2);

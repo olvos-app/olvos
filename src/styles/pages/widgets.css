@@ -648,10 +648,10 @@ button.payment-row {
 }
 @container (max-width: 560px) {
   .payment-row {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
-      'name amount'
-      'meta meta';
+      'name name amount'
+      'date category category';
     row-gap: 2px;
   }
 }
@@ -663,7 +663,7 @@ button.payment-row {
 }
 @container (max-width: 560px) {
   .payment-date {
-    grid-area: meta;
+    grid-area: date;
   }
 }
 
@@ -700,10 +700,13 @@ button.payment-row {
   border-radius: var(--radius-pill);
   background: var(--surface-2);
   white-space: nowrap;
-  text-overflow: ellipsis;
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
   color: var(--text-2);
+}
+.payment-category > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .payment-category > i {
   flex: none;
@@ -713,7 +716,7 @@ button.payment-row {
 }
 @container (max-width: 560px) {
   .payment-category {
-    grid-area: meta;
+    grid-area: category;
     justify-self: end;
   }
 }

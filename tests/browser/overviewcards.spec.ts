@@ -242,6 +242,62 @@ test('on a phone a seven-figure month moves the tiles to two a row instead of sh
   }
 });
 
+test('on a phone with large text a very long amount takes a row of its own, whole', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('olvos-text-size', 'large'));
+  await page.route(
+    url => url.pathname === '/api/cashflow',
+    async route => {
+      const answer = await (await route.fetch()).json();
+      await route.fulfill({
+        json: { ...answer, income: 123456789012345.67, spending: 23456789012345.67, saved: 100000000000000 },
+      });
+    },
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#/overview');
+  const tiles = await openFlow(page);
+  await expect(tiles).toHaveAttribute('data-size', 'longest');
+  await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
+  const lefts = await tiles.locator('.flow-tile').evaluateAll(els => els.map(e => e.getBoundingClientRect().left));
+  expect(new Set(lefts.map(Math.round)).size).toBe(1);
+  for (const value of await tiles.locator('.flow-tile-value').all()) {
+    expect(await value.evaluate(e => e.scrollWidth <= e.clientWidth + 1)).toBeTruthy();
+  }
+});
+
+test('on a phone a payment’s long category ends in dots beside its date, never over it', async ({ page }) => {
+  await page.route(
+    url => url.pathname.startsWith('/api/transactions'),
+    async route => {
+      const answer = await (await route.fetch()).json();
+      const rows = answer.rows?.map((row: object) => ({
+        ...row,
+        category: 'Repairs and maintenance of the house by the lake and its garden',
+      }));
+      await route.fulfill({ json: rows ? { ...answer, rows } : answer });
+    },
+  );
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/#/overview');
+    const row = page.locator('[data-widget="payments"] button.payment-row').first();
+    await expect(row.locator('.payment-category')).toContainText('Repairs and maintenance');
+    const [date, category, inside] = await row.evaluate(e => {
+      const box = (el: Element) => el.getBoundingClientRect().toJSON() as DOMRect;
+      return [box(e.querySelector('.payment-date')!), box(e.querySelector('.payment-category')!), box(e)];
+    });
+    expect(date.width, `${width}`).toBeGreaterThan(10);
+    expect(category.left, `${width}`).toBeGreaterThan(date.right - 0.5);
+    expect(category.right, `${width}`).toBeLessThan(inside.right + 0.5);
+    // Too long for the row: its words shorten, and the colour beside them stays.
+    const words = row.locator('.payment-category > span');
+    expect(await words.evaluate(e => e.scrollWidth > e.clientWidth && getComputedStyle(e).textOverflow)).toBe(
+      'ellipsis',
+    );
+    expect(await fitsWidth(page)).toBeTruthy();
+  }
+});
+
 test('a chart range shows the keyboard’s ring inside the track, never clipped by it', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#/overview');

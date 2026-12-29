@@ -257,7 +257,7 @@
   :root:is([data-text-size='large'], [data-text-size='xlarge'], [data-text-beyond]) .flow-tiles > li:last-child {
     grid-column: 1 / -1;
   }
-  .flow-tiles[data-size='longest'] {
+  :root .flow-tiles[data-size='longest'] {
     grid-template-columns: minmax(0, 1fr);
   }
 }

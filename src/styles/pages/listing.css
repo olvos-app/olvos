@@ -2,7 +2,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 /* A listing's page: its price, facts, reports, news and coming dates. */
 
-/* A listing's page: the listing is the heading, its latest quote beside it on a desk and under it on a phone. */
 .listing-card {
   display: grid;
   grid-template-areas: 'id' 'quote' 'actions';
