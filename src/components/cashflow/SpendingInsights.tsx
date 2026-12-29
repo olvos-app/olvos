@@ -14,7 +14,8 @@ import { useRead } from '../../app/useRead';
 import { getSpending, peek, type RecurringPayment, type SpendingInsights as Insights } from '../../lib/api';
 import { factsText } from '../../lib/listText';
 import { colorFor, shortDate } from '../../lib/model';
-import { formatNumber } from '../../lib/numbers.mjs';
+import { placesOf } from '../../lib/netWorthWhy';
+import { formatNumber, sameAmount } from '../../lib/numbers.mjs';
 import { Avatar } from '../identity/Avatar';
 import { Held } from '../ui/Held';
 import { Button } from '../ui/primitives/button';
@@ -303,7 +304,7 @@ function Recurring({ data, onChange, bill }: { data: Insights['recurring']; onCh
               t('payments', { count: active.length }),
               // Said once: what's due soon only when it isn't the same figure as the month's.
               data.upcoming.items.length > 0 &&
-                format(data.upcoming.total) !== format(data.monthly) &&
+                !sameAmount(data.upcoming.total, data.monthly, placesOf(data.currency)) &&
                 t('dueIn', { amount: format(data.upcoming.total), days: data.upcoming.days }),
             ])}
           </>

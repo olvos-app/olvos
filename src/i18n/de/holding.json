@@ -61,7 +61,7 @@
     "note": "Notiz",
     "tags": "Tags",
     "tagsPlaceholder": "z. B. Kern, Dividende, ein Tipp",
-    "tagsHint": "Mit Kommas trennen. Das Handelsjournal zeigt Ergebnisse nach Tag.",
+    "tagsHint": "Mit Kommas trennen. Das Handelsjournal zeigt Ergebnisse nach Schlagwort.",
     "holdingPlaceholder": "Was hat dich zum Kauf bewegt, und was würde dich zum Verkauf bewegen?",
     "tradeTitle": "Notiz zu {{name}}",
     "tradeSubtitle": "Warum du diese Position geschlossen hast, zum späteren Nachlesen.",

@@ -232,6 +232,15 @@ export function roundMinor(value, places = 2) {
 }
 
 /**
+ * Whether two amounts read the same once rounded to the currency's minor unit. Their formatted texts never say: with
+ * amounts hidden, every one is the same mask.
+ * @param {number | string} a
+ * @param {number | string} b
+ * @param {number} [places]
+ */
+export const sameAmount = (a, b, places = 2) => roundMinor(Number(a), places) === roundMinor(Number(b), places);
+
+/**
  * Labels for a chart's value ticks that never repeat: short forms ("€1.2M") with as few decimals as keep them apart,
  * else the full amount with as many decimals as the tick spacing needs. `label` formats one value.
  * @param {number[]} ticks

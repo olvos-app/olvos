@@ -916,6 +916,16 @@ test('a return that compounds past any real amount shows no figures in Retiremen
   expect(await page.locator('main').innerText()).not.toMatch(/\d{1,3}(,\d{3}){5,}/);
 });
 
+test('which loan costs less is the same answer with amounts hidden', async ({ page }) => {
+  await page.goto('/#/planning/loan');
+  const loans = page.locator('.card', { has: page.getByRole('heading', { name: 'Which loan costs less?' }) });
+  await expect(loans).toContainText(/The (first|second), by /);
+  const cheaper = /The (first|second), by /.exec(await loans.innerText())![0];
+  await page.keyboard.press('Shift+H');
+  await expect(loans).toContainText('•••••');
+  await expect(loans).toContainText(cheaper);
+});
+
 test('on a phone, numbers typed into Planning say so under the closed inputs, with the way back', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#/planning/growth');

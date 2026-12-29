@@ -17,6 +17,7 @@ import {
   maskedNumber,
   maskPercents,
   roundMinor,
+  sameAmount,
   showsDigits,
   tickLabels,
   toneOf,
@@ -261,4 +262,12 @@ test('hidden shares and hidden figures are told apart in every script’s digits
     assert.ok(showsDigits(money.format(1234.5)), locale);
     assert.ok(!showsDigits(maskedNumber(money, 1234.5)), locale);
   }
+});
+
+test('two amounts are the same when their currency shows them alike', () => {
+  assert.equal(sameAmount(10.004, 10.001), true);
+  assert.equal(sameAmount(10.01, 10.02), false);
+  assert.equal(sameAmount('10.40', 10.4), true);
+  assert.equal(sameAmount(100.4, 100.1, 0), true);
+  assert.equal(sameAmount(100.4, 101.1, 0), false);
 });

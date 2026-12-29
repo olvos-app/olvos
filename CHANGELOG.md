@@ -38,6 +38,9 @@ All notable changes to this project are documented here. The format follows
 - Risk card: checks that couldn't be made come before the healthy ones, and those left out are counted.
 - Retirement: the cases name the age their balance is for, also for a couple or a plan that ends before retiring.
 - A source's tables: rows in an order that couldn't be read are not shown in the last one.
+- Hide amounts: which loan or which debt first costs less stays the same answer, and Recurring payments keeps what is
+  due soon; hidden amounts used to compare as equal.
+- Holdings map: its colour key follows the gain and loss colours you chose.
 - Assistant: suggestions decided at the same time each keep their own answer.
 - Customise on a phone: moving a card past one of another width keeps every card on the grid.
 

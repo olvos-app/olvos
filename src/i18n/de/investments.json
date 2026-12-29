@@ -226,7 +226,7 @@
     "heldByTag": "Aktuell gehalten, nach deinen Tags",
     "heldCount_one": "{{count}} Position, {{value}}",
     "heldCount_other": "{{count}} Positionen, {{value}}",
-    "heldNote": "Aktuell gehalten: der offene Gewinn oder Verlust deiner Positionen je Tag, unabhängig vom Zeitraum.",
+    "heldNote": "Aktuell gehalten: der offene Gewinn oder Verlust deiner Positionen je Schlagwort, unabhängig vom Zeitraum.",
     "span": {
       "short": "Unter einem Monat",
       "medium": "Ein Monat bis ein Jahr",

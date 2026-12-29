@@ -39,7 +39,6 @@ type RulePreview = {
   currency: string;
 };
 
-/** A rule's conditions, edited and checked against the history before they're saved. */
 function RuleConditions({
   rule,
   waits,

@@ -94,7 +94,7 @@
     "outShare": "Ausgänge, dein Anteil",
     "kept": "Behalten",
     "keptInfo": "Eingänge minus Ausgänge. Umbuchungen zwischen deinen Konten und Kartenrückzahlungen zählen nicht.",
-    "shareInfo": "Gemeinsame Konten zählen mit Ihrem Anteil. Ihre Zahlungen stehen vollständig in der Liste.",
+    "shareInfo": "Gemeinsame Konten zählen mit deinem Anteil. Die Zahlungen dieser Konten stehen vollständig in der Liste.",
     "noIncome": "Kein Einkommen in diesem Zeitraum",
     "ofIncome": "{{percent}} % der Einnahmen",
     "spentMore": "Mehr als das Doppelte der Einnahmen ging hinaus",

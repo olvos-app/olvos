@@ -47,7 +47,6 @@ export function ReconnectButton({
   );
 }
 
-/** A source's own settings: name, automatic sync, new keys or a new bank sign-in. */
 export function SourceSettings({
   connection,
   provider,

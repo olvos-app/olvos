@@ -32,7 +32,7 @@
   "unknownLower": "unknown",
   "partsHelp": "{{title}}: point at a part, or use the arrow keys",
   "openCell": "Open {{name}}",
-  "returnCaption": "Open return: green gains, red losses, grey unknown",
+  "returnCaption": "Open return: gains and losses in your chosen colours, unknown in grey",
   "representation": "{{label}}: chart type",
   "viewAs": "View: {{name}}",
   "styles": {

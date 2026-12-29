@@ -39,7 +39,8 @@ import { Held, HeldText } from '../../components/ui/Held';
 import { ScrollTable } from '../../components/ui/ScrollTable';
 import { Card } from '../../components/ui/ui';
 import { listText } from '../../lib/listText';
-import { formatNumber } from '../../lib/numbers.mjs';
+import { placesOf } from '../../lib/netWorthWhy';
+import { formatNumber, sameAmount } from '../../lib/numbers.mjs';
 import type { Account } from '../../types';
 import { heldFrom, needs } from './shared';
 
@@ -457,6 +458,7 @@ export function DebtTools({
   termsOf: Record<string, DebtTerms>;
 }) {
   const { t } = useTranslation('quick');
+  const { currency } = usePreferences();
   // The first years read as the story; the rest of a long schedule waits behind a button.
   const [allYears, setAllYears] = useState(false);
   // Without a rate and a payment there is no payoff to project: nothing below is drawn from a stand-in.
@@ -507,7 +509,7 @@ export function DebtTools({
   const both = Boolean(highestFirst && smallestFirst);
   // Equal as shown is a tie: neither is drawn as the better one.
   const tie = Boolean(
-    highestFirst && smallestFirst && format(highestFirst.interest) === format(smallestFirst.interest),
+    highestFirst && smallestFirst && sameAmount(highestFirst.interest, smallestFirst.interest, placesOf(currency)),
   );
   // What is left year by year, as it is and with the extra: the gap between the two lines is what the extra buys.
   const asIs = useMemo(
@@ -895,6 +897,7 @@ function LoanComparison({
   mark,
 }: ToolsProps & { rateKnown: boolean; mark: (note: string) => ReactNode }) {
   const { t } = useTranslation('quick');
+  const { currency } = usePreferences();
   const [a, b] = compareLoans({
     balance: v.balance,
     loans: [
@@ -907,7 +910,7 @@ function LoanComparison({
   const cheaper =
     !owed || !rateKnown || a.total === null || b.total === null
       ? null
-      : format(a.total) === format(b.total)
+      : sameAmount(a.total, b.total, placesOf(currency))
         ? 'same'
         : a.total < b.total
           ? 'first'

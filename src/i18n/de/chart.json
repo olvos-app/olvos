@@ -32,7 +32,7 @@
   "unknownLower": "unbekannt",
   "partsHelp": "{{title}}: zeig auf einen Teil oder nutze die Pfeiltasten",
   "openCell": "{{name}} öffnen",
-  "returnCaption": "Offene Rendite: grün Gewinne, rot Verluste, grau unbekannt",
+  "returnCaption": "Offene Rendite: Gewinne und Verluste in deinen gewählten Farben, Unbekanntes in Grau",
   "representation": "{{label}}: Darstellung",
   "viewAs": "Ansicht: {{name}}",
   "styles": {

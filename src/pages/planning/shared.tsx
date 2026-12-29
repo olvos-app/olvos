@@ -275,7 +275,6 @@ export function Assumptions({ values, children }: { values: string[]; children: 
   );
 }
 
-/** A return case's label with the colour its line has in the charts. */
 export const caseLabel = (key: string, text: string) => (
   <span className="case-label">
     <i className="case-dot" style={{ background: CASES.find(c => c.key === key)?.color }} />

@@ -432,7 +432,6 @@ function LockedCard({
 /** How far above the median's highest point the axis goes when the band reaches much higher. */
 const CEILING = 1.6;
 
-/** Median line inside a low–high band, by age. */
 function BandChart({
   bands,
   format,
