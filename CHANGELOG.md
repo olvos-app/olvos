@@ -27,6 +27,9 @@ All notable changes to this project are documented here. The format follows
 - Hide amounts: budget bars, budget limits and the mark of usual spending are hidden too, as their lengths gave the
   proportions away.
 - By month and Risk: a failed reading says so and can be tried again, also when earlier figures are still shown.
+- Market data: the settings say that ISINs and index names are sent too, not only ticker symbols.
+- Risk: the help texts say that money added or taken out doesn't count.
+- Monthly plan review: a month off plan no longer reads as within the tolerance.
 - Accounts & assets: net worth is unknown, not zero, when no balance is known and there are only debts.
 - Investments: a total missing a balance says so instead of blaming an exchange rate.
 - Category rules: changing two rules quickly keeps both changes, a change that can't be saved keeps what was typed, and

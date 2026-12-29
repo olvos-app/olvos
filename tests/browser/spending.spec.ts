@@ -316,7 +316,9 @@ for (const width of [1280, 390]) {
     });
     await page.goto('/#/cash-flow');
     const usual = page.locator('section', { has: page.getByRole('heading', { name: 'Compared with usual' }) });
-    await expect(usual.getByText('1 payment has no exchange rate, so its category isn’t known.')).toBeVisible();
+    await expect(
+      usual.getByText('1 payment has no exchange rate, so its category can’t be compared with usual.'),
+    ).toBeVisible();
     await expect(usual.locator('.usual-summary')).toHaveCount(0);
     await expect(usual.getByRole('button', { name: /Eating out/ })).toContainText('not known');
     await expect(usual.getByRole('button', { name: /Eating out/ })).toContainText('—');

@@ -3,7 +3,7 @@
   "marketData": {
     "title": "Market data",
     "forcedOff": "Market prices are turned off for this server, so none of these is asked.",
-    "intro": "The higher provider is asked first, the next one if it can’t answer. Only ticker symbols are sent, never amounts.",
+    "intro": "Providers are asked in order until one answers. They see ticker symbols, ISINs or index names, never amounts.",
     "loadFailed": "Market data settings could not be loaded.",
     "failed": "That didn’t work.",
     "needsKey": "Needs a key",

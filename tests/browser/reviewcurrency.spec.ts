@@ -108,7 +108,7 @@ for (const order of ['older first', 'newer first'] as const) {
     const recorded = step(page, 'What was recorded');
     // In euros: the plan card's own total, and what was recorded in the plan's dollars, as the engine compares it.
     await expect(planned).toContainText(/€[\d,]+\.\d\d this month\./);
-    await expect(recorded).toContainText('$400.00 bought so far: On plan (within 5%).');
+    await expect(recorded).toContainText('$400.00 bought so far: On plan (tolerance 5%).');
 
     const reads = await holdReads(page);
     await page.reload();
@@ -145,7 +145,7 @@ for (const order of ['older first', 'newer first'] as const) {
     }
     // Plan and recorded both in dollars now, the schedule's due beside the plan.
     await expect(planned).toContainText('$400.00 this month, $400.00 of it due by today.');
-    await expect(recorded).toContainText('$400.00 bought so far: On plan (within 5%).');
+    await expect(recorded).toContainText('$400.00 bought so far: On plan (tolerance 5%).');
     await expect(recorded).not.toHaveAttribute('aria-current', 'step');
     await expect(review).not.toContainText('€');
     await expect(review).not.toContainText('last known');

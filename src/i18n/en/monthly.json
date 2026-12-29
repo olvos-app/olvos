@@ -240,7 +240,7 @@
     "plannedOnly": "{{planned}} this month.",
     "checking": "Checking…",
     "recordedFailed": "Couldn’t read what was recorded this month.",
-    "recorded": "{{actual}} bought so far: {{status}} (within {{tolerance}}%).",
+    "recorded": "{{actual}} bought so far: {{status}} (tolerance {{tolerance}}%).",
     "recordedUnknown_one": "Not known for {{count}} line.",
     "recordedUnknown_other": "Not known for {{count}} lines.",
     "changed_one": "You set {{count}} line’s amount for this month: that changes the plan, not what your accounts recorded.",

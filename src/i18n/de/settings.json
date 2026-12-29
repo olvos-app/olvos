@@ -3,7 +3,7 @@
   "marketData": {
     "title": "Marktdaten",
     "forcedOff": "Marktpreise sind für diesen Server ausgeschaltet, daher wird keiner dieser Dienste gefragt.",
-    "intro": "Der obere Anbieter wird zuerst gefragt, der nächste, wenn er nichts weiß. Gesendet werden nur Tickersymbole, nie Beträge.",
+    "intro": "Anbieter werden der Reihe nach gefragt, bis einer antwortet. Sie sehen Tickersymbole, ISINs oder Indexnamen, nie Beträge.",
     "loadFailed": "Die Einstellungen für Marktdaten konnten nicht geladen werden.",
     "failed": "Das hat nicht geklappt.",
     "needsKey": "Braucht einen Schlüssel",
@@ -250,10 +250,10 @@
     "wholeHint": "Beträge auf ganze Einheiten runden (1.235 € statt 1.234,56 €).",
     "logos": "Logos",
     "logosOff": "Für diesen Server ausgeschaltet.",
-    "logosHint": "Logos von Unternehmen, Coins und Anbietern. Dieser Server holt sie einmal von Financial Modeling Prep, CoinCap und DuckDuckGo und behält eine Kopie; diese Dienste sehen, welche Symbole abgefragt werden, nie deine Beträge.",
+    "logosHint": "Logos von Unternehmen, Coins und Anbietern. Dieser Server holt jedes einmal, von Financial Modeling Prep, Parqet, CoinCap, DuckDuckGo, Enable Banking oder der Website des Anbieters, und behält eine Kopie. Diese Dienste sehen, welches Symbol, welche ISIN oder welche Website abgefragt wird, nie deine Beträge.",
     "prices": "Marktpreise",
     "pricesOff": "Für diesen Server ausgeschaltet.",
-    "pricesHint": "Bewertet Positionen aus importierten Auszügen (z. B. Revolut) zum heutigen Preis statt zum Kaufpreis und speichert für sie einen täglichen Preisverlauf. Dieser Server fragt Yahoo Finance höchstens zweimal am Tag nach den Tickersymbolen; Beträge sendet er nie.",
+    "pricesHint": "Bewertet Positionen aus Auszügen zum heutigen Preis. Sendet Tickersymbole und ISINs an die Anbieter unter Marktdaten, nie Beträge.",
     "historySaved": "Preisverlauf für {{ready}} von {{total}} gespeichert.",
     "historyThrough": "Preisverlauf für {{ready}} von {{total}} gespeichert, bis {{date}}.",
     "historyFailing": "Der Preisdienst antwortet nicht; später wird es erneut versucht.",
@@ -277,7 +277,7 @@
     "kinds": {
       "budget": {
         "title": "Budgetgrenzen",
-        "hint": "Ausgaben über deiner vollen Monatsgrenze, einschließlich bekannter Umbuchungen."
+        "hint": "Ausgaben über deiner vollen Monatsgrenze, einschließlich eines bekannten Übertrags aus Vormonaten."
       },
       "source": {
         "title": "Probleme mit Quellen",

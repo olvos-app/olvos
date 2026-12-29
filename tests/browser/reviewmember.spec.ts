@@ -99,7 +99,7 @@ test('a member’s review counts their own buys whole and joint ones at their sh
   // The card says what the read says, in the plan's dollars, each line at the same figure as the plan against actual.
   await page.reload();
   const recorded = step(page, 'What was recorded');
-  await expect(recorded).toContainText('$275.00 bought so far: On plan (within 5%).');
+  await expect(recorded).toContainText('$275.00 bought so far: On plan (tolerance 5%).');
   const line = (id: string) => page.locator(`.plan-actual-line[data-line="${id}"] summary`);
   await expect(line(row('Example index').id)).toContainText('$200.00 bought, $200.00 due');
   await expect(line(row('Example coin').id)).toContainText('$75.00 bought, $75.00 due');
@@ -126,7 +126,7 @@ test('a member’s review counts their own buys whole and joint ones at their sh
     ['Example index', '400.00', 'on-plan'],
   ]);
   await page.reload();
-  await expect(recorded).toContainText('$400.00 bought so far: On plan (within 5%).');
+  await expect(recorded).toContainText('$400.00 bought so far: On plan (tolerance 5%).');
   await expect(page.locator('.contribution-review')).not.toContainText('$275.00');
 
   await page.request.post(`${base}/api/auth/logout`, { data: {} });

@@ -230,7 +230,7 @@
     "plannedOnly": "{{planned}} in diesem Monat.",
     "checking": "Wird geprüft…",
     "recordedFailed": "Was in diesem Monat erfasst wurde, konnte nicht gelesen werden.",
-    "recorded": "{{actual}} bisher gekauft: {{status}} (innerhalb von {{tolerance}} %).",
+    "recorded": "{{actual}} bisher gekauft: {{status}} (Toleranz {{tolerance}} %).",
     "recordedUnknown_one": "Für {{count}} Zeile unbekannt.",
     "recordedUnknown_other": "Für {{count}} Zeilen unbekannt.",
     "changed_one": "Du hast den Betrag von {{count}} Zeile für diesen Monat festgelegt: Das ändert den Plan, nicht was deine Konten erfasst haben.",
