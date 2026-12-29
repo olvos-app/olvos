@@ -122,7 +122,7 @@ The interface components in `src/components/ui/primitives/` are adapted from [sh
 | lodash.uniq | 4.5.0 | MIT |
 | loose-envify | 1.4.0 | MIT |
 | lru-cache | 11.5.4 | BlueOak-1.0.0 |
-| lucide-react | 1.94.0 | ISC |
+| lucide-react | 1.95.0 | ISC |
 | minimatch | 11.0.10 | BlueOak-1.0.0 |
 | minimatch | 5.1.9 | ISC |
 | minipass | 7.1.3 | BlueOak-1.0.0 |
@@ -5139,7 +5139,7 @@ will be liable to anyone for any damages related to this
 software or this license, under any kind of legal claim.***
 ```
 
-### lucide-react 1.94.0
+### lucide-react 1.95.0
 
 Licence: ISC · https://lucide.dev
 

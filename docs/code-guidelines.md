@@ -131,6 +131,8 @@ verified with a real account (`'stable'` needs a “verified” comment **(check
   starts each test from an erased server with the sample workspace. A spec never depends on the real date or on another
   test, and cleans nothing up. Shared steps are in `controls.ts` (the app's controls), `setup.ts` (a workspace, page
   width), `axe.ts` (accessibility) and `ownserver.ts` (a server of its own, for sign-in and several people).
+- What reads files from outside is also fuzzed: `<name>.fuzz.test.ts` generates input with fast-check, the same cases on
+  every `npm test`. `npm run test:fuzz` tries 20,000 new ones per test; keep any it finds as a plain example.
 - `npm run test:scale` measures a large synthetic workspace against time budgets, and CI runs it.
 - Test names describe behaviour: “missing logos are remembered”, not “test 3”.
 - No `.only` **(checked)**.

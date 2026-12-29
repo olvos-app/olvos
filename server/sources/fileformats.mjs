@@ -147,13 +147,15 @@ const LONGEST = 64;
  * digits. Only a lone separator before three digits ("1.500") is read with the file's `decimal`.
  */
 export function readNumber(text, decimal = '.') {
-  const written = String(text ?? '').trim();
-  if (!written || written.length > LONGEST) return null;
+  const cell = String(text ?? '').trim();
+  if (!cell || cell.length > LONGEST) return null;
+  // A dash right after the decimal mark stands for no cents ("5.–", "5,--"), not for a minus.
+  const written = cell.replace(/(\d[.,])[-−–]{1,2}(?!\d)/, '$1');
   if (/\de[+-]?\d/i.test(written)) return null; // scientific notation is no statement amount
   const negative =
     /^\(.*\)$/.test(written) ||
-    /-$/.test(written) ||
-    /^[^\d]*[-−]/.test(written) ||
+    /\d[^\d]*[-−–]\D*$/.test(written) ||
+    /^[^\d]*[-−–]/.test(written) ||
     /(?:^|[\s\d])(?:DR|DB|DEBIT)\.?$/i.test(written);
   // Only the decoration an amount may carry goes: brackets, a sign, a debit or credit word, a currency at either end.
   // Anything else left among the digits ("1O0", "12a") makes the amount unreadable instead of quietly shorter.
@@ -162,6 +164,7 @@ export function readNumber(text, decimal = '.') {
     .replace(/(?<=^|[\s\d])(?:DR|DB|DEBIT|CR|CREDIT)\.?$/i, '')
     .trim()
     .replace(/^[+\-−–]\s*/, '')
+    .replace(/(?<=[\p{L}\p{Sc}])\s*[-−–]$/u, '')
     .replace(CURRENCY_BEFORE, '')
     .replace(CURRENCY_AFTER, '')
     .replace(/^[+\-−–]\s*/, '')
@@ -282,7 +285,7 @@ function guessByContent(headers, rows) {
   const money = value =>
     looksLikeAmount(value) &&
     !/\d[\p{L}-]+\d/u.test(value) &&
-    (/^(?:[A-Z]{3})?[\s\p{Sc}]*[-−+(]|[-−)]$|\p{Sc}/u.test(value) ||
+    (/^(?:[A-Z]{3})?[\s\p{Sc}]*[-−–+(]|[-−–)]$|\p{Sc}/u.test(value) ||
       /\d[.,]\d{1,2}(?!\d)|\d[.,']\d{3}(?:[.,']\d{3})*(?:[.,]\d+)?$/u.test(value));
   const amount = indexes.find(i => i !== date && mostly(i, money));
   const letters = i => values(i).reduce((sum, v) => sum + (v.match(/\p{L}/gu)?.length ?? 0), 0);
@@ -440,7 +443,7 @@ function fromCsv(text, saved) {
       };
       // A type column says which way only in a file whose amounts never carry a sign: in a signed file a positive
       // amount is money in, whatever its type code means.
-      const written = mapping.amount ? booked.some(r => /[-−+()]|(?:DR|CR|DB)\.?\s*$/i.test(cell(r, 'amount'))) : true;
+      const written = mapping.amount ? booked.some(r => /[-−–+()]|(?:DR|CR|DB)\.?\s*$/i.test(cell(r, 'amount'))) : true;
       // With no amount column at all, nothing is readable as money: each row says so instead of reading as empty.
       const noAmount = !mapping.amount && !mapping.credit && !mapping.debit;
       const read = booked.map(r => {

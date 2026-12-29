@@ -62,6 +62,8 @@ test('numbers and dates in every local style', () => {
   assert.equal(readNumber('(12.34)'), -12.34);
   assert.equal(readNumber('12.34-'), -12.34);
   assert.equal(readNumber('-€5.00'), -5);
+  for (const minus of ['–12.34', '12.34−', '12.34- €', '12.34 €-']) assert.equal(readNumber(minus), -12.34, minus);
+  assert.equal(readNumber('CHF 5.–'), 5, 'a dash after the decimal mark means no cents');
   assert.equal(readNumber(''), null);
   assert.deepEqual(guessDates(['31/03/2026']), { dates: 'dmy', sure: true });
   assert.deepEqual(guessDates(['03/31/2026']), { dates: 'mdy', sure: true });
