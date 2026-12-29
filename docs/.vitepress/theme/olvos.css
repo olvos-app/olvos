@@ -266,3 +266,8 @@ html .VPLocalSearchBox .result.selected {
 html .VPLocalSearchBox .search-input::-webkit-search-cancel-button {
   display: none;
 }
+
+/* The front page has no contents to list, so no strip saying so on a phone. */
+.Layout:has(.front) .VPLocalNav {
+  display: none;
+}

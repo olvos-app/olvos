@@ -23,20 +23,22 @@ const README_SHOTS = [
   { name: 'overview-phone', path: 'overview', theme: 'light', size: PHONE },
 ];
 const SITE_PAGES = ['overview'];
-/** Single cards, found by their heading. `width` is the window's, which decides how wide the card is. */
+/** How wide the website shows a card, so its text is the app's own size there. */
+const CARD_WIDTH = 600;
+/** Single cards, found by their heading. */
 const SITE_CARDS = [
-  { name: 'holdings', path: 'investments', heading: 'Holdings', width: 1280 },
-  { name: 'usual', path: 'cash-flow', heading: 'Compared with usual', width: 1180 },
-  { name: 'recurring', path: 'cash-flow', heading: 'Recurring payments', width: 1180 },
-  { name: 'sits', path: 'overview', heading: 'Where it sits', width: 1900 },
-  { name: 'growth', path: 'planning/growth', heading: 'Balance over time', width: 1100 },
+  { name: 'holdings', path: 'investments', heading: 'Holdings' },
+  { name: 'usual', path: 'cash-flow', heading: 'Compared with usual' },
+  { name: 'recurring', path: 'cash-flow', heading: 'Recurring payments' },
+  { name: 'sits', path: 'overview', heading: 'Where it sits' },
+  { name: 'growth', path: 'planning/growth', heading: 'Balance over time' },
 ];
 /** Cards only Advanced shows. */
 const SITE_ADVANCED_CARDS = [
-  { name: 'days', path: 'investments', heading: 'Day by day', width: 700 },
-  { name: 'dividends', path: 'investments', heading: 'Dividends', width: 700, now: true },
-  { name: 'risk', path: 'investments', heading: 'Risk', width: 1100 },
-  { name: 'rent', path: 'planning/choices', heading: 'Rent or buy?', width: 1180 },
+  { name: 'days', path: 'investments', heading: 'Day by day' },
+  { name: 'dividends', path: 'investments', heading: 'Dividends', now: true },
+  { name: 'risk', path: 'investments', heading: 'Risk' },
+  { name: 'rent', path: 'planning/choices', heading: 'Rent or buy?' },
 ];
 /** What Advanced keeps in the browser: the level, and Investments with every section. */
 const ADVANCED = {
@@ -121,17 +123,32 @@ async function photograph(browser, { theme, advanced }) {
       await page.context().close();
     }
   }
-  for (const { name, path, heading, width, now } of advanced ? SITE_ADVANCED_CARDS : SITE_CARDS) {
+  for (const { name, path, heading, now } of advanced ? SITE_ADVANCED_CARDS : SITE_CARDS) {
     // A tall window, so the whole card is on screen and no bar covers it.
     for (const [suffix, window] of [
-      ['', width],
+      ['', DESKTOP.width],
       ['-small', PHONE.width],
     ]) {
       const page = await open(browser, { path, theme, size: { width: window, height: 3000 }, advanced, now });
       const heads = page.getByRole('heading', { name: heading, exact: true });
       const card = page.locator('.card').filter({ has: heads }).last();
-      // Its own height, not its neighbour's in the same row.
-      await card.evaluate(node => Object.assign(node.style, { alignSelf: 'start', height: 'auto', minHeight: '0' }));
+      // Its own height, not its neighbour's in the same row, and square: the website rounds the corners.
+      await card.evaluate(
+        (node, wide) =>
+          Object.assign(node.style, {
+            position: 'relative',
+            zIndex: '100',
+            alignSelf: 'start',
+            height: 'auto',
+            minHeight: '0',
+            border: '0',
+            borderRadius: '0',
+            boxShadow: 'none',
+            ...(wide && { width: `${wide}px` }),
+          }),
+        suffix ? 0 : CARD_WIDTH,
+      );
+      await page.waitForTimeout(600); // charts fit the new width
       await save(page, `${name}${suffix}`, await card.screenshot());
       await page.context().close();
     }

@@ -3,7 +3,7 @@
 <!-- The website's front page: the live demo (demo/), one change explained, and the questions Olvos answers. Its pictures
      are the app itself with sample data (scripts/screenshots.mjs). -->
 <script setup>
-import { ArrowRight, Check, Copy, Maximize2, Minus, Play, Plus } from '@lucide/vue';
+import { ArrowRight, Check, ChevronDown, Copy, Maximize2, Play } from '@lucide/vue';
 import { withBase } from 'vitepress';
 import { nextTick, ref, shallowRef } from 'vue';
 
@@ -35,72 +35,97 @@ const STEPS = [
 const share = value => `${(value / 2690) * 100}%`;
 const euros = value => `${value < 0 ? '−' : '+'}€${Math.abs(value).toLocaleString('en')}`;
 
-const QUESTIONS = [
+const TOPICS = [
   {
-    ask: 'What am I worth?',
-    says: 'Accounts, investments, property and pensions, less what you owe. A shared account counts at your share.',
-    shot: 'sits',
-    alt: 'Investments, cash, other assets and debts',
-    open: 'overview',
+    name: 'Every day',
+    questions: [
+      {
+        ask: 'What am I worth?',
+        says: 'Accounts, investments, property and pensions, less what you owe. A shared account counts at your share.',
+        shot: 'sits',
+        alt: 'Investments, cash, other assets and debts',
+        open: 'overview',
+      },
+      {
+        ask: 'Where did the money go?',
+        says: 'Each category against your own usual month, so the odd one stands out.',
+        shot: 'usual',
+        alt: 'Spending by category, each marked with its usual amount',
+        open: 'cash-flow',
+      },
+      {
+        ask: 'Which bills are coming?',
+        says: 'Found from their rhythm, with price rises pointed out.',
+        shot: 'recurring',
+        alt: 'Recurring payments with their next dates',
+        open: 'cash-flow',
+      },
+    ],
   },
   {
-    ask: 'Where did the money go?',
-    says: 'Each category against your own usual month, so the odd one stands out.',
-    shot: 'usual',
-    alt: 'Spending by category, each marked with its usual amount',
-    open: 'cash-flow',
+    name: 'Investments',
+    questions: [
+      {
+        ask: 'What do I own, across everything?',
+        says: 'Stocks, ETFs, funds, bonds, crypto and metals from every broker, in one list.',
+        shot: 'holdings',
+        alt: 'A list of holdings with value, gain and share',
+        open: 'investments',
+      },
+      {
+        ask: 'Am I good, or was it the market?',
+        says: 'Returns by day, month and year, without the money you added, and against an index.',
+        shot: 'days',
+        alt: 'A month’s calendar with each day’s gain or loss',
+        open: 'investments',
+      },
+      {
+        ask: 'How far could it fall?',
+        says: 'How far it fell before, how long that lasted, and what it leans on.',
+        shot: 'risk',
+        alt: 'The biggest fall, yearly swings and days below the high',
+        open: 'investments',
+      },
+      {
+        ask: 'What do my shares pay me?',
+        says: 'What was paid, who paid it, and what to expect.',
+        shot: 'dividends',
+        alt: 'Dividends by month and by payer',
+        open: 'investments',
+      },
+    ],
   },
   {
-    ask: 'Which bills are coming?',
-    says: 'Found from their rhythm, with price rises pointed out.',
-    shot: 'recurring',
-    alt: 'Recurring payments with their next dates',
-    open: 'cash-flow',
-  },
-  {
-    ask: 'What do I own, across everything?',
-    says: 'Stocks, ETFs, funds, bonds, crypto and metals from every broker, in one list.',
-    shot: 'holdings',
-    alt: 'A list of holdings with value, gain and share',
-    open: 'investments',
-  },
-  {
-    ask: 'Am I good, or was it the market?',
-    says: 'Returns by day, month and year, without the money you added, and against an index.',
-    shot: 'days',
-    alt: 'A month’s calendar with each day’s gain or loss',
-    open: 'investments',
-  },
-  {
-    ask: 'How far could it fall?',
-    says: 'How far it fell before, how long that lasted, and what it leans on.',
-    shot: 'risk',
-    alt: 'The biggest fall, yearly swings and days below the high',
-    open: 'investments',
-  },
-  {
-    ask: 'What do my shares pay me?',
-    says: 'What was paid, who paid it, and what to expect.',
-    shot: 'dividends',
-    alt: 'Dividends by month and by payer',
-    open: 'investments',
-  },
-  {
-    ask: 'Where will I be in twenty years?',
-    says: 'Growth, retirement, goals and debts, from your own numbers and three cases.',
-    shot: 'growth',
-    alt: 'A balance growing over twenty years in three cases',
-    open: 'planning',
-  },
-  {
-    ask: 'Should I rent or buy?',
-    says: 'Or invest or repay. Both sides with your own assumptions, and what would change the answer.',
-    shot: 'rent',
-    alt: 'Buying a home compared with renting and investing',
-    open: 'planning',
+    name: 'What’s next',
+    questions: [
+      {
+        ask: 'Where will I be in twenty years?',
+        says: 'Growth, retirement, goals and debts, from your own numbers and three cases.',
+        shot: 'growth',
+        alt: 'A balance growing over twenty years in three cases',
+        open: 'planning',
+      },
+      {
+        ask: 'Should I rent or buy?',
+        says: 'Or invest or repay. Both sides with your own assumptions, and what would change the answer.',
+        shot: 'rent',
+        alt: 'Buying a home compared with renting and investing',
+        open: 'planning',
+      },
+    ],
   },
 ];
-const question = shallowRef(QUESTIONS[0]);
+/** The panel beside the list is as tall as the list: every question and every topic's name. */
+const ROWS = TOPICS.reduce((rows, topic) => rows + 1 + topic.questions.length, 0);
+const question = shallowRef(TOPICS[0].questions[0]);
+/** On a phone the answer opens under its question; the one pressed stays under the finger as the last one closes. */
+async function choose(next, event) {
+  const button = event.currentTarget;
+  const before = button.getBoundingClientRect().top;
+  question.value = next;
+  await nextTick();
+  window.scrollBy({ top: button.getBoundingClientRect().top - before, behavior: 'instant' });
+}
 
 const SOURCES = [
   ['Banks and cards', 'Europe, the US and Canada, Latin America, Africa, Australia and Asia'],
@@ -240,25 +265,41 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
       <section class="asks">
         <h2>The questions it answers</h2>
         <div class="desk">
-          <ul>
-            <li v-for="q in QUESTIONS" :key="q.shot" :class="{ open: q === question }">
-              <button type="button" :aria-expanded="q === question" @click="question = q">
-                {{ q.ask }}
-                <component :is="q === question ? Minus : Plus" :size="20" aria-hidden="true" />
+          <template v-for="topic in TOPICS" :key="topic.name">
+            <h3>{{ topic.name }}</h3>
+            <template v-for="q in topic.questions" :key="q.shot">
+              <button type="button" :aria-expanded="q === question" @click="choose(q, $event)">
+                {{ q.ask }}<ChevronDown :size="20" aria-hidden="true" />
               </button>
-              <div v-if="q === question" class="answer">
+              <div v-if="q === question" class="answer" :style="{ '--rows': ROWS }">
                 <p>{{ q.says }}</p>
                 <a class="more" :href="`${DEMO}#/${q.open}`" target="_self"
                   >See it in the demo<ArrowRight :size="17" aria-hidden="true"
                 /></a>
-                <div class="picture inline"><Shot :name="q.shot" small :alt="q.alt" /></div>
+                <div class="picture"><Shot :name="q.shot" small :alt="q.alt" /></div>
               </div>
-            </li>
-          </ul>
-          <div class="picture beside">
-            <Shot :key="question.shot" :name="`${question.shot}-small`" :alt="question.alt" />
-          </div>
+            </template>
+          </template>
         </div>
+      </section>
+
+      <section class="sources">
+        <div>
+          <h2>Bring what you have</h2>
+          <p>
+            Link an account, import a file or type a value in. Your history stays, even if a bank only shares months.
+          </p>
+          <p>Many sources are in beta until people confirm them with real accounts.</p>
+          <a class="more" :href="withBase('/sources')"
+            >See what each source provides<ArrowRight :size="17" aria-hidden="true"
+          /></a>
+        </div>
+        <dl>
+          <div v-for="[kind, names] in SOURCES" :key="kind">
+            <dt>{{ kind }}</dt>
+            <dd>{{ names }}</dd>
+          </div>
+        </dl>
       </section>
 
       <section class="path">
@@ -285,25 +326,6 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
           <a :href="withBase('/outside-services')">listed</a>, and the
           <a :href="withBase('/security-model')">security model</a> is public.
         </p>
-      </section>
-
-      <section class="sources">
-        <div>
-          <h2>Bring what you have</h2>
-          <p>
-            Link an account, import a file or type a value in. Your history stays, even if a bank only shares months.
-          </p>
-          <p>Many sources are in beta until people confirm them with real accounts.</p>
-          <a class="more" :href="withBase('/sources')"
-            >See what each source provides<ArrowRight :size="17" aria-hidden="true"
-          /></a>
-        </div>
-        <dl>
-          <div v-for="[kind, names] in SOURCES" :key="kind">
-            <dt>{{ kind }}</dt>
-            <dd>{{ names }}</dd>
-          </div>
-        </dl>
       </section>
 
       <section id="run" class="run">
@@ -611,94 +633,99 @@ figcaption {
   font-size: 15px;
 }
 
+/* A band of its own: the list and its panel read as one piece, the chosen row running into the panel. */
+.asks {
+  margin-top: clamp(88px, 11vw, 152px);
+  padding-block: clamp(64px, 8vw, 112px);
+  background: var(--tint);
+}
 .desk {
   display: grid;
-  grid-template-columns: 5fr 6fr;
-  gap: 0 clamp(40px, 5vw, 72px);
-  align-items: start;
-  margin-top: clamp(32px, 4vw, 56px);
+  grid-template-columns: minmax(300px, 4fr) 7fr;
+  margin-top: clamp(28px, 3.4vw, 48px);
 }
-.desk li {
-  border-top: 1px solid var(--line);
+.desk h3 {
+  grid-column: 1;
+  align-self: end;
+  padding: 18px 20px 6px;
+  color: var(--soft);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
 }
-.desk li:last-child {
-  border-bottom: 1px solid var(--line);
+.desk h3:first-child {
+  padding-top: 0;
 }
 .desk button {
   display: flex;
+  grid-column: 1;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  width: 100%;
-  min-height: 62px;
+  min-height: 46px;
+  padding: 8px 20px;
+  border-radius: 10px 0 0 10px;
   color: var(--ink);
-  font-size: clamp(18px, 1.6vw, 21px);
+  font-size: 18px;
   font-weight: 650;
   letter-spacing: -0.015em;
+  line-height: 1.3;
   text-align: left;
 }
-.desk button:hover,
-.desk .open button {
+.desk button:hover {
   color: var(--leaf);
 }
-.desk button :deep(svg) {
+.desk [aria-expanded='true'] {
+  background: var(--page);
+  color: var(--leaf);
+}
+.desk button svg {
+  display: none;
   flex: none;
 }
 .answer {
-  padding: 0 40px 14px 0;
-}
-.picture {
+  display: flex;
+  grid-row: 1 / span var(--rows);
+  grid-column: 2;
+  flex-direction: column;
+  align-items: start;
+  height: 680px;
+  padding: 36px max(36px, calc((100% - 600px) / 2)) 0;
   overflow: hidden;
-  background: var(--tint);
-}
-.beside {
-  position: sticky;
-  top: 96px;
-  display: grid;
-  align-items: center;
-  height: 640px;
-  padding: 40px;
   border-radius: 14px;
+  background: var(--page);
+}
+.answer p {
+  max-width: 34em;
+  color: var(--ink);
+}
+/* A card taller than the panel runs off its edge; a shorter one sits in the middle of what is left. */
+.picture {
+  width: 100%;
+  margin-block: auto;
+  padding-block: 16px 28px;
 }
 .picture :deep(.shot) {
-  border-radius: 14px;
-  box-shadow: 0 20px 44px -28px rgb(20 26 6 / 0.5);
-}
-.beside :deep(.shot) {
-  max-height: 560px;
-  object-fit: cover;
-  object-position: top left;
-}
-.inline {
-  display: none;
+  border: 1px solid var(--line);
+  border-radius: 16px;
 }
 
 .path ol {
   display: grid;
-  grid-template-columns: 1fr 1.25fr 1fr;
-  margin-top: clamp(36px, 4vw, 60px);
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 72px;
+  margin-top: clamp(32px, 4vw, 52px);
 }
 .path li {
   position: relative;
-  padding: 32px clamp(20px, 3vw, 40px);
+  align-content: center;
+  padding: 32px;
   border: 1px solid var(--line);
-}
-.path li:not(.yours) {
-  margin-block: 28px;
-}
-.path li:first-child {
-  border-right: 0;
-  border-radius: 14px 0 0 14px;
-}
-.path li:last-child {
-  border-left: 0;
-  border-radius: 0 14px 14px 0;
+  border-radius: 14px;
 }
 .path .yours {
-  align-content: center;
-  padding-block: clamp(48px, 6vw, 84px);
-  border: 0;
-  border-radius: 14px;
+  padding-block: 52px;
+  border-color: var(--grove);
   background: var(--grove);
   color: #fff;
 }
@@ -711,6 +738,27 @@ figcaption {
 .path li p {
   margin-top: 8px;
 }
+/* What moves, and which way: a line to the next place, with its point. */
+.path li + li::before,
+.path li + li::after {
+  position: absolute;
+  top: 50%;
+  content: '';
+}
+.path li + li::before {
+  right: calc(100% + 13px);
+  width: 46px;
+  border-top: 2px solid var(--leaf);
+}
+.path li + li::after {
+  right: calc(100% + 13px);
+  width: 11px;
+  height: 11px;
+  border: solid var(--leaf);
+  border-width: 2px 2px 0 0;
+  transform: translateY(-4.5px) rotate(45deg);
+}
+
 .aside {
   max-width: 44em;
   margin-top: 32px;
@@ -863,34 +911,60 @@ footer a:focus-visible {
   .desk {
     grid-template-columns: 1fr;
   }
-  .beside {
-    display: none;
+  .desk h3 {
+    padding: 28px 0 8px;
   }
-  .inline {
+  .desk button {
+    min-height: 58px;
+    padding-inline: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+  }
+  .desk [aria-expanded='true'] {
+    background: none;
+  }
+  .desk button svg {
     display: block;
-    max-height: 460px;
-    margin-top: 12px;
-    padding: 18px 18px 0;
-    border-radius: 14px;
+  }
+  .desk [aria-expanded='true'] svg {
+    transform: rotate(180deg);
   }
   .answer {
-    padding: 0 0 24px;
+    grid-row: auto;
+    grid-column: 1;
+    height: auto;
+    padding: 0 0 28px;
+    background: none;
+  }
+  .picture {
+    max-height: 520px;
+    margin-block: 8px 0;
+    padding-block: 0;
+    overflow: hidden;
+    border-radius: 16px;
   }
   .path ol {
     grid-template-columns: 1fr;
+    gap: 56px;
   }
-  .path li:first-child {
-    border: 1px solid var(--line);
-    border-bottom: 0;
-    border-radius: 14px 14px 0 0;
+  .path li,
+  .path .yours {
+    padding-block: 28px;
   }
-  .path li:last-child {
-    border: 1px solid var(--line);
-    border-top: 0;
-    border-radius: 0 0 14px 14px;
+  .path li + li::before {
+    top: auto;
+    right: 50%;
+    bottom: calc(100% + 11px);
+    width: 0;
+    height: 34px;
+    border: 0;
+    border-left: 2px solid var(--leaf);
   }
-  .path li:not(.yours) {
-    margin: 0 14px;
+  .path li + li::after {
+    top: auto;
+    right: calc(50% - 4.5px);
+    bottom: calc(100% + 12px);
+    transform: rotate(135deg);
   }
 }
 @media (max-width: 640px) {
