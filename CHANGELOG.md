@@ -15,6 +15,9 @@ All notable changes to this project are documented here. The format follows
 - Search: Escape closes it in Safari after Tab has moved the focus out of the panel.
 - Overview on a phone: a payment's long category no longer covers its date, and with large text a very long amount in
   the money in and out tiles is no longer cut off.
+- Charts: orange, light blue and the grey for Other stand out more from their card, and two lines compared no longer
+  share almost the same colour with the Amber accent. A decision's first and fourth options differ in dark mode.
+- Sources on a small phone: the first list of sources is no longer cut off at the right edge.
 
 ## [0.1.1] - 2026-12-29
 

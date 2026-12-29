@@ -41,16 +41,16 @@
   --negative-soft: #fdeee6;
   --warning: #9a6700;
   --warning-soft: #fff6dd;
-  /* Chart hues avoid the gain green and loss red; category hues (below) are quieter, as a page can show a dozen. */
+  /* Chart hues stand 3:1 or more from every card. They avoid the gain green and loss red; category hues (below) are quieter, as a page can show a dozen. */
   --chart-1: #6b8f23;
   --chart-2: #17a19d;
-  --chart-3: #e49535;
+  --chart-3: #c4802e;
   --chart-4: #8558de;
   --chart-5: #d94a80;
   --chart-6: #3f6be0;
-  --chart-7: #3d9fe0;
+  --chart-7: #3995d3;
   --chart-8: #9a7355;
-  --chart-other: #a7afbc;
+  --chart-other: #898f9a;
   /* The main data colour: bars, lines and fills that show a figure (ink stays for text, selection and controls). */
   --data: var(--chart-1);
   /* A line compared with the main one: the orange, deep enough to read as a thin stroke on a light card (3:1). */
@@ -193,7 +193,7 @@
   --chart-7: #85b4dd;
   --chart-8: #ac978e;
   --chart-compare: var(--chart-3);
-  --chart-other: #5b6372;
+  --chart-other: #687083;
   --cat-green: #75c098;
   --cat-teal: #6fc2be;
   --cat-cyan: #78bbd6;
@@ -250,6 +250,7 @@
   --pop: #a55508;
   --chart-1: #b45d09;
   --chart-3: #3a5bd9;
+  --chart-compare: var(--chart-3);
 }
 :root[data-accent='rose'] {
   --pop: #b63663;

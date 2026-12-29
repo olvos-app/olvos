@@ -324,3 +324,23 @@ test('on a phone the kind of source is one chooser, so Crypto is never off the e
   await expect(chooser).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test('at 320 px the first screen’s catalogue keeps every row whole, its arrow included', async ({ page }) => {
+  await loadWorkspace(page, EMPTY);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/#/sources');
+  const grid = page.locator('.catalog-grid').first();
+  await expect(grid.locator('.catalog-item').first()).toBeVisible();
+  const beyond = await page
+    .locator('.catalog-grid')
+    .evaluateAll(grids =>
+      grids.flatMap(g =>
+        [...g.querySelectorAll('.catalog-item')].map(
+          item => item.getBoundingClientRect().right - g.getBoundingClientRect().right,
+        ),
+      ),
+    );
+  expect(beyond.length).toBeGreaterThan(5);
+  expect(Math.max(...beyond)).toBeLessThan(1);
+  expect(await fitsWidth(page)).toBeTruthy();
+});

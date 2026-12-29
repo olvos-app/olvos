@@ -30,7 +30,7 @@ import { SelectField } from '../ui/SelectField';
 import { SignButton } from '../ui/SignButton';
 import { Card, InfoTip, ReadFailed } from '../ui/ui';
 
-const COLORS = ['var(--chart-compare)', 'var(--data)', 'var(--chart-2)', 'var(--chart-3)'];
+const COLORS = ['var(--chart-compare)', 'var(--data)', 'var(--chart-2)', 'var(--chart-5)'];
 const MAX_OPTIONS = 4;
 
 /** Typed text as a stored amount ('' when empty or only a minus so far), or null when it isn't one. */

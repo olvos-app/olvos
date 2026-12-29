@@ -24,7 +24,7 @@
 /* Rules between items are 1px shadows on each item's top and left; the grid clips those on its own edge. */
 .catalog-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   overflow: hidden;
 }
 
