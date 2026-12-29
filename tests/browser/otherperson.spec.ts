@@ -140,10 +140,22 @@ test('a tab nothing was told shows and saves nothing more for the last person on
   await open(page);
   await become(page, MEMBER);
   await page.evaluate(() => ((window as { sameDocument?: boolean }).sameDocument = true));
-  const refused = page.waitForResponse(response => response.status() === 409);
+  // Told before the app sees the answer: it reloads on it, and a reloaded page's answers can't be read.
+  const refused: string[] = [];
+  await page.exposeFunction('tellRefused', (body: string) => void refused.push(body));
+  await page.evaluate(() => {
+    const ask = window.fetch;
+    const { tellRefused } = window as unknown as { tellRefused: (body: string) => Promise<void> };
+    window.fetch = async (...args) => {
+      const answer = await ask(...args);
+      if (answer.status === 409) await tellRefused(await answer.clone().text());
+      return answer;
+    };
+  });
   // A page not opened yet, whose figures are read now.
   await page.evaluate(() => (window.location.hash = '#/planning'));
-  expect((await (await refused).json()).data).toEqual({ reason: 'person' });
+  await expect.poll(() => refused.length).toBeGreaterThan(0);
+  expect(JSON.parse(refused[0]).data).toEqual({ reason: 'person' });
   await expect.poll(() => page.evaluate(() => 'sameDocument' in window).catch(() => true)).toBe(false);
   await page.goto('about:blank');
   await page.goto(`${base}/#/cash-flow`);

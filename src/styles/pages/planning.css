@@ -253,6 +253,9 @@ details[open] > summary .assumption-chips {
     padding-inline: 0;
     mask-image: none;
   }
+  .plan-tabs > .choice-select {
+    flex: 1 1 auto;
+  }
 }
 
 /* Planning's number fields come one a row, each with its hint under it. */

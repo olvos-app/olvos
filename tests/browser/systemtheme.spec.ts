@@ -9,6 +9,8 @@ test('set to System, the theme follows the device while open, also when the Andr
   await page.goto('/#/overview');
   const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
   await expect.poll(theme).toBe('light');
+  // Up before the device changes: the browser's own message then arrives before the Android app's below.
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect.poll(theme).toBe('dark');
   await page.evaluate(() => window.dispatchEvent(new CustomEvent('olvos:scheme', { detail: { dark: false } })));
