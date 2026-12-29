@@ -214,6 +214,7 @@
   flex-direction: column;
   min-width: 0;
   padding: var(--space-5) var(--hero-pad) var(--space-4);
+  container: hero-card / inline-size;
 }
 .hero-card > .hero-graph {
   margin-top: var(--space-4);
@@ -240,7 +241,8 @@
     margin-top: var(--space-3);
   }
 }
-@container hero (min-width: 900px) {
+/* The same width that puts the range at the right (hero-graph, above): in a narrower card it would cover the title. */
+@container hero-card (min-width: 560px) {
   /* Back up beside the title, so the range and the View menu share its line. */
   .hero-card > .hero-graph {
     margin-top: -40px;

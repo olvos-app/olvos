@@ -562,3 +562,22 @@ test('the figure and its date line open one sheet, with a date shared by every a
   await page.getByRole('button', { name: /what makes up your net worth$/i }).click();
   await expect(sheet).toBeVisible();
 });
+
+test('at every width the range stays clear of the chart’s title', async ({ page }) => {
+  await page.goto('/#/overview');
+  const title = page.getByRole('heading', { name: 'Net worth over time' });
+  await expect(title).toBeVisible();
+  // 1200 px gives the card exactly 600 px, where two rules once disagreed about whether they share a line.
+  for (const width of [1190, 1198, 1200, 1202, 1210, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const apart = () =>
+      title.evaluate(heading => {
+        const words = document.createRange();
+        words.selectNodeContents(heading);
+        const a = words.getBoundingClientRect();
+        const b = heading.parentElement!.querySelector('.hero-range')!.getBoundingClientRect();
+        return a.right <= b.left || a.bottom <= b.top;
+      });
+    await expect.poll(apart, { message: `${width}px` }).toBe(true);
+  }
+});
