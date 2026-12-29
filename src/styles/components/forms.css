@@ -31,6 +31,7 @@
 }
 /* Boxed fields show focus on the box with the standard 2px ring; a border colour change alone is too faint. */
 .search:focus-within,
+.assistant-thread-search:focus-within,
 .asset-search-field:focus-within {
   outline: 2px solid var(--focus);
   outline-offset: 2px;

@@ -937,3 +937,20 @@ test('a provider that couldn’t be put to use says so, with its row closed', as
   await expect(row.getByRole('alert')).toHaveText('Not now.');
   await expect(page.locator('.ai-provider', { hasText: 'OpenAI' })).toContainText('Default');
 });
+
+test('searching the conversations shows where the keyboard is', async ({ page }) => {
+  await setUpAssistant(page);
+  const threads = Array.from({ length: 6 }, (_, n) => ({
+    id: `thread-${n}`,
+    title: `Question ${n + 1}`,
+    updatedAt: '2026-10-20T08:00:00.000Z',
+  }));
+  await page.route('**/api/assistant/threads', route => route.fulfill({ json: threads }));
+  const search = (await conversations(page)).getByRole('searchbox', { name: 'Search conversations' });
+  await search.focus();
+  const ring = () => search.locator('..').evaluate(box => getComputedStyle(box).outlineStyle);
+  await expect.poll(ring).toBe('solid');
+  await search.fill('Question 3');
+  await expect(page.getByRole('button', { name: /^Question 1/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Question 3/ })).toBeVisible();
+});

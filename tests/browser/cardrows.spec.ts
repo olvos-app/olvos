@@ -44,6 +44,9 @@ test('a synced card’s purchases that arrived as repayments become spending wit
   await dialog.getByText('More options', { exact: true }).click();
   const box = dialog.getByRole('switch', { name: 'Purchases arrive as money in' });
   await expect(box).not.toBeChecked();
+  // Drawn whole: its thumb travels inside the track.
+  const { width, height } = (await box.boundingBox())!;
+  expect([Math.round(width), Math.round(height)]).toEqual([42, 24]);
   await box.check();
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog).toHaveCount(0);

@@ -195,7 +195,7 @@
   font-size: calc(var(--text-xs) / var(--text-beyond, 1));
 }
 @media (max-width: 600px) {
-  .plot-dates span:not(:first-child):not(:last-child) {
+  .plot-dates span:not(:first-of-type):not(:last-of-type) {
     display: none;
   }
 }

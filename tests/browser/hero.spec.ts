@@ -101,6 +101,9 @@ test('the range and the View menu share one row above the plot, on a wide screen
   const line = (await reading.boundingBox())!;
   expect(line.height).toBeLessThan(28);
   expect(line.y + line.height).toBeLessThanOrEqual(plot.y + 1);
+  // Both ends of the scale stay while a day between them is read.
+  await expect(hero.locator('.plot-date-badge')).toBeVisible();
+  await expect(hero.locator('.plot-dates span:visible')).toHaveCount(2);
 });
 
 test('at Extra large text the three ranges and More fit beside the View button, and the parts keep to their tiles', async ({

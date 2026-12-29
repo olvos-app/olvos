@@ -421,7 +421,6 @@
   }
 }
 
-/* Room held at the final size, so nothing below shifts. */
 /* Held near the loaded tiles' height, with or without the foot line, so nothing below moves. */
 .cash-summary-loading > .stat {
   animation: sk-pulse 1.6s ease-in-out infinite;

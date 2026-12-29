@@ -27,6 +27,9 @@ All notable changes to this project are documented here. The format follows
 - Hide amounts: budget bars, budget limits and the mark of usual spending are hidden too, as their lengths gave the
   proportions away.
 - By month and Risk: a failed reading says so and can be tried again, also when earlier figures are still shown.
+- Charts on a phone: the last date stays under the chart while a day is read.
+- Connected cards: the "Purchases arrive as money in" switch is drawn at its full size.
+- Assistant: searching conversations shows the keyboard focus.
 - Market data: the settings say that ISINs and index names are sent too, not only ticker symbols.
 - Risk: the help texts say that money added or taken out doesn't count.
 - Monthly plan review: a month off plan no longer reads as within the tolerance.
