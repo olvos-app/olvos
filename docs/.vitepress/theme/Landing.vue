@@ -56,6 +56,7 @@ const TOPICS = [
       {
         ask: 'What am I worth?',
         says: 'Accounts, investments, property and pensions, less what you owe. A shared account counts at your share.',
+        go: 'See what makes up the total',
         shot: 'sits',
         alt: 'Investments, cash, other assets and debts',
         open: 'overview',
@@ -64,6 +65,7 @@ const TOPICS = [
       {
         ask: 'Where did the money go?',
         says: 'Each category against your own usual month, so the odd one stands out.',
+        go: 'Compare a month’s spending',
         shot: 'usual',
         alt: 'Spending by category, each marked with its usual amount',
         open: 'cash-flow',
@@ -72,6 +74,7 @@ const TOPICS = [
       {
         ask: 'Which bills are coming?',
         says: 'Found from their rhythm, with price rises pointed out.',
+        go: 'See the bills ahead',
         shot: 'recurring',
         alt: 'Recurring payments with their next dates',
         open: 'cash-flow',
@@ -85,6 +88,7 @@ const TOPICS = [
       {
         ask: 'What do I own, across everything?',
         says: 'Stocks, ETFs, funds, bonds, crypto and metals from every broker, in one list.',
+        go: 'Look through the holdings',
         shot: 'holdings',
         alt: 'A list of holdings with value, gain and share',
         open: 'investments',
@@ -93,6 +97,7 @@ const TOPICS = [
       {
         ask: 'Am I good, or was it the market?',
         says: 'Returns by day, month and year, without the money you added, and against an index.',
+        go: 'Open the calendar',
         shot: 'days',
         alt: 'A month’s calendar with each day’s gain or loss',
         open: 'investments',
@@ -102,6 +107,7 @@ const TOPICS = [
       {
         ask: 'How far could it fall?',
         says: 'How far it fell before, how long that lasted, and what it leans on.',
+        go: 'Check the risk',
         shot: 'risk',
         alt: 'The biggest fall, yearly swings and days below the high',
         open: 'investments',
@@ -111,6 +117,7 @@ const TOPICS = [
       {
         ask: 'What do my shares pay me?',
         says: 'What was paid, who paid it, and what to expect.',
+        go: 'Explore the dividends',
         shot: 'dividends',
         alt: 'Dividends by month and by payer',
         open: 'investments',
@@ -125,6 +132,7 @@ const TOPICS = [
       {
         ask: 'Where will I be in twenty years?',
         says: 'Growth, retirement, goals and debts, from your own numbers and three cases.',
+        go: 'Try the projection',
         shot: 'growth',
         alt: 'A balance growing over twenty years in three cases',
         open: 'planning/growth',
@@ -133,6 +141,7 @@ const TOPICS = [
       {
         ask: 'Should I rent or buy?',
         says: 'Or invest or repay. Both sides with your own assumptions, and what would change the answer.',
+        go: 'Try rent or buy',
         shot: 'rent',
         alt: 'Buying a home compared with renting and investing',
         open: 'planning/choices',
@@ -304,7 +313,7 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
               <div v-if="q === question" class="answer" :style="{ '--rows': ROWS }">
                 <p>{{ q.says }}</p>
                 <a class="more" :href="inDemo(q)" target="_self"
-                  >See it in the demo<ArrowRight :size="17" aria-hidden="true"
+                  >{{ q.go }}<ArrowRight :size="17" aria-hidden="true"
                 /></a>
                 <div class="picture"><Shot :name="q.shot" small :alt="q.alt" /></div>
               </div>
