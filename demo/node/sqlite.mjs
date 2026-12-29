@@ -21,29 +21,28 @@ export class DatabaseSync {
   function(name, { deterministic }, call) {
     this.#db.createFunction(name, (_context, ...values) => call(...values), { arity: call.length, deterministic });
   }
+  /** The engine keeps a prepared statement until it is told to let go, so each use prepares its own and ends it. */
   prepare(sql) {
     const db = this.#db;
-    const statement = db.prepare(sql);
-    /** Runs `read` with the values bound, and leaves the statement ready for its next use. */
     const using = (values, read) => {
-      statement.reset(true);
-      if (statement.parameterCount && values.length) statement.bind(values.map(stored));
+      const statement = db.prepare(sql);
       try {
-        return read();
+        if (statement.parameterCount && values.length) statement.bind(values.map(stored));
+        return read(statement);
       } finally {
-        statement.reset();
+        statement.finalize();
       }
     };
     return {
-      get: (...values) => using(values, () => (statement.step() ? statement.get({}) : undefined)),
+      get: (...values) => using(values, statement => (statement.step() ? statement.get({}) : undefined)),
       all: (...values) =>
-        using(values, () => {
+        using(values, statement => {
           const rows = [];
           while (statement.step()) rows.push(statement.get({}));
           return rows;
         }),
       run: (...values) =>
-        using(values, () => {
+        using(values, statement => {
           const before = db.changes(true);
           statement.step();
           return { changes: db.changes(true) - before };

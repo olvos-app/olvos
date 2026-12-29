@@ -9,16 +9,29 @@ import { useTranslation } from 'react-i18next';
 
 import { useData, useRows } from '../../app/data';
 import { useRoute } from '../../app/router';
+import { DEMO } from '../../lib/server';
+import { GetOlvos } from '../ui/NotInDemo';
 import { Dialog } from '../ui/ui';
 
 export function StartOwnData({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('settings');
+  const { t: common } = useTranslation();
   const { navigate } = useRoute();
   const { leaveSample } = useData();
   // The sample's rows as this page reads them on opening: a row changed meanwhile stops it.
   const { seen, again, failed } = useRows([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  if (DEMO) {
+    return (
+      <Dialog title={t('start.title')} onClose={onClose}>
+        <p>{common('shell.demoWithout')}</p>
+        <div className="form-actions">
+          <GetOlvos />
+        </div>
+      </Dialog>
+    );
+  }
   return (
     <Dialog title={t('start.title')} onClose={onClose}>
       <p>{t('start.intro')}</p>

@@ -32,6 +32,8 @@ async function rates() {
   const codes = new URL(ENDPOINT).searchParams.get('quotes')!.split(',');
   const since = utcDay(new Date(Date.now() - PAST_DAYS * DAY));
   const [latest, rows] = await Promise.all([ask(ENDPOINT), ask(historyEndpoint(codes, since, utcDay(new Date())))]);
+  // Published without rates the demo would be broken, so the website stays as it was until the next try.
+  if ((!latest || !rows) && process.env.DEMO_NEEDS_RATES) throw Error('The exchange rates could not be read.');
   if (!latest) return null;
   const days = [...new Set<string>((rows ?? []).map((row: { date: string }) => row.date))].sort();
   const past = Object.fromEntries(codes.map(code => [code, days.map((): number | null => null)]));
@@ -55,8 +57,13 @@ export default defineConfig(async () =>
     },
     plugins: [
       {
+        // Its own entry, and no manifest: the sample isn't an app to install.
         name: 'demo-entry',
-        transformIndexHtml: { order: 'pre', handler: (html: string) => html.replace('/src/main.tsx', '/demo/main.ts') },
+        transformIndexHtml: {
+          order: 'pre',
+          handler: (html: string) =>
+            html.replace('/src/main.tsx', '/demo/main.ts').replace(/<link rel="manifest".*?>/, ''),
+        },
       },
     ],
     worker: { format: 'es' },

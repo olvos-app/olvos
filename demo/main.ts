@@ -2,6 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The website's live demo: the app beside its real server, which runs in a worker of the visitor's own browser. Each
 // visit starts from the sample data, kept in memory only, so nothing is sent anywhere and a reload starts afresh.
+import './storage.mjs';
+
+import { showPanel } from './panel';
+
 interface Answer {
   id: number;
   status: number;
@@ -37,3 +41,4 @@ window.fetch = async (input, options = {}) => {
 };
 
 await import('../src/main');
+showPanel();

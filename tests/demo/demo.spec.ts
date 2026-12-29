@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Olvos Authors
 // SPDX-License-Identifier: AGPL-3.0-only
 // The live demo shows the sample data on every page, asks nobody but its own website, and forgets on a reload.
+import { readFileSync } from 'node:fs';
+
 import { expect, type Page, test } from '@playwright/test';
 
 const PAGES = ['overview', 'assets', 'cash-flow', 'investments', 'markets', 'planning', 'sources', 'tools', 'settings'];
@@ -58,6 +60,65 @@ test('a change is kept until the page is reloaded', async ({ page }) => {
   await page.reload();
   await expect(page.locator('main')).toContainText(/€\d/);
   expect(await notes()).not.toContain('A synthetic note');
+});
+
+test('what is typed is gone when the page is left', async ({ page }) => {
+  await page.goto('./#/planning/growth');
+  const amount = page.locator('main input[inputmode]').first();
+  await expect(amount).toBeAttached();
+  // A phone keeps the assumptions folded under the answer.
+  if (!(await amount.isVisible())) await page.locator('main .plan-inputs > summary').first().click();
+  await amount.fill('123456');
+  await amount.blur();
+  await expect(page.locator('main')).toContainText('€');
+  expect(await page.evaluate(() => localStorage.getItem('olvos-planning'))).toContain('123456');
+  // A plain file of the same website, which sees what the browser itself kept.
+  await page.goto('./favicon.svg');
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
+});
+
+test('what only reads the sample is not refused', async ({ page }) => {
+  await page.goto('./#/overview');
+  await expect(page.locator('main')).toContainText(/€\d/);
+  expect((await post(page, 'sources/details', { connectionId: 'demo:none' })).status).not.toBe(403);
+});
+
+test('there is no way on to real data, only to installing Olvos', async ({ page }) => {
+  await page.goto('./#/sources');
+  const main = page.locator('main');
+  await main
+    .getByRole('button', { name: /SimpleFIN/ })
+    .first()
+    .click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.locator('input, textarea')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Start with my own data' }).click();
+  await expect(dialog.getByRole('link', { name: 'Get Olvos' })).toHaveAttribute('href', '/#run');
+  await expect(dialog.getByRole('button', { name: /Start fresh|Restore/ })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  for (const section of ['data', 'assistant', 'market', 'alerts', 'tokens', 'household', 'beneficiaries']) {
+    await page.goto(`./#/settings/${section}`);
+    await expect(main).toContainText('The live demo leaves this out');
+    await expect(main.locator('input[type="password"], input[type="file"]')).toHaveCount(0);
+  }
+  for (const path of ['workspace/reset', 'erase', 'backups/restore', 'sources/connect', 'market-providers/key']) {
+    expect((await post(page, path, {})).status, path).toBe(403);
+  }
+  await expect(main).toContainText('This is the live demo');
+});
+
+const LANDING = readFileSync(new URL('../../docs/.vitepress/theme/Landing.vue', import.meta.url), 'utf8');
+const LINKS = [...LANDING.matchAll(/open: '([^']+)',\s+panel: '([^']+)',(\s+advanced: true)?/g)];
+test('every question on the front page opens the panel it promises', async ({ page }) => {
+  expect(LINKS).toHaveLength(9);
+  for (const [, open, panel, advanced] of LINKS) {
+    await page.goto(`./?panel=${encodeURIComponent(panel)}${advanced ? '&advanced' : ''}#/${open}`);
+    const heading = page.locator('main').getByRole('heading', { name: panel, exact: true });
+    await expect(heading, panel).toBeFocused({ timeout: 15_000 });
+    // In view, and clear of a phone's top bar.
+    await expect.poll(async () => (await heading.boundingBox())!.y, panel).toBeGreaterThan(60);
+    await expect(heading, panel).toBeInViewport();
+  }
 });
 
 test('the banner leads to getting Olvos', async ({ page }) => {

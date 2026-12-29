@@ -7,16 +7,26 @@ on:
     branches: [main]
     paths: &paths
       - '.github/workflows/docs.yml'
+      - '.nvmrc'
       - 'demo/**'
       - 'docs/**'
+      - 'index.html'
       - 'package-lock.json'
+      - 'package.json'
+      - 'playwright.demo.config.ts'
+      - 'postcss.config.js'
+      - 'public/**'
       - 'server/**'
       - 'shared/**'
       - 'src/**'
       - 'tests/demo/**'
+      - 'vite.config.ts'
   pull_request:
     paths: *paths
   workflow_dispatch:
+  schedule:
+    # The demo carries the day's exchange rates, which count as out of date after a week.
+    - cron: '23 5 * * *'
 
 permissions:
   contents: read
@@ -45,6 +55,8 @@ jobs:
         working-directory: docs
       - run: npm ci
       - run: npm run build:demo
+        env:
+          DEMO_NEEDS_RATES: ${{ github.event_name != 'pull_request' && '1' || '' }}
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:demo
       - if: github.event_name != 'pull_request'

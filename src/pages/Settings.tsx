@@ -41,7 +41,9 @@ import { McpTokens } from '../components/settings/McpTokens';
 import { Securities } from '../components/settings/Securities';
 import { ComponentCatalogue } from '../components/ui/ComponentCatalogue';
 import { NotFound } from '../components/ui/NotFound';
+import { NotInDemo } from '../components/ui/NotInDemo';
 import { NamedByPage } from '../components/ui/SectionHeading';
+import { DEMO } from '../lib/server';
 import { GROUPS, type Section, sectionListed, SECTIONS } from '../lib/settingsCatalogue';
 import { About } from './settings/About';
 import { AlertPreferences } from './settings/Alerts';
@@ -50,6 +52,11 @@ import { CategoryRules } from './settings/CategoryRules';
 import { Data } from './settings/Data';
 import { Display, languageShown } from './settings/Display';
 import { Security } from './settings/Security';
+
+/** What the website's live demo leaves out: sections that take keys, passwords, addresses or backups. */
+const LEFT_OUT: readonly Section[] = DEMO
+  ? ['market', 'alerts', 'tokens', 'assistant', 'household', 'beneficiaries', 'data']
+  : [];
 
 const ICONS: Record<Section, ComponentType<{ size?: number }>> = {
   appearance: Palette,
@@ -171,6 +178,8 @@ export function Settings() {
     };
   }, [arrival, section]);
 
+  const offered = LEFT_OUT.includes(shown) ? null : shown;
+
   // The page names the section, so a card repeating that name keeps its heading for screen readers only (NamedByPage).
   const title = t(`nav.sections.${shown}`);
 
@@ -267,12 +276,13 @@ export function Settings() {
           </div>
           <div className="stack settings-content" ref={content}>
             <NamedByPage.Provider value={title}>
+              {!offered && <NotInDemo />}
               {shown === 'appearance' && <Appearance />}
               {shown === 'display' && <Display />}
-              {shown === 'market' && <MarketDataSection />}
-              {shown === 'alerts' && <AlertPreferences />}
-              {shown === 'tokens' && <McpTokens />}
-              {shown === 'assistant' && <AiProviders />}
+              {offered === 'market' && <MarketDataSection />}
+              {offered === 'alerts' && <AlertPreferences />}
+              {offered === 'tokens' && <McpTokens />}
+              {offered === 'assistant' && <AiProviders />}
               {shown === 'categories' && <CategoryRules />}
               {shown === 'securities' && <Securities />}
               {shown === 'security' && (
@@ -281,11 +291,11 @@ export function Settings() {
                   <ActivityLog />
                 </>
               )}
-              {shown === 'household' &&
+              {offered === 'household' &&
                 (admin ? <Household /> : <p className="card settings-card muted">{t('household.adminOnly')}</p>)}
               {shown === 'agreement' && <HouseholdAgreement />}
-              {shown === 'beneficiaries' && <Beneficiaries />}
-              {shown === 'data' && <Data />}
+              {offered === 'beneficiaries' && <Beneficiaries />}
+              {offered === 'data' && <Data />}
               {shown === 'health' && <DataHealth />}
               {shown === 'about' && <About />}
               {shown === 'components' && <ComponentCatalogue />}

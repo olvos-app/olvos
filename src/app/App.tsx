@@ -46,16 +46,16 @@ import { CommandPalette } from '../components/shell/CommandPalette';
 import { InboxSheet } from '../components/shell/InboxSheet';
 import { CurrencySelect } from '../components/ui/CurrencySelect';
 import { NotFound } from '../components/ui/NotFound';
+import { GetOlvos } from '../components/ui/NotInDemo';
 import { PageSkeleton } from '../components/ui/PageSkeleton';
 import { PeriodPicker } from '../components/ui/PeriodPicker';
-import { Button, buttonVariants } from '../components/ui/primitives/button';
+import { Button } from '../components/ui/primitives/button';
 import { ThemeToggle } from '../components/ui/ThemeToggle';
 import { Dialog, Segmented } from '../components/ui/ui';
 import type { Resources } from '../i18n';
 import { assistantSession, useAssistantSession } from '../lib/assistantSession';
 import { openAttention, useAttention } from '../lib/attention';
 import { PHONE, PHONE_BAR } from '../lib/breakpoints';
-import { cn } from '../lib/cn';
 import { handOver } from '../lib/handoff.mjs';
 import { reducedMotion } from '../lib/motion';
 import { DEMO } from '../lib/server';
@@ -651,8 +651,9 @@ function Shell() {
                 )}
               </div>
             )}
-            {/* A member with nothing of their own is not exploring anything: the sample is the admin's. */}
-            {workspace.demo && (status.person?.role !== 'member' || workspace.accounts.length > 0) && (
+            {/* A member with nothing of their own is not exploring anything: the sample is the admin's. The website's
+                demo says what it is whatever it holds. */}
+            {(DEMO || (workspace.demo && (status.person?.role !== 'member' || workspace.accounts.length > 0))) && (
               <div className="demo-banner" role="note">
                 <Sparkles size={18} className="demo-icon" />
                 <span className="grow">
@@ -661,14 +662,7 @@ function Shell() {
                 {/* Starting over is the household admin's. Beside a page whose header has its own add button it steps
                     back to secondary, so one action leads. */}
                 {DEMO ? (
-                  <a
-                    className={cn(buttonVariants({ variant: 'primary' }), 'no-underline')}
-                    data-variant="primary"
-                    href="/#run"
-                    target="_top"
-                  >
-                    {t('shell.demoGet')}
-                  </a>
+                  <GetOlvos />
                 ) : (
                   status.person?.role !== 'member' && (
                     <Button

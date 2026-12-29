@@ -17,8 +17,17 @@ const started = (async () => {
   return createHandler(createStore('/demo'));
 })();
 
+/** What would take a visitor's own data, keys or addresses: refused here too, whatever the page offers. */
+const CLOSED =
+  /^\/api\/(access-tokens|assistant\/(ask|configure|models|signal)|backups|erase|household|import|market-providers|mcp\/tokens|notifications|receipts\/(allow|read)|sources\/(?!details$)|statements|workspace\/reset)/;
+const REFUSAL = 'The live demo leaves this out. To use it with your own data, install Olvos.';
+
 /** One request as Node would give it, and the answer the handler writes, whole. */
 async function answer({ method, url, headers, body }) {
+  if (method === 'POST' && CLOSED.test(url.split('?')[0])) {
+    const refused = new Blob([JSON.stringify({ error: REFUSAL })]);
+    return { status: 403, headers: { 'content-type': 'application/json' }, body: refused };
+  }
   const handler = await started;
   const kept = {};
   const chunks = [];

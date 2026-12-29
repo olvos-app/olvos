@@ -23,6 +23,10 @@ const REPOSITORY = 'https://github.com/olvos-app/olvos';
 /** Outside VitePress's own pages, so links to it need a target or its router would look for a page. */
 const DEMO = withBase('/demo/');
 
+/** One panel of the demo, by its heading (demo/panel.ts). */
+const inDemo = ({ open, panel, advanced }) =>
+  `${DEMO}?panel=${encodeURIComponent(panel)}${advanced ? '&advanced' : ''}#/${open}`;
+
 const running = ref(false);
 const stage = ref();
 /** Starts the demo in the page where there is room for it; a small screen follows the link and gets all of it. */
@@ -55,6 +59,7 @@ const TOPICS = [
         shot: 'sits',
         alt: 'Investments, cash, other assets and debts',
         open: 'overview',
+        panel: 'Where it sits',
       },
       {
         ask: 'Where did the money go?',
@@ -62,6 +67,7 @@ const TOPICS = [
         shot: 'usual',
         alt: 'Spending by category, each marked with its usual amount',
         open: 'cash-flow',
+        panel: 'Compared with usual',
       },
       {
         ask: 'Which bills are coming?',
@@ -69,6 +75,7 @@ const TOPICS = [
         shot: 'recurring',
         alt: 'Recurring payments with their next dates',
         open: 'cash-flow',
+        panel: 'Recurring payments',
       },
     ],
   },
@@ -81,6 +88,7 @@ const TOPICS = [
         shot: 'holdings',
         alt: 'A list of holdings with value, gain and share',
         open: 'investments',
+        panel: 'Holdings',
       },
       {
         ask: 'Am I good, or was it the market?',
@@ -88,6 +96,8 @@ const TOPICS = [
         shot: 'days',
         alt: 'A month’s calendar with each day’s gain or loss',
         open: 'investments',
+        panel: 'Day by day',
+        advanced: true,
       },
       {
         ask: 'How far could it fall?',
@@ -95,6 +105,8 @@ const TOPICS = [
         shot: 'risk',
         alt: 'The biggest fall, yearly swings and days below the high',
         open: 'investments',
+        panel: 'Risk',
+        advanced: true,
       },
       {
         ask: 'What do my shares pay me?',
@@ -102,6 +114,8 @@ const TOPICS = [
         shot: 'dividends',
         alt: 'Dividends by month and by payer',
         open: 'investments',
+        panel: 'Dividends',
+        advanced: true,
       },
     ],
   },
@@ -113,14 +127,17 @@ const TOPICS = [
         says: 'Growth, retirement, goals and debts, from your own numbers and three cases.',
         shot: 'growth',
         alt: 'A balance growing over twenty years in three cases',
-        open: 'planning',
+        open: 'planning/growth',
+        panel: 'Balance over time',
       },
       {
         ask: 'Should I rent or buy?',
         says: 'Or invest or repay. Both sides with your own assumptions, and what would change the answer.',
         shot: 'rent',
         alt: 'Buying a home compared with renting and investing',
-        open: 'planning',
+        open: 'planning/choices',
+        panel: 'Rent or buy?',
+        advanced: true,
       },
     ],
   },
@@ -147,7 +164,7 @@ const PATH = [
   {
     icon: MonitorSmartphone,
     name: 'Your screens',
-    says: 'Computer or phone, behind your password and a second factor.',
+    says: 'Computer or phone. Other devices need your password, and you can add a second factor.',
   },
 ];
 
@@ -239,12 +256,8 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
         <span class="dawn" aria-hidden="true"></span>
         <iframe v-if="running" :src="DEMO" title="Olvos, running with sample data"></iframe>
         <a v-else class="poster" :href="DEMO" target="_self" @click="tryHere">
-          <span class="wide"
-            ><Shot name="overview" alt="Olvos’s Overview on a computer" :width="2560" :height="1600"
-          /></span>
-          <span class="tall"
-            ><Shot name="overview-phone" alt="Olvos’s Overview on a phone" :width="780" :height="1688"
-          /></span>
+          <span class="wide"><Shot name="overview" alt="Olvos’s Overview on a computer" /></span>
+          <span class="tall"><Shot name="overview-phone" alt="Olvos’s Overview on a phone" /></span>
           <span class="start"><Play :size="20" fill="currentColor" aria-hidden="true" />Use it right here</span>
         </a>
         <p class="note">
@@ -290,7 +303,7 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
               </button>
               <div v-if="q === question" class="answer" :style="{ '--rows': ROWS }">
                 <p>{{ q.says }}</p>
-                <a class="more" :href="`${DEMO}#/${q.open}`" target="_self"
+                <a class="more" :href="inDemo(q)" target="_self"
                   >See it in the demo<ArrowRight :size="17" aria-hidden="true"
                 /></a>
                 <div class="picture"><Shot :name="q.shot" small :alt="q.alt" /></div>
