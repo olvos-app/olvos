@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
   await loadWorkspace(page);
 });
 
-test('search keeps the keyboard inside, and Escape closes it from any of its buttons', async ({ page }) => {
+test('search keeps the keyboard inside, and Escape closes it wherever the focus is', async ({ page }) => {
   await page.goto('/#/overview');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.keyboard.press('ControlOrMeta+k');
@@ -25,7 +25,13 @@ test('search keeps the keyboard inside, and Escape closes it from any of its but
     );
     expect(outside).toBe(false);
   }
-  await search.getByRole('button').first().focus();
+  // Wherever Tab has left the focus: in Safari that can be the page itself.
+  await page.keyboard.press('Escape');
+  await expect(search).toHaveCount(0);
+  await page.keyboard.press('ControlOrMeta+k');
+  // The microphone, in the browsers that have one.
+  const speak = search.getByRole('button').first();
+  if (await speak.count()) await speak.focus();
   await page.keyboard.press('Escape');
   await expect(search).toHaveCount(0);
 });

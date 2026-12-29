@@ -10,6 +10,10 @@ All notable changes to this project are documented here. The format follows
 
 - Phone app: built on Capacitor 9. Building it now takes Node 24 or newer and, for Android, SDK platform 37.
 
+### Fixed
+
+- Search: Escape closes it in Safari after Tab has moved the focus out of the panel.
+
 ## [0.1.1] - 2026-12-29
 
 ### Added

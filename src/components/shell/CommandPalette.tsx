@@ -422,6 +422,16 @@ export function CommandPalette({
   // Back closes search as Cancel does, before it changes the page.
   const close = useRef(onClose);
   close.current = onClose;
+  // Heard on the page, not the panel: Tab in Safari takes the focus out of the panel, and Escape still closes it.
+  useEffect(() => {
+    function leave(e: KeyboardEvent) {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      e.preventDefault();
+      close.current();
+    }
+    document.addEventListener('keydown', leave);
+    return () => document.removeEventListener('keydown', leave);
+  }, []);
   useEffect(() => dialogStep(() => close.current()), []);
   useEffect(() => setActive(0), [query]);
   useEffect(() => {
@@ -443,11 +453,6 @@ export function CommandPalette({
         aria-modal="true"
         aria-label={tc('palette.dialog')}
         onMouseDown={e => e.stopPropagation()}
-        onKeyDown={e => {
-          if (e.key !== 'Escape') return;
-          e.preventDefault();
-          onClose();
-        }}
       >
         <label className="palette-input">
           <Search size={17} />
