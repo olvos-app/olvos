@@ -39,6 +39,7 @@ import { PROJECTION_KEY, validateProjection } from '../planning/projection.mjs';
 import { CHANGES_KEY, SEEN_KEY, validateChanges, validateSeen } from './changes.mjs';
 import { hash, recordIdentity, validateRecord } from './history.mjs';
 import { createStore } from './store.mjs';
+import { isCredentials } from './vault.mjs';
 const pack = promisify(gzip);
 const unpack = promisify(gunzip);
 /** The most a backup may hold once unpacked: about 150,000 transactions with their evidence. */
@@ -164,9 +165,21 @@ function withUnreadApart({ unread = [], ...data }) {
   });
   return { ...data, cache, ...(apart.length ? { unread: apart } : {}) };
 }
+/** Refuses a backup this version couldn't restore. The error's `part` names where, never what is in it. */
 export function validateBackup(data) {
+  let part = 'file';
+  try {
+    return checkParts(data, name => (part = name));
+  } catch (error) {
+    error.part = part;
+    throw error;
+  }
+}
+function checkParts(data, at) {
   if (data?.format !== DATA_FORMAT || data.version !== 2 || !dateValid(data.createdAt?.slice(0, 10))) throw bad();
+  at('accounts');
   validateWorkspace(data.workspace);
+  at('connections');
   const connections = list(data.connections, 50),
     connectionIds = new Set();
   for (const { connection: c, credentials } of connections) {
@@ -181,16 +194,12 @@ export function validateBackup(data) {
       throw bad();
     }
     connectionIds.add(c.id);
-    if (
-      credentials &&
-      (typeof credentials !== 'object' ||
-        Array.isArray(credentials) ||
-        Object.keys(credentials).length > 20 ||
-        Object.values(credentials).some(v => typeof v !== 'string' || !v || v.length > 4096))
-    ) {
+    if (credentials !== undefined && !isCredentials(credentials)) {
+      at('keys');
       throw bad();
     }
   }
+  at('sources');
   const archives = list(data.archives, 1000),
     archiveIds = new Set();
   for (const a of archives) {
@@ -212,6 +221,7 @@ export function validateBackup(data) {
       if (!archiveIds.has(id)) throw bad();
     }
   }
+  at('history');
   unique(
     list(data.records).map(row => {
       if (
@@ -229,9 +239,11 @@ export function validateBackup(data) {
       return JSON.stringify([row.archiveId, row.kind, row.identity]);
     }),
   );
+  at('imports');
   const imports = list(data.imports, 10000);
   for (const row of imports) if (!text(row.id) || !archiveIds.has(row.archiveId)) throw bad();
   unique(imports.map(r => r.id));
+  at('readings');
   const details = list(data.details, 50);
   for (const d of details) {
     const v = d.value;
@@ -254,13 +266,16 @@ export function validateBackup(data) {
   }
   unique(details.map(d => d.connectionId));
   for (const key of ['runs', 'valuations']) {
+    at(key);
     const rows = list(data[key]);
     for (const r of rows) if (!text(r.id) || !connectionIds.has(r.connectionId)) throw bad();
     unique(rows.map(r => r.id));
   }
+  at('lists');
   const classifications = classificationsIn(data);
   for (const c of data.cache) checkValue(c, classifications);
   unique(data.cache.map(c => c.id));
+  at('preferences');
   if (
     data.preferences !== undefined &&
     (typeof data.preferences !== 'object' || data.preferences === null || Array.isArray(data.preferences))
@@ -434,11 +449,13 @@ export function createBackups(store, { log = () => {} } = {}) {
       try {
         validateBackup(data);
       } catch (error) {
+        log('backup_refused', { part: error.part });
         // Its general message is about restoring.
         if (error.message !== bad().message) throw error;
-        throw Error('Olvos could not make a backup it would accept again, so none was saved. Please report this.', {
-          cause: error,
-        });
+        throw Error(
+          `Olvos could not make a backup it would accept again (${error.part}), so none was saved. Please report this.`,
+          { cause: error },
+        );
       }
       const backup = await encrypt(Buffer.from(JSON.stringify(data)), input.password);
       return unread.length ? { ...backup, unread } : backup;

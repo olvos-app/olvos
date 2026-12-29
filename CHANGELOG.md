@@ -13,6 +13,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Backups: a complete or scheduled backup works with a bank connected through Enable Banking, Belvo, Mono or Finverse.
+  Before, it was refused and nothing was saved. A backup that is refused now says which part stopped it.
 - Monthly plan: entering amounts instead of a budget starts from what the budget came to, not from the amounts before it.
 - Monthly plan: changing the reporting currency never shows the last currency's amounts under the new sign.
 - Saved plan: its chart goes when the plan is replaced, a history that can't be read says so and can be tried again, and

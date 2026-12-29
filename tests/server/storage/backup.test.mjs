@@ -70,6 +70,34 @@ test('durable records survive key rotation, removal with retained accounts, and 
       reopened.close();
     }
   }));
+test('a bank’s keys, with the accounts its sign-in shared beside them, come back from a backup', async () =>
+  setup(async store => {
+    const { connection: c } = await populated(store);
+    const kept = {
+      privateKey: 'synthetic-key'.repeat(500),
+      sessionId: 'synthetic-session',
+      refreshToken: null,
+      accounts: [{ uid: 'a1', name: 'Synthetic account', currency: 'EUR', kind: 'Cash' }],
+      requiredPsuHeaders: [],
+    };
+    store.sources.put(store.sources.get(c.id), kept);
+    const encrypted = await createBackups(store).export({ password });
+    await withStore(async target => {
+      const restore = createBackups(target);
+      const review = await restore.inspect({ backup: encrypted, password });
+      await restore.restore({ backup: encrypted, password, ...review });
+      assert.deepEqual(target.sources.credentials(c.id), kept);
+    });
+  }));
+test('a backup that would be refused names the part, in the message and the log', async () =>
+  setup(async store => {
+    const { connection: c } = await populated(store);
+    store.sources.put(store.sources.get(c.id), { userKey: 'x'.repeat(1_000_001) });
+    const told = [];
+    const backups = createBackups(store, { log: (event, fields) => told.push([event, fields]) });
+    await assert.rejects(backups.export({ password }), /accept again \(keys\), so none was saved/);
+    assert.deepEqual(told, [['backup_refused', { part: 'keys' }]]);
+  }));
 test('complete encrypted backup restores histories and portable credentials into a new installation', async () =>
   setup(async (store, dir) => {
     const { connection: c } = await populated(store);

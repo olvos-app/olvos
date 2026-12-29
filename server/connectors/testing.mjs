@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 
 import { validateRecord } from '../storage/history.mjs';
+import { isCredentials } from '../storage/vault.mjs';
 import { validateSnapshot } from './schema.mjs';
 import { ConnectorError } from './sdk.mjs';
 
@@ -133,6 +134,7 @@ export async function checkConnector(connector, fixture) {
       const done = await connector.complete(ctx({ pending: started.pending }), fixture.callbackQuery);
       assert.ok(done.credentials && typeof done.credentials === 'object', 'complete() must return credentials');
       credentials = done.credentials;
+      assert.ok(isCredentials(credentials), 'what complete() returns must fit in a backup');
       await assert.rejects(
         connector.complete(ctx({ pending: started.pending }), { error: 'access_denied' }),
         ConnectorError,

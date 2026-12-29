@@ -6,6 +6,19 @@ import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import { chmodSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+/** The most one connection may keep, as JSON: keys of a few kilobytes, and what a bank's sign-in names beside them. */
+const MAX_CREDENTIALS = 1_000_000;
+/**
+ * Whether a value is what a connection keeps sealed: its keys, and what a connector stores beside them, such as the
+ * accounts a bank's sign-in shared (a list) or a token it wasn't given (null); a source of files keeps none ({}). A
+ * backup carries all of it.
+ */
+export const isCredentials = value =>
+  Boolean(value) &&
+  typeof value === 'object' &&
+  !Array.isArray(value) &&
+  JSON.stringify(value).length <= MAX_CREDENTIALS;
+
 export function createVault(directory) {
   let key;
   function getKey() {
