@@ -3,7 +3,17 @@
 <!-- The website's front page: the live demo (demo/), one change explained, and the questions Olvos answers. Its pictures
      are the app itself with sample data (scripts/screenshots.mjs). -->
 <script setup>
-import { ArrowRight, Check, ChevronDown, Copy, Maximize2, Play } from '@lucide/vue';
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  Copy,
+  Landmark,
+  Maximize2,
+  MonitorSmartphone,
+  Play,
+  Server,
+} from '@lucide/vue';
 import { withBase } from 'vitepress';
 import { nextTick, ref, shallowRef } from 'vue';
 
@@ -25,12 +35,12 @@ async function tryHere(event) {
   stage.value.querySelector('iframe').focus();
 }
 
-/** An example month, in the order it adds up: each step starts where the one before it ended. */
+/** An example month, in the order it adds up: each step starts where the one before it ended (`at`). */
 const STEPS = [
-  { name: 'You saved', amount: 2580, from: 0, to: 2580, kind: 'saved' },
-  { name: 'Dividends paid', amount: 110, from: 2580, to: 2690, kind: 'earned' },
-  { name: 'Markets fell', amount: -740, from: 1950, to: 2690, kind: 'lost' },
-  { name: 'Your wealth grew', amount: 1950, from: 0, to: 1950, kind: 'total' },
+  { name: 'You saved', amount: 2580, from: 0, to: 2580, at: 2580, kind: 'saved' },
+  { name: 'Dividends', amount: 110, from: 2580, to: 2690, at: 2690, kind: 'earned' },
+  { name: 'Markets fell', amount: -740, from: 1950, to: 2690, at: 1950, kind: 'lost' },
+  { name: 'You grew', amount: 1950, from: 0, to: 1950, kind: 'total' },
 ];
 const share = value => `${(value / 2690) * 100}%`;
 const euros = value => `${value < 0 ? '−' : '+'}€${Math.abs(value).toLocaleString('en')}`;
@@ -127,12 +137,18 @@ async function choose(next, event) {
   window.scrollBy({ top: button.getBoundingClientRect().top - before, behavior: 'instant' });
 }
 
-const SOURCES = [
-  ['Banks and cards', 'Europe, the US and Canada, Latin America, Africa, Australia and Asia'],
-  ['Brokers', 'Interactive Brokers, eToro, Trading 212, Alpaca, tastytrade, Questrade, and more through SnapTrade'],
-  ['Crypto', 'Binance, Coinbase, Kraken, OKX, Bybit, and wallets by public address'],
-  ['Files', 'OFX, QFX, QIF, CAMT.053 and any bank’s CSV'],
-  ['By hand', 'A home, a car, gold, a pension or a loan'],
+const PATH = [
+  {
+    icon: Landmark,
+    name: 'Your banks and brokers',
+    says: 'Olvos can only read: it can’t move money or place a trade. Some connect through a service you sign up with.',
+  },
+  { icon: Server, name: 'Your server', says: 'Everything is kept here, with keys and backups encrypted.' },
+  {
+    icon: MonitorSmartphone,
+    name: 'Your screens',
+    says: 'Computer or phone, behind your password and a second factor.',
+  },
 ];
 
 const COMMANDS = [
@@ -197,6 +213,7 @@ const FOOTER = [
       ['Architecture', '/architecture'],
       ['REST API', '/api'],
       ['Roadmap', `${REPOSITORY}/blob/main/ROADMAP.md`],
+      ['Changelog', `${REPOSITORY}/blob/main/CHANGELOG.md`],
     ],
   ],
 ];
@@ -208,19 +225,18 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
     <main>
       <section class="hero">
         <h1>Know what you have, and why it changed.</h1>
-        <div class="intro">
-          <p>
-            Olvos brings your banks, brokers, crypto and everything else you own onto a server of your own. It’s free
-            and open source.
-          </p>
-          <div class="actions">
-            <a class="button sun" :href="DEMO" target="_self" @click="tryHere">Try the live demo</a>
-            <a class="button" href="#run">Install Olvos</a>
-          </div>
+        <p>
+          Olvos brings your banks, brokers, crypto and everything else you own onto a server of your own. It’s free and
+          open source.
+        </p>
+        <div class="actions">
+          <a class="button sun" :href="DEMO" target="_self" @click="tryHere">Try the live demo</a>
+          <a class="button" href="#run">Install Olvos</a>
         </div>
       </section>
 
       <div ref="stage" class="stage">
+        <span class="dawn" aria-hidden="true"></span>
         <iframe v-if="running" :src="DEMO" title="Olvos, running with sample data"></iframe>
         <a v-else class="poster" :href="DEMO" target="_self" @click="tryHere">
           <span class="wide"
@@ -251,10 +267,11 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
         <figure>
           <ol>
             <li v-for="s in STEPS" :key="s.name" :class="s.kind">
-              <span>{{ s.name }}</span>
-              <strong>{{ euros(s.amount) }}</strong>
-              <span class="track" aria-hidden="true">
-                <i :style="{ left: share(s.from), width: share(s.to - s.from) }"></i>
+              <span class="name">{{ s.name }}</span>
+              <span class="plot">
+                <i :style="{ bottom: share(s.from), height: share(s.to - s.from) }"></i>
+                <strong :style="{ bottom: share(s.to) }">{{ euros(s.amount) }}</strong>
+                <b v-if="s.at" :style="{ bottom: share(s.at) }"></b>
               </span>
             </li>
           </ol>
@@ -284,48 +301,40 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
       </section>
 
       <section class="sources">
-        <div>
+        <div class="says">
           <h2>Bring what you have</h2>
           <p>
-            Link an account, import a file or type a value in. Your history stays, even if a bank only shares months.
+            Banks in Europe, the Americas, Africa, Asia and Australia. Brokers, exchanges and wallets. A file, or a
+            value you type in.
           </p>
+          <p>Your history stays, even if a bank only shares months of it.</p>
           <p>Many sources are in beta until people confirm them with real accounts.</p>
           <a class="more" :href="withBase('/sources')"
             >See what each source provides<ArrowRight :size="17" aria-hidden="true"
           /></a>
         </div>
-        <dl>
-          <div v-for="[kind, names] in SOURCES" :key="kind">
-            <dt>{{ kind }}</dt>
-            <dd>{{ names }}</dd>
-          </div>
-        </dl>
+        <div class="window">
+          <Shot name="sources" small alt="Adding an account: by hand, from a file, or from a broker such as eToro" />
+        </div>
       </section>
 
       <section class="path">
-        <h2>It lives on your server, not ours</h2>
-        <ol>
-          <li>
-            <h3>Your banks and brokers</h3>
-            <p>
-              Olvos can only read: it can’t move money or place a trade. Some connect through a service you sign up
-              with.
-            </p>
-          </li>
-          <li class="yours">
-            <h3>Your server</h3>
-            <p>Everything is kept here, with keys and backups encrypted.</p>
-          </li>
-          <li>
-            <h3>Your screens</h3>
-            <p>Computer or phone, behind your password and a second factor.</p>
-          </li>
-        </ol>
-        <p class="aside">
-          There is no Olvos account, no telemetry and no ads. Every outside service it can contact is
-          <a :href="withBase('/outside-services')">listed</a>, and the
-          <a :href="withBase('/security-model')">security model</a> is public.
-        </p>
+        <div class="says">
+          <h2>It lives on your server, not ours</h2>
+          <ol>
+            <li v-for="stop in PATH" :key="stop.name">
+              <component :is="stop.icon" :size="22" aria-hidden="true" />
+              <h3>{{ stop.name }}</h3>
+              <p>{{ stop.says }}</p>
+            </li>
+          </ol>
+          <p class="aside">
+            No Olvos account, no telemetry, no ads. Every outside service it can contact is
+            <a :href="withBase('/outside-services')">listed</a>, and the
+            <a :href="withBase('/security-model')">security model</a> is public.
+          </p>
+        </div>
+        <div class="phone"><Shot name="cash-flow-phone" alt="Cash flow on a phone" /></div>
       </section>
 
       <section id="run" class="run">
@@ -333,6 +342,10 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
           <h2>Yours in one command</h2>
           <p>
             Run this, then open <strong>127.0.0.1:5173</strong>. It starts with sample data, so nothing is at stake.
+          </p>
+          <p class="aside">
+            Olvos is in beta: keep backups and read the <a :href="withBase('/known-limits')">known limits</a>. You can
+            <a :href="withBase('/data-export')">export everything</a> whenever you like, in a documented format.
           </p>
         </div>
         <div class="terminal">
@@ -360,10 +373,6 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
             </li>
           </ul>
         </div>
-        <p class="aside">
-          Olvos is in beta: keep backups and read the <a :href="withBase('/known-limits')">known limits</a>. You can
-          <a :href="withBase('/data-export')">export everything</a> whenever you like, in a documented format.
-        </p>
       </section>
     </main>
 
@@ -385,17 +394,18 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
 .front {
   --grove: #2c3712;
   --sun: #f2bf2a;
-  --page: #ffffff;
-  --tint: #edf1e1;
-  --line: #d5dbc4;
+  --page: #faf9f4;
+  --tint: #eeebe0;
+  --line: #dcd8c8;
+  --card: #ffffff;
   --ink: #1b2010;
   --soft: #555c47;
   --leaf: #4f6b19;
   --clay: #b5522f;
-  --edge: max(24px, calc((100vw - 1200px) / 2));
+  --edge: max(24px, calc((100vw - 1160px) / 2));
   background: var(--page);
   color: var(--ink);
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.6;
 }
 .dark .front {
@@ -403,31 +413,32 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
   --page: #13150e;
   --tint: #1e2216;
   --line: #363c28;
+  --card: #1a1d13;
   --ink: #f1f3e9;
   --soft: #abb19c;
   --leaf: #b7cc6a;
   --clay: #e58a68;
 }
 section {
-  padding: clamp(88px, 11vw, 152px) var(--edge) 0;
+  padding: clamp(80px, 9vw, 128px) var(--edge);
 }
 h1,
 h2 {
-  font-weight: 750;
-  letter-spacing: -0.04em;
+  font-weight: 700;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 h1 {
-  max-width: 13em;
-  font-size: clamp(42px, 6.6vw, 88px);
-  line-height: 1;
+  max-width: 10em;
+  font-size: clamp(40px, 5.4vw, 72px);
+  line-height: 1.04;
 }
 h2 {
-  font-size: clamp(31px, 4vw, 52px);
-  line-height: 1.08;
+  font-size: clamp(30px, 3.2vw, 42px);
+  line-height: 1.14;
 }
 h3 {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.015em;
   line-height: 1.35;
@@ -462,29 +473,45 @@ pre:focus-visible {
   text-underline-offset: 4px;
 }
 
-/* The grove: a dark band the app rises out of, as the sun does in the logo. */
+/* The logo as the opening: the sun comes up over the grove, with the app as its horizon. */
 .hero {
-  padding-top: clamp(48px, 7vw, 104px);
+  padding-block: clamp(48px, 6vw, 88px) 0;
   background: var(--grove);
   color: #fff;
 }
 .hero a:focus-visible {
   outline-color: #fff;
 }
-.intro {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 28px 64px;
-  margin-top: clamp(28px, 3.4vw, 48px);
-}
-.intro p {
-  flex: 1 1 380px;
-  max-width: 31em;
+.hero p {
+  max-width: 33em;
+  margin-block: 22px 32px;
   color: #d3dabf;
-  font-size: clamp(18px, 1.5vw, 21px);
+  font-size: clamp(17px, 1.4vw, 19px);
 }
+.dawn {
+  position: absolute;
+  z-index: 0;
+  top: var(--rise);
+  right: calc(var(--edge) + 48px);
+  width: var(--sun-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 0 0 140px 30px rgb(242 191 42 / 0.22);
+  transform: translateY(-50%);
+  animation: dawn 1.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes dawn {
+  from {
+    transform: translateY(-14%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dawn {
+    animation: none;
+  }
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -514,7 +541,10 @@ pre:focus-visible {
   background: #ffd252;
 }
 .stage {
-  padding: clamp(40px, 5vw, 64px) var(--edge) 0;
+  --rise: clamp(48px, 5vw, 64px);
+  --sun-size: clamp(300px, 35vw, 500px);
+  position: relative;
+  padding: var(--rise) var(--edge) 0;
   background: linear-gradient(var(--grove) 62%, var(--page) 62%);
 }
 .poster,
@@ -526,7 +556,7 @@ iframe {
   max-height: 86vh;
   overflow: hidden;
   border: 0;
-  border-radius: 14px;
+  border-radius: 16px;
   background: #eeebe1;
   box-shadow: 0 24px 60px -24px rgb(20 26 6 / 0.55);
 }
@@ -585,28 +615,55 @@ iframe {
 figure {
   margin: 0;
 }
-.month li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 8px 16px;
-  align-items: baseline;
-  padding-bottom: 22px;
+figure {
+  padding: clamp(20px, 2.6vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
 }
-.month li strong {
-  font-size: 22px;
+.month ol {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap);
+  --gap: clamp(8px, 1.6vw, 22px);
+}
+.month li {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 12px;
+}
+.name {
+  color: var(--soft);
+  font-size: 15px;
+  text-align: center;
+}
+.plot {
+  display: block;
+  position: relative;
+  height: 280px;
+  margin-top: 36px;
+}
+.plot > * {
+  position: absolute;
+  inset-inline: 0;
+}
+.plot i {
+  min-height: 10px;
+  border-radius: 8px;
+  background: var(--leaf);
+}
+.plot strong {
+  padding-bottom: 6px;
+  font-size: clamp(15px, 1.4vw, 19px);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
+  text-align: center;
 }
-.track {
-  position: relative;
-  grid-column: 1 / -1;
-  height: 34px;
-  background: var(--tint);
-}
-.track i {
-  position: absolute;
-  inset-block: 0;
-  background: var(--leaf);
+/* Where one step ends and the next begins. */
+.plot b {
+  left: 100%;
+  width: var(--gap);
+  border-top: 2px dotted var(--soft);
 }
 .earned i {
   background: var(--sun);
@@ -617,26 +674,23 @@ figure {
 .lost strong {
   color: var(--clay);
 }
-.month .total {
-  padding-top: 20px;
-  border-top: 2px solid var(--ink);
-  font-weight: 700;
-}
-.total strong {
-  font-size: 30px !important;
-}
 .total i {
   background: var(--ink);
 }
+.total .name {
+  color: var(--ink);
+  font-weight: 700;
+}
 figcaption {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
   color: var(--soft);
-  font-size: 15px;
+  font-size: 14px;
 }
 
 /* A band of its own: the list and its panel read as one piece, the chosen row running into the panel. */
 .asks {
-  margin-top: clamp(88px, 11vw, 152px);
-  padding-block: clamp(64px, 8vw, 112px);
   background: var(--tint);
 }
 .desk {
@@ -676,7 +730,7 @@ figcaption {
   color: var(--leaf);
 }
 .desk [aria-expanded='true'] {
-  background: var(--page);
+  background: var(--card);
   color: var(--leaf);
 }
 .desk button svg {
@@ -692,8 +746,8 @@ figcaption {
   height: 680px;
   padding: 36px max(36px, calc((100% - 600px) / 2)) 0;
   overflow: hidden;
-  border-radius: 14px;
-  background: var(--page);
+  border-radius: 20px;
+  background: var(--card);
 }
 .answer p {
   max-width: 34em;
@@ -710,106 +764,116 @@ figcaption {
   border-radius: 16px;
 }
 
-.path ol {
-  display: grid;
-  grid-template-columns: 1fr 1.2fr 1fr;
-  gap: 72px;
-  margin-top: clamp(32px, 4vw, 52px);
-}
-.path li {
-  position: relative;
-  align-content: center;
-  padding: 32px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-}
-.path .yours {
-  padding-block: 52px;
-  border-color: var(--grove);
-  background: var(--grove);
-  color: #fff;
-}
-.yours h3 {
-  font-size: clamp(26px, 2.6vw, 34px);
-}
-.yours p {
-  color: #d3dabf;
-}
-.path li p {
-  margin-top: 8px;
-}
-/* What moves, and which way: a line to the next place, with its point. */
-.path li + li::before,
-.path li + li::after {
-  position: absolute;
-  top: 50%;
-  content: '';
-}
-.path li + li::before {
-  right: calc(100% + 13px);
-  width: 46px;
-  border-top: 2px solid var(--leaf);
-}
-.path li + li::after {
-  right: calc(100% + 13px);
-  width: 11px;
-  height: 11px;
-  border: solid var(--leaf);
-  border-width: 2px 2px 0 0;
-  transform: translateY(-4.5px) rotate(45deg);
-}
-
-.aside {
-  max-width: 44em;
-  margin-top: 32px;
-}
-
 .sources {
   display: grid;
-  grid-template-columns: 5fr 6fr;
-  gap: 40px clamp(40px, 7vw, 104px);
-}
-.sources p {
-  max-width: 30em;
-  margin-top: 18px;
+  grid-template-columns: 5fr 7fr;
+  gap: 48px clamp(40px, 6vw, 88px);
+  align-items: center;
 }
 .sources .more {
   margin-top: 14px;
 }
-.sources dl {
-  margin: 0;
+.window {
+  max-height: 640px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 30px 60px -40px rgb(20 26 6 / 0.45);
 }
-.sources dl div {
+
+.path {
   display: grid;
-  grid-template-columns: 9em 1fr;
-  gap: 4px 24px;
-  padding: 20px 0;
-  border-bottom: 1px solid var(--line);
+  grid-template-columns: 7fr 5fr;
+  gap: 48px clamp(40px, 6vw, 88px);
+  padding-bottom: 0;
+  background: var(--grove);
+  color: #fff;
 }
-.sources dl div:first-child {
-  padding-top: 10px;
+.path .says {
+  padding-bottom: clamp(80px, 9vw, 128px);
 }
-.sources dl div:last-child {
-  border: 0;
+.path li {
+  display: grid;
+  position: relative;
+  grid-template-columns: 52px 1fr;
+  column-gap: 20px;
+  padding-bottom: 28px;
 }
-.sources dt {
-  font-weight: 700;
+.path ol {
+  margin-top: 36px;
 }
-.sources dd {
-  margin: 0;
-  color: var(--soft);
+.path li svg {
+  box-sizing: content-box;
+  grid-row: 1 / span 2;
+  z-index: 1;
+  padding: 14px;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 50%;
+  background: var(--grove);
+}
+.path li:nth-child(2) svg {
+  border-color: var(--sun);
+  background: var(--sun);
+  color: #1b2010;
+}
+/* The way the data goes, from one stop to the next. */
+.path li:not(:last-child)::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 25px;
+  border-left: 2px dotted rgb(255 255 255 / 0.4);
+  content: '';
+}
+.path li h3 {
+  align-self: end;
+}
+.path p {
+  max-width: 32em;
+  margin-top: 4px;
+  color: #d3dabf;
+}
+.path .aside {
+  margin-top: 12px;
+}
+.path .aside a {
+  color: #fff;
+}
+.path a:focus-visible {
+  outline-color: var(--sun);
+}
+.phone {
+  align-self: end;
+  justify-self: center;
+  width: min(100%, 340px);
+  height: 590px;
+  padding: 10px 10px 0;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-bottom: 0;
+  border-radius: 48px 48px 0 0;
+  background: #0d0f08;
+}
+.phone :deep(.shot) {
+  border-radius: 38px 38px 0 0;
+}
+.aside {
+  font-size: 16px;
 }
 
 .run {
-  padding-bottom: clamp(88px, 11vw, 152px);
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 48px clamp(40px, 6vw, 88px);
+  align-items: center;
 }
 .says strong {
   color: var(--ink);
 }
 .terminal {
-  margin-top: clamp(28px, 3.4vw, 44px);
+  min-width: 0;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 20px;
   background: var(--grove);
   color: #f1f3e9;
 }
@@ -854,24 +918,28 @@ figcaption {
   line-height: 1.9;
 }
 .hosts {
-  margin-top: 44px;
+  grid-column: 1 / -1;
 }
 .hosts ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 32px;
-  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 18px;
 }
 .hosts a {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  min-height: 44px;
-  color: var(--leaf);
+  min-height: 56px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 16px;
   font-weight: 650;
 }
 .hosts a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  border-color: var(--leaf);
+  color: var(--leaf);
 }
 
 footer {
@@ -908,6 +976,8 @@ footer a:focus-visible {
 @media (max-width: 959px) {
   .month,
   .sources,
+  .path,
+  .run,
   .desk {
     grid-template-columns: 1fr;
   }
@@ -943,31 +1013,21 @@ footer a:focus-visible {
     overflow: hidden;
     border-radius: 16px;
   }
-  .path ol {
-    grid-template-columns: 1fr;
-    gap: 56px;
+  .path .says {
+    padding-bottom: 0;
   }
-  .path li,
-  .path .yours {
-    padding-block: 28px;
+  .phone {
+    height: 460px;
   }
-  .path li + li::before {
-    top: auto;
-    right: 50%;
-    bottom: calc(100% + 11px);
-    width: 0;
-    height: 34px;
-    border: 0;
-    border-left: 2px solid var(--leaf);
-  }
-  .path li + li::after {
-    top: auto;
-    right: calc(50% - 4.5px);
-    bottom: calc(100% + 12px);
-    transform: rotate(135deg);
+  .hosts ul {
+    grid-template-columns: 1fr 1fr;
   }
 }
 @media (max-width: 640px) {
+  .name {
+    min-height: 2.8em;
+    line-height: 1.4;
+  }
   .actions,
   .actions .button {
     width: 100%;
@@ -985,8 +1045,13 @@ footer a:focus-visible {
   .poster .tall {
     display: block;
   }
-  .sources dl div {
-    grid-template-columns: 1fr;
+  .stage {
+    --rise: 104px;
+    --sun-size: 176px;
+  }
+  .dawn {
+    right: 50%;
+    margin-right: calc(var(--sun-size) / -2);
   }
   footer {
     grid-template-columns: 1fr 1fr;

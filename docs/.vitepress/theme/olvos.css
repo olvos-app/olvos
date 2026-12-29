@@ -73,7 +73,7 @@ html.dark {
 
 /* The front page: its bar is part of the dark olive band it opens with, and lines up with the page's content. */
 .landing {
-  --vp-c-bg: #ffffff;
+  --vp-c-bg: #faf9f4;
   overflow-x: clip;
 }
 .dark .landing {
@@ -99,7 +99,7 @@ html.dark {
 }
 @media (min-width: 960px) {
   .landing .VPNavBar .container {
-    max-width: 1200px;
+    max-width: 1160px;
   }
 }
 
@@ -163,7 +163,7 @@ button.VPSwitch.VPSwitchAppearance .icon [class^='vpi-'] {
   }
   .VPNavBarSearch .DocSearch-Button {
     justify-content: space-between;
-    width: 340px;
+    width: 260px;
   }
 }
 
@@ -270,4 +270,21 @@ html .VPLocalSearchBox .search-input::-webkit-search-cancel-button {
 /* The front page has no contents to list, so no strip saying so on a phone. */
 .Layout:has(.front) .VPLocalNav {
   display: none;
+}
+
+/* The demo is the one thing to do from the bar, so it is a button there. */
+.VPNavBarMenu .VPNavBarMenuLink[href$='/demo/'] {
+  align-self: center;
+  height: 38px;
+  line-height: 38px !important;
+  margin-left: 12px;
+  padding: 0 16px;
+  border-radius: 9px;
+  background: #f2bf2a;
+  color: #1b2010;
+  font-weight: 700;
+}
+.VPNavBarMenu .VPNavBarMenuLink[href$='/demo/']:hover {
+  background: #ffd252;
+  color: #1b2010;
 }

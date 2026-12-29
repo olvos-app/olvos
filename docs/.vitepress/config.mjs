@@ -153,7 +153,8 @@ export default defineConfig({
       page('Docs', 'deploy'),
       page('Sources', 'sources'),
       page('Security', 'security-model'),
-      onGitHub('Changelog', 'CHANGELOG.md'),
+      // Outside VitePress's own pages, so it needs a target or the router would look for a page.
+      { text: 'Live demo', link: '/demo/', target: '_self' },
     ],
     sidebar: [
       {

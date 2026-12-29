@@ -22,15 +22,19 @@ const README_SHOTS = [
   { name: 'overview-dark', path: 'overview', theme: 'dark', size: DESKTOP },
   { name: 'overview-phone', path: 'overview', theme: 'light', size: PHONE },
 ];
-const SITE_PAGES = ['overview'];
+const SITE_PAGES = [
+  { path: 'overview', sizes: [DESKTOP, PHONE] },
+  { path: 'cash-flow', sizes: [PHONE] },
+];
 /** How wide the website shows a card, so its text is the app's own size there. */
 const CARD_WIDTH = 600;
-/** Single cards, found by their heading. */
+/** Single cards, found by their heading, with the `tab` in them to choose first. */
 const SITE_CARDS = [
   { name: 'holdings', path: 'investments', heading: 'Holdings' },
   { name: 'usual', path: 'cash-flow', heading: 'Compared with usual' },
   { name: 'recurring', path: 'cash-flow', heading: 'Recurring payments' },
   { name: 'sits', path: 'overview', heading: 'Where it sits' },
+  { name: 'sources', path: 'sources', heading: 'Bring your accounts together', wide: 700, tab: 'Investments' },
   { name: 'growth', path: 'planning/growth', heading: 'Balance over time' },
 ];
 /** Cards only Advanced shows. */
@@ -45,6 +49,10 @@ const ADVANCED = {
   'olvos-detail': 'advanced',
   'olvos-page-layouts': JSON.stringify({ investments: { preset: 'all' } }),
 };
+
+/** `npm run screenshots -- sources growth` retakes only those of the website; without names, everything. */
+const ONLY = process.argv.slice(2);
+const wanted = name => !ONLY.length || ONLY.includes(name);
 
 const PORT = await freePort();
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -111,19 +119,19 @@ async function photograph(browser, { theme, advanced }) {
       while (!notice.querySelector('button')) notice = notice.parentElement;
       notice.style.display = 'none';
     });
-  for (const path of advanced ? [] : SITE_PAGES) {
-    for (const [suffix, size] of [
-      ['', DESKTOP],
-      ['-phone', PHONE],
-    ]) {
+  for (const { path, sizes } of advanced ? [] : SITE_PAGES) {
+    for (const size of sizes) {
+      const name = `${path}${size === PHONE ? '-phone' : ''}`;
+      if (!wanted(name)) continue;
       const page = await open(browser, { path, theme, size });
       await withoutNotice(page);
       await page.waitForTimeout(300);
-      await save(page, `${path}${suffix}`, await page.screenshot());
+      await save(page, name, await page.screenshot());
       await page.context().close();
     }
   }
-  for (const { name, path, heading, now } of advanced ? SITE_ADVANCED_CARDS : SITE_CARDS) {
+  for (const { name, path, heading, now, tab, wide = CARD_WIDTH } of advanced ? SITE_ADVANCED_CARDS : SITE_CARDS) {
+    if (!wanted(name)) continue;
     // A tall window, so the whole card is on screen and no bar covers it.
     for (const [suffix, window] of [
       ['', DESKTOP.width],
@@ -134,7 +142,7 @@ async function photograph(browser, { theme, advanced }) {
       const card = page.locator('.card').filter({ has: heads }).last();
       // Its own height, not its neighbour's in the same row, and square: the website rounds the corners.
       await card.evaluate(
-        (node, wide) =>
+        (node, width) =>
           Object.assign(node.style, {
             position: 'relative',
             zIndex: '100',
@@ -144,10 +152,13 @@ async function photograph(browser, { theme, advanced }) {
             border: '0',
             borderRadius: '0',
             boxShadow: 'none',
-            ...(wide && { width: `${wide}px` }),
+            ...(width && { width: `${width}px` }),
           }),
-        suffix ? 0 : CARD_WIDTH,
+        suffix ? 0 : wide,
       );
+      // A phone has a menu instead of tabs, and shows the first one.
+      if (tab && !suffix) await card.getByRole('button', { name: tab, exact: true }).click();
+      await page.waitForLoadState('networkidle'); // the logos it brings
       await page.waitForTimeout(600); // charts fit the new width
       await save(page, `${name}${suffix}`, await card.screenshot());
       await page.context().close();
@@ -163,7 +174,7 @@ try {
   const first = await open(browser, { path: 'investments', theme: 'light', size: { width: 1280, height: 3000 } });
   await first.waitForTimeout(8000);
   await first.context().close();
-  for (const shot of README_SHOTS) {
+  for (const shot of ONLY.length ? [] : README_SHOTS) {
     const page = await open(browser, shot);
     await page.screenshot({ path: `${README}/${shot.name}.png` });
     await page.context().close();
