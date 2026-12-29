@@ -4,7 +4,7 @@
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './clock';
-import { accountAction, backFromPage, choose, chooseView, openHolding } from './controls';
+import { accountAction, backFromPage, choose, chooseView, expectNoSideScroll, openHolding } from './controls';
 import { fitsWidth } from './setup';
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`holding facts update exposure and undo safely on phones in ${colorScheme}`, async ({ page }) => {
@@ -26,7 +26,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await dialog.getByLabel('Reference', { exact: true }).fill('Synthetic issuer factsheet');
     await dialog.getByRole('button', { name: 'Save facts', exact: true }).click();
     await expect(dialog.getByRole('status')).toContainText('Facts updated');
-    expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+    await expectNoSideScroll(dialog);
     await dialog.getByRole('button', { name: 'Close', exact: true }).click();
     // Closing the editor leaves the holding's page.
     await backFromPage(page);
@@ -312,7 +312,7 @@ test('a long fund list is reviewed, searched and paged, and bad rows are named',
   await expect(dialog.getByRole('group', { name: /^Fund holding/ })).toHaveCount(25);
   await dialog.getByLabel('Search fund holdings').fill('Holding 49');
   await expect(dialog.getByRole('group', { name: /^Fund holding/ })).toHaveCount(1);
-  expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+  await expectNoSideScroll(dialog);
   // One added by hand is shown to be filled in, whatever was searched for.
   await dialog.getByRole('button', { name: 'Add fund holding', exact: true }).click();
   await expect(dialog.getByRole('group', { name: 'Fund holding 51', exact: true })).toBeVisible();
@@ -409,7 +409,7 @@ test('a fund file with unfamiliar headings is mapped by column, and shown holdin
   }
   await expect(importing).toContainText('30 ready to add, 0 rejected');
   await expect(importing).toContainText('40.00% stays unknown');
-  expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+  await expectNoSideScroll(dialog);
   await importing.getByRole('button', { name: 'Use 30 fund holdings', exact: true }).click();
   // Countries came by name, are kept as codes, and show by name again.
   await expect(dialog.getByRole('combobox', { name: 'Country of fund holding 1', exact: true })).toHaveText('Germany');
@@ -502,7 +502,7 @@ test('a large synthetic fund draws one page of its list, and a file over the lim
   await expect(
     dialog.getByRole('group', { name: 'Fund holding 1', exact: true }).getByLabel('Name', { exact: true }),
   ).toHaveValue('Synthetic holding 0');
-  expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+  await expectNoSideScroll(dialog);
   // The note from the first save is still showing, so wait for the stored facts instead.
   await dialog.getByRole('button', { name: 'Save facts', exact: true }).click();
   await expect

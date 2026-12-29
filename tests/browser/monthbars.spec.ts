@@ -786,7 +786,7 @@ for (const width of [9, 26]) {
     page,
     browserName,
   }) => {
-    test.skip(browserName !== 'webkit', 'The shortcut the test browser has');
+    test.skip(browserName !== 'webkit' || process.platform !== 'darwin', 'The shortcut Safari has on a Mac');
     await page.setViewportSize({ width: 1600, height: 900 });
     await page.goto('/#/settings');
     await expect(page.getByRole('searchbox').or(page.getByRole('heading')).first()).toBeVisible();

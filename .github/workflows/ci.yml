@@ -79,8 +79,8 @@ jobs:
 
   browser:
     name: Browser tests (${{ matrix.browser }}, ${{ matrix.part }} of 4)
-    # WebKit on macOS: closer to real Safari, and Linux WebKit stalls on CI machines.
-    runs-on: ${{ matrix.browser == 'webkit' && 'macos-latest' || 'ubuntu-latest' }}
+    # WebKit too runs on Linux: GitHub is often out of Macs and drops the job. safari.yml runs it on a Mac each night.
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false

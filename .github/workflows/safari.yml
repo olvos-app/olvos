@@ -1,0 +1,50 @@
+name: Safari
+
+# The WebKit browser tests on a Mac, each night: closer to real Safari than the Linux WebKit that every push runs on.
+# On its own, so a night without a free Mac never holds up a release.
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safari
+  cancel-in-progress: true
+
+jobs:
+  webkit:
+    name: WebKit on a Mac (${{ matrix.part }} of 4)
+    # A fork has no use for it every night.
+    if: github.event_name != 'schedule' || github.repository == 'olvos-app/olvos'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    env:
+      TEST_BROWSER: webkit
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install webkit
+      - run: npm run build
+      - run: npm run test:browser -- --shard=${{ matrix.part }}/4
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: playwright-report-safari-${{ matrix.part }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7

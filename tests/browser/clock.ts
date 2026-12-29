@@ -130,7 +130,7 @@ export const test = base.extend<Fixtures>({
     for (const { context } of opened) await closeTestContext(context);
     for (const { outside } of opened) stayedInside(outside);
   },
-  page: async ({ page }, use) => {
+  page: async ({ page, browserName }, use) => {
     // A spec puts a whole workspace in place by posting it: sent as the deliberate replacement the server asks for.
     // A list of accounts alone is not one, so a spec never thinks it saved one. What the app itself posts is untouched.
     const post = page.request.post.bind(page.request);
@@ -140,7 +140,21 @@ export const test = base.extend<Fixtures>({
       if (!workspace.transactions) throw Error('Post a whole workspace, with its transactions.');
       return post(`${url}/replace`, { ...options, data: { confirm: 'REPLACE', workspace } });
     };
-    const goto = page.goto.bind(page);
+    const send = page.goto.bind(page);
+    // WebKit on Linux now and then never starts a load it is asked for: the address stays where it was. Asked again, it
+    // loads at once. A load that has started is left its full time.
+    const goto: Page['goto'] = async (url, options) => {
+      if (browserName !== 'webkit' || process.platform !== 'linux') return send(url, options);
+      const before = page.url();
+      try {
+        return await send(url, { ...options, timeout: 8000 });
+      } catch (error) {
+        if ((error as Error).name !== 'TimeoutError') throw error;
+        if (page.url() === before) return send(url, options);
+        await page.waitForLoadState(options?.waitUntil === 'domcontentloaded' ? 'domcontentloaded' : 'load');
+        return null;
+      }
+    };
     page.goto = async (url, options) => {
       try {
         return await goto(url, options);

@@ -124,7 +124,7 @@ verified with a real account (`'stable'` needs a “verified” comment **(check
 - Every behaviour change has a test. Unit and integration: `tests/<server, shared or src>/<area>/<name>.test.mjs` (Node test runner), one file per
   server or shared module. Connectors: a synthetic `tests/connectors/<id>.fixture.mjs`. UI flows:
   `tests/browser/*.spec.ts`, by page or feature, against the isolated synthetic server. CI runs them on Chromium for
-  every pull request, and on Chromium, Firefox, WebKit and a phone profile on `main`; set `TEST_BROWSER` to `firefox`,
+  every pull request, and on Chromium, Firefox, WebKit and a phone profile on `main` (WebKit on a Mac each night); set `TEST_BROWSER` to `firefox`,
   `webkit` or `phone` to run one locally.
 - Tests never touch the network or real data: temporary directories, fake `fetch`, synthetic values.
 - Browser specs import `test` from `./clock`, which fixes the date in the server, the test process and the page, and

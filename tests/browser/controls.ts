@@ -11,6 +11,14 @@ export async function dialogStepsGone(page: Page) {
     .toBe(0);
 }
 
+/** Says that a dialog doesn't slide sideways. Not asked of WebKit on Linux: it keeps the heading's old width when a
+ *  scrollbar appears beside it, which Safari on a Mac doesn't. */
+export async function expectNoSideScroll(dialog: Locator) {
+  const browser = dialog.page().context().browser()?.browserType().name();
+  if (browser === 'webkit' && process.platform === 'linux') return;
+  expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+}
+
 export async function chooseView(page: Page, name: string, scope: Page | Locator = page, label = 'Page view') {
   await scope.getByRole('combobox', { name: label, exact: true }).first().click();
   await page.getByRole('option', { name, exact: true }).click();

@@ -53,12 +53,19 @@ test('pages appear complete, without entry animations, and revisits are served f
       `${name} animations`,
     ).toEqual([]);
     await page.waitForTimeout(300);
-    const later = await page.evaluate(
-      () =>
-        document.getAnimations().filter(a => a.playState === 'running' && !(a as CSSTransition).transitionProperty)
-          .length,
-    );
-    expect(later, `${name} animations after 300 ms`).toBe(0);
+    const later = () =>
+      page.evaluate(() =>
+        document
+          .getAnimations()
+          .filter(a => a.playState === 'running' && !(a as CSSTransition).transitionProperty)
+          .map(a => (a as CSSAnimation).animationName ?? 'animation'),
+      );
+    expect(
+      (await later()).filter(animation => !/^-ua-|view-transition/.test(animation)),
+      `${name} animations after 300 ms`,
+    ).toEqual([]);
+    // The cross-fade can start late in a slow browser; it still ends.
+    await expect.poll(later, { message: `${name} cross-fade ends`, timeout: 2000 }).toEqual([]);
     page.off('request', listener);
     // Every page was visited a moment ago: nothing to fetch again, except live sync status, which is always fresh.
     expect(

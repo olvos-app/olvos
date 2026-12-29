@@ -12,10 +12,13 @@ const profile = { firefox: 'Desktop Firefox', webkit: 'Desktop Safari', phone: '
 ];
 
 const ci = Boolean(process.env.CI);
+// WebKit draws three to four times slower on Linux than on a Mac.
+const slow = process.env.TEST_BROWSER === 'webkit' && process.platform === 'linux';
 
 export default defineConfig({
   testDir: './tests/browser',
   workers: 1,
+  timeout: slow ? 90_000 : 30_000,
   // Shared CI machines are slower and noisier than a laptop. A test that fails and then passes on a retry is reported
   // as flaky (a warning on the pull request, with a trace in the artifact) instead of failing the run.
   retries: ci ? 2 : 0,
@@ -26,7 +29,7 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     baseURL: 'http://127.0.0.1:5174',
     actionTimeout: 10_000,
-    navigationTimeout: 10_000,
+    navigationTimeout: slow ? 30_000 : 10_000,
     reducedMotion: 'reduce',
     // The app's service worker would answer requests before a test's own routes; the offline test turns it on.
     serviceWorkers: 'block',
