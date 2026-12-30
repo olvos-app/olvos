@@ -463,7 +463,7 @@
     "/api/v1/monthly-plan": {
       "get": {
         "operationId": "monthly_plan",
-        "description": "planCurrency, month, thisMonth and yearSoFar: what the monthly investing plan planned and had due by today, what was bought, status, each line and the money set aside, with reasons where it can’t be checked.",
+        "description": "month, thisMonth and yearSoFar, at today’s exchange rates: what the monthly investing plan planned and had due by today, what was bought, status, each line and movedIn (the money moved into the accounts), with reasons where it can’t be checked.",
         "parameters": [
           {
             "$ref": "#/components/parameters/currency"

@@ -6,10 +6,11 @@
 import { counts } from '../../shared/accounts/accountstatus.mjs';
 import { scaleChange } from '../../shared/accounts/combined.mjs';
 import { bridgePart } from '../../shared/accounts/networthbridge.mjs';
-import { reportMinor } from '../../shared/core/currency.mjs';
+import { convertMinor, reportMinor } from '../../shared/core/currency.mjs';
 import { currencies, metrics } from '../../shared/core/domain.mjs';
 import { addDays, monthEnd, shiftMonth } from '../../shared/core/period.mjs';
 import { allocationRows, targetsOn } from '../../shared/investments/allocation.mjs';
+import { limitAmount } from '../../shared/investments/limits.mjs';
 import { cashForecast, cashRunway, monthBegunLate } from '../cashflow/forecast.mjs';
 import { withoutOneOffs } from '../cashflow/oneoffs.mjs';
 import { categoryChanges } from '../cashflow/spending.mjs';
@@ -154,14 +155,23 @@ export function createInsightProjections(
         })),
       };
     },
-    monthly_plan({ unknown }) {
+    monthly_plan({ currency, rates, unknown }) {
       const { currency: planCurrency, month, monthResult, yearResult } = monthlyPlan.actual();
+      // Each line is kept in its own currency: all are given in the reader's, at today's rate.
+      const converted = (amount, from) => {
+        if (amount === null || from === currency) return amount;
+        try {
+          return limitAmount(convertMinor(amount, from, currency, rates), currency);
+        } catch {
+          unknown.push(`No exchange rate from ${from}, so its amounts are left out.`);
+          return null;
+        }
+      };
       if (!monthResult.rows.length) unknown.push('No monthly plan saved.');
-      const checked = ({ planned, due, actual, status, currency = planCurrency, through = null }) => ({
-        planned,
-        due,
-        bought: actual,
-        currency,
+      const checked = ({ planned, due, actual, status, currency: own = planCurrency, through = null }) => ({
+        planned: converted(planned, own),
+        due: converted(due, own),
+        bought: converted(actual, own),
         status,
         checkedUpTo: through,
       });
@@ -170,9 +180,9 @@ export function createInsightProjections(
         to,
         ...checked(total),
         lines: rows.map(row => ({ name: row.name, ...checked(row), reasons: row.reasons })),
-        setAside: { ...checked(deposits), reasons: deposits.reasons },
+        movedIn: { ...checked(deposits), reasons: deposits.reasons },
       });
-      return { planCurrency, month, thisMonth: period(monthResult), yearSoFar: period(yearResult) };
+      return { month, thisMonth: period(monthResult), yearSoFar: period(yearResult) };
     },
     recurring_payments({ currency, today, rates, unknown, decimal }) {
       const found = recurringNow({ currency, rates, today });

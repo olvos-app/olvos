@@ -38,7 +38,7 @@ All paths start with `/api/v1/`. Only `GET` is supported.
 | `budgets`                | currency, month                                   | month, model, limit, spent, unbudgeted, items     |
 | `upcoming-bills`         | currency                                          | days, total, items                                |
 | `goals`                  | currency                                          | goals                                             |
-| `monthly-plan`           | currency                                          | thisMonth, yearSoFar, planCurrency                |
+| `monthly-plan`           | currency                                          | month, thisMonth, yearSoFar                       |
 | `contribution-limits`    | currency                                          | limits                                            |
 | `spending-events`        | currency                                          | events                                            |
 | `market-signals`         | currency                                          | listings, followed, notWorkedOut                  |

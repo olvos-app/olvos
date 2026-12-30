@@ -364,15 +364,18 @@ test('the monthly plan and goals: what is due and what a goal needs a month; non
     const { call } = createReadTools(store);
     assert.deepEqual(call('monthly_plan', {}).unknown, ['No monthly plan saved.']);
     store.save(demoWorkspace());
-    const plan = call('monthly_plan', { currency: 'GBP' });
-    // The sample's lines are in dollars and no rate is saved: each line is known, their total is not.
+    // The sample's lines are in dollars: with no rate their amounts are unknown and that is said, whether they are
+    // followed is still known; with one they are in the reader's currency.
+    const unrated = call('monthly_plan', { currency: 'GBP' });
     assert.deepEqual(
-      plan.thisMonth.lines.map(line => line.currency),
-      ['USD', 'USD'],
+      unrated.thisMonth.lines.map(line => line.planned),
+      [null, null],
     );
-    assert.equal(plan.thisMonth.planned, null);
-    assert.equal(plan.thisMonth.status, 'unknown');
-    assert.match(plan.thisMonth.setAside.reasons[0], /exchange rate/);
+    assert.match(unrated.unknown.join(' '), /No exchange rate from USD/);
+    store.cache.put('fx-latest', { date: today, rates: { EUR: '1', USD: '1.10', GBP: '0.88' } });
+    const [fund] = call('monthly_plan', { currency: 'GBP' }).thisMonth.lines;
+    assert.equal(fund.planned, '320.00'); // 400 dollars
+    assert.equal(fund.status, unrated.thisMonth.lines[0].status);
     const by = addDays(today, 304);
     createFigures(store).goals.save({
       name: 'Boat',

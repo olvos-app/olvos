@@ -71,7 +71,7 @@ const DESCRIPTIONS = {
   goals:
     'Saved goals and progress: the day each is wanted by, what it needs a month to get there, and monthlyAvailable, what is usually kept a month after the goals before it. Incomplete coverage is unknown. Goal amounts retain their configured currencies.',
   monthly_plan:
-    'Whether the monthly investing plan is being followed: each line’s amount planned and due by today against what was really bought, for this month and the year so far, and the money set aside for it. Status is on-plan, behind, ahead or unknown, with the reasons it can’t be checked. Amounts are in the plan’s own currency unless a line names another.',
+    'Whether the monthly investing plan is being followed: each line’s amount planned and due by today against what was really bought, for this month and the year so far, and movedIn, the money really moved into the accounts for it. Status is on-plan, behind, ahead or unknown, with the reasons it can’t be checked.',
   contribution_limits:
     'Saved contribution allowances, usage and remaining room. Incomplete history means remaining room is unknown, not zero. Amounts retain each allowance currency.',
   market_signals:
