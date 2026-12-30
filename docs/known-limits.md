@@ -98,8 +98,9 @@ says so rather than guessing.
 - **Amounts** are read only when they are digits, with separators where thousands go, and at most a sign, brackets, a
   debit or credit word or a currency around them. Anything else ("1O0", "1..23", "10 k", scientific notation) is listed
   as unreadable and skipped.
-- **Encodings.** A file that isn't UTF-8 is read as Windows-1252 (Western European). Greek, Cyrillic and other older
-  encodings show garbled text: save the file as UTF-8 first.
+- **Encodings.** A file that isn't UTF-8 is read as Western European, Greek or Cyrillic, whichever it looks like. Other
+  older encodings, such as Polish, Czech, Hungarian or Turkish ones, show some letters wrong: save the file as UTF-8
+  first.
 - **Duplicates.** An imported payment counts as one already held when the account, direction and amount match within
   three days. Equal amounts close together can match the wrong row; the import preview lets you keep them.
 - **Changed names.** Recurring payments and merchant groups rely on similar descriptions, so a merchant that changes its

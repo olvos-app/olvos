@@ -30,6 +30,7 @@ All notable changes to this project are documented here. The format follows
   longer cut off after two minutes while it is still working.
 - Assistant: text selected just after a page opens also gets its “Ask about this” button.
 - Charts: a day being read stays that day when a longer range finishes loading.
+- File imports: statements saved in older Greek or Cyrillic encodings, and in UTF-16, no longer show garbled text.
 - File imports: an amount whose minus sign is a dash (`–12.34`), or comes after the number with a currency or a longer
   minus (`12.34- €`, `12.34−`), was read as money in. It is money out. `CHF 5.–` still means five francs.
 - Importing a card's statement: a repayment is a transfer, as it is from a connected bank, no longer income. One imported
