@@ -19,12 +19,21 @@ import { withStore } from '../../lib/store.mjs';
 const TOOLS = [
   'accounts',
   'budgets',
+  'cash_flow',
+  'cash_forecast',
   'contribution_limits',
   'goals',
   'holdings',
+  'investment_fees',
+  'investment_income',
+  'investment_performance',
   'market_signals',
   'net_worth',
+  'net_worth_changes',
+  'portfolio_mix',
+  'recurring_payments',
   'spending',
+  'spending_changes',
   'spending_events',
   'transactions',
   'upcoming_bills',
@@ -129,7 +138,8 @@ test('the read tools hold a list and a way to call one of it, nothing else', () 
 
 test('only figures.mjs builds the services that work out figures', async () => {
   const folder = new URL('../../../server/', import.meta.url);
-  const built = /(?<!function )\bcreate(?:Analytics|Budgets|Events|Goals|Limits|Recurring|Snapshots)\(/;
+  const built =
+    /(?<!function )\bcreate(?:Analytics|Allocation|Budgets|Events|Goals|Limits|NetWorthChanges|PlannedTransfers|Recurring|Snapshots)\(/;
   const found = [];
   for (const file of await readdir(folder, { recursive: true })) {
     if (file.endsWith('.mjs') && built.test(await readFile(new URL(file, folder), 'utf8'))) found.push(file);

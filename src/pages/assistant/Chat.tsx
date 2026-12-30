@@ -157,7 +157,7 @@ export function AssistantChat({
   // With amounts hidden the conversation is covered: questions, answers, suggestions and next questions can all carry
   // figures, and free text can't be masked reliably word by word. Shown again only for the conversation asked about, in
   // memory, until amounts are hidden again (decided in the same render, so nothing shows in between).
-  const { hidden } = usePreferences();
+  const { hidden, currency } = usePreferences();
   // A headline figure read aloud as the page shows it.
   const { spoken: say } = useFigureWords();
   const [revealedFor, setRevealedFor] = useState<string | null>(null);
@@ -351,12 +351,13 @@ export function AssistantChat({
     const tools: string[] = [];
     try {
       const input = again
-        ? { threadId, provider, model, again: true }
+        ? { threadId, provider, model, currency, again: true }
         : {
             threadId,
             question: q,
             provider,
             model,
+            currency,
             ...(edit ? { edit: true } : {}),
             ...(asked ? { context: asked } : {}),
           };

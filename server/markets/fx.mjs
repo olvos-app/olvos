@@ -5,6 +5,7 @@ import { currencies, dateValid, minor, RATE_DIGITS, toAmount, UNRATED } from '..
 import { DAY, utcDay } from '../../shared/core/period.mjs';
 import { fail } from '../lib/errors.mjs';
 import { readText } from '../lib/http.mjs';
+import { savedRatesOn } from './pastrates.mjs';
 // ECB reference rates served by Frankfurter; a currency in UNRATED has none (manual only).
 const quotes = Object.keys(currencies).filter(c => c !== 'EUR' && !UNRATED.has(c));
 export const ENDPOINT = `https://api.frankfurter.dev/v2/providers/ecb/rates?base=EUR&quotes=${quotes.join(',')}`;
@@ -225,28 +226,7 @@ export function createFX(store, { fetchImpl = fetch, now = () => new Date() } = 
     const recent = code => now().getTime() - Date.parse(per[code].checkedAt) < HISTORY_RECENT;
     const covered = Boolean(per) && codes.every(code => per[code] && per[code].from <= from && recent(code));
     if (!covered) await pendingFill;
-    const byCode = Object.fromEntries(codes.map(code => [code, store.rates.of(code)]));
-    if (!Object.values(byCode).some(list => list.length)) return null;
-    return date => {
-      const rates = { EUR: '1' };
-      for (const [code, list] of Object.entries(byCode)) {
-        let low = 0;
-        let high = list.length - 1;
-        let found = null;
-        while (low <= high) {
-          const mid = (low + high) >> 1;
-          if (list[mid].date <= date) {
-            found = list[mid];
-            low = mid + 1;
-          } else {
-            high = mid - 1;
-          }
-        }
-        const rate = found?.rate ?? (strict ? undefined : list[0]?.rate);
-        if (rate !== undefined) rates[code] = rate;
-      }
-      return rates;
-    };
+    return savedRatesOn(store, codes, { strict });
   }
   /**
    * One unit of `from` in `to` over time: a point for each day rates were published, from `since` on. Fetches what

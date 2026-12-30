@@ -67,9 +67,9 @@ server/              index and cli start it, config reads the environment, servi
   planning/          goals, monthlyplan, planningprofile, planningscenarios, projection, lifeevents, decisions,
                      marketyears, marketyears-worker
   markets/           markets, marketformats, catalogue, marketfacts, watchlist, live, prices, pricehistory, pricefeeds,
-                     providers, quoteproviders, treasuries, fx, news, newsproviders, logos
-  assistant/         assistant, readtools (the one read-only set of tools they share), readprojections (what each
-                     answers), api (REST), mcp, signalchat
+                     providers, quoteproviders, treasuries, fx, pastrates, news, newsproviders, logos
+  assistant/         assistant, readtools (the one read-only set of tools they share), readprojections and
+                     insightprojections (what each answers), api (REST), mcp, signalchat
   operations/        inbox, alerts, signalwatch, notifications, wording, datahealth, reconciliation, log, metrics,
                      updates, useragent
   endpoints/         The app's API, by area

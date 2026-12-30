@@ -157,7 +157,16 @@
     "goals": "Ziele",
     "contribution_limits": "Einzahlungsgrenzen",
     "spending_events": "Ausgabenereignisse",
-    "market_signals": "Signale und Nachrichtenlage"
+    "market_signals": "Signale und Nachrichtenlage",
+    "cash_flow": "Geldfluss nach Monat",
+    "spending_changes": "Ausgaben im Vergleich zu sonst",
+    "recurring_payments": "Wiederkehrende Zahlungen",
+    "cash_forecast": "Geldprognose",
+    "net_worth_changes": "Was das Nettovermögen bewegt hat",
+    "investment_performance": "Rendite der Anlagen",
+    "investment_income": "Dividenden und Erträge",
+    "investment_fees": "Anlagekosten",
+    "portfolio_mix": "Aufteilung des Portfolios"
   },
   "panel": {
     "resize": "Breite des Bereichs: ziehen oder Pfeiltasten verwenden",
@@ -175,9 +184,9 @@
     "drop": "Ohne „{{view}}“ fragen",
     "examples": {
       "investments": [
-        "Wie lief mein Portfolio diesen Monat?",
-        "Welche Positionen machen den Großteil aus?",
-        "Wie viel habe ich dieses Jahr investiert?"
+        "Was hat meine Rendite dieses Jahr bestimmt?",
+        "Wie breit ist mein Portfolio gestreut?",
+        "Was habe ich an Dividenden bekommen?"
       ],
       "investmentsNamed": [
         "Wie viel {{name}} halte ich?",
@@ -185,14 +194,14 @@
         "Welchen Anteil an meinem Portfolio hat {{name}}?"
       ],
       "markets": [
-        "Welche meiner Positionen hat sich heute am meisten bewegt?",
+        "Bei welchen meiner Positionen hat sich der Trend diese Woche geändert?",
         "Wie viel meines Portfolios steckt in Aktien?"
       ],
       "marketsNamed": ["Halte ich {{name}}, und wie viel?", "Wie würde {{name}} zu meinen Positionen passen?"],
       "cashflow": [
-        "Wohin ist mein Geld diesen Monat gegangen?",
-        "Welche Rechnungen stehen an?",
-        "Gebe ich mehr aus als sonst?"
+        "Wofür gebe ich mehr aus als sonst?",
+        "Wie viel habe ich jeden Monat behalten?",
+        "Reicht mein Geld bis zum nächsten Gehalt?"
       ],
       "cashflowNamed": [
         "Was ging diesen Monat auf {{name}} ein und aus?",
@@ -233,16 +242,17 @@
   "renameNamed": "{{title}} umbenennen",
   "removeNamed": "{{title}} löschen",
   "suggest": {
-    "netWorthMonth": "Wie hat sich mein Nettovermögen diesen Monat verändert?",
-    "spendingLastMonth": "Wohin ist letzten Monat das meiste meines Geldes gegangen?",
     "holdingsShare": "Welche Positionen machen den Großteil meines Portfolios aus?",
     "goalsOnTrack": "Wie stehen meine Ziele?",
-    "changedMost": "Was hat sich diesen Monat am meisten verändert?",
-    "savingMore": "Spare ich mehr als sonst?",
     "netWorthTrend": "Wie entwickelt sich mein Nettovermögen?",
     "saveMonthly": "Wie viel könnte ich jeden Monat sparen?",
     "balancesYear": "Wie haben sich meine Salden dieses Jahr verändert?",
-    "owe": "Was schulde ich, und wem?"
+    "owe": "Was schulde ich, und wem?",
+    "netWorthWhy": "Warum hat sich mein Nettovermögen diesen Monat verändert?",
+    "spendingWhy": "Wofür gebe ich mehr aus als sonst?",
+    "cashLasts": "Wie lange würde mein Geld reichen?",
+    "investmentsDrove": "Welche Positionen haben dieses Jahr am meisten gewonnen oder verloren?",
+    "subscriptions": "Was kosten mich meine Abos im Jahr?"
   },
   "failure": {
     "refused": "Der Anbieter hat den Schlüssel abgelehnt. Prüf ihn in den Einstellungen.",

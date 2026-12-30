@@ -106,7 +106,8 @@ text; the conventions check names any file that forgets.
    request that changes nothing but isn't worth keeping goes in `ASKS`. Anything else is treated as a change and makes
    every page read again.
 4. If it's part of the public read-only API, name it in `server/assistant/readtools.mjs`, answer it in
-   `server/assistant/readprojections.mjs` from the figures it is given, and describe it in `docs/api/openapi.json`. REST, MCP, the
+   `server/assistant/readprojections.mjs` (what is saved) or `insightprojections.mjs` (what explains it) from the figures it is
+   given, and describe it in `docs/api/openapi.json`. REST, MCP, the
    assistant, the sharing pack and beneficiaries all get that one set of tools, never the services.
 
 ## A market-data or news provider

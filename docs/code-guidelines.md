@@ -134,6 +134,9 @@ verified with a real account (`'stable'` needs a “verified” comment **(check
 - What reads files from outside is also fuzzed: `<name>.fuzz.test.ts` generates input with fast-check, the same cases on
   every `npm test`. `npm run test:fuzz` tries 20,000 new ones per test; keep any it finds as a plain example.
 - `npm run test:scale` measures a large synthetic workspace against time budgets, and CI runs it.
+- `npm run eval:assistant -- --model <name>` asks a model on your own machine the questions people ask the assistant, over
+  the sample data, and checks its answers against Olvos's own figures. Run it before and after changing the assistant's
+  instructions or a read tool. Answers vary, so compare runs; it is never part of `npm run check`.
 - Test names describe behaviour: “missing logos are remembered”, not “test 3”.
 - No `.only` **(checked)**.
 

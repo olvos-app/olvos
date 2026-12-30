@@ -215,9 +215,10 @@ MCP lets an AI client you choose read your data. It is off by default.
    `http://127.0.0.1:5173/mcp`, with the header `Authorization: Bearer <your-token>`. Use HTTPS outside this computer.
    Clients that need OAuth instead of a header don't work.
 
-Eleven tools read net worth and its saved history, accounts, holdings, transactions, spending, budgets, upcoming bills,
-goals, contribution limits, spending events, and the signals and news tone of what you hold and watch. They read what is
-saved: none syncs a source or changes anything.
+Twenty tools read your saved figures: net worth and what moved it, accounts and transactions, cash flow, spending and
+what differs from usual, bills and subscriptions, the cash forecast, budgets, goals and contribution limits, and for
+investments the holdings, returns, income, costs, mix, and signals. The client can list them, and [the API](api.md) has
+the same ones. None syncs a source or changes anything.
 
 ### Claude Desktop
 
@@ -427,6 +428,13 @@ function verifyOlvos(rawBody, signatureHeader, secret) {
 
 A copied message still passes within those five minutes; to refuse that too, remember the signatures you have seen.
 Answer with a 2xx status only once you have the message.
+
+### A model on your own machine (optional)
+
+The assistant works with [Ollama](https://ollama.com): nothing then leaves your computer. Choose a model that supports
+tools, and give it room for the figures it reads: at least 16,000 tokens of context. Ollama's default can be much smaller,
+and then cuts off the start of a conversation without saying so. Set it with `OLLAMA_CONTEXT_LENGTH=16384` where Ollama
+runs. Larger models explain better; a small one may miss part of a question.
 
 ### Asking from Signal (optional)
 

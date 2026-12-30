@@ -9,9 +9,15 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - A [live demo](https://olvos.app/demo/): the app with sample data, running only in the visitor’s browser.
+- Assistant: it can now explain, not only list. Nine more things it reads: cash flow by month, spending against usual,
+  recurring payments, the cash forecast, what moved your net worth, investment returns, income, costs and portfolio mix.
+  The REST API and MCP have them too.
 
 ### Changed
 
+- Assistant: clearer instructions, so answers start with the point, compare it with what is usual, and say what isn't
+  known. New starter questions.
+- Assistant: with Claude, repeated parts of a conversation are cached, so follow-up steps cost less.
 - Website: a new front page, with the live demo in it, and search in the middle of the bar.
 - Website: a source finder, suggested pages and excerpts in search, tables that read as lists on a phone, and a way
   back from the demo.
@@ -19,6 +25,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Assistant: answers use the currency you read your figures in. They were in euros unless you asked otherwise.
+- Assistant: a model that stops without writing anything is asked once more.
 - Charts: a day being read stays that day when a longer range finishes loading.
 - File imports: an amount whose minus sign is a dash (`–12.34`), or comes after the number with a currency or a longer
   minus (`12.34- €`, `12.34−`), was read as money in. It is money out. `CHF 5.–` still means five francs.

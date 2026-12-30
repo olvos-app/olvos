@@ -28,19 +28,28 @@ outside this computer. Requests from other websites are refused: there is no COR
 
 All paths start with `/api/v1/`. Only `GET` is supported.
 
-| Endpoint              | Optional query parameters                         | Main data fields                              |
-| --------------------- | ------------------------------------------------- | --------------------------------------------- |
-| `net-worth`           | currency, from, to                                | amount, asOf, months, history                 |
-| `accounts`            | currency                                          | accounts                                      |
-| `holdings`            | currency                                          | knownTotal, holdings                          |
-| `transactions`        | currency, from, to, text, category, limit, cursor | total, limit, rows, nextCursor                |
-| `spending`            | currency, from, to                                | from, to, categories, exchangeRates           |
-| `budgets`             | currency, month                                   | month, model, limit, spent, unbudgeted, items |
-| `upcoming-bills`      | currency                                          | days, total, items                            |
-| `goals`               | currency                                          | goals                                         |
-| `contribution-limits` | currency                                          | limits                                        |
-| `spending-events`     | currency                                          | events                                        |
-| `market-signals`      | currency                                          | listings, followed, notWorkedOut              |
+| Endpoint                 | Optional query parameters                         | Main data fields                                  |
+| ------------------------ | ------------------------------------------------- | ------------------------------------------------- |
+| `net-worth`              | currency, from, to                                | amount, asOf, months, history                     |
+| `accounts`               | currency                                          | accounts                                          |
+| `holdings`               | currency                                          | knownTotal, holdings                              |
+| `transactions`           | currency, from, to, text, category, limit, cursor | total, limit, rows, nextCursor                    |
+| `spending`               | currency, from, to                                | from, to, categories, exchangeRates               |
+| `budgets`                | currency, month                                   | month, model, limit, spent, unbudgeted, items     |
+| `upcoming-bills`         | currency                                          | days, total, items                                |
+| `goals`                  | currency                                          | goals                                             |
+| `contribution-limits`    | currency                                          | limits                                            |
+| `spending-events`        | currency                                          | events                                            |
+| `market-signals`         | currency                                          | listings, followed, notWorkedOut                  |
+| `cash-flow`              | currency, from, to                                | months, averages                                  |
+| `spending-changes`       | currency, from, to                                | total, usual, categories, comparedWith            |
+| `recurring-payments`     | currency                                          | monthly, yearly, items                            |
+| `cash-forecast`          | currency                                          | cashToday, lowest, end, freeToSpend, runway       |
+| `net-worth-changes`      | currency, from, to                                | cash, debts, investments, incomplete              |
+| `investment-performance` | currency, from, to                                | timeWeightedPercent, months, drivers, excluded    |
+| `investment-income`      | currency, from, to                                | received, largestPayers, nextTwelveMonths         |
+| `investment-fees`        | currency, from, to                                | total, bySource, byYear, annualFundCost           |
+| `portfolio-mix`          | currency                                          | assetClasses, countries, sectors, targets, checks |
 
 A response is `{ "data": { ... }, "unknown": [], "meta": { "currency": "EUR", "asOf": "..." } }`.
 
@@ -54,7 +63,8 @@ A response is `{ "data": { ... }, "unknown": [], "meta": { "currency": "EUR", "a
   them. `spending` gives them apart per category, and each budget item carries its month's `pending`; either is null
   when an exchange rate is missing.
 - **Dates.** `from` and `to` are `YYYY-MM-DD`, both included. Without them, `spending` covers this calendar month and
-  `transactions` everything saved. For `net-worth` they narrow the months and saved snapshots, never today's `amount`.
+  `transactions` everything saved. `cash-flow` covers the last 12 months (at most 36), `spending-changes` and
+  `net-worth-changes` this calendar month so far, and the `investment-` endpoints the last 12 months. For `net-worth` they narrow the months and saved snapshots, never today's `amount`.
   `month` is `YYYY-MM`.
 - **How fresh.** `meta.asOf` is when the answer was made (UTC), not when a source last synced. `data.ratesAsOf` is the
   day of the exchange rates used, or null.

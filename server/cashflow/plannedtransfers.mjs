@@ -130,6 +130,8 @@ export function createPlannedTransfers(store) {
   return {
     /** Every stored transfer, as saved. */
     saved: read,
+    /** Those still ahead, for a reader that changes nothing. */
+    ahead: ({ today } = {}) => current(today),
     /** Drop transfers whose day has passed, as the forecast is read, so none passes for one waiting on a lock. */
     prune({ today } = {}) {
       const kept = current(today);

@@ -236,6 +236,67 @@ export function createAnalytics(store, { today = () => localDate() } = {}) {
     const flows = included.flatMap(i => i.flows.map(f => ({ ...f, account: i.accountId }))).filter(f => f.date <= end);
     return { included, excluded, values, flows };
   }
+  /**
+   * What the investment accounts hold today, each instrument once over all of them, at the share owned. Holdings with
+   * no known value are counted in `unvalued`, accounts without an exchange rate named in `noRate`: neither is in the sums.
+   * `noHoldings`: accounts whose value is known but not what they hold.
+   */
+  function heldToday({ accountId, currency, rates }) {
+    const accounts = chosenAccounts(accountId);
+    const merged = new Map();
+    const byCurrency = {};
+    const byAccount = {};
+    let total = 0;
+    let invested = 0;
+    let unvalued = 0;
+    const noRate = [];
+    const noHoldings = [];
+    for (const a of accounts) {
+      const rate = factorFor(a.currency, currency, rates);
+      const details = detailsFor(a);
+      if (!details) noHoldings.push(a.name);
+      if (rate === null) {
+        noRate.push(a.name);
+        continue;
+      }
+      const factor = rate * shareOf(a);
+      const worth = Number(a.amount) * factor;
+      total += worth;
+      byCurrency[a.currency] = (byCurrency[a.currency] ?? 0) + worth;
+      byAccount[a.name] = (byAccount[a.name] ?? 0) + worth;
+      // Positions with no value today, a rate or a price included: holdings() leaves out one without a rate, and
+      // one counted at cost isn't known to be worth that, so neither makes the rest of the account cash.
+      let unvaluedHere = 0;
+      for (const h of details ? holdings(details, { currency: a.currency, rates, scope: a.id }) : []) {
+        // A holding with no known value is left out and counted, never taken as worth nothing.
+        if (h.value === null) {
+          unvaluedHere += 1;
+          continue;
+        }
+        const value = Number(h.value) * factor;
+        invested += value;
+        const row = merged.get(h.key) ?? {
+          key: h.key,
+          name: h.symbol || h.name,
+          assetClass: h.assetClass,
+          value: 0,
+          facts: null,
+          factsFrom: null,
+          isin: h.isin ?? null,
+        };
+        // Facts someone saved beat a provider's, whichever account they came from.
+        const useNew = h.facts && (!row.facts || (row.factsFrom !== 'you' && h.factsFrom === 'you'));
+        merged.set(h.key, {
+          ...row,
+          value: row.value + value,
+          facts: useNew ? h.facts : row.facts,
+          factsFrom: useNew ? h.factsFrom : row.factsFrom,
+        });
+      }
+      unvalued += Math.max(unvaluedHere, details ? unvaluedPositions(details, { currency: a.currency, rates }) : 0);
+    }
+    return { list: [...merged.values()], total, invested, unvalued, noRate, noHoldings, byCurrency, byAccount };
+  }
   return {
     fundingHistory: account => rawDetails(account),
     /**
@@ -591,54 +652,7 @@ export function createAnalytics(store, { today = () => localDate() } = {}) {
         on: to,
       });
       const time = included.length ? timeWeighted(values, flows) : null;
-      const accounts = chosenAccounts(accountId);
-      const merged = new Map();
-      const byCurrency = {};
-      const byAccount = {};
-      let total = 0;
-      let invested = 0;
-      let unvalued = 0;
-      for (const a of accounts) {
-        const rate = factorFor(a.currency, currency, rates);
-        const details = detailsFor(a);
-        if (rate === null) continue;
-        const factor = rate * shareOf(a);
-        const worth = Number(a.amount) * factor;
-        total += worth;
-        byCurrency[a.currency] = (byCurrency[a.currency] ?? 0) + worth;
-        byAccount[a.name] = (byAccount[a.name] ?? 0) + worth;
-        // Positions with no value today, a rate or a price included: holdings() leaves out one without a rate, and
-        // one counted at cost isn't known to be worth that, so neither makes the rest of the account cash.
-        let unvaluedHere = 0;
-        for (const h of details ? holdings(details, { currency: a.currency, rates, scope: a.id }) : []) {
-          // A holding with no known value is left out and counted, never taken as worth nothing.
-          if (h.value === null) {
-            unvaluedHere += 1;
-            continue;
-          }
-          const value = Number(h.value) * factor;
-          invested += value;
-          const row = merged.get(h.key) ?? {
-            key: h.key,
-            name: h.symbol || h.name,
-            assetClass: h.assetClass,
-            value: 0,
-            facts: null,
-            factsFrom: null,
-            isin: h.isin ?? null,
-          };
-          // Facts someone saved beat a provider's, whichever account they came from.
-          const useNew = h.facts && (!row.facts || (row.factsFrom !== 'you' && h.factsFrom === 'you'));
-          merged.set(h.key, {
-            ...row,
-            value: row.value + value,
-            facts: useNew ? h.facts : row.facts,
-            factsFrom: useNew ? h.factsFrom : row.factsFrom,
-          });
-        }
-        unvalued += Math.max(unvaluedHere, details ? unvaluedPositions(details, { currency: a.currency, rates }) : 0);
-      }
-      const list = [...merged.values()];
+      const { list, total, invested, unvalued, byCurrency, byAccount } = heldToday({ accountId, currency, rates });
       // Emergency fund: cash accounts against usual monthly spending; unknown without spending history. It is the
       // household's, so one account's page tells the same figure as the combined one.
       const meta = store.accounts();
@@ -688,6 +702,18 @@ export function createAnalytics(store, { today = () => localDate() } = {}) {
         included: included.map(i => i.name),
         excluded,
       };
+    },
+    /** What is held today by class, country and sector, with the largest holdings; unknown parts stay named as that. */
+    mix({ currency = 'EUR', rates = null }) {
+      const held = heldToday({ currency, rates });
+      const { list, total, invested, unvalued, noHoldings } = held;
+      const classes = {};
+      for (const h of list) classes[h.assetClass] = (classes[h.assetClass] ?? 0) + h.value;
+      // What isn't in a holding is cash only when every holding has a value.
+      const cash = unvalued || noHoldings.length ? null : Math.max(0, total - invested);
+      if (cash) classes.Cash = (classes.Cash ?? 0) + cash;
+      const { sectors, countries, annualCost, charged, fundValue } = exposureOf(list, invested);
+      return { ...held, cash, classes, sectors, countries, annualCost, charged, fundValue };
     },
     /** Dividends received, and an estimate of the next 12 months where a full year of history allows one. */
     dividends({ from, to, accountId, currency = 'EUR', rates = null }) {

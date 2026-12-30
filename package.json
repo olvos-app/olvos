@@ -41,6 +41,7 @@
     "test:demo": "playwright test -c playwright.demo.config.ts",
     "test:visual": "playwright test -c playwright.visual.config.ts",
     "test:visual:update": "playwright test -c playwright.visual.config.ts --update-snapshots",
+    "eval:assistant": "node --disable-warning=ExperimentalWarning scripts/assistant-eval.mjs",
     "test:scale": "node --disable-warning=ExperimentalWarning scripts/scale-test.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

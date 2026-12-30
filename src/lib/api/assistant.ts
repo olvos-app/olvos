@@ -108,6 +108,8 @@ export async function askAssistantStream(
     again?: boolean;
     edit?: boolean;
     context?: string | null;
+    /** The currency the figures are read in, so the answer's are in the same one. */
+    currency?: string;
   },
   onProgress: (event: AssistantProgress) => void,
   signal?: AbortSignal,

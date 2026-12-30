@@ -85,7 +85,8 @@ OpenAI-compatible server).
 - **When:** For a question you ask it, and to list its models when its settings or the assistant open (at most once in
   ten minutes; that sends only the key)
 - **What is sent:** Your question, earlier messages in that conversation (other providers' answers too), and what the
-  read-only tools return for it: balances, holdings, transactions, budgets and goals, with real amounts. A question
+  read-only tools return for it: balances, holdings, transactions, budgets, goals, and the cash flow, forecasts,
+  returns and costs worked out from them, with real amounts. It is also told the currency you read in. A question
   asked beside a page also names that page and the account, holding or listing open on it, never amounts; it is shown
   above the question box, where you can take it off first.
 - **How to stop:** Nothing is sent until you set a provider up. Remove its key or the provider to stop. The key is

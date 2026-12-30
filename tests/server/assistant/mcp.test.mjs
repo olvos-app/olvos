@@ -250,7 +250,10 @@ test('Streamable HTTP discovery, older initialization, schemas, notifications an
     assert.equal(discovery.json.result.resultType, 'complete');
     assert.ok(discovery.json.result.supportedVersions.includes('2026-07-28'));
     const list = await call(modern('tools/list'), { headers });
-    assert.equal(list.json.result.tools.length, 11);
+    assert.deepEqual(
+      list.json.result.tools.map(tool => tool.name),
+      createReadTools(store).list.map(tool => tool.name),
+    );
     for (const tool of list.json.result.tools) {
       assert.ok(tool.description);
       assert.equal(tool.inputSchema.additionalProperties, false);
@@ -279,24 +282,32 @@ test('every tool has a safe synthetic response without provider calls or financi
     const before = store.backup.snapshot();
     const mcp = createMcp(store, loadConfig({ OLVOS_MCP: 'on' }));
     const { secret } = mcp.tokens.create({ name: 'Client' });
+    const fields = {
+      net_worth: 'history',
+      accounts: 'accounts',
+      holdings: 'holdings',
+      transactions: 'rows',
+      spending: 'categories',
+      budgets: 'items',
+      upcoming_bills: 'items',
+      goals: 'goals',
+      contribution_limits: 'limits',
+      spending_events: 'events',
+      market_signals: 'listings',
+      cash_flow: 'months',
+      spending_changes: 'categories',
+      recurring_payments: 'items',
+      net_worth_changes: 'incomplete',
+      investment_performance: 'drivers',
+      investment_income: 'largestPayers',
+      investment_fees: 'bySource',
+      portfolio_mix: 'assetClasses',
+    };
     const originalFetch = globalThis.fetch;
     globalThis.fetch = () => {
       throw Error('MCP must not use the network');
     };
     try {
-      const fields = {
-        net_worth: 'history',
-        accounts: 'accounts',
-        holdings: 'holdings',
-        transactions: 'rows',
-        spending: 'categories',
-        budgets: 'items',
-        upcoming_bills: 'items',
-        goals: 'goals',
-        contribution_limits: 'limits',
-        spending_events: 'events',
-        market_signals: 'listings',
-      };
       for (const [name, field] of Object.entries(fields)) {
         const response = await request(mcp.handle, rpc('tools/call', { name, arguments: { currency: 'EUR' } }), {
           secret,
@@ -316,7 +327,7 @@ test('every tool has a safe synthetic response without provider calls or financi
     }
     assert.deepEqual(store.backup.snapshot(), before);
     const calls = store.activity.list().filter(row => row.kind === 'mcp_tool_called');
-    assert.equal(calls.length, 11);
+    assert.equal(calls.length, Object.keys(fields).length);
     for (const entry of calls) assert.deepEqual(Object.keys(entry).sort(), ['at', 'kind', 'name', 'tool']);
   }));
 

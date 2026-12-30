@@ -3,12 +3,14 @@
 // Safe projections of local analytics: explicit fields, decimal money, ownership shares and honest missing-rate notices.
 import { countedOn } from '../../shared/accounts/accountstatus.mjs';
 import { convertMinor, reportMinor } from '../../shared/core/currency.mjs';
-import { currencies, dateValid, owned } from '../../shared/core/domain.mjs';
-import { localDate } from '../../shared/core/period.mjs';
+import { currencies, dateValid, owned, UNRATED } from '../../shared/core/domain.mjs';
+import { addDays, localDate, shiftMonth } from '../../shared/core/period.mjs';
 import { limitAmount } from '../../shared/investments/limits.mjs';
 import { createFigures } from '../figures.mjs';
 import { fail } from '../lib/errors.mjs';
 import { keptAs } from '../lib/kept.mjs';
+import { savedRatesOn } from '../markets/pastrates.mjs';
+import { createInsightProjections } from './insightprojections.mjs';
 import { createReadProjections } from './readprojections.mjs';
 
 const DATE = { type: 'string', format: 'date', description: 'Inclusive calendar date, YYYY-MM-DD.' };
@@ -19,6 +21,21 @@ const CURRENCY = {
 };
 const PERIOD = { from: DATE, to: DATE, currency: CURRENCY };
 const TEXT = { type: 'string', maxLength: 200 };
+const monthStart = date => `${date.slice(0, 7)}-01`;
+/** The first day a tool answers for when none is asked for, from its last day; a tool not named here takes no period. */
+const EVER = () => '0000-01-01';
+const YEAR = to => addDays(to, -364);
+const FIRST_DAY = {
+  net_worth: EVER,
+  transactions: EVER,
+  spending: null, // this calendar month, whatever the last day is
+  cash_flow: to => `${shiftMonth(to.slice(0, 7), -11)}-01`,
+  spending_changes: monthStart,
+  net_worth_changes: monthStart,
+  investment_performance: YEAR,
+  investment_income: YEAR,
+  investment_fees: YEAR,
+};
 /** The saved values an answer rests on, by their key: one that can't be read is named, never passed over in silence. */
 const BEHIND = {
   net_worth: ['snapshots'],
@@ -29,6 +46,11 @@ const BEHIND = {
   goals: ['goals'],
   spending_events: ['events'],
   contribution_limits: ['contributionLimits'],
+  cash_flow: ['categoryRules'],
+  spending_changes: ['categoryRules'],
+  recurring_payments: ['recurringEdits'],
+  cash_forecast: ['recurringEdits', 'planned-transfers-v1'],
+  portfolio_mix: ['instrument-facts-v1', 'allocation'],
 };
 const DESCRIPTIONS = {
   net_worth:
@@ -52,14 +74,36 @@ const DESCRIPTIONS = {
     'Signals already worked out on this server for the listings held or watched: which side of its 200-day and 50-day averages each last close was on and since when, how far it is below its highest close of the last year, what changed in the last week, and the tone of the week’s scored headlines where there is one. No live prices or provider calls: a listing not worked out yet is counted, never guessed, and closes over a week old are marked stale. Observations from finished sessions, not forecasts and not advice.',
   spending_events:
     'Saved spending events (a trip, a move): each with its dates, what it cost in the reporting currency (your share on part-owned accounts), per day against the usual day before it, and its largest categories. Spending tagged with the event name counts too. An unknown usual day stays null.',
+  cash_flow:
+    'Money in, money out and what was kept, month by month (default the last 12 months, at most 36), with the savings rate and the averages over whole months. usualIncome and usualSpending leave out one-offs, so they say what a normal month looks like. Settled transactions at your ownership share; transfers are neither income nor spending. The running month is flagged and not averaged. `pending` is spending not booked yet, in no other figure. A month with a payment no exchange rate converts is null.',
+  spending_changes:
+    'Why spending is higher or lower than usual: each category over the period (default this calendar month) against its average over the three periods before, biggest differences first, without one-offs. A running period is compared over the same number of days (soFar true).',
+  recurring_payments:
+    'Subscriptions and regular bills found or added by hand: how often, the last amount, what each costs per month on average, when it is next due and whether its price changed, with monthly and yearly totals. For what is due in the next 30 days use upcoming_bills.',
+  cash_forecast:
+    'Where cash is heading over the next 90 days: today’s cash, the lowest point and what leads there, the end, the first day below zero if any, what is free to spend until the next reliable income, and the runway in months at usual spending (with and without investments). Estimates from recurring income, bills, card and loan repayments, planned transfers and usual everyday spending.',
+  net_worth_changes:
+    'Why net worth moved over a period (default this calendar month so far): money in and out of cash accounts, debts paid down or added, money put into investments and what the investments themselves made or lost. A part that is not fully known is null and named in incomplete, never guessed.',
+  investment_performance:
+    'How the investments did over a period (default the last 12 months): time-weighted return (the investments themselves), money-weighted return (counting when money went in), a yearly rate, each month’s return, and the holdings that made or lost the most (open gain, realised result and income). Accounts whose deposits or values are not known are in excluded with a reason.',
+  investment_income:
+    'Dividends and other investment income received over a period (default the last 12 months), tax withheld, the largest payers, the last 12 months one by one, and an estimate of the next 12 months where a full year of history allows one.',
+  investment_fees:
+    'Investment costs recorded over a period (default the last 12 months): commissions, spreads and other fees, by source and by holding, and byYear over everything recorded. Sources that report no fees are named, not counted as free. annualFundCost is the yearly charge inside the funds held today.',
+  portfolio_mix:
+    'What the investments are spread over today: asset classes, countries, sectors, account currencies, the largest holdings, targets with the drift from them, yearly volatility, the deepest fall of the last 12 months, and the app’s own checks (one large holding, idle cash, emergency fund, fund costs). Funds count by the countries and sectors saved for them; the part not known is given as unknownPercent.',
 };
 
 /**
  * The read-only face of the figures, all that the transports, the assistant and the shared documents are given: the
- * tools listed above and a way to call one. The server passes the figures it already has (services.mjs).
+ * tools listed above and a way to call one. The server passes the figures it already has (services.mjs), and `closeOn`,
+ * the saved daily prices.
  */
-export function createReadTools(store, figures = createFigures(store)) {
-  const projections = createReadProjections(store, figures);
+export function createReadTools(store, figures = createFigures(store), { closeOn = undefined } = {}) {
+  const projections = {
+    ...createReadProjections(store, figures),
+    ...createInsightProjections(store, figures, { closeOn }),
+  };
   const list = Object.entries(DESCRIPTIONS).map(([name, description]) => ({
     name,
     description,
@@ -76,7 +120,7 @@ export function createReadTools(store, figures = createFigures(store)) {
             }
           : name === 'budgets'
             ? { currency: CURRENCY, month: { type: 'string', pattern: '^\\d{4}-(0[1-9]|1[0-2])$' } }
-            : ['net_worth', 'spending'].includes(name)
+            : Object.hasOwn(FIRST_DAY, name)
               ? PERIOD
               : { currency: CURRENCY },
       additionalProperties: false,
@@ -100,11 +144,8 @@ export function createReadTools(store, figures = createFigures(store)) {
       }
     }
     const today = localDate();
-    const {
-      from = name === 'spending' ? `${today.slice(0, 7)}-01` : '0000-01-01',
-      to = today,
-      currency = 'EUR',
-    } = input;
+    const { to = today, currency = 'EUR' } = input;
+    const from = input.from ?? (FIRST_DAY[name] === null ? monthStart(today) : (FIRST_DAY[name] ?? EVER)(to));
     if ((name !== 'transactions' || (input.from && input.to)) && from > to) {
       throw fail('Invalid period.');
     }
@@ -146,6 +187,18 @@ export function createReadTools(store, figures = createFigures(store)) {
         return null;
       }
     };
+    // Each past day's own rates, as the pages convert it, from the ones kept here. Days before the first one kept, or
+    // currencies with none, take the nearest known rate, and the answer says so.
+    const ratesOn = () => {
+      const codes = [...new Set([...all.map(a => a.currency), ...figures.analytics.movementCurrencies(), currency])];
+      if (codes.length < 2) return null;
+      const dated = codes.filter(code => code !== 'EUR' && !UNRATED.has(code));
+      const since = dated.map(code => store.rates.of(code)[0]?.date ?? null);
+      if (since.some(date => date === null || date > addDays(from, 7))) {
+        unknown.push('Some past amounts are converted at a later exchange rate: none is saved for their day.');
+      }
+      return savedRatesOn(store, dated);
+    };
     for (const key of BEHIND[name] ?? []) {
       if (store.cache.unreadable(key)) {
         unknown.push(`Saved data (${keptAs(key).kind}) can’t be read, so it is left out.`);
@@ -165,6 +218,7 @@ export function createReadTools(store, figures = createFigures(store)) {
       decimal,
       total,
       balance,
+      ratesOn,
     });
     return { currency, ...data, unknown: [...new Set(unknown)], ratesAsOf: cached?.date ?? null };
   }

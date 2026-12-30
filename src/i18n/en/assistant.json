@@ -157,7 +157,16 @@
     "goals": "Goals",
     "contribution_limits": "Contribution limits",
     "spending_events": "Spending events",
-    "market_signals": "Signals and news tone"
+    "market_signals": "Signals and news tone",
+    "cash_flow": "Cash flow by month",
+    "spending_changes": "Spending against usual",
+    "recurring_payments": "Recurring payments",
+    "cash_forecast": "Cash forecast",
+    "net_worth_changes": "What moved net worth",
+    "investment_performance": "Investment returns",
+    "investment_income": "Dividends and income",
+    "investment_fees": "Investment costs",
+    "portfolio_mix": "Portfolio mix"
   },
   "panel": {
     "resize": "Panel width: drag, or use the arrow keys",
@@ -175,18 +184,22 @@
     "drop": "Ask without “{{view}}”",
     "examples": {
       "investments": [
-        "How did my portfolio do this month?",
-        "Which holdings make up most of it?",
-        "How much did I invest this year?"
+        "What drove my returns this year?",
+        "How spread out is my portfolio?",
+        "What did I earn in dividends?"
       ],
       "investmentsNamed": [
         "How much of {{name}} do I hold?",
         "How has {{name}} done for me so far?",
         "How big a part of my portfolio is {{name}}?"
       ],
-      "markets": ["Which of my holdings moved most today?", "How much of my portfolio is in shares?"],
+      "markets": ["Which of my holdings changed trend this week?", "How much of my portfolio is in shares?"],
       "marketsNamed": ["Do I hold {{name}}, and how much?", "How would {{name}} fit with what I hold?"],
-      "cashflow": ["Where did my money go this month?", "Which bills are coming up?", "Am I spending more than usual?"],
+      "cashflow": [
+        "What am I spending more on than usual?",
+        "How much did I keep each month?",
+        "Will my cash last until payday?"
+      ],
       "cashflowNamed": ["What went in and out of {{name}} this month?", "What are the biggest payments from {{name}}?"],
       "assetsNamed": ["How has {{name}} changed over the year?", "What is {{name}} worth now?"]
     },
@@ -223,16 +236,17 @@
   "renameNamed": "Rename {{title}}",
   "removeNamed": "Delete {{title}}",
   "suggest": {
-    "netWorthMonth": "How did my net worth change this month?",
-    "spendingLastMonth": "Where did most of my money go last month?",
     "holdingsShare": "Which holdings make up most of my portfolio?",
     "goalsOnTrack": "How are my goals doing?",
-    "changedMost": "What changed most this month?",
-    "savingMore": "Am I saving more than usual?",
     "netWorthTrend": "How is my net worth trending?",
     "saveMonthly": "How much could I save each month?",
     "balancesYear": "How have my balances changed this year?",
-    "owe": "What do I owe, and to whom?"
+    "owe": "What do I owe, and to whom?",
+    "netWorthWhy": "Why did my net worth change this month?",
+    "spendingWhy": "What am I spending more on than usual?",
+    "cashLasts": "How long would my cash last?",
+    "investmentsDrove": "Which holdings made or lost the most this year?",
+    "subscriptions": "What do my subscriptions cost me a year?"
   },
   "failure": {
     "refused": "The provider turned the key away. Check it in the settings.",

@@ -3,10 +3,13 @@
 // The services that work out figures from what is saved, wired to each other in one place: the app's endpoints and the
 // read tools (readtools.mjs) answer from the same ones. None of them asks a provider.
 import { localDate } from '../shared/core/period.mjs';
+import { createNetWorthChanges } from './accounts/networthchanges.mjs';
 import { createSnapshots } from './accounts/snapshots.mjs';
 import { createBudgets } from './cashflow/budgets.mjs';
 import { createEvents } from './cashflow/events.mjs';
+import { createPlannedTransfers } from './cashflow/plannedtransfers.mjs';
 import { createRecurring } from './cashflow/recurring.mjs';
+import { createAllocation } from './investments/allocation.mjs';
 import { createAnalytics } from './investments/analytics.mjs';
 import { createLimits } from './investments/limits.mjs';
 import { createGoals } from './planning/goals.mjs';
@@ -31,5 +34,8 @@ export function createFigures(store) {
     limits: createLimits(store, { history }),
     snapshots: createSnapshots(store, range => analytics.fullSeries(range)),
     events: createEvents(store),
+    allocation: createAllocation(store),
+    plannedTransfers: createPlannedTransfers(store),
+    netWorthChanges: createNetWorthChanges(store, analytics),
   };
 }

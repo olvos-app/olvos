@@ -14,7 +14,6 @@ import { createAuth } from './access/auth.mjs';
 import { createBeneficiaries } from './access/beneficiaries.mjs';
 import { createOidc } from './access/oidc.mjs';
 import { asServer, viewerKey } from './access/viewer.mjs';
-import { createNetWorthChanges } from './accounts/networthchanges.mjs';
 import { createTimelineNotes } from './accounts/timelinenotes.mjs';
 import { createValuations } from './accounts/valuations.mjs';
 import { createApi } from './assistant/api.mjs';
@@ -28,13 +27,11 @@ import { cashForecast, cashRunway } from './cashflow/forecast.mjs';
 import { learnPrefixes } from './cashflow/merchants.mjs';
 import { createMonthReview, unusualCategories } from './cashflow/monthreview.mjs';
 import { withoutOneOffs } from './cashflow/oneoffs.mjs';
-import { createPlannedTransfers } from './cashflow/plannedtransfers.mjs';
 import { createReceipts } from './cashflow/receipts.mjs';
 import { createReports } from './cashflow/reports.mjs';
 import { categoryChanges } from './cashflow/spending.mjs';
 import { connectors } from './connectors/index.mjs';
 import { createFigures } from './figures.mjs';
-import { createAllocation } from './investments/allocation.mjs';
 import { createClassifications } from './investments/classifications.mjs';
 import { createDerivedHistory } from './investments/derivedhistory.mjs';
 import { createHoldingKeys } from './investments/holdingkeys.mjs';
@@ -124,8 +121,9 @@ export function createServices(
   });
   const figures = createFigures(store);
   const { analytics, recurring, budgets, goals, limits, snapshots, events } = figures;
+  const { allocation, plannedTransfers, netWorthChanges } = figures;
   // Whatever answers outside the app's own pages gets this read-only face, never the services themselves.
-  const readTools = createReadTools(store, figures);
+  const readTools = createReadTools(store, figures, { closeOn: sources?.closeOn });
   const mcp = createMcp(store, config, readTools);
   const rest = createApi(store, config, readTools);
   const oidc = createOidc(config, auth, logger, oidcOptions);
@@ -137,7 +135,6 @@ export function createServices(
   const categories = createCategorization(store);
   // A card's rows read the other way round (server/sources/cardrows.mjs) start again from their new kind: categorise them.
   store.onReoriented = () => categories.apply();
-  const allocation = createAllocation(store);
   const strategies = createStrategies(store, allocation);
   const monthlyPlan = createMonthlyPlan(store, {
     history: analytics.fundingHistory,
@@ -219,7 +216,6 @@ export function createServices(
     },
   });
   const statements = createStatements(store);
-  const netWorthChanges = createNetWorthChanges(store, analytics);
   const alerts = createAlerts(store, {
     inputs: alertInputs(store, {
       budgets,
@@ -306,7 +302,6 @@ export function createServices(
   const planningProfile = createPlanningProfile(store);
   const planningScenarios = createPlanningScenarios(store);
   const timelineNotes = createTimelineNotes(store);
-  const plannedTransfers = createPlannedTransfers(store);
   const projection = createProjection(store);
   const lifeEvents = createLifeEvents(store);
   const updates = createUpdateCheck(store, { enabled: config.updateCheck === true, current: VERSION });

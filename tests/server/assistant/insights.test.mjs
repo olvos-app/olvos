@@ -1,0 +1,230 @@
+// SPDX-FileCopyrightText: 2026 The Olvos Authors
+// SPDX-License-Identifier: AGPL-3.0-only
+// The read tools that explain: worked-out figures over small synthetic workspaces, at the share owned, with what isn't
+// known left unknown; and the same answers as the pages' own calculations over the sample.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { createReadTools } from '../../../server/assistant/readtools.mjs';
+import { createFigures } from '../../../server/figures.mjs';
+import { demoWorkspace } from '../../../shared/app/seed.mjs';
+import { addDays, localDate, shiftMonth } from '../../../shared/core/period.mjs';
+import { withStore } from '../../lib/store.mjs';
+
+const today = localDate();
+const thisMonth = today.slice(0, 7);
+const month = back => shiftMonth(thisMonth, -back);
+const account = (id, more = {}) => ({
+  id,
+  name: `Synthetic ${id}`,
+  institution: 'Synthetic bank',
+  kind: 'Cash',
+  amount: '1000.00',
+  currency: 'EUR',
+  asOf: today,
+  fx: '1',
+  fxDate: today,
+  ...more,
+});
+let next = 0;
+const row = (accountId, date, kind, amount, more = {}) => ({
+  id: `row-${next++}`,
+  accountId,
+  date,
+  description: `Synthetic ${kind}`,
+  amount,
+  kind,
+  category: kind === 'Income' ? 'Salary' : 'Groceries',
+  ...more,
+});
+const saved = (store, accounts, transactions) =>
+  store.save({ ...demoWorkspace(), demo: false, accounts, transactions });
+
+test('cash flow: each month at the share owned, one-offs apart, the running month not averaged', () =>
+  withStore(async store => {
+    saved(
+      store,
+      [account('own'), account('joint', { share: 50 })],
+      [
+        row('own', `${month(2)}-10`, 'Income', '2000.00'),
+        row('own', `${month(2)}-12`, 'Expense', '500.00'),
+        row('joint', `${month(2)}-14`, 'Expense', '200.00'),
+        row('own', `${month(1)}-10`, 'Income', '2000.00'),
+        row('own', `${month(1)}-12`, 'Expense', '900.00'),
+        row('own', `${month(1)}-13`, 'Expense', '300.00', { reviewed: 'oneoff' }),
+        row('own', `${month(1)}-15`, 'Transfer', '750.00'),
+        row('own', `${thisMonth}-01`, 'Expense', '50.00'),
+      ],
+    );
+    const flow = createReadTools(store).call('cash_flow', {});
+    const of = back => flow.months.find(m => m.month === month(back));
+    assert.deepEqual(
+      flow.months.map(m => [m.month, m.whole]),
+      [
+        [month(2), true],
+        [month(1), true],
+        [thisMonth, false],
+      ],
+      'months before anything was recorded are left out',
+    );
+    // 500 of your own and half of the joint 200.
+    assert.deepEqual(
+      [of(2).income, of(2).spending, of(2).kept, of(2).savingsRatePercent],
+      ['2000.00', '600.00', '1400.00', 70],
+    );
+    // The transfer counts in neither; the one-off counts, but not as usual.
+    assert.deepEqual([of(1).spending, of(1).usualSpending], ['1200.00', '900.00']);
+    assert.deepEqual(flow.averages, {
+      wholeMonths: 2,
+      income: '2000.00',
+      spending: '900.00',
+      kept: '1100.00',
+      usualIncome: '2000.00',
+      usualSpending: '750.00',
+      savingsRatePercent: 55,
+    });
+    assert.deepEqual(flow.unknown, []);
+    assert.throws(() => createReadTools(store).call('cash_flow', { from: '2010-01-01' }), /at most 36 months/);
+  }));
+
+test('cash flow: past amounts at the rate of their day; a month with no rate at all is unknown, the others stay', () =>
+  withStore(async store => {
+    saved(
+      store,
+      [account('usd', { currency: 'USD' }), account('gbp', { currency: 'GBP' })],
+      [
+        row('usd', `${month(2)}-10`, 'Income', '100.00'),
+        row('usd', `${month(1)}-10`, 'Income', '100.00'),
+        row('gbp', `${month(1)}-11`, 'Expense', '10.00'),
+      ],
+    );
+    store.cache.put('fx-latest', { date: today, rates: { EUR: '1', USD: '1', CHF: '1' } });
+    store.rates.put([
+      [`${month(12)}-01`, 'USD', '1'],
+      [`${month(12)}-01`, 'CHF', '1'],
+      [`${month(2)}-09`, 'USD', '2'],
+      [`${month(1)}-09`, 'USD', '4'],
+    ]);
+    const flow = createReadTools(store).call('cash_flow', { currency: 'CHF' });
+    assert.equal(flow.months[0].income, '50.00');
+    assert.deepEqual([flow.months[1].income, flow.months[1].spending, flow.months[1].kept], [null, null, null]);
+    assert.ok(flow.unknown.some(line => line.includes(`Left out, no exchange rate: payments in ${month(1)} (1)`)));
+    assert.equal(flow.averages.wholeMonths, 1, 'an unknown month is not averaged');
+  }));
+
+test('spending against usual: the category that rose, by how much, and nothing to compare said as that', () =>
+  withStore(async store => {
+    const paid = (back, amount, category) => row('own', `${month(back)}-05`, 'Expense', amount, { category });
+    saved(
+      store,
+      [account('own')],
+      [
+        ...[4, 3, 2].flatMap(back => [paid(back, '100.00', 'Groceries'), paid(back, '50.00', 'Transport')]),
+        paid(1, '160.00', 'Groceries'),
+        paid(1, '50.00', 'Transport'),
+      ],
+    );
+    const tools = createReadTools(store);
+    const [from, to] = [`${month(1)}-01`, addDays(`${thisMonth}-01`, -1)];
+    const changes = tools.call('spending_changes', { from, to });
+    assert.deepEqual([changes.total, changes.usual, changes.soFar], ['210.00', '150.00', false]);
+    assert.deepEqual(changes.categories[0], {
+      category: 'Groceries',
+      amount: '160.00',
+      usual: '100.00',
+      difference: '60.00',
+    });
+    assert.equal(changes.comparedWith.length, 3);
+    const first = tools.call('spending_changes', { from: `${month(4)}-01`, to: addDays(`${month(3)}-01`, -1) });
+    assert.equal(first.usual, null);
+    assert.ok(first.unknown.some(line => /No earlier spending to compare with/.test(line)));
+  }));
+
+test('net worth changes: a transfer with no direction hides only what was moved', () =>
+  withStore(async store => {
+    const from = `${month(1)}-01`;
+    const to = addDays(`${thisMonth}-01`, -1);
+    saved(
+      store,
+      [account('own')],
+      [
+        row('own', from, 'Income', '2000.00'),
+        row('own', to, 'Expense', '500.00'),
+        row('own', `${month(1)}-10`, 'Transfer', '40.00'),
+        row('own', addDays(from, -1), 'Expense', '999.00'), // the day before is not in the period
+      ],
+    );
+    const why = createReadTools(store).call('net_worth_changes', { from, to });
+    assert.deepEqual(why.cash, { moneyIn: '2000.00', moneyOut: '-500.00', movedBetweenAccounts: null });
+    assert.deepEqual(why.incomplete, [
+      { account: 'Synthetic own', part: 'cash', reason: 'a transfer doesn’t say which way it went' },
+    ]);
+  }));
+
+test('investment tools without any investments say so, and an account with only a value is named', () =>
+  withStore(async store => {
+    saved(store, [account('own')], []);
+    const tools = createReadTools(store);
+    const names = ['investment_performance', 'investment_income', 'investment_fees', 'portfolio_mix'];
+    for (const name of names) {
+      assert.ok(tools.call(name, {}).unknown.includes('No investment accounts recorded.'), name);
+    }
+    assert.equal(tools.call('investment_performance', {}).timeWeightedPercent, null);
+    saved(store, [account('fund', { kind: 'Investments' })], []);
+    for (const name of names) {
+      assert.ok(
+        tools.call(name, {}).unknown.some(line => /account fund has a value but no holdings/.test(line)),
+        name,
+      );
+    }
+  }));
+
+test('investment answers are the pages’ own figures, and reading them changes nothing', () =>
+  withStore(async store => {
+    store.save(demoWorkspace());
+    const rates = { EUR: '1', USD: '1.10' };
+    store.cache.put('fx-latest', { date: today, rates });
+    const { analytics } = createFigures(store);
+    const tools = createReadTools(store);
+    const before = store.backup.snapshot();
+    const period = { from: addDays(today, -364), to: today, currency: 'EUR' };
+    const cents = value => value.toFixed(2);
+    const rounded = value => Math.round(value * 100) / 100;
+
+    const returns = analytics.returns({ ...period, rates });
+    const performance = tools.call('investment_performance', {});
+    assert.equal(performance.timeWeightedPercent, rounded(returns.time));
+    assert.equal(performance.moneyWeightedPercent, rounded(returns.money));
+    const drivers = analytics.contributions({ ...period, rates });
+    assert.deepEqual(
+      performance.drivers.map(driver => driver.total),
+      drivers.items.map(item => cents(item.total)),
+    );
+    assert.equal(
+      tools.call('investment_income', {}).received,
+      cents(analytics.dividends({ ...period, rates }).received),
+    );
+    assert.equal(tools.call('investment_fees', {}).total, cents(analytics.fees({ ...period, rates }).total));
+
+    const mix = tools.call('portfolio_mix', {});
+    const shares = mix.assetClasses.reduce((sum, row) => sum + row.percent, 0);
+    assert.ok(Math.abs(shares - 100) < 0.05, `the classes add up to the whole (${shares})`);
+    assert.deepEqual(
+      mix.checks.map(check => check.title),
+      analytics.risk({ currency: 'EUR', rates }).checks.map(check => check.title),
+    );
+    assert.deepEqual(store.backup.snapshot(), before);
+  }));
+
+test('the forecast reads planned transfers without dropping the ones that have passed', () =>
+  withStore(async store => {
+    saved(store, [account('own'), account('pot')], [row('own', `${month(1)}-05`, 'Expense', '300.00')]);
+    const kept = [
+      { id: 'past', from: 'own', to: 'pot', date: '2020-01-01', amount: '10.00', currency: 'EUR', note: '' },
+    ];
+    store.cache.put('planned-transfers-v1', kept);
+    const forecast = createReadTools(store).call('cash_forecast', {});
+    assert.equal(forecast.cashToday, '2000.00');
+    assert.equal(forecast.days, 90);
+    assert.deepEqual(store.cache.get('planned-transfers-v1'), kept);
+  }));
