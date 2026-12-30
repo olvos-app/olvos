@@ -29,6 +29,7 @@ All notable changes to this project are documented here. The format follows
 - Shared browsers: if the browser's storage failed for a moment, one person's planning figures could show to the next
   person signing in there. They no longer do.
 - What drove your result: a holding bought after the period no longer counts as one whose gain isn't known.
+- Overview: with the sample data, the Sources card lists the sample's own sources instead of “Nothing connected”.
 - Search: Escape closes it in Safari after Tab has moved the focus out of the panel.
 - Overview on a phone: a payment's long category no longer covers its date, and with large text a very long amount in
   the money in and out tiles is no longer cut off.

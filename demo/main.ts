@@ -23,9 +23,20 @@ server.onmessage = ({ data }: MessageEvent<Answer>) => {
 };
 
 const fromNetwork = window.fetch.bind(window);
+
+// The sample's logos are files of the demo itself (`npm run screenshots -- logos` saves them), so no service is asked.
+const LOGOS = import.meta.glob<string>('./logos/*.webp', { eager: true, query: '?url&no-inline', import: 'default' });
+function logo(asked: URLSearchParams) {
+  const id = asked.get('id') ?? '';
+  const name = asked.get('type') === 'domain' && URL.canParse(id) ? new URL(id).hostname.replace(/^www\./, '') : id;
+  const file = LOGOS[`./logos/${name.toLowerCase()}.webp`];
+  return file ? fromNetwork(file) : new Response(null, { status: 404 });
+}
+
 window.fetch = async (input, options = {}) => {
   const url = new URL(input instanceof Request ? input.url : input, window.location.href);
   if (!url.pathname.startsWith('/api/')) return fromNetwork(input, options);
+  if (url.pathname === '/api/logo') return logo(url.searchParams);
   const id = ++last;
   const answer = await new Promise<Answer>(resolve => {
     waiting.set(id, resolve);

@@ -1,3 +1,4 @@
-The pictures in docs/.vitepress/theme/marks/ are the logos of the companies they name, and belong to those companies.
-Olvos claims no rights to them and grants none. The website shows them only to say which sources Olvos can read; it does
-not mean that a company endorses Olvos or is connected with it.
+The pictures in docs/.vitepress/theme/marks/ and demo/logos/ are the logos of the companies and assets they name, and
+belong to their owners. Olvos claims no rights to them and grants none. The website and its live demo show them only to
+say which sources Olvos can read and which holdings the sample data has; it does not mean that an owner endorses Olvos
+or is connected with it.

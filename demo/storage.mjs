@@ -25,3 +25,9 @@ class MemoryStorage {
 for (const name of ['localStorage', 'sessionStorage']) {
   Object.defineProperty(window, name, { configurable: true, value: new MemoryStorage() });
 }
+
+// A visitor sees all of it: Advanced, with every page on its Everything view. A new install starts Simple.
+const PAGES = ['accounts', 'cash-flow', 'investments', 'planning'];
+localStorage.setItem('olvos-detail', 'advanced');
+localStorage.setItem('olvos-overview-preset', 'all');
+localStorage.setItem('olvos-page-layouts', JSON.stringify(Object.fromEntries(PAGES.map(p => [p, { preset: 'all' }]))));

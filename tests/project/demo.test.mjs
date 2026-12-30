@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The website's live demo (demo/): its database adapter over the real engine, and the workflow that publishes it.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import init from '@sqlite.org/sqlite-wasm';
 
 import { DatabaseSync, useSqlite } from '../../demo/node/sqlite.mjs';
 import { packRates } from '../../demo/rates.mjs';
+import { PORTFOLIOS } from '../../shared/app/seed.mjs';
 import { DAY, utcDay } from '../../shared/core/period.mjs';
 
 test('the demo’s database lets go of every statement, also after a failure', async () => {
@@ -101,5 +102,14 @@ test('a change to anything the demo is built from tries and publishes the websit
     'vite.config.ts',
   ]) {
     assert.ok(paths.includes(`'${input}'`), input);
+  }
+});
+
+test('every security in the sample has its logo in the demo', () => {
+  for (const { positions, trades } of Object.values(PORTFOLIOS)) {
+    for (const [symbol] of [...positions, ...trades]) {
+      const file = new URL(`../../demo/logos/${symbol.toLowerCase()}.webp`, import.meta.url);
+      assert.ok(existsSync(file), `${symbol}: npm run screenshots -- logos`);
+    }
   }
 });

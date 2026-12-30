@@ -76,6 +76,9 @@ function SourcesWidget({ options }: WidgetProps) {
         c.providerId === 'manual' ? (workspace?.accounts ?? []).find(a => a.source?.connectionId === c.id) : undefined,
     };
   });
+  // The sample's synced accounts have no connection of their own.
+  const samples =
+    data && !rows.length && workspace?.demo ? workspace.accounts.filter(a => a.source?.providerId === 'demo') : [];
   rows.sort((a, b) => Number(!a.problem) - Number(!b.problem));
   const issues = rows.filter(r => r.problem).length;
   return (
@@ -87,7 +90,7 @@ function SourcesWidget({ options }: WidgetProps) {
         subtitle={
           !data
             ? undefined
-            : !rows.length
+            : !rows.length && !samples.length
               ? t('sources.none')
               : issues
                 ? t('sources.issues', { count: issues })
@@ -97,9 +100,22 @@ function SourcesWidget({ options }: WidgetProps) {
         }
         to="sources"
         // With nothing connected the card is its heading and the one thing to do.
-        label={data && !rows.length ? t('sources.connect') : t('sources.manage')}
+        label={data && !rows.length && !samples.length ? t('sources.connect') : t('sources.manage')}
       />
-      <div className="list" style={rows.length ? { paddingTop: 8 } : undefined}>
+      <div className="list" style={rows.length || samples.length ? { paddingTop: 8 } : undefined}>
+        {samples.slice(0, rowsOption(options)).map(account => (
+          <button className="list-row" key={account.id} onClick={() => navigate('sources')}>
+            <AccountAvatar account={account} />
+            <span className="grow">
+              <strong>{account.institution}</strong>
+              <small>{account.name}</small>
+            </span>
+            <span className="source-state ok">
+              <CircleCheck size={14} />
+              {t('sources.synced', { when: agoShort(t, account.source!.asOf) })}
+            </span>
+          </button>
+        ))}
         {rows.slice(0, rowsOption(options)).map(({ c, problem, retrying, provider, institution, handKept }) => (
           <button className="list-row" key={c.id} onClick={() => navigate('sources')}>
             {institution || handKept ? (

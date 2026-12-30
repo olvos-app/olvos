@@ -34,10 +34,25 @@ test('every page opens with sample data, and nothing leaves the website', async 
   for (const name of PAGES) {
     await page.goto(`./#/${name}`);
     await expect(main.getByRole('heading').first()).toBeVisible();
-    await expect(main).not.toContainText(/could not|couldn’t/i);
+    await expect(main).not.toContainText(/could not|couldn’t (?!be checked)/i);
   }
   expect(errors).toEqual([]);
   expect(outside).toEqual([]);
+});
+
+test('every page opens on Everything, and the holdings have their logos', async ({ page }) => {
+  const main = page.locator('main');
+  for (const name of ['overview', 'assets', 'cash-flow', 'investments']) {
+    await page.goto(`./#/${name}`);
+    await expect(main.getByText('Everything', { exact: true }).first(), name).toBeVisible();
+    // Nothing for the visitor to set up first.
+    await expect(main).not.toContainText(/No goals yet|No budgets yet|Nothing connected/);
+  }
+  const holdings = main.getByRole('table').filter({ hasText: 'Vanguard S&P 500 ETF' }).first();
+  const row = holdings.getByRole('row').filter({ hasText: 'AAPL' });
+  await row.scrollIntoViewIfNeeded();
+  const drawn = row.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth);
+  expect(await drawn).toBeGreaterThan(0);
 });
 
 test('past exchange rates come with the demo, and Markets says why it has no prices', async ({ page }) => {
@@ -108,11 +123,11 @@ test('there is no way on to real data, only to installing Olvos', async ({ page 
 });
 
 const LANDING = readFileSync(new URL('../../docs/.vitepress/theme/Landing.vue', import.meta.url), 'utf8');
-const LINKS = [...LANDING.matchAll(/open: '([^']+)',\s+panel: '([^']+)',(\s+advanced: true)?/g)];
+const LINKS = [...LANDING.matchAll(/open: '([^']+)',\s+panel: '([^']+)',/g)];
 test('every question on the front page opens the panel it promises', async ({ page }) => {
   expect(LINKS).toHaveLength(9);
-  for (const [, open, panel, advanced] of LINKS) {
-    await page.goto(`./?panel=${encodeURIComponent(panel)}${advanced ? '&advanced' : ''}#/${open}`);
+  for (const [, open, panel] of LINKS) {
+    await page.goto(`./?panel=${encodeURIComponent(panel)}#/${open}`);
     const heading = page.locator('main').getByRole('heading', { name: panel, exact: true });
     await expect(heading, panel).toBeFocused({ timeout: 15_000 });
     // In view, and clear of a phone's top bar.

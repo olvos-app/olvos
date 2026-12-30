@@ -30,7 +30,7 @@ const databaseBytes = dir => {
     return 0;
   }
 };
-const DEFAULT_CONFIG = {
+export const DEFAULT_CONFIG = {
   appUrl: null,
   password: '',
   logos: false,

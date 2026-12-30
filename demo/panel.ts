@@ -1,16 +1,11 @@
 // SPDX-FileCopyrightText: 2026 The Olvos Authors
 // SPDX-License-Identifier: AGPL-3.0-only
-// The website links to one panel of a page: ?panel=<its heading>, with `advanced` for those only Advanced shows.
+// The website links to one panel of a page: ?panel=<its heading>.
 const asked = new URLSearchParams(window.location.search);
 const LOOK_FOR = 15_000;
 const SETTLE = 1500;
 /** Room for a phone's top bar. */
 const BELOW_BAR = '80px';
-
-if (asked.has('advanced')) {
-  localStorage.setItem('olvos-detail', 'advanced');
-  localStorage.setItem('olvos-page-layouts', JSON.stringify({ investments: { preset: 'all' } }));
-}
 
 /** Brings the panel into view, and keeps it there while the cards above it fill, until the visitor does something. */
 export function showPanel() {

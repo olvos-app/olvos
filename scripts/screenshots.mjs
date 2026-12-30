@@ -47,6 +47,9 @@ const SITE_ADVANCED_CARDS = [
 /** Sources the website shows by their mark, and twice the size it shows them at. */
 const SOURCES = ['etoro', 'ibkr', 'trading212', 'binance', 'coinbase', 'kraken'];
 const MARK_SIZE = 80;
+/** The live demo's own logos (demo/main.ts): the sample's securities and every source with a website. */
+const LOGOS = 'demo/logos';
+const LOGO_SIZE = 96;
 /** What Advanced keeps in the browser: the level, and Investments with every section. */
 const ADVANCED = {
   'olvos-detail': 'advanced',
@@ -105,10 +108,13 @@ async function webp(page, picture, size) {
       image.src = source;
       await image.decode();
       const [width, height] = side ? [side, side] : [image.width, image.height];
+      // In a square, a logo that isn't one keeps its shape.
+      const fit = Math.min(width / image.width, height / image.height);
+      const [w, h] = [image.width * fit, image.height * fit];
       const canvas = Object.assign(document.createElement('canvas'), { width, height });
       const context = canvas.getContext('2d');
       context.imageSmoothingQuality = 'high';
-      context.drawImage(image, 0, 0, width, height);
+      context.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
       return canvas.toDataURL('image/webp', 0.9);
     },
     [`data:image/png;base64,${picture.toString('base64')}`, size],
@@ -128,6 +134,30 @@ async function saveMarks(page) {
     const logo = await page.request.get(`${BASE}/api/logo?${query}`);
     if (!logo.ok()) throw Error(`No mark for ${id}.`);
     await writeFile(`${MARKS}/${id}.webp`, await webp(page, await logo.body(), MARK_SIZE));
+  }
+}
+
+/** One file per ticker or website; a source whose logo isn't found keeps its letters in the demo. */
+async function saveLogos(page) {
+  await mkdir(LOGOS, { recursive: true });
+  const { PORTFOLIOS: sample } = await import('../shared/app/seed.mjs');
+  const { connectors } = await import('../server/connectors/index.mjs');
+  const asked = new Map();
+  for (const { positions, trades } of Object.values(sample)) {
+    for (const [id, , kind] of [...positions, ...trades]) asked.set(id, kind === 'Crypto' ? 'crypto' : 'security');
+  }
+  for (const { manifest } of connectors.values()) {
+    if (manifest.website) asked.set(new URL(manifest.website).hostname.replace(/^www\./, ''), 'domain');
+  }
+  for (const [id, type] of asked) {
+    const logo = await page.request.get(`${BASE}/api/logo?${new URLSearchParams({ type, id })}`);
+    if (logo.ok()) {
+      await writeFile(`${LOGOS}/${id.toLowerCase()}.webp`, await webp(page, await logo.body(), LOGO_SIZE));
+    } else if (type === 'domain') {
+      process.stdout.write(`No logo for ${id}.\n`);
+    } else {
+      throw Error(`No logo for ${id}.`);
+    }
   }
 }
 
@@ -192,6 +222,7 @@ try {
   const first = await open(browser, { path: 'investments', theme: 'light', size: { width: 1280, height: 3000 } });
   await first.waitForTimeout(8000);
   if (wanted('marks')) await saveMarks(first);
+  if (wanted('logos')) await saveLogos(first);
   await first.context().close();
   for (const shot of ONLY.length ? [] : README_SHOTS) {
     const page = await open(browser, shot);

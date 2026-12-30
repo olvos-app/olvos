@@ -30,8 +30,7 @@ const REPOSITORY = 'https://github.com/olvos-app/olvos';
 const DEMO = withBase('/demo/');
 
 /** One panel of the demo, by its heading (demo/panel.ts). */
-const inDemo = ({ open, panel, advanced }) =>
-  `${DEMO}?panel=${encodeURIComponent(panel)}${advanced ? '&advanced' : ''}#/${open}`;
+const inDemo = ({ open, panel }) => `${DEMO}?panel=${encodeURIComponent(panel)}#/${open}`;
 
 const running = ref(false);
 const stage = ref();
@@ -108,7 +107,6 @@ const TOPICS = [
         alt: 'A month’s calendar with each day’s gain or loss',
         open: 'investments',
         panel: 'Day by day',
-        advanced: true,
       },
       {
         ask: 'How far could it fall?',
@@ -118,7 +116,6 @@ const TOPICS = [
         alt: 'The biggest fall, yearly swings and days below the high',
         open: 'investments',
         panel: 'Risk',
-        advanced: true,
       },
       {
         ask: 'What do my shares pay me?',
@@ -128,7 +125,6 @@ const TOPICS = [
         alt: 'Dividends by month and by payer',
         open: 'investments',
         panel: 'Dividends',
-        advanced: true,
       },
     ],
   },
@@ -152,7 +148,6 @@ const TOPICS = [
         alt: 'Buying a home compared with renting and investing',
         open: 'planning/choices',
         panel: 'Rent or buy?',
-        advanced: true,
       },
     ],
   },

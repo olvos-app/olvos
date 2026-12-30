@@ -11,7 +11,7 @@ import { useNearView } from '../../app/useNearView';
 import { api, fetchImage } from '../../lib/api';
 import { chartColour } from '../../lib/model';
 import { onceEach } from '../../lib/onceEach.mjs';
-import { APP, serverUrl } from '../../lib/server';
+import { APP, DEMO, serverUrl } from '../../lib/server';
 import type { Account } from '../../types';
 import { SourceIcon } from './SourceIcon';
 
@@ -66,13 +66,15 @@ function readLook(image: HTMLImageElement): Look {
 // Logos that failed to load this session are not requested again.
 const missing = new Set<string>();
 
-// In the phone app an image can't say who is asking, so a logo is fetched like any other request and shown from
-// memory; each address is fetched once. In the browser the address itself is the image's source.
+// In the phone app an image can't say who is asking, and in the live demo it can't reach the server in the page, so
+// there a logo is fetched like any other request and shown from memory; each address is fetched once. Elsewhere the
+// address itself is the image's source.
+const FETCHED = APP || DEMO;
 const imageOf = onceEach(fetchImage);
 function useLogoSource(address: string | null, onMissing: () => void) {
-  const [source, setSource] = useState<string | null>(APP ? null : address);
+  const [source, setSource] = useState<string | null>(FETCHED ? null : address);
   useEffect(() => {
-    if (!APP) return setSource(address);
+    if (!FETCHED) return setSource(address);
     setSource(null);
     if (!address) return;
     let live = true;
@@ -124,9 +126,9 @@ export function Avatar({
     fontSize: Math.round(size * (initials(label, letters).length > 2 ? 0.27 : 0.34)),
   };
   const wanted = logo && logos && !failed;
-  // The browser leaves off-screen images alone by itself; the app fetches its own, so it waits for the row to come near.
+  // The browser leaves off-screen images alone by itself; a fetched one waits for the row to come near.
   const monogram = useRef<HTMLSpanElement>(null);
-  const near = useNearView(monogram, APP);
+  const near = useNearView(monogram, FETCHED);
   const source = useLogoSource(wanted && near ? serverUrl(`/api/logo?${query}`) : null, () => {
     missing.add(key);
     setFailed(true);
