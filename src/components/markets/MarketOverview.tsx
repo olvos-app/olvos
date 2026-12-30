@@ -82,14 +82,14 @@ export function MarketOverview({ onOpen }: { onOpen: (symbol: string, name: stri
       title={t('overview.title')}
       subtitle={
         data && !known.length
-          ? t(DEMO ? 'overview.demo' : 'overview.unavailable')
+          ? t('overview.unavailable')
           : latest
             ? t('overview.asOf', {
                 time: new Date(latest).toLocaleString(appLocale(), { dateStyle: 'medium', timeStyle: 'short' }),
               })
             : undefined
       }
-      notes={[t('overview.subtitle')]}
+      notes={[t(DEMO ? 'demo' : 'overview.subtitle')]}
       action={
         <Segmented
           label={t('overview.groups')}

@@ -6,6 +6,7 @@ import './node/globals.mjs';
 
 import init from '@sqlite.org/sqlite-wasm';
 
+import { marketFetch, SOURCE } from './market.mjs';
 import { useSqlite } from './node/sqlite.mjs';
 
 /** What the app's own sample leaves for a person to set, so no card of the demo is empty. */
@@ -20,17 +21,51 @@ const STARTING = [
     { name: 'Six months of spending', target: '10000', currency: 'EUR', date: inYears(1), accountIds: ['cash'] },
   ],
   ['goals/save', { name: 'New kitchen', target: '15000', currency: 'EUR', date: inYears(2), accountIds: ['rev'] }],
+  ['markets/watchlist', { add: { symbol: 'META', name: 'Meta Platforms', kind: 'Stock', currency: 'USD' } }],
+  ['markets/watchlist', { add: { symbol: 'TSLA', name: 'Tesla', kind: 'Stock', currency: 'USD' } }],
 ];
 
 const started = (async () => {
   useSqlite(await init());
-  const [{ createStore }, { createHandler, DEFAULT_CONFIG }] = await Promise.all([
+  const [
+    { createStore },
+    { createHandler, DEFAULT_CONFIG },
+    { createFX },
+    { createMarkets },
+    { createPriceHistory },
+    { createPrices },
+    { createSources },
+  ] = await Promise.all([
     import('../server/storage/store.mjs'),
     import('../server/http/handler.mjs'),
+    import('../server/markets/fx.mjs'),
+    import('../server/markets/markets.mjs'),
+    import('../server/markets/pricehistory.mjs'),
+    import('../server/markets/prices.mjs'),
+    import('../server/sources/sources.mjs'),
   ]);
-  const handler = createHandler(createStore('/demo'), undefined, undefined, undefined, {
-    ...DEFAULT_CONFIG,
-    logos: true,
+  const store = createStore('/demo');
+  const asked = { fetchImpl: marketFetch };
+  const fx = createFX(store);
+  const sources = createSources(store, {
+    fx,
+    prices: createPrices(store, asked),
+    priceHistory: createPriceHistory(store, { ...asked, pause: 0 }),
+  });
+  const made = createMarkets(store, asked);
+  const markets = {
+    ...made,
+    // The prices are made up, so no real service is named as where they come from.
+    facts: async input => {
+      const answer = await made.facts(input);
+      return answer.data ? { ...answer, data: { ...answer.data, source: SOURCE } } : answer;
+    },
+  };
+  const config = { ...DEFAULT_CONFIG, logos: true, prices: true };
+  const handler = createHandler(store, undefined, sources, fx, config, {
+    markets,
+    // Real past years come from a public record, which the demo doesn't carry and doesn't make up.
+    marketYears: { get: async () => ({ available: false, reason: 'off' }) },
   });
   for (const [path, body] of STARTING) {
     const saved = await send(handler, {

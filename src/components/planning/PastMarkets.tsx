@@ -13,6 +13,7 @@ import { usePreferences } from '../../app/preferences';
 import { useRead } from '../../app/useRead';
 import { getPastMarkets, type PastMarkets as Past } from '../../lib/api';
 import { formatPercent } from '../../lib/numbers.mjs';
+import { DEMO } from '../../lib/server';
 import { Held } from '../ui/Held';
 import { Card, ReadFailed, Segmented } from '../ui/ui';
 
@@ -54,7 +55,9 @@ export function PastMarkets({
   const body = (() => {
     if (!read.data && read.failed) return <ReadFailed what={t('past.readWhat')} onRetry={read.retry} />;
     if (read.data && !read.data.available) {
-      return <p className="muted">{t(read.data.reason === 'off' ? 'past.off' : 'past.unavailable')}</p>;
+      return (
+        <p className="muted">{t(DEMO ? 'past.demo' : read.data.reason === 'off' ? 'past.off' : 'past.unavailable')}</p>
+      );
     }
     if (!result || !result.total) return <p className="muted">{t('past.tooLong')}</p>;
     const share = result.lasted / result.total;

@@ -55,14 +55,23 @@ test('every page opens on Everything, and the holdings have their logos', async 
   expect(await drawn).toBeGreaterThan(0);
 });
 
-test('past exchange rates come with the demo, and Markets says why it has no prices', async ({ page }) => {
+test('past exchange rates come with the demo, and Markets has made-up prices that say so', async ({ page }) => {
   await page.goto('./#/planning');
   const main = page.locator('main');
   await expect(main).toContainText('Year so far');
   await expect(main).not.toContainText('exchange rate is missing');
   await page.goto('./#/markets');
-  await expect(main).toContainText('The live demo doesn’t fetch prices');
-  await expect(main).not.toContainText('isn’t answering');
+  await expect(main).toContainText('The demo’s prices and dates are made up');
+  await expect(main).toContainText('10 of 10 holdings with a price today');
+  await expect(main.getByRole('heading', { name: 'Coming up for what you hold' })).toBeVisible();
+  await expect(main.getByRole('heading', { name: 'Signals on what you follow' })).toBeVisible();
+  await expect(main).not.toContainText(/No price|isn’t answering|Yahoo/);
+  // A listing's own page says it too, beside its chart.
+  await page.goto('./#/markets/AAPL');
+  await expect(main.getByRole('heading', { name: 'Apple' })).toBeVisible();
+  await expect(main).toContainText('The demo’s prices and dates are made up');
+  await expect(main).toContainText('Sample data');
+  await expect(main).not.toContainText(/No prices|isn’t answering|Yahoo/);
 });
 
 test('a change is kept until the page is reloaded', async ({ page }) => {

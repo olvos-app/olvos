@@ -12,6 +12,7 @@ import { addDays, localDate } from '../../../shared/core/period.mjs';
 import { useRead } from '../../app/useRead';
 import { getMarketCalendar, type MarketEvent, peek } from '../../lib/api';
 import { shortDate } from '../../lib/model';
+import { DEMO } from '../../lib/server';
 import { Held } from '../ui/Held';
 import { LoadState } from '../ui/LoadState';
 import { useLastRows } from '../ui/Steady';
@@ -61,7 +62,7 @@ export function HeldCalendar({
   if (!listings.length && !reading) return null;
   const shown = all ? groups : groups.slice(0, FIRST);
   return (
-    <Card title={t('calendar.title')} notes={[t('calendar.subtitle', { days: HORIZON_DAYS })]}>
+    <Card title={t('calendar.title')} notes={[DEMO ? t('demo') : t('calendar.subtitle', { days: HORIZON_DAYS })]}>
       {!reading && read.failed && events === null ? (
         <LoadState label={t('calendar.title')} error={tc('errors.failed')} retry={read.retry} />
       ) : reading || events === null ? (

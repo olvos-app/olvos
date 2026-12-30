@@ -359,6 +359,7 @@
     "worstLasted": "Hardest start: {{year}}, and it still lasts.",
     "tooLong": "The plan runs longer than the record has years for.",
     "off": "Turn on market prices in Settings to replay your plan through past markets.",
+    "demo": "The live demo leaves out past markets. In your own Olvos, your plan is replayed through every year on record.",
     "unavailable": "Past markets couldn’t be read just now. They’re asked for again tomorrow.",
     "mixNow": "{{stocks}}% in stocks, {{bonds}}% in bonds",
     "basis": "Using your return after inflation ({{yours}} a year); these years gave {{past}}, in the order they came.",

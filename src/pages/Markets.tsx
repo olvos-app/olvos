@@ -130,11 +130,14 @@ export function Markets() {
   const view = depth.symbol === symbol ? depth.view : 'facts';
   const lookup = (
     // No autofocus on touch screens: the keyboard would cover the page as soon as it opens.
-    <AssetSearch
-      onPick={open}
-      known={known}
-      autoFocus={!symbol && window.matchMedia('(hover: hover) and (pointer: fine)').matches}
-    />
+    <>
+      <AssetSearch
+        onPick={open}
+        known={known}
+        autoFocus={!symbol && window.matchMedia('(hover: hover) and (pointer: fine)').matches}
+      />
+      {DEMO && <p className="form-hint">{t('demo')}</p>}
+    </>
   );
   const recentLookups = recent.length > 0 && (
     <div className="recent-assets" role="group" aria-label={t('recent')}>

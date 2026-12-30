@@ -18,7 +18,6 @@ import { getHeldQuotes, type MarketQuote, peek } from '../../lib/api';
 import { heldLines, unitIn } from '../../lib/heldLines.mjs';
 import { combinedHoldings, type Holding, isValued } from '../../lib/investments';
 import { shortDate } from '../../lib/model';
-import { DEMO } from '../../lib/server';
 import { useTextSize } from '../../lib/textsize';
 import { HeldCalendar } from '../charts/HeldCalendar';
 import { Sparkline } from '../charts/Sparkline';
@@ -153,7 +152,7 @@ export function HoldingsToday({ onOpen }: { onOpen: (pick: HeldPick) => void }) 
               ? all.length > held.length
                 ? t('held.coveredLargest', { count: rows.length, shown: held.length, total: all.length })
                 : t('held.covered', { count: rows.length, total: held.length })
-              : t(DEMO ? 'held.demo' : 'held.unavailable')
+              : t('held.unavailable')
         }
         action={
           // A map needs today's moves; without any, the list is all there is. While they load it keeps its place.
@@ -213,7 +212,7 @@ export function HoldingsToday({ onOpen }: { onOpen: (pick: HeldPick) => void }) 
           </div>
         ) : (
           <div className="held-today">
-            {!rows.length && !DEMO && <p className="muted">{data.online ? t('held.noPrices') : t('held.offline')}</p>}
+            {!rows.length && <p className="muted">{data.online ? t('held.noPrices') : t('held.offline')}</p>}
             {rows.length > 0 && (
               <div className="held-summary">
                 <span className="muted">
