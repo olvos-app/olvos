@@ -320,6 +320,24 @@ test('runway: cash at usual spending, investments apart, locked money and one-of
   );
 });
 
+test('runway: the month a bank was connected partway through doesn’t make usual spending look small', () => {
+  const runway = transactions =>
+    cashRunway({
+      meta: { accounts: [account({ amount: '3000.00' })] },
+      transactions,
+      recurring: empty,
+      currency: 'EUR',
+      today,
+    });
+  const late = row('2026-08-25', 'SHOP', '100.00');
+  const whole = row('2026-09-08', 'SHOP', '1000.00');
+  assert.equal(runway([late, whole]).monthly, 1000);
+  assert.equal(runway([late]).monthly, 100, 'with nothing else, part of a month is all there is to go by');
+  // Begun in the month's first days, it is as good as whole; and history before it makes it whole too.
+  assert.equal(runway([row('2026-08-03', 'SHOP', '500.00'), whole]).monthly, 750);
+  assert.equal(runway([row('2026-02-20', 'SHOP', '700.00'), late, whole]).monthly, 550);
+});
+
 test('income wrongly taken as regular can be left out, and counted again', () => {
   const transactions = [
     ...months.map(m => row(`${m}-25`, 'ACME PAY', '2000.00', 'Income', 'Salary')),

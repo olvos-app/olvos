@@ -25,16 +25,31 @@ const earlierMonths = today => {
 };
 
 /**
+ * The month the records begin in when that is after its first week, as when a bank is first connected; null otherwise.
+ * What it holds is part of a month, so an average with it is too low.
+ */
+export function monthBegunLate(transactions) {
+  const first = transactions.reduce((day, t) => (t.date < day ? t.date : day), '9999-12-31');
+  return transactions.length && Number(first.slice(8)) > 7 ? first.slice(0, 7) : null;
+}
+
+/**
  * Average spending of recent complete months, without one-offs. Months without any are left out, and so is a month
  * with a payment no exchange rate converts: it is unknown, never smaller.
  */
 export function usualSpending(transactions, meta, { currency, rates, today }) {
   const ordinary = withoutOneOffs(transactions);
+  const begun = monthBegunLate(transactions);
   const months = earlierMonths(today)
-    .map(month => metrics({ ...meta, transactions: ordinary }, month, { currency, rates, leaveOut: true }))
-    .filter(m => !m.unconverted && m.spending > 0)
-    .map(m => m.spending);
-  return months.length ? months.reduce((s, v) => s + v, 0) / months.length : null;
+    .map(month => ({
+      month,
+      ...metrics({ ...meta, transactions: ordinary }, month, { currency, rates, leaveOut: true }),
+    }))
+    .filter(m => !m.unconverted && m.spending > 0);
+  // Part of a month is still better than nothing to go by.
+  const whole = months.filter(m => m.month !== begun);
+  const known = whole.length ? whole : months;
+  return known.length ? known.reduce((sum, m) => sum + m.spending, 0) / known.length : null;
 }
 
 const NO_RATE = /^Exchange rates are unavailable/;

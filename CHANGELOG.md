@@ -38,6 +38,8 @@ All notable changes to this project are documented here. The format follows
   before stays as it was, and importing the file again doesn't add it twice; give it the category Card repayment.
 - Suggested refunds: a purchase that already has its money back, in full or in part, takes no second refund, which made
   spending too low. An amount written `40` now matches `40.00`.
+- How long your cash lasts, the forecast and the emergency-fund check: the month a bank was connected partway through no
+  longer makes your usual spending look smaller than it is.
 - Goals: a payment with no exchange rate leaves its month unknown, instead of sometimes being left out of what you keep.
 - Holdings kept by hand or from statements: when a cost can't be split evenly to the cent, the parts still add up to
   what was paid, and the gain to what came in less that.
