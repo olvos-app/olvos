@@ -12,7 +12,7 @@ import { test } from 'node:test';
 import { scan } from '../../scripts/check-secrets.mjs';
 import { loadConfig } from '../../server/config.mjs';
 
-const pem = generateKeyPairSync('rsa', { modulusLength: 1024 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
+const pem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
 const files = {
   '.env': 'OLVOS_PASSWORD=x',
   '.env.example': '# OLVOS_PASSWORD=change-me',

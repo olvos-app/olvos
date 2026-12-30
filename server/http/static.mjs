@@ -101,8 +101,8 @@ export function serveFile(req, res, pathname) {
     res.setHeader('Vary', 'Accept-Encoding');
     if (
       String(req.headers['if-none-match'] ?? '')
-        .split(/\s*,\s*/)
-        .includes(tag)
+        .split(',')
+        .some(given => given.trim() === tag)
     ) {
       res.writeHead(304);
       res.end();

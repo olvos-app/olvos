@@ -11,6 +11,12 @@ import { metrics } from '../../../shared/core/domain.mjs';
 import { emptyWorkspace } from '../../fixtures/providers.mjs';
 import { withStore } from '../../lib/store.mjs';
 
+test('a line with a very long number is read at once', () => {
+  const started = performance.now();
+  assert.notEqual(categorize({ description: `ΠΛ.MAST ${'9'.repeat(28)}X`, kind: 'Expense' }), 'Card repayment');
+  assert.ok(performance.now() - started < 500, 'the pattern tries the same digits over and over');
+});
+
 test('bank lines Greek banks write are sorted without anyone choosing: card payments, instant transfers, utilities', () => {
   // Paying a card off, named by its network, is money between one's own accounts.
   assert.equal(categorize({ description: 'ΠΛ.MAST MASTERC *****1234', kind: 'Expense' }), 'Card repayment');

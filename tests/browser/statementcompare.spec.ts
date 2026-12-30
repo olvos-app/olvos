@@ -49,7 +49,7 @@ for (const [width, scheme] of [
     await expect(dialog.getByRole('status')).toContainText('OFX/QFX statement: 1 new transaction');
     const writes: string[] = [];
     page.on('request', r => {
-      if (r.method() !== 'GET' && /\/api\/import\/(commit|create)|\/api\/workspace$/.test(r.url())) {
+      if (r.method() !== 'GET' && /\/api\/(import\/(commit|create)|workspace$)/.test(r.url())) {
         writes.push(r.url());
       }
     });

@@ -41,6 +41,10 @@ test('the page carries a tag, and the same tag back is answered "not modified" w
   assert.equal(again.status, 304);
   assert.equal(again.body, null);
   assert.ok(again.headers['content-security-policy'], 'the policy still comes with it');
+  assert.equal(serve('/', { 'if-none-match': `"other" , ${tag}` }).status, 304, 'one of several');
+  const started = performance.now();
+  for (let i = 0; i < 5; i++) assert.equal(serve('/', { 'if-none-match': `${'\t'.repeat(16000)}x` }).status, 200);
+  assert.ok(performance.now() - started < 500, 'a long header is read at once');
 });
 
 test('a rebuilt page of the same size gets a new tag, so an old tag brings the whole page', () => {

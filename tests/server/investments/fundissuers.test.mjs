@@ -270,7 +270,7 @@ test('a fund is found at its issuer, a fund nobody has is "none", and an issuer 
   const twice = issuers();
   await issuerFacts('IE00B0000022', null, { fetchImpl: twice.fetchImpl, memo });
   await issuerFacts('IE00B0000030', null, { fetchImpl: twice.fetchImpl, memo });
-  assert.equal(twice.asked.filter(a => a.startsWith('www.ssga.com')).length, 1);
+  assert.equal(twice.asked.filter(a => a.split(' ')[0] === 'www.ssga.com').length, 1);
 });
 
 test('the facts job: the issuer’s whole answer stands, is remembered, and spares the price service its lookups', async () => {
@@ -706,7 +706,7 @@ test('the facts job: a fund no issuer here runs is described by its index, says 
     now = new Date('2026-12-05T12:00:00Z');
     await made.refresh(held.slice(0, 1));
     assert.deepEqual(
-      asked.filter(a => a.startsWith('www.ishares.com')),
+      asked.filter(a => a.split(' ')[0] === 'www.ishares.com'),
       ['www.ishares.com find', 'www.ishares.com read'],
     );
     assert.deepEqual(

@@ -17,7 +17,7 @@ const digest = text => createHash('sha256').update(String(text)).digest();
 /** Does this request carry the metrics token? Compared in constant time, and over hashes so length doesn't show. */
 export function metricsAllowed(token, header) {
   if (!token) return false;
-  const given = /^Bearer\s+(.+)$/i.exec(header ?? '')?.[1];
+  const given = /^Bearer\s+(\S.*)$/i.exec(header ?? '')?.[1];
   return !!given && timingSafeEqual(digest(given), digest(token));
 }
 

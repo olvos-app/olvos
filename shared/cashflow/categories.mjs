@@ -489,7 +489,8 @@ export const instantTransfer = text => INSTANT.test(normaliseText(text ?? '').tr
 // "COM IRIS <name>", at the start of the line: the commission a bank posts beside an instant transfer.
 const INSTANT_FEE = new RegExp(`^\\s*com iris(?!\\s+${SHOP_WORD}\\b)`, 'u');
 // "ΠΛ.MAST MASTERC *****1234": a card paid off (only masked digits after the network; a shop name means a purchase).
-const CARD_PAID = /^\s*πλ\s+(?:(?:mast|masterc|mastercard|visa|amex|diners)\s*)+(?:\d+\s*)*$/u;
+// Written so that each character can match in one way only: a long run of digits is read once, not over and over.
+const CARD_PAID = /^\s*πλ\s+(?:(?:mast(?:erc(?:ard)?)?|visa|amex|diners)\s*)+(?:\d[\d\s]*)?$/u;
 
 const normalise = normaliseText;
 

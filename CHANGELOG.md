@@ -37,6 +37,8 @@ All notable changes to this project are documented here. The format follows
   share almost the same colour with the Amber accent. A decision's first and fourth options differ in dark mode.
 - Overview: at some window widths the chart’s range covered the title “Net worth over time”.
 - Sources on a small phone: the first list of sources is no longer cut off at the right edge.
+- Speed: a bank line with a very long number, or a request header made of thousands of spaces, no longer holds the
+  server up.
 
 ## [0.1.1] - 2026-12-29
 

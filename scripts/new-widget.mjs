@@ -91,7 +91,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error(`"${id}" can't be used as a name in code. Choose another id.`);
     process.exit(1);
   }
-  writeFileSync(file, widget(id));
+  writeFileSync(file, widget(id), { flag: 'wx' });
   writeFileSync(index, register(readFileSync(index, 'utf8'), id));
   catalogue.widgets[id] = name.trim();
   writeFileSync(text, `${JSON.stringify(catalogue, null, 2)}\n`);

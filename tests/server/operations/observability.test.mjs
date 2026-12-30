@@ -104,6 +104,12 @@ test('the metrics token: needed, exact, and at least 16 characters', () => {
   assert.equal(metricsAllowed('a-long-synthetic-token', 'Bearer wrong'), false);
   assert.equal(metricsAllowed('a-long-synthetic-token', undefined), false);
   assert.equal(metricsAllowed('a-long-synthetic-token', 'Bearer a-long-synthetic-token'), true);
+  // A header of nothing but spaces is refused at once, however long.
+  const started = performance.now();
+  for (let i = 0; i < 5; i++) {
+    assert.equal(metricsAllowed('a-long-synthetic-token', `Bearer ${'\t'.repeat(16000)}\n`), false);
+  }
+  assert.ok(performance.now() - started < 500);
   assert.throws(() => loadConfig({ OLVOS_METRICS_TOKEN: 'short' }), /16/);
   assert.throws(() => loadConfig({ OLVOS_LOG_LEVEL: 'loud' }), /LOG_LEVEL/);
   assert.equal(loadConfig({ OLVOS_LOG_FORMAT: 'json' }).logFormat, 'json');

@@ -17,7 +17,7 @@ export function nameFree(source, name) {
     return false;
   }
   const code = source.replace(/\/\*[\s\S]*?\*\/|\/\/.*|'[^'\n]*'/g, '');
-  return !new RegExp(`\\b${name}\\b`).test(code);
+  return !(code.match(/[\w$]+/g) ?? []).includes(name);
 }
 
 const pathOf = line => /from '([^']+)'/.exec(line)?.[1];

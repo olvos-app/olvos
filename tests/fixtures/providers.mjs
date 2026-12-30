@@ -246,7 +246,7 @@ function marketFixture(path) {
 
 export async function syntheticFetch(url) {
   const path = new URL(url);
-  if (path.hostname.endsWith('finance.yahoo.com')) return marketFixture(path);
+  if (path.hostname.endsWith('.finance.yahoo.com')) return marketFixture(path);
   if (path.hostname === 'api.frankfurter.dev') return new Response(JSON.stringify(ratesFixture()));
   // US Treasury curve and security terms (made-up yields; one fixed-rate note).
   if (path.hostname === 'home.treasury.gov') {

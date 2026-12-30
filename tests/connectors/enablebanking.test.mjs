@@ -57,7 +57,7 @@ test('bank sign-in, review, multi-account save, transactions and one-click sync'
       connectionId: connection.id,
       redirectUrl: 'http://127.0.0.1:5173/api/sources/callback',
     });
-    assert.match(url, /^https:\/\/auth\.enablebanking\.com/);
+    assert.match(url, /^https:\/\/auth\.enablebanking\.com\//);
     const auth = bank.calls.find(c => c.path === '/auth').body;
     assert.equal(auth.aspsp.name, 'Velmark Bank');
     assert.equal(auth.aspsp.country, 'FI');

@@ -49,7 +49,7 @@ test('pages appear complete, without entry animations, and revisits are served f
     expect(state.opacity, `${name} first section`).toBe('1');
     // The browser's own cross-fade (named -ua-…) is the one animation allowed.
     expect(
-      state.running.filter(animation => !/^-ua-|view-transition/.test(animation)),
+      state.running.filter(animation => !/^-ua-/.test(animation) && !animation.includes('view-transition')),
       `${name} animations`,
     ).toEqual([]);
     await page.waitForTimeout(300);
@@ -61,7 +61,7 @@ test('pages appear complete, without entry animations, and revisits are served f
           .map(a => (a as CSSAnimation).animationName ?? 'animation'),
       );
     expect(
-      (await later()).filter(animation => !/^-ua-|view-transition/.test(animation)),
+      (await later()).filter(animation => !/^-ua-/.test(animation) && !animation.includes('view-transition')),
       `${name} animations after 300 ms`,
     ).toEqual([]);
     // The cross-fade can start late in a slow browser; it still ends.
