@@ -224,20 +224,29 @@ export function createInsightProjections(
       });
       const runway = cashRunway({ meta, transactions, recurring: items, currency, rates, today });
       const at = point => (point ? { date: point.date, cash: decimal(point.balance) } : null);
-      for (const name of forecast.unknown) unknown.push(`Balance not known, so left out: ${name}.`);
-      for (const name of forecast.left) unknown.push(`No exchange rate, so left out: ${name}.`);
-      for (const card of forecast.cardsUnknown) unknown.push(`Repayment day not known: ${card.name ?? card}.`);
-      for (const loan of forecast.loansUnknown) unknown.push(`Repayments not known: ${loan.name ?? loan}.`);
+      // The runway counts investments too, so it can leave out more than the forecast; the same line twice is said once.
+      for (const part of [forecast, runway]) {
+        for (const name of part?.unknown ?? []) unknown.push(`Balance not known, so left out: ${name}.`);
+        for (const name of part?.left ?? []) unknown.push(`No exchange rate, so left out: ${name}.`);
+        for (const loan of part?.loansUnknown ?? []) unknown.push(`Repayments not known: ${loan.name}.`);
+      }
+      for (const card of forecast?.cardsUnknown ?? []) unknown.push(`Repayment day not known: ${card.name}.`);
+      for (const old of forecast?.stale ?? []) unknown.push(`${old.name} was last updated on ${old.asOf}.`);
       if (!runway) unknown.push('Not enough spending history to say how long cash lasts.');
-      const { toLowest, usable, assumes } = forecast;
+      if (!forecast) {
+        unknown.push('Not enough is recorded to forecast cash: it needs a cash balance and past payments.');
+      }
+      const { toLowest, usable, assumes } = forecast ?? {};
+      const missing = new Set([...(runway?.unknown ?? []), ...(runway?.left ?? [])]);
+      const unvalued = meta.accounts.some(a => bridgePart(a.kind) === 'investments' && missing.has(a.name));
       return {
         days: FORECAST_DAYS,
-        cashToday: decimal(forecast.start),
-        lowest: at(forecast.lowest),
-        end: at(forecast.end),
-        firstBelowZero: at(forecast.firstNegative),
-        wantsToKeep: decimal(forecast.reserve ?? null),
-        untilLowest: {
+        cashToday: decimal(forecast?.start),
+        lowest: at(forecast?.lowest),
+        end: at(forecast?.end),
+        firstBelowZero: at(forecast?.firstNegative),
+        wantsToKeep: decimal(forecast?.reserve),
+        untilLowest: forecast && {
           income: decimal(toLowest.parts.income),
           bills: decimal(toLowest.parts.bills),
           cardRepayments: decimal(toLowest.parts.cards),
@@ -249,7 +258,7 @@ export function createInsightProjections(
             .slice(0, TOP)
             .map(item => ({ date: item.date, name: item.name, amount: decimal(item.amount) })),
         },
-        monthlyAssumed: {
+        monthlyAssumed: forecast && {
           income: decimal(assumes.income),
           bills: decimal(assumes.bills),
           everydaySpending: decimal(assumes.other),
@@ -257,7 +266,7 @@ export function createInsightProjections(
         freeToSpend: usable ? { until: usable.until, amount: decimal(usable.free) } : null,
         runway: runway && {
           months: percent(runway.months),
-          monthsWithInvestments: percent(runway.withInvestments),
+          monthsWithInvestments: unvalued ? null : percent(runway.withInvestments),
           monthlySpending: decimal(runway.monthly),
           cash: decimal(runway.cash),
         },
@@ -298,11 +307,18 @@ export function createInsightProjections(
           continue;
         }
         const change = insights[account.id] && scaleChange(account, insights[account.id].change);
+        if (change?.startDate > before) {
+          miss(account, part, `its value is known only from ${change.startDate}`);
+          continue;
+        }
         try {
-          if (change?.change == null) throw Error('Unknown change.');
-          const options = { currency, rates: { ...rates, ...dated?.(last) } };
-          const whole = Number(reportMinor(change.change, { currency: change.currency }, options)) / scale;
-          sums.made += whole - Number(entry.causes.contributions);
+          if (change?.start == null || change.end == null) throw Error('Unknown value.');
+          // Each end at its own day's rate, as the net worth chart has it, so what the exchange rate did counts too.
+          const worth = (amount, date) => {
+            const options = { currency, rates: { ...rates, ...dated?.(date) } };
+            return Number(reportMinor(amount, { currency: change.currency }, options)) / scale;
+          };
+          sums.made += worth(change.end, last) - worth(change.start, before) - Number(entry.causes.contributions);
         } catch {
           miss(account, part, 'its value at the start or end is not known');
         }

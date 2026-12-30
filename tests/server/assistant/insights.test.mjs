@@ -164,6 +164,94 @@ test('net worth changes: a transfer with no direction hides only what was moved'
     ]);
   }));
 
+test('net worth changes: what investments made holds the exchange rate’s part, at the share owned', () =>
+  withStore(async store => {
+    const from = `${month(1)}-01`;
+    const to = addDays(`${thisMonth}-01`, -1);
+    const start = addDays(from, -1);
+    const usd = (id, values, more = {}) => {
+      store.sources.put({ id: `source-${id}`, providerId: 'snaptrade', label: `Source of ${id}` });
+      store.sources.putDetails(`source-${id}`, {
+        accounts: [
+          {
+            accountExternalId: id,
+            balances: values.map(([date, total]) => ({ date, accounts: [{ currency: 'USD', total }] })),
+            positions: [],
+            trades: [],
+            activities: [],
+            coverage: { activityFrom: start, activityTo: today },
+          },
+        ],
+      });
+      return account(id, {
+        kind: 'Investments',
+        currency: 'USD',
+        amount: '100.00',
+        source: {
+          providerId: 'snaptrade',
+          connectionId: `source-${id}`,
+          externalAccountId: id,
+          asOf: `${today}T00:00:00.000Z`,
+        },
+        ...more,
+      });
+    };
+    const flat = [
+      [start, '100.00'],
+      [to, '100.00'],
+    ];
+    const grown = [
+      [start, '100.00'],
+      [to, '130.00'],
+    ];
+    const late = [
+      [addDays(from, 9), '100.00'],
+      [to, '100.00'],
+    ];
+    // Two dollars to the euro when the period starts, one when it ends.
+    store.cache.put('fx-latest', { date: today, rates: { EUR: '1', USD: '1' } });
+    store.rates.put([
+      [start, 'USD', '2'],
+      [to, 'USD', '1'],
+    ]);
+    const made = accounts => {
+      saved(store, accounts, []);
+      return createReadTools(store).call('net_worth_changes', { from, to, currency: 'EUR' });
+    };
+    const whole = made([usd('flat', flat)]);
+    assert.deepEqual(whole.incomplete, []);
+    assert.deepEqual(whole.investments, { moneyPutIn: '0.00', madeOrLost: '50.00' }); // 100 less 50
+    assert.equal(made([usd('flat', flat, { share: 50 })]).investments.madeOrLost, '25.00');
+    assert.equal(made([usd('grown', grown)]).investments.madeOrLost, '80.00'); // 130 less 50
+    const partial = made([usd('late', late)]);
+    assert.equal(partial.investments.madeOrLost, null);
+    assert.match(partial.incomplete[0].reason, /known only from/);
+  }));
+
+test('the forecast says what its runway leaves out, and a balance not updated for long', () =>
+  withStore(async store => {
+    const paid = [row('own', `${month(2)}-01`, 'Expense', '100.00'), row('own', `${month(1)}-01`, 'Expense', '100.00')];
+    const unpriced = account('fund', { kind: 'Investments', balanceUnknown: true });
+    saved(store, [account('own', { asOf: addDays(today, -200) }), unpriced], paid);
+    const { runway, unknown } = createReadTools(store).call('cash_forecast', {});
+    assert.equal(runway.months, 10);
+    assert.equal(runway.monthsWithInvestments, null);
+    assert.ok(unknown.some(line => line.includes('Synthetic fund')));
+    assert.ok(unknown.some(line => /Synthetic own.*last updated/.test(line)));
+    saved(store, [account('own')], paid);
+    assert.equal(createReadTools(store).call('cash_forecast', {}).runway.monthsWithInvestments, 10);
+  }));
+
+test('nothing to forecast is said, not an error', () =>
+  withStore(async store => {
+    for (const accounts of [[], [account('own')]]) {
+      saved(store, accounts, []);
+      const forecast = createReadTools(store).call('cash_forecast', {});
+      assert.deepEqual([forecast.cashToday, forecast.lowest, forecast.runway], [null, null, null]);
+      assert.ok(forecast.unknown.some(line => /Not enough is recorded to forecast/.test(line)));
+    }
+  }));
+
 test('investment tools without any investments say so, and an account with only a value is named', () =>
   withStore(async store => {
     saved(store, [account('own')], []);
