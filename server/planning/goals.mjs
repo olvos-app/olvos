@@ -18,6 +18,7 @@ import {
 } from '../../shared/core/domain.mjs';
 import { DAY, daysBetween, localDate } from '../../shared/core/period.mjs';
 import { currentViewer } from '../access/viewer.mjs';
+import { monthBegunLate } from '../cashflow/forecast.mjs';
 import { withoutOneOffs } from '../cashflow/oneoffs.mjs';
 import { fail, refuse } from '../lib/errors.mjs';
 import { holds, kept } from '../lib/kept.mjs';
@@ -165,7 +166,11 @@ export function averageKept(transactions, accounts, { currency, rates = null, no
   // The month under way counts only when it is all there is: early in a month it would pull the average down.
   const running = now.slice(0, 7);
   const sorted = [...months].sort(([a], [b]) => b.localeCompare(a));
-  const finished = sorted.filter(([month]) => month < running);
+  const before = sorted.filter(([month]) => month < running);
+  // Nor does the month the records began partway through, unless it is all there is.
+  const begun = monthBegunLate(transactions);
+  const whole = before.filter(([month]) => month !== begun);
+  const finished = whole.length ? whole : before;
   const recent = (finished.length ? finished : sorted).slice(0, 6);
   if (!recent.length || recent.some(([, value]) => Number.isNaN(value))) return null;
   return Math.max(0, recent.reduce((s, [, v]) => s + v, 0) / recent.length);

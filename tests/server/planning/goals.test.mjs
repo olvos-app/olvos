@@ -420,6 +420,10 @@ test('what’s kept leaves out the month under way, unless it is all there is', 
   const options = { currency: 'EUR', now: '2026-06-03' };
   assert.equal(averageKept(rows, [account('a', '0')], options), 2000, 'June has only begun');
   assert.equal(averageKept(rows.slice(2), [account('a', '0')], options), 0, 'only June: it counts');
+  // April's records begin on the 25th: a salary with nothing spent is not a month's saving.
+  const late = t('2026-04-25', 'Income', '3000');
+  assert.equal(averageKept([late, ...rows], [account('a', '0')], options), 2000);
+  assert.equal(averageKept([late], [account('a', '0')], options), 3000, 'only part of a month: it counts');
 });
 
 test('a goal with an account that has no figure is not known: never on track, behind or in need of an amount', () => {
