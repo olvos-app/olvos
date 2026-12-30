@@ -138,6 +138,8 @@ export function createReadProjections(store, { analytics, recurring, budgets, go
           }
         }
       }
+      // Largest first, so a list cut short loses the least; one with no known value goes last.
+      items.sort((a, b) => Number(b.value ?? -1) - Number(a.value ?? -1));
       const knownTotal = total(items.map(item => item.value).filter(value => value !== null));
       return {
         knownTotal,

@@ -8,6 +8,7 @@ import { mock, test } from 'node:test';
 import {
   ASSISTANT_KEY,
   createAssistant,
+  fitted,
   keptContext,
   openAIVersion,
   proposalFrom,
@@ -275,6 +276,28 @@ test('Claude: an answer written beside a suggestion stays, on screen and in the 
     const shown = events.filter(event => event.type === 'text').map(event => event.delta);
     assert.equal(shown.join(''), whole);
   }));
+
+test('a result too long to send keeps its totals, its notices and the newest rows, and says what is missing', () => {
+  const months = Array.from({ length: 300 }, (_, i) => ({
+    month: `${2000 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`,
+  }));
+  const rows = Array.from({ length: 300 }, (_, i) => ({
+    date: `2026-10-${String(31 - Math.floor(i / 10)).padStart(2, '0')}`,
+    id: i,
+  }));
+  const result = { amount: '10.00', months, page: { rows }, nextCursor: 'next', unknown: ['One has no price.'] };
+  assert.equal(fitted(result), JSON.stringify(result), 'left alone when it fits');
+  const sent = fitted(result, 3000);
+  assert.ok(sent.length <= 3000);
+  const kept = JSON.parse(sent);
+  assert.deepEqual([kept.amount, kept.unknown, kept.nextCursor], ['10.00', ['One has no price.'], null]);
+  assert.deepEqual(kept.months.at(-1), months.at(-1));
+  assert.deepEqual(kept.page.rows[0], rows[0]);
+  const gone = 600 - kept.months.length - kept.page.rows.length;
+  assert.match(kept.cut, new RegExp(`^${gone} rows left out`));
+  assert.equal(result.months.length, 300, 'the result itself is not touched');
+  assert.match(JSON.parse(fitted({ text: 'x'.repeat(5000), unknown: [] }, 3000)).cut, /Too much/);
+});
 
 test('one turn asking for many tools runs ten; the rest are answered with a note, so planted words cannot fan out', () =>
   setup(async store => {

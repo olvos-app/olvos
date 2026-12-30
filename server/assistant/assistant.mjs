@@ -100,6 +100,40 @@ const briefly = tool =>
     : tool;
 const PROPOSALS = new Set(PROPOSAL_TOOLS.map(t => t.name));
 
+/** The list that takes the most room in a result, however deep. */
+function longestList(value) {
+  if (!value || typeof value !== 'object') return null;
+  const own = Array.isArray(value) && value.length > 1 ? { rows: value, size: JSON.stringify(value).length } : null;
+  // A list's own rows are never larger than the list, so only what isn't one is looked into.
+  if (own) return own;
+  return Object.values(value)
+    .map(longestList)
+    .reduce((most, list) => (list && (!most || list.size > most.size) ? list : most), null);
+}
+/**
+ * A tool's result as JSON of at most `max` characters: whole rows go from its longest lists, the oldest first, and the
+ * answer says so before anything else. Totals and what isn't known always stay.
+ */
+export function fitted(result, max = MAX_RESULT) {
+  const whole = JSON.stringify(result);
+  if (whole.length <= max) return whole;
+  const { unknown, ...data } = JSON.parse(whole);
+  const day = row => row?.date ?? row?.month ?? '';
+  let gone = 0;
+  for (;;) {
+    const cut = `${gone} rows left out to fit, so the lists are not complete. Totals are. Ask for less at once to see the rest: a shorter period, a filter or a smaller limit.`;
+    const json = JSON.stringify({ cut, unknown, ...data });
+    if (json.length <= max) return json;
+    const rows = longestList(data)?.rows;
+    if (!rows) return JSON.stringify({ cut: 'Too much to show at once. Ask for a shorter period or a filter.' });
+    const less = Math.min(rows.length - 1, Math.ceil(rows.length * (1 - max / json.length)));
+    gone += less;
+    rows.splice(day(rows[0]) < day(rows.at(-1)) ? 0 : rows.length - less, less);
+    // The next page would start after the rows left out here.
+    if (data.nextCursor) data.nextCursor = null;
+  }
+}
+
 /**
  * A suggestion as the page gets it: how to undo it stays on the server, only whether it can be. A rule applied before
  * undo was kept can't be: what it replaced is unknown.
@@ -743,11 +777,7 @@ export function createAssistant(
       // Smaller models send an empty value for what they mean to leave out.
       const asked = Object.entries(input ?? {}).filter(([, value]) => value !== null && value !== '');
       const result = await tools.call(name, { currency, ...Object.fromEntries(asked) });
-      const json = JSON.stringify(result);
-      return {
-        content: json.length > MAX_RESULT ? `${json.slice(0, MAX_RESULT)}… (cut: ask for a narrower period)` : json,
-        error: false,
-      };
+      return { content: fitted(result), error: false };
     } catch (error) {
       return { content: error?.message || 'The tool failed.', error: true };
     }
