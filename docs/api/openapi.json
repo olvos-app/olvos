@@ -256,7 +256,7 @@
     "/api/v1/cash-flow": {
       "get": {
         "operationId": "cash_flow",
-        "description": "Money in, money out and what was kept, month by month (default the last 12 months, at most 36), with the savings rate and the averages over whole months. usualIncome and usualSpending leave out one-offs, so they say what a normal month looks like. Settled transactions at your ownership share; transfers are neither income nor spending. The running month is flagged and not averaged. `pending` is spending not booked yet, in no other figure. A month with a payment no exchange rate converts is null.",
+        "description": "Money in, money out and what was kept, month by month (default the last 12 months, at most 36), with the savings rate and the averages over whole months. usualIncome and usualSpending leave out one-offs, so they say what a normal month looks like. Settled transactions at your ownership share; transfers are neither income nor spending. The running month is flagged and not averaged. investedFromCash is part of what was kept, not on top of it. `pending` is spending not booked yet, in no other figure. A month with a payment no exchange rate converts is null.",
         "parameters": [
           {
             "$ref": "#/components/parameters/from"

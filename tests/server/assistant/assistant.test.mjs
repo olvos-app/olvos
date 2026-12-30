@@ -1086,6 +1086,18 @@ test('suggested next questions are taken out of the answer and kept beside it', 
     text: 'Done.',
     followups: ['One?', 'Two?', 'Three?'],
   });
+  // Questions left loose at the end count too; a list the answer introduces, or one that isn't all questions, stays.
+  assert.deepEqual(splitFollowups('You spent less.\n\n- Which fell most?\n* And last year?\n'), {
+    text: 'You spent less.',
+    followups: ['Which fell most?', 'And last year?'],
+  });
+  for (const kept of [
+    'Before you switch, ask your bank:\n\n- Is there a fee?\n- How long does it take?',
+    'Two things rose.\n\n- Rent\n- Is it food?',
+    'It rose.\n- Is it food?',
+  ]) {
+    assert.deepEqual(splitFollowups(kept), { text: kept, followups: [] });
+  }
   const chart = 'Split:\n```chart\n{}\n```';
   assert.equal(splitFollowups(`${chart}\n${fence}followups\n- Next?\n${fence}\nThe end.`).text, `${chart}\nThe end.`);
 });

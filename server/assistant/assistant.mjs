@@ -224,7 +224,8 @@ const SYSTEM = [
   '',
   'Writing the answer:',
   '- Start with the answer in one or two plain sentences, then the two or three things that explain it, largest first,',
-  '  with their amounts. Stop there: no list of everything you looked at, and no closing summary.',
+  '  with their amounts. Stop there: under 120 words unless they ask for more, no list of everything you looked at, no',
+  '  notes about how the figures were made unless one changes the answer, and no closing summary.',
   '- Write for someone who is not a finance expert. Explain a term like time-weighted return in a few words the first',
   '  time. Say what a figure means for them ("about four months of your usual spending"), not only what it is.',
   '- Amounts are in the currency the tools report; name it. Round in sentences where the cents do not matter.',
@@ -237,7 +238,8 @@ const SYSTEM = [
   '- Answer in the language of the question.',
   '',
   'Charts, figures and next questions:',
-  '- A chart helps when there is a trend over time or a split into parts. Add at most one, as a fenced block marked',
+  '- A chart helps when there is a trend of four or more points over time, or a split into three or more parts that the',
+  '  words do not already give. Most answers need none. Add at most one, as a fenced block marked',
   '  chart holding JSON, figures from the tools only: {"type":"line","title":"…","unit":"EUR","labels":["2026-01",…],',
   '  "series":[{"name":"…","values":[1200,…]}]} for up to 4 series over time, or {"type":"share","title":"…","unit":"EUR",',
   '  "labels":["Rent",…],"series":[{"name":"…","values":[900,…]}]} for one split. Up to 60 labels; null for unknown values.',
@@ -327,9 +329,18 @@ const redact = (message, { key = '', base = '' } = {}) => {
 const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
 const MAX_FOLLOWUPS = 3;
-/** Suggested next questions taken out of an answer's fenced followups block ("- " lines); an unclosed block drops. */
+/** What ends an answer from a model that forgot the block: one to three bullets, all questions, after an empty line. */
+const LOOSE_FOLLOWUPS = /\n[ \t]*\n((?:[ \t]*[-*][ \t]+[^\n]{3,160}\?[ \t]*(?:\n|$)){1,3})\s*$/;
+/**
+ * Suggested next questions taken out of an answer's fenced followups block ("- " lines); an unclosed block drops.
+ * Loose questions count too, unless the line before introduces them ("Ask your bank:"): those belong to the answer.
+ */
 export function splitFollowups(reply) {
-  const match = reply.match(/(?:^|\n)[ \t]*```[ \t]*followups[ \t]*\n([\s\S]*?)(?:\n[ \t]*```[ \t]*(?=\n|$)|$)/i);
+  let match = reply.match(/(?:^|\n)[ \t]*```[ \t]*followups[ \t]*\n([\s\S]*?)(?:\n[ \t]*```[ \t]*(?=\n|$)|$)/i);
+  if (!match) {
+    match = reply.match(LOOSE_FOLLOWUPS);
+    if (match && /:[*_]*\s*$/.test(reply.slice(0, match.index))) match = null;
+  }
   if (!match) return { text: reply, followups: [] };
   const followups = [
     ...new Set(
