@@ -217,3 +217,21 @@ test('a figure is measured again when the text size changes after it was drawn',
   await page.evaluate(settled);
   expect(await page.evaluate(cutFigures)).toEqual([]);
 });
+
+test('four tiles stand in one row or two by two, never three and one', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) <= 640, 'a phone always pairs them');
+  await page.goto('/#/investments');
+  const tiles = page.locator('#main-content .stats:not(.answer) > .stat');
+  await expect(tiles).toHaveCount(4);
+  await expect(tiles.first().locator('strong')).toContainText(/\d/);
+  const rows = () =>
+    tiles.evaluateAll(all => Object.values(Object.groupBy(all, el => String(el.offsetTop))).map(row => row!.length));
+  const seen = new Set<string>();
+  for (let width = 1500; width >= 700; width -= 50) {
+    await page.setViewportSize({ width, height: 900 });
+    const now = (await rows()).join('+');
+    expect(['4', '2+2'], `at ${width} px`).toContain(now);
+    seen.add(now);
+  }
+  expect([...seen].sort()).toEqual(['2+2', '4']);
+});

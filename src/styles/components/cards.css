@@ -151,6 +151,16 @@
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: var(--space-3);
 }
+/* Four tiles stand in one row or two by two, never three and one: with less room than four need, each takes half. */
+@media (min-width: 641px) {
+  .stats:where(:has(> :nth-child(4):last-child)) {
+    --four: calc(4 * 180px + 3 * var(--space-3));
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(max(180px, clamp(0px, (var(--four) - 100%) * 999, 50% - var(--space-3))), 1fr)
+    );
+  }
+}
 /* Tiles side by side keep their amounts on one line: each label row is as tall as the drawing beside it. */
 .stats:has(.stat-visual) > .stat > span:first-child {
   min-height: 32px;

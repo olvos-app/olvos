@@ -29,6 +29,7 @@ All notable changes to this project are documented here. The format follows
 - Assistant: a model that stops without writing anything is asked once more. A slow model on your own machine is no
   longer cut off after two minutes while it is still working.
 - Assistant: text selected just after a page opens also gets its “Ask about this” button.
+- Summary tiles: four of them stand in one row or two by two, no longer three with one left over.
 - Charts: a day being read stays that day when a longer range finishes loading.
 - File imports: statements saved in older Greek or Cyrillic encodings, and in UTF-16, no longer show garbled text.
 - File imports: an amount whose minus sign is a dash (`–12.34`), or comes after the number with a currency or a longer
