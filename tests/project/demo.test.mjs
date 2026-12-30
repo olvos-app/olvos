@@ -48,17 +48,31 @@ test('only rates the server would convert with are built into the demo', () => {
     quote,
     rate: 1.1,
   });
-  const codes = ['USD', 'GBP'];
-  const year = Array.from({ length: 300 }, (_, i) => row(i));
-  const packed = packRates([row(1)], [...year, row(2, 'GBP')], codes, now);
+  const since = utcDay(new Date(now.getTime() - 300 * DAY));
+  const days = (quote, from, count) => Array.from({ length: count }, (_, i) => row(from + i, quote));
+  const pack = (latest, rows) => packRates(latest, rows, ['USD', 'GBP'], since, now);
+  const today = [row(1), row(1, 'GBP')];
+  const year = [...days('USD', 1, 300), ...days('GBP', 1, 300)];
+
+  const packed = pack(today, [...year, row(301)]);
   assert.equal(packed.expires, Date.parse('2026-07-06'));
   assert.equal(packed.days.length, 300);
-  assert.equal(packed.past.USD.at(-1), 1.1);
-  assert.equal(packed.past.GBP.filter(rate => rate !== null).length, 1);
-  assert.throws(() => packRates([row(8)], year, codes, now), /out of date/);
-  assert.throws(() => packRates([row(1)], [], codes, now), /incomplete/);
-  for (const nothing of [null, []]) assert.throws(() => packRates(nothing, year, codes, now));
-  assert.throws(() => packRates([row(1)], null, codes, now));
+  assert.equal(packed.days[0], since);
+  assert.equal(packed.past.GBP.at(-1), 1.1);
+  // A currency no longer published today needs no past.
+  assert.equal(
+    pack([row(1)], days('USD', 1, 300)).past.GBP.every(rate => rate === null),
+    true,
+  );
+
+  assert.throws(() => pack([row(8), row(8, 'GBP')], year), /out of date/);
+  assert.throws(() => pack(today, days('USD', 1, 300)), /of GBP are incomplete/);
+  assert.throws(() => pack(today, [...days('USD', 400, 300), ...days('GBP', 1, 300)]), /of USD are incomplete/);
+  assert.throws(() => pack(today, [...days('USD', 20, 281), ...days('GBP', 1, 300)]), /of USD are incomplete/);
+  assert.throws(() => pack(today, [...days('USD', 1, 260), ...days('GBP', 1, 300)]), /of USD are incomplete/);
+  assert.throws(() => pack(today, []), /incomplete/);
+  assert.throws(() => pack(today, null));
+  for (const nothing of [null, []]) assert.throws(() => pack(nothing, year));
 });
 
 test('a change to anything the demo is built from tries and publishes the website', () => {

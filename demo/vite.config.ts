@@ -31,7 +31,7 @@ async function rates() {
   const since = utcDay(new Date(Date.now() - PAST_DAYS * DAY));
   const [latest, rows] = await Promise.all([ask(ENDPOINT), ask(historyEndpoint(codes, since, utcDay(new Date())))]);
   try {
-    return { service: ENDPOINT.split('?')[0], ...packRates(latest, rows, codes) };
+    return { service: ENDPOINT.split('?')[0], ...packRates(latest, rows, codes, since) };
   } catch (error) {
     // Published without good rates the demo would be broken, so the website stays as it was until the next try.
     if (process.env.DEMO_NEEDS_RATES) throw error;
