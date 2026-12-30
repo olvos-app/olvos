@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Olvos Authors
 // SPDX-License-Identifier: AGPL-3.0-only
-// On a large monitor the page sits in the middle of the room beside the sidebar, not against it; on a laptop it
-// fills that room as before.
+// On a large monitor the page is centred beside the sidebar; on a laptop it fills the available width.
 import { expect, test } from './clock';
 
 test('on a 27-inch screen each page is centred beside the sidebar; on a laptop it fills the room', async ({

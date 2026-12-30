@@ -39,8 +39,14 @@ function serve(page: Page) {
     fail: (key: string) => plan.set(key, 'fail'),
     release: async (key: string) => {
       await expect.poll(() => held.has(key)).toBe(true);
+      const landed = page.waitForResponse(
+        response =>
+          response.url().endsWith('/api/reports/run') &&
+          (({ show, from }: Asked) => `${show} ${from}`)(response.request().postDataJSON() as Asked) === key,
+      );
       held.get(key)!();
       held.delete(key);
+      await (await landed).finished();
     },
   };
 }
@@ -105,8 +111,8 @@ for (const [label, width, height] of [
       await choose(page, 'Show', 'Income minus spending');
       await expect(page.getByText('Row net 2026-10-01')).toBeVisible();
       await reads.release('income 2026-10-01');
-      // Give the late answer time to land: it must not replace the newer one.
-      await page.waitForTimeout(300);
+      // The late answer has landed; once the page has drawn again it must not have replaced the newer one.
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
       await expect(page.getByText('Row income 2026-10-01')).toHaveCount(0);
       await expect(page.getByText('Row net 2026-10-01')).toBeVisible();
       const file = await exported(page);

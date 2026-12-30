@@ -380,6 +380,12 @@ for (const width of [1440, 390]) {
       return bar && getComputedStyle(bar).position === 'sticky' ? bar.getBoundingClientRect().bottom : 0;
     });
     expect(Math.abs(top - above)).toBeLessThan(1.5);
+    const paint = await toolbar.evaluate(node => {
+      const { backgroundColor, opacity } = getComputedStyle(node);
+      return { backgroundColor, opacity };
+    });
+    // Without an alpha, the browser writes a solid colour as rgb().
+    expect(paint).toEqual({ backgroundColor: expect.stringMatching(/^rgb\(/), opacity: '1' });
   });
 }
 

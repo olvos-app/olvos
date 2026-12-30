@@ -6,7 +6,6 @@ import { expect, test } from './clock';
 import { fitsWidth } from './setup';
 
 test('the exchange rates tool lists each account currency against the reporting currency', async ({ page }) => {
-  // The Settings address lands on the tool.
   await page.goto('/#/settings/rates');
   await expect(page).toHaveURL(/#\/tools\/rates$/);
   const section = page.locator('.card').filter({ has: page.getByRole('heading', { name: 'Exchange rates' }) });
@@ -23,6 +22,12 @@ test('the exchange rates tool lists each account currency against the reporting 
 test('an amount converts between currencies at the same rates, both ways, and the palette opens it', async ({
   page,
 }) => {
+  // Two dollars to the euro, so each way has a figure of its own.
+  await page.route('**/api/fx', async route => {
+    const answer = await (await route.fetch()).json();
+    answer.rates.USD = 2;
+    await route.fulfill({ json: answer });
+  });
   await page.goto('/#/overview');
   await page
     .getByRole('button', { name: /Search/ })
@@ -38,13 +43,11 @@ test('an amount converts between currencies at the same rates, both ways, and th
   ).toHaveAttribute('aria-pressed', 'true');
   const converter = page.locator('.converter');
   const result = converter.getByRole('status');
-  await expect(result).toContainText(/^100\.00 USD = [\d,.]+ EUR$/);
+  await expect(result).toHaveText('100.00 USD = 50.00 EUR');
   await converter.getByRole('textbox', { name: 'Amount' }).fill('250');
-  await expect(result).toContainText(/^250\.00 USD = /);
-  const there = (await result.textContent())!;
+  await expect(result).toHaveText('250.00 USD = 125.00 EUR');
   await converter.getByRole('button', { name: 'Swap the currencies' }).click();
-  await expect(result).toContainText(/^250\.00 EUR = [\d,.]+ USD$/);
-  expect(await result.textContent()).not.toBe(there);
+  await expect(result).toHaveText('250.00 EUR = 500.00 USD');
   await expect(converter).toContainText(/daily reference rate of/);
   await page
     .getByRole('group', { name: 'Tools', exact: true })

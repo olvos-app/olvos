@@ -62,6 +62,6 @@ for (const [name, address, missing] of [
     const said = page.getByRole('alert').filter({ hasText: SENTENCE });
     await expect(said.first()).toBeVisible();
     if (missing) await expect(page.getByText(missing)).toHaveCount(0);
-    await fitsWidth(page);
+    expect(await fitsWidth(page)).toBeTruthy();
   });
 }

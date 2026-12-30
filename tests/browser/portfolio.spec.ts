@@ -87,10 +87,17 @@ test('portfolios sort by a column, with the choice shown', async ({ page }) => {
   const section = page.locator('section', { has: page.getByRole('heading', { name: 'Portfolios', exact: true }) });
   const heading = section.getByRole('columnheader', { name: 'Portfolio' });
   await expect(section.getByRole('columnheader', { name: 'Value' })).toHaveAttribute('aria-sort', 'descending');
+  // The name alone: two accounts may each have a portfolio called the same, in either order.
+  const names = async () =>
+    (await section.locator('tbody tr td:first-child').allInnerTexts()).map(text => text.split(/[,\n]/)[0]);
+  const ascending = (await names()).sort((a, b) => a.localeCompare(b));
+  expect(new Set(ascending).size).toBeGreaterThan(1);
   await heading.getByRole('button').click();
   await expect(heading).toHaveAttribute('aria-sort', 'descending');
+  expect(await names()).toEqual([...ascending].reverse());
   await heading.getByRole('button').click();
   await expect(heading).toHaveAttribute('aria-sort', 'ascending');
+  expect(await names()).toEqual(ascending);
 });
 
 test('a phone scrolls the page, not a box inside it, and tables never push it sideways', async ({ page }) => {
@@ -143,10 +150,22 @@ test('a thousand holdings open, page, search and sort, drawing one page of rows 
   await expect(pager).toContainText(/901–1000 of 100\d/);
 
   const holding = table.getByRole('columnheader', { name: 'Holding' });
-  await holding.getByRole('button').click();
-  await expect(holding).toHaveAttribute('aria-sort', /ending/);
-  await expect(pager).toContainText(/1–100 of 100\d/);
-  await expect(table.locator('tbody tr')).toHaveCount(100);
+  const ascending = Array.from({ length: 1000 }, (_, i) => `ASSET${i + 1}`).sort((a, b) => a.localeCompare(b));
+  for (const [direction, order] of [
+    ['descending', [...ascending].reverse()],
+    ['ascending', ascending],
+  ] as const) {
+    await holding.getByRole('button').click();
+    await expect(holding).toHaveAttribute('aria-sort', direction);
+    await expect(pager).toContainText(/1–100 of 100\d/);
+    await expect(table.locator('tbody tr')).toHaveCount(100);
+    // The sample's few hand-kept holdings may stand between them.
+    const drawn = await table
+      .locator('[data-holding^="ASSET"]')
+      .evaluateAll(rows => rows.map(row => row.getAttribute('data-holding')));
+    expect(drawn.length).toBeGreaterThan(90);
+    expect(drawn).toEqual(order.slice(0, drawn.length));
+  }
   await page.getByRole('textbox', { name: 'Search holdings', exact: true }).fill('Example asset 999');
   await expect(table.locator('tbody tr')).toHaveCount(1);
   await page.getByRole('textbox', { name: 'Search holdings', exact: true }).fill('');

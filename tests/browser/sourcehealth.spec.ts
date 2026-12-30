@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Olvos Authors
 // SPDX-License-Identifier: AGPL-3.0-only
-// Accounts to check on Overview: each account with its own reason and the one place to fix it, reached by keyboard,
-// closed with Escape back to where it was opened, and never wider than the screen.
+// Accounts to check on Overview: each reason, opening and closing the list by keyboard, and the way to fix each account,
+// never wider than the screen.
 import { demoWorkspace } from '../../shared/app/seed.mjs';
 import { expect, test } from './clock';
 import { fitsWidth, loadWorkspace } from './setup';

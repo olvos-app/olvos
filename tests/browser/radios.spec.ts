@@ -24,7 +24,6 @@ test('the theme and accent pickers take one Tab stop and answer the arrow keys',
     await expect(radios.nth(count - 1)).toHaveAttribute('aria-checked', 'true');
     await page.keyboard.press('Home');
     await expect(radios.first()).toHaveAttribute('aria-checked', 'true');
-    // Back where it was, so the rest of the run sees the usual look.
     await radios.nth(from).click();
     await expect(radios.nth(from)).toHaveAttribute('aria-checked', 'true');
   }

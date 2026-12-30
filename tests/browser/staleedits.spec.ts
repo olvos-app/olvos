@@ -251,9 +251,16 @@ test('an undo refused over something newer changes nothing and shows it', async 
   await dialogOf(page).getByRole('button', { name: 'Save', exact: true }).click();
   await expect(dialogOf(page)).toHaveCount(0);
   await add(page, account('c'));
+  const before = { accounts: (await read(page)).accounts, rows: await rowsOf(page) };
+  expect(before.accounts.map(a => a.name)).toEqual(['Renamed here', 'Synthetic b', 'Synthetic c']);
+  const refused = page.waitForResponse('**/api/workspace/undo');
   await page.getByRole('button', { name: 'Undo account change', exact: true }).click();
+  expect((await refused).status()).toBe(409);
+  await expect(page.getByRole('region', { name: 'Undo recent account change' })).toContainText(
+    'This undo expired. Review the current account values.',
+  );
   await expect(page.getByText('Synthetic c').first()).toBeVisible();
-  expect(await ids(page)).toEqual(['a', 'b', 'c']);
+  expect({ accounts: (await read(page)).accounts, rows: await rowsOf(page) }).toEqual(before);
 });
 
 test('showing a hidden account again is refused when it changed, and the notice says so', async ({ page }) => {

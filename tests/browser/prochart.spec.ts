@@ -802,15 +802,21 @@ test('hidden drawings stay hidden when the chart is made again', async ({ page }
     const box = (await plot.boundingBox())!;
     return (await page.screenshot({ clip: { ...box, width: box.width * 0.7 } })).toString('base64');
   };
+  const shown = await look();
   await card.getByRole('button', { name: 'Hide drawings', exact: true }).click();
+  await page.mouse.move(0, 0);
+  const hidden = await look();
+  // The line is in the picture, so a picture tells shown from hidden.
+  expect(hidden === shown).toBe(false);
   for (const every of ['Week', 'Day']) {
     await card.getByRole('button', { name: every, exact: true }).click();
     await expect(plot).toHaveAttribute('data-ready', 'true');
   }
   await page.mouse.move(0, 0);
-  const hidden = await look();
-  // Shown and hidden once more, the picture is the same again: they weren't on it.
+  expect((await look()) === hidden).toBe(true);
   await card.getByRole('button', { name: 'Show drawings', exact: true }).click();
+  await page.mouse.move(0, 0);
+  expect((await look()) === hidden).toBe(false);
   await card.getByRole('button', { name: 'Hide drawings', exact: true }).click();
   await page.mouse.move(0, 0);
   expect((await look()) === hidden).toBe(true);
