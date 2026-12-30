@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { asViewer } from '../../../server/access/viewer.mjs';
 import { createReadTools } from '../../../server/assistant/readtools.mjs';
 import { createFigures } from '../../../server/figures.mjs';
 import { demoWorkspace } from '../../../shared/app/seed.mjs';
@@ -227,4 +228,67 @@ test('the forecast reads planned transfers without dropping the ones that have p
     assert.equal(forecast.cashToday, '2000.00');
     assert.equal(forecast.days, 90);
     assert.deepEqual(store.cache.get('planned-transfers-v1'), kept);
+  }));
+
+test('a household member’s answers hold nothing of the others’ accounts, in any tool', () =>
+  withStore(async store => {
+    const broker = (id, owners, symbol) => {
+      store.sources.put({ id: `source-${id}`, providerId: 'snaptrade', label: `Source of ${id}` });
+      store.sources.putDetails(`source-${id}`, {
+        accounts: [
+          {
+            accountExternalId: id,
+            positions: [{ symbol, quantity: '5', invested: '90.00', pnl: '10.00', currency: 'EUR', direction: 'Long' }],
+          },
+        ],
+      });
+      return account(id, {
+        kind: 'Investments',
+        amount: '100.00',
+        owners,
+        source: {
+          providerId: 'snaptrade',
+          connectionId: `source-${id}`,
+          externalAccountId: id,
+          asOf: `${today}T00:00:00.000Z`,
+        },
+      });
+    };
+    const monthly = (accountId, description) =>
+      [91, 61, 31, 1].map(ago =>
+        row(accountId, addDays(today, -ago), 'Expense', '30.00', { description, category: 'Utilities' }),
+      );
+    saved(
+      store,
+      [
+        account('theirs', { owners: { admin: 100 } }),
+        account('mine', { owners: { m1: 100 } }),
+        account('both', { owners: { admin: 50, m1: 50 } }),
+        broker('private-broker', { admin: 100 }, 'SECRETCO'),
+        broker('my-broker', { m1: 100 }, 'MYCO'),
+      ],
+      [...monthly('theirs', 'SECRET Gym'), ...monthly('mine', 'My Phone'), ...monthly('both', 'Our Internet')],
+    );
+    const tools = createReadTools(store);
+    const answers = viewer =>
+      asViewer(viewer, () =>
+        Object.fromEntries(tools.list.map(({ name }) => [name, JSON.stringify(tools.call(name, {}))])),
+      );
+    const admin = answers({ id: 'admin', role: 'admin', mode: 'household' });
+    const member = answers({ id: 'm1', role: 'member', mode: 'me' });
+    const secret = /secret|theirs|private-broker/i;
+    // The check itself works: the admin's answers name them, in the tools that name anything of the kind.
+    for (const name of ['accounts', 'transactions', 'recurring_payments', 'portfolio_mix']) {
+      assert.match(admin[name], secret);
+    }
+    for (const [name, answer] of Object.entries(member)) assert.doesNotMatch(answer, secret, name);
+    assert.match(member.recurring_payments, /My Phone/);
+    assert.match(member.portfolio_mix, /MYCO/);
+    // Their own 30 and half of what is shared.
+    const flow = JSON.parse(member.cash_flow);
+    assert.equal(
+      flow.months.reduce((sum, m) => sum + Number(m.spending), 0),
+      4 * 45,
+    );
+    assert.equal(JSON.parse(member.cash_forecast).cashToday, '1500.00');
   }));

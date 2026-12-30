@@ -302,7 +302,7 @@ export function createInsightProjections(
       const drivers = analytics.contributions({ from, to, currency, rates, ...(closeOn ? { closeOn } : {}) });
       const ready = returns.status === 'ready';
       if (!ready) unknown.push('The return is unknown: no account has both values and deposits for the whole period.');
-      if (drivers.unknown) unknown.push(`${drivers.unknown} holdings have no known gain for this period.`);
+      if (drivers.unknown) unknown.push(`Holdings with no known gain for this period: ${drivers.unknown}.`);
       return {
         from: returns.from ?? from,
         to: returns.to ?? to,
@@ -378,7 +378,7 @@ export function createInsightProjections(
       const risk = analytics.risk({ currency, rates, ratesOn: ratesOn() });
       nameUnconverted(unknown, 'accounts', mix.noRate.length);
       for (const name of mix.noHoldings) unknown.push(`What ${name} holds is not known.`);
-      if (mix.unvalued) unknown.push(`${mix.unvalued} holdings have no value today, so shares are of what is known.`);
+      if (mix.unvalued) unknown.push(`Holdings with no value today: ${mix.unvalued}. Shares are of what is known.`);
       if (!risk.volatility) unknown.push('Not enough history with known deposits to measure volatility.');
       const whole = mix.unvalued ? mix.invested : mix.total;
       const known = rows => rows.filter(row => row.kind === 'known');
