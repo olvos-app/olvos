@@ -177,3 +177,18 @@ test('inside the front page, the way back is that page’s own', async ({ page }
   await expect(demo.getByRole('link', { name: 'Install Olvos' })).toBeVisible();
   await expect(demo.getByRole('link', { name: 'Back to website' })).toHaveCount(0);
 });
+
+test('inside the front page, a sample that is out of date leads the whole page to installing Olvos', async ({
+  page,
+}) => {
+  await page.goto('./');
+  const address = page.url();
+  await page.clock.setFixedTime(Date.now() + 9 * 86_400_000);
+  await page.setContent(`<iframe src="${address}" style="width: 100%; height: 700px"></iframe>`);
+  const demo = page.frameLocator('iframe');
+  await expect(demo.locator('main')).toContainText('This sample is out of date');
+  await demo.getByRole('link', { name: 'Install Olvos' }).click();
+  // The website's front page isn't served here, so its address leads back to the demo.
+  await expect(page).toHaveURL(/#run$/);
+  await expect(page.locator('iframe')).toHaveCount(0);
+});

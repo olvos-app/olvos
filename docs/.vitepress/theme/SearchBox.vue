@@ -35,11 +35,15 @@ const links = computed(() => {
 const place = shallowRef();
 onMounted(() => {
   const shell = document.querySelector('.VPLocalSearchBox .shell');
+  const results = shell?.querySelector('.results');
+  const input = shell?.querySelector('input');
+  // VitePress's own markup, which an upgrade may change: search then works without the suggestions.
+  if (!results || !input) return;
   // Before the results, so Tab reaches these first, as they are read.
   const box = document.createElement('div');
-  shell.querySelector('.results').before(box);
+  results.before(box);
   place.value = box;
-  const read = () => nextTick(() => (query.value = shell.querySelector('input').value));
+  const read = () => nextTick(() => (query.value = input.value));
   shell.addEventListener('input', read);
   shell.addEventListener('click', read); // its clear button
   read();

@@ -35,10 +35,13 @@ const inDemo = ({ open, panel }) => `${DEMO}?panel=${encodeURIComponent(panel)}#
 
 const running = ref(false);
 const stage = ref();
+/** The link that started the demo, so closing it gives the keyboard back. */
+let opener;
 /** Starts the demo in the page where there is room for it; a small screen follows the link and gets all of it. */
 async function tryHere(event) {
   if (window.innerWidth < 960 || event.metaKey || event.ctrlKey) return;
   event.preventDefault();
+  opener = event.currentTarget;
   running.value = true;
   await nextTick();
   stage.value.scrollIntoView({ block: 'center' });
@@ -47,7 +50,9 @@ async function tryHere(event) {
 async function closeDemo() {
   running.value = false;
   await nextTick();
-  stage.value.querySelector('.poster').focus({ preventScroll: true });
+  // The poster is drawn anew, so when it was the opener its replacement takes over.
+  if (opener?.isConnected) opener.focus();
+  else stage.value.querySelector('.poster').focus({ preventScroll: true });
 }
 
 /** An example month, in the order it adds up: each step starts where the one before it ended (`at`). */
