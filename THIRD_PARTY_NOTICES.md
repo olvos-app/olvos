@@ -18,7 +18,7 @@ The interface components in `src/components/ui/primitives/` are adapted from [sh
 | @floating-ui/react-dom | 2.1.9 | MIT |
 | @floating-ui/utils | 0.2.12 | MIT |
 | @fontsource-variable/manrope | 5.3.2 | OFL-1.1 |
-| @isaacs/nonrecursive-glob-match | 1.1.0 | BlueOak-1.0.0 |
+| @isaacs/nonrecursive-glob-match | 1.1.14 | BlueOak-1.0.0 |
 | @nodable/entities | 3.1.0 | MIT |
 | @opentelemetry/api | 1.10.0 | Apache-2.0 |
 | @radix-ui/react-arrow | 1.1.21 | MIT |
@@ -62,7 +62,7 @@ The interface components in `src/components/ui/primitives/` are adapted from [sh
 | bluebird | 3.7.2 | MIT |
 | boolbase | 2.0.0 | ISC |
 | brace-expansion | 2.1.7 | MIT |
-| brace-expansion | 5.1.4 | MIT |
+| brace-expansion | 5.1.6 | MIT |
 | buffer | 5.7.1 | MIT |
 | buffer-crc32 | 0.2.13 | MIT |
 | class-variance-authority | 0.7.1 | Apache-2.0 |
@@ -123,7 +123,7 @@ The interface components in `src/components/ui/primitives/` are adapted from [sh
 | loose-envify | 1.4.0 | MIT |
 | lru-cache | 11.5.4 | BlueOak-1.0.0 |
 | lucide-react | 1.96.0 | ISC |
-| minimatch | 11.0.10 | BlueOak-1.0.0 |
+| minimatch | 11.0.25 | BlueOak-1.0.0 |
 | minimatch | 5.1.9 | ISC |
 | minipass | 7.1.3 | BlueOak-1.0.0 |
 | node-html-parser | 9.0.22 | MIT |
@@ -699,9 +699,9 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
-### @isaacs/nonrecursive-glob-match 1.1.0
+### @isaacs/nonrecursive-glob-match 1.1.14
 
-Licence: BlueOak-1.0.0
+Licence: BlueOak-1.0.0 · https://github.com/isaacs/nonrecursive-glob-match.git
 
 ```text
 # Blue Oak Model License
@@ -2110,7 +2110,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### brace-expansion 5.1.4
+### brace-expansion 5.1.6
 
 Licence: MIT · https://github.com/juliangruber/brace-expansion.git
 
@@ -5189,7 +5189,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### minimatch 11.0.10
+### minimatch 11.0.25
 
 Licence: BlueOak-1.0.0 · ssh://git@github.com/isaacs/minimatch.git
 
