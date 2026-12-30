@@ -240,6 +240,38 @@ test('an answer written beside a suggestion stays, on screen and in the reply; w
     );
   }));
 
+test('an answer already kept outlives a later lookup, on screen, in the reply and when stopped there', () =>
+  setup(async store => {
+    const goal = ['propose_goal', { name: 'Trip', target: 900, currency: 'EUR' }];
+    const turns = [
+      { text: 'You keep enough.', calls: [goal, ['figure', { label: 'Kept', value: 40 }]] },
+      { text: 'Checking more.', calls: [['spending', {}]] },
+      { text: 'Groceries are steady.' },
+    ];
+    // What the chat shows: words added one after another, taken away by a lookup.
+    const screen = events => events.reduce((shown, e) => (e.type === 'tool' ? '' : shown + (e.delta ?? '')), '');
+    const events = [];
+    const { assistant, sent } = scripted(store, turns);
+    const { reply } = await assistant.ask({ question: 'A trip?' }, event => events.push(event));
+    assert.match(reply.text, /^```figure\n.*\n```\n\nYou keep enough\.\n\nGroceries are steady\.$/);
+    assert.equal(screen(events), 'You keep enough.\n\nGroceries are steady.');
+    assert.match(sent[1].messages.at(-1).content, /Shown with the answer/);
+
+    const stop = new AbortController();
+    const again = scripted(store, [turns[0], turns[1], turns[2]]);
+    let words = 0;
+    const stopped = await again.assistant.ask(
+      { question: 'A trip?' },
+      event => {
+        if (event.type === 'text' && event.delta.startsWith('You keep')) words += 1;
+        if (words === 2) stop.abort();
+      },
+      stop.signal,
+    );
+    assert.equal(stopped.reply.text, 'You keep enough.');
+    assert.equal(stopped.reply.stopped, true);
+  }));
+
 test('Claude: an answer written beside a suggestion stays, on screen and in the reply', () =>
   setup(async store => {
     const goal = { name: 'Trip', target: 900, currency: 'EUR' };

@@ -368,6 +368,7 @@ const MAX_FOLLOWUPS = 3;
 /** Blocks an answer may hold (see the instructions). Smaller models call them as if they were tools. */
 const BLOCKS = new Set(['figure', 'chart', 'followups']);
 const NOT_A_TOOL = 'This is not a tool. Write the answer in words now, with this as a fenced block inside it.';
+const WITH_ANSWER = 'Shown with the answer.';
 const wordsIn = value =>
   typeof value === 'string'
     ? value.split('\n')
@@ -786,25 +787,39 @@ export function createAssistant(
 
   /**
    * The words of an answer over its steps. What is written before looking something up is a preamble and goes; what is
-   * written beside a suggestion, or beside a block called as a tool, is the answer and stays.
+   * written beside a suggestion, or beside a block called as a tool, is the answer and stays, whatever comes after.
    */
   function answerSoFar(emit) {
-    let said = [];
+    const kept = [];
+    const blocks = [];
+    let cleared = false;
+    const looksUp = name => !PROPOSALS.has(name) && !BLOCKS.has(name);
     return {
+      begun: () => kept.length > 0,
       /** The whole answer when this step ends it; null while there is more to come. */
       step(text, calls, last) {
         const words = text.trim();
-        const all = [...said, words].filter(Boolean).join('\n\n');
-        if (!calls.length || last) return all;
-        if (all && calls.every(call => BLOCKS.has(call.name))) return withBlocks(all, calls);
-        said = calls.some(call => !PROPOSALS.has(call.name) && !BLOCKS.has(call.name)) ? [] : all ? [all] : [];
-        if (said.length) emit({ type: 'text', delta: '\n\n' });
+        const stays = last || !calls.some(call => looksUp(call.name));
+        if (stays && words) kept.push(words);
+        if (stays && kept.length) blocks.push(...calls.filter(call => BLOCKS.has(call.name)));
+        if (last || !calls.length || (kept.length && calls.every(call => BLOCKS.has(call.name)))) {
+          return withBlocks(kept.join('\n\n'), blocks);
+        }
+        if (stays && words) emit({ type: 'text', delta: '\n\n' });
         return null;
       },
-      /** A call told as progress, unless it would take the words already written off the screen. */
+      /** A call told as progress, which takes the words off the screen; not for one that comes with the answer. */
       called(name) {
-        if (!BLOCKS.has(name) && !said.length) emit({ type: 'tool', name });
+        if (BLOCKS.has(name) || (kept.length && !looksUp(name))) return;
+        emit({ type: 'tool', name });
+        cleared = true;
       },
+      /** After a step's calls: the words that stay are shown again if a lookup took them away. */
+      resume() {
+        if (cleared && kept.length) emit({ type: 'text', delta: `${kept.join('\n\n')}\n\n` });
+        cleared = false;
+      },
+      holds: call => blocks.includes(call),
     };
   }
 
@@ -890,9 +905,12 @@ export function createAssistant(
         }
         used.push(call.name);
         answer.called(call.name);
-        const { content, error } = await runTool(call.name, call.input, { proposals, currency });
+        const { content, error } = answer.holds(call)
+          ? { content: WITH_ANSWER }
+          : await runTool(call.name, call.input, { proposals, currency });
         results.push({ type: 'tool_result', tool_use_id: call.id, content, ...(error ? { is_error: true } : {}) });
       }
+      answer.resume();
       messages.push({ role: 'user', content: results });
     }
     return { reply: '', messages, used };
@@ -976,12 +994,20 @@ export function createAssistant(
       });
       if (!response.ok) throw providerError(response.status, await response.json().catch(() => null), { key, base });
       // Servers that ignore `stream` answer with one JSON body instead.
-      const message = response.headers.get('content-type')?.includes('text/event-stream')
+      const streamed = response.headers.get('content-type')?.includes('text/event-stream');
+      const message = streamed
         ? await readStream(response, emit, quiet.heard)
         : (await response.json())?.choices?.[0]?.message;
       if (!message) throw fail('The provider gave no answer.', 502);
+      if (!streamed && message.content) emit({ type: 'text', delta: message.content });
       // Smaller models now and then stop without a word after reading: asked once more, they usually answer.
-      if (!message.tool_calls?.length && !message.content?.trim() && !askedAgain && round < MAX_ROUNDS) {
+      if (
+        !message.tool_calls?.length &&
+        !message.content?.trim() &&
+        !askedAgain &&
+        !answer.begun() &&
+        round < MAX_ROUNDS
+      ) {
         askedAgain = true;
         continue;
       }
@@ -1012,9 +1038,12 @@ export function createAssistant(
         }
         used.push(call.name);
         answer.called(call.name);
-        const { content } = await runTool(call.name, call.input, { proposals, currency });
+        const { content } = answer.holds(call)
+          ? { content: WITH_ANSWER }
+          : await runTool(call.name, call.input, { proposals, currency });
         messages.push({ role: 'tool', tool_call_id: call.id, content });
       }
+      answer.resume();
     }
     return { reply: '', messages, used };
   }

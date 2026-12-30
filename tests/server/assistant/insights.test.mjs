@@ -169,7 +169,7 @@ test('net worth changes: what investments made holds the exchange rate’s part,
     const from = `${month(1)}-01`;
     const to = addDays(`${thisMonth}-01`, -1);
     const start = addDays(from, -1);
-    const usd = (id, values, more = {}) => {
+    const usd = (id, values, more = {}, activities = []) => {
       store.sources.put({ id: `source-${id}`, providerId: 'snaptrade', label: `Source of ${id}` });
       store.sources.putDetails(`source-${id}`, {
         accounts: [
@@ -178,7 +178,7 @@ test('net worth changes: what investments made holds the exchange rate’s part,
             balances: values.map(([date, total]) => ({ date, accounts: [{ currency: 'USD', total }] })),
             positions: [],
             trades: [],
-            activities: [],
+            activities,
             coverage: { activityFrom: start, activityTo: today },
           },
         ],
@@ -223,6 +223,20 @@ test('net worth changes: what investments made holds the exchange rate’s part,
     assert.deepEqual(whole.investments, { moneyPutIn: '0.00', madeOrLost: '50.00' }); // 100 less 50
     assert.equal(made([usd('flat', flat, { share: 50 })]).investments.madeOrLost, '25.00');
     assert.equal(made([usd('grown', grown)]).investments.madeOrLost, '80.00'); // 130 less 50
+    // 100 dollars in while one is worth half a euro, 60 out once it is worth a whole one: 10 put in less than taken out.
+    const flow = (kind, date, amount) => ({
+      kind,
+      date: `${date}T12:00:00Z`,
+      amount,
+      currency: 'USD',
+      description: kind,
+    });
+    const moved = usd('moved', flat, {}, [
+      flow('Deposit', addDays(from, 4), '100.00'),
+      flow('Withdrawal', addDays(from, 19), '-60.00'),
+    ]);
+    store.rates.put([[addDays(from, 14), 'USD', '1']]);
+    assert.deepEqual(made([moved]).investments, { moneyPutIn: '-10.00', madeOrLost: '60.00' }); // 100 less 50, plus 10
     const partial = made([usd('late', late)]);
     assert.equal(partial.investments.madeOrLost, null);
     assert.match(partial.incomplete[0].reason, /known only from/);
@@ -240,6 +254,11 @@ test('the forecast says what its runway leaves out, and a balance not updated fo
     assert.ok(unknown.some(line => /Synthetic own.*last updated/.test(line)));
     saved(store, [account('own')], paid);
     assert.equal(createReadTools(store).call('cash_forecast', {}).runway.monthsWithInvestments, 10);
+    // Cash nobody has said is not no cash.
+    saved(store, [account('own', { balanceUnknown: true })], paid);
+    const { runway: blind } = createReadTools(store).call('cash_forecast', {});
+    assert.deepEqual([blind.months, blind.monthsWithInvestments, blind.cash], [null, null, null]);
+    assert.equal(blind.monthlySpending, '100.00');
   }));
 
 test('nothing to forecast is said, not an error', () =>

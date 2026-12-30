@@ -229,7 +229,9 @@ export function createInsightProjections(
       for (const part of [forecast, runway]) {
         for (const name of part?.unknown ?? []) unknown.push(`Balance not known, so left out: ${name}.`);
         for (const name of part?.left ?? []) unknown.push(`No exchange rate, so left out: ${name}.`);
-        for (const loan of part?.loansUnknown ?? []) unknown.push(`Repayments not known: ${loan.name}.`);
+        for (const loan of part?.loansUnknown ?? []) {
+          unknown.push(`Repayments not known, so cash lasts less long than said: ${loan.name}.`);
+        }
       }
       for (const card of forecast?.cardsUnknown ?? []) unknown.push(`Repayment day not known: ${card.name}.`);
       for (const old of forecast?.stale ?? []) unknown.push(`${old.name} was last updated on ${old.asOf}.`);
@@ -239,7 +241,8 @@ export function createInsightProjections(
       }
       const { toLowest, usable, assumes } = forecast ?? {};
       const missing = new Set([...(runway?.unknown ?? []), ...(runway?.left ?? [])]);
-      const unvalued = meta.accounts.some(a => bridgePart(a.kind) === 'investments' && missing.has(a.name));
+      const lacks = part => meta.accounts.some(a => bridgePart(a.kind) === part && missing.has(a.name));
+      const [cashless, unvalued] = [lacks('cash'), lacks('investments')];
       return {
         days: FORECAST_DAYS,
         cashToday: decimal(forecast?.start),
@@ -266,10 +269,10 @@ export function createInsightProjections(
         },
         freeToSpend: usable ? { until: usable.until, amount: decimal(usable.free) } : null,
         runway: runway && {
-          months: percent(runway.months),
-          monthsWithInvestments: unvalued ? null : percent(runway.withInvestments),
+          months: cashless ? null : percent(runway.months),
+          monthsWithInvestments: cashless || unvalued ? null : percent(runway.withInvestments),
           monthlySpending: decimal(runway.monthly),
-          cash: decimal(runway.cash),
+          cash: cashless ? null : decimal(runway.cash),
         },
         estimated: true,
       };
