@@ -138,6 +138,14 @@ export function explainChange(
       totals[field] = value === null || totals[field] === null ? null : totals[field] + value;
     }
   };
+  // Money put in, in the reporting currency: each deposit at its own day's rate, since what the rate did after it is
+  // part of what the investments made. Null when one has no rate.
+  let putInReport = report ? 0 : null;
+  const putIn = (activity, date, sign) => {
+    if (putInReport === null) return;
+    const value = movementInAccount(activity, report, { rates, ratesOn, date });
+    putInReport = value === null ? null : putInReport + sign * value;
+  };
   const holdingsOnly = exact && !saved.length;
   // Closes in the period whose result the source didn't give: the realised total is unknown, never their zero.
   let realizedUnknown = 0;
@@ -196,10 +204,12 @@ export function explainChange(
     if (isTrade) {
       // The start's value already holds what was bought on or before its day.
       if (!startPoint || date <= startPoint.date) continue;
+      putIn(activity, date, -1);
       sums.netDeposits -= amount;
       if (amount <= 0) sums.deposits -= amount;
       else sums.withdrawals -= amount;
     } else if (FLOW_KINDS.has(activity.kind)) {
+      putIn(activity, date, 1);
       sums.netDeposits += amount;
       if (amount >= 0) sums.deposits += amount;
       else sums.withdrawals += amount;
@@ -256,6 +266,10 @@ export function explainChange(
     realizedUnknown,
     income: part('income'),
     ...(reported && {
+      netDepositsIn: {
+        currency: report,
+        amount: unknownParts.has('netDeposits') ? null : reportOut(putInReport, report),
+      },
       incomeIn: {
         currency: report,
         amount: reportOut(reported.income, report),

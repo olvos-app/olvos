@@ -78,12 +78,15 @@ export function createNetWorthChanges(store, analytics) {
         );
         if (!investing.size || after > to) return {};
         const entries = {};
-        for (const [id, details] of Object.entries(analytics.insights({ from: after, to, ratesOn }).accounts)) {
+        for (const [id, details] of Object.entries(
+          analytics.insights({ from: after, to, currency, ratesOn }).accounts,
+        )) {
           const account = investing.get(id);
           if (!account) continue;
           const change = scaleChange(account, details.change);
-          const value =
-            change.netDeposits == null ? null : convert(change.netDeposits, { currency: change.currency }, to);
+          // Each deposit at its own day's rate: a rate that moved after it is not money put in.
+          const put = change.netDepositsIn;
+          const value = put?.amount == null ? null : convert(put.amount, { currency: put.currency }, to);
           const covered = change.coverage?.from ?? null;
           entries[id] =
             value === null || !change.cashMovementsComplete || change.unknownFlows > 0

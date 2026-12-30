@@ -112,7 +112,7 @@ const MONEY = [
 export function scaleChange(account, change) {
   const scaled = { ...change };
   for (const field of MONEY) if (change[field] != null) scaled[field] = owned(account, change[field]);
-  for (const field of ['incomeIn', 'realizedIn']) {
+  for (const field of ['netDepositsIn', 'incomeIn', 'realizedIn']) {
     const part = change[field];
     // At the share owned, in the reporting currency's own decimals.
     if (!part) continue;

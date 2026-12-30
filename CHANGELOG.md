@@ -26,6 +26,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Net worth: money put into investments in another currency counts at the exchange rate of the day it went in, so what the
+  rate did afterwards shows as made or lost, not as money added.
 - Assistant: answers use the currency you read your figures in. They were in euros unless you asked otherwise.
 - Assistant: a model that stops without writing anything is asked once more. A slow model on your own machine is no
   longer cut off after two minutes while it is still working.
