@@ -297,6 +297,7 @@ test('every tool has a safe synthetic response without provider calls or financi
       cash_flow: 'months',
       spending_changes: 'categories',
       recurring_payments: 'items',
+      cash_forecast: null,
       net_worth_changes: 'incomplete',
       investment_performance: 'drivers',
       investment_income: 'largestPayers',
@@ -316,7 +317,7 @@ test('every tool has a safe synthetic response without provider calls or financi
         assert.equal(response.json.result.isError, false, `${name}: ${response.text}`);
         const data = response.json.result.structuredContent;
         assert.equal(data.currency, 'EUR');
-        assert.ok(Array.isArray(data[field]), name);
+        if (field) assert.ok(Array.isArray(data[field]), name);
         assert.ok(Array.isArray(data.unknown));
         assert.deepEqual(JSON.parse(response.json.result.content[0].text), data);
         assert.ok(!response.text.includes(secret));
@@ -329,6 +330,15 @@ test('every tool has a safe synthetic response without provider calls or financi
     const calls = store.activity.list().filter(row => row.kind === 'mcp_tool_called');
     assert.equal(calls.length, Object.keys(fields).length);
     for (const entry of calls) assert.deepEqual(Object.keys(entry).sort(), ['at', 'kind', 'name', 'tool']);
+    // A wrong argument is said in words a client can act on, without repeating what it sent.
+    const wrong = await request(
+      mcp.handle,
+      rpc('tools/call', { name: 'cash_flow', arguments: { from: 'last SECRET' } }),
+      { secret },
+    );
+    assert.equal(wrong.json.result.isError, true);
+    assert.match(wrong.json.result.content[0].text, /from is a real day written YYYY-MM-DD/);
+    assert.ok(!wrong.text.includes('SECRET'));
   }));
 
 test('money respects ownership, debt, currency, splits, refunds and transfers, with explicit unknowns', async () =>

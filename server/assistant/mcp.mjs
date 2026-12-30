@@ -141,11 +141,11 @@ export function createMcp(store, config, tools = createReadTools(store)) {
           structuredContent: data,
           isError: false,
         });
-      } catch {
+      } catch (failure) {
+        // What was wrong with the question is said, so it can be asked again; anything else stays unsaid.
+        const text = failure.status === 400 ? failure.message : 'Unable to answer. Unavailable values remain unknown.';
         return result({
-          content: [
-            { type: 'text', text: 'Unable to answer. Check the tool arguments; unavailable values remain unknown.' },
-          ],
+          content: [{ type: 'text', text }],
           isError: true,
         });
       }

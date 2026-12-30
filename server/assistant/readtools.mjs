@@ -94,6 +94,17 @@ const DESCRIPTIONS = {
     'What the investments are spread over today: asset classes, countries, sectors, account currencies, the largest holdings, targets with the drift from them, yearly volatility, the deepest fall of the last 12 months, and the app’s own checks (one large holding, idle cash, emergency fund, fund costs). Funds count by the countries and sectors saved for them; the part not known is given as unknownPercent.',
 };
 
+/** What an argument may be, so whoever asked can put it right; the value sent is never repeated. */
+function accepted({ properties }, key) {
+  if (!Object.hasOwn(properties, key)) return `This tool takes only: ${Object.keys(properties).join(', ')}.`;
+  const { type, format, pattern, minimum, maximum, enum: values } = properties[key];
+  if (values) return `${key} is one of: ${values.join(', ')}.`;
+  if (format === 'date') return `${key} is a real day written YYYY-MM-DD.`;
+  if (pattern) return `${key} is a month written YYYY-MM.`;
+  if (type === 'integer') return `${key} is a whole number from ${minimum} to ${maximum}.`;
+  return `${key} is a short text.`;
+}
+
 /**
  * The read-only face of the figures, all that the transports, the assistant and the shared documents are given: the
  * tools listed above and a way to call one. The server passes the figures it already has (services.mjs), and `closeOn`,
@@ -140,14 +151,14 @@ export function createReadTools(store, figures = createFigures(store), { closeOn
         (field.pattern && !new RegExp(field.pattern).test(value)) ||
         (field.format === 'date' && !dateValid(value))
       ) {
-        throw fail('Invalid arguments.');
+        throw fail(`Invalid arguments. ${accepted(schema, key)}`);
       }
     }
     const today = localDate();
     const { to = today, currency = 'EUR' } = input;
     const from = input.from ?? (FIRST_DAY[name] === null ? monthStart(today) : (FIRST_DAY[name] ?? EVER)(to));
     if ((name !== 'transactions' || (input.from && input.to)) && from > to) {
-      throw fail('Invalid period.');
+      throw fail('Invalid period: from is after to.');
     }
     // The assistant sees what counts today: hidden accounts, and closed (archived) ones, are left out.
     const { accounts: all } = store.accounts();

@@ -38,6 +38,9 @@ All notable changes to this project are documented here. The format follows
   before stays as it was, and importing the file again doesn't add it twice; give it the category Card repayment.
 - Suggested refunds: a purchase that already has its money back, in full or in part, takes no second refund, which made
   spending too low. An amount written `40` now matches `40.00`.
+- The assistant and MCP clients are told which argument was wrong and what is accepted, so they can ask again.
+- Bills to get ready for says when it couldn’t load, with a way to try again; a note typed for a sharing pack is no
+  longer lost to a stray Escape.
 - How long your cash lasts, the forecast and the emergency-fund check: the month a bank was connected partway through no
   longer makes your usual spending look smaller than it is.
 - Goals: a payment with no exchange rate leaves its month unknown, instead of sometimes being left out of what you keep.

@@ -294,3 +294,22 @@ test('a household member’s answers hold nothing of the others’ accounts, in 
     );
     assert.equal(JSON.parse(member.cash_forecast).cashToday, '1500.00');
   }));
+
+test('a wrong argument is answered with what is accepted, never with what was sent', () =>
+  withStore(store => {
+    const { call } = createReadTools(store);
+    for (const [name, input, said] of [
+      ['cash_flow', { from: '2026-02-31' }, /from is a real day written YYYY-MM-DD/],
+      ['cash_flow', { period: 'SECRET' }, /takes only: from, to, currency/],
+      ['budgets', { month: 'SECRET' }, /month is a month written YYYY-MM/],
+      ['transactions', { limit: 501 }, /limit is a whole number from 1 to 500/],
+      ['cash_flow', { currency: 'SECRET' }, /currency is one of: .*EUR/],
+      ['cash_flow', { from: '2026-03-01', to: '2026-02-01' }, /from is after to/],
+    ]) {
+      assert.throws(
+        () => call(name, input),
+        error => error.status === 400 && said.test(error.message) && !error.message.includes('SECRET'),
+        `${name} ${JSON.stringify(input)}`,
+      );
+    }
+  }));
