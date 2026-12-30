@@ -238,7 +238,7 @@ const SYSTEM = [
   '  one with propose_rule or propose_goal: the person sees it and decides. For anything else, say where in Olvos to make it.',
   '- Answer in the language of the question.',
   '',
-  'Charts, figures and next questions:',
+  'Charts, figures and next questions (text blocks you write inside the answer, never tools to call):',
   '- A chart helps when there is a trend of four or more points over time, or a split into three or more parts that the',
   '  words do not already give. Most answers need none. Add at most one, as a fenced block marked',
   '  chart holding JSON, figures from the tools only: {"type":"line","title":"…","unit":"EUR","labels":["2026-01",…],',
@@ -330,6 +330,34 @@ const redact = (message, { key = '', base = '' } = {}) => {
 const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
 const MAX_FOLLOWUPS = 3;
+/** Blocks an answer may hold (see the instructions). Smaller models call them as if they were tools. */
+const BLOCKS = new Set(['figure', 'chart', 'followups']);
+const NOT_A_TOOL = 'This is not a tool. Write the answer in words now, with this as a fenced block inside it.';
+const wordsIn = value =>
+  typeof value === 'string'
+    ? value.split('\n')
+    : value && typeof value === 'object'
+      ? Object.values(value).flatMap(wordsIn)
+      : [];
+const fenced = (name, body) => `\`\`\`${name}\n${body}\n\`\`\``;
+/** An answer with the blocks its model called instead of writing them; one without what a block needs is left out. */
+export function withBlocks(text, calls) {
+  const before = [];
+  const after = [];
+  for (const { name, input } of calls) {
+    if (name === 'followups') {
+      const lines = wordsIn(input).map(line => line.replace(/^\s*(?:[-*]|\d+[.)])\s+/, '').trim());
+      const asked = lines.filter(line => line.endsWith('?'));
+      if (asked.length) after.push(fenced(name, asked.map(line => `- ${line}`).join('\n')));
+    } else if (name === 'figure' && input?.label && Number.isFinite(input.value)) {
+      before.push(fenced(name, JSON.stringify(input)));
+    } else if (name === 'chart' && Array.isArray(input?.labels) && Array.isArray(input.series)) {
+      after.unshift(fenced(name, JSON.stringify(input)));
+    }
+  }
+  return [...before, text, ...after].join('\n\n');
+}
+
 /** What ends an answer from a model that forgot the block: one to three bullets, all questions, after an empty line. */
 const LOOSE_FOLLOWUPS = /\n[ \t]*\n((?:[ \t]*[-*][ \t]+[^\n]{3,160}\?[ \t]*(?:\n|$)){1,3})\s*$/;
 /**
@@ -700,6 +728,7 @@ export function createAssistant(
   const toolList = () => [...tools.list.map(briefly), ...PROPOSAL_TOOLS];
   /** Run a read tool (in the person's currency unless the model asks for another), or record a suggestion in `proposals` (shown to the person; nothing changes). */
   async function runTool(name, input, { proposals, currency }) {
+    if (BLOCKS.has(name)) return { content: NOT_A_TOOL, error: true };
     if (PROPOSALS.has(name)) {
       try {
         if (proposals.length >= MAX_PROPOSALS) throw fail(`At most ${MAX_PROPOSALS} suggestions per answer.`);
@@ -724,11 +753,36 @@ export function createAssistant(
     }
   }
 
+  /**
+   * The words of an answer over its steps. What is written before looking something up is a preamble and goes; what is
+   * written beside a suggestion, or beside a block called as a tool, is the answer and stays.
+   */
+  function answerSoFar(emit) {
+    let said = [];
+    return {
+      /** The whole answer when this step ends it; null while there is more to come. */
+      step(text, calls, last) {
+        const words = text.trim();
+        const all = [...said, words].filter(Boolean).join('\n\n');
+        if (!calls.length || last) return all;
+        if (all && calls.every(call => BLOCKS.has(call.name))) return withBlocks(all, calls);
+        said = calls.some(call => !PROPOSALS.has(call.name) && !BLOCKS.has(call.name)) ? [] : all ? [all] : [];
+        if (said.length) emit({ type: 'text', delta: '\n\n' });
+        return null;
+      },
+      /** A call told as progress, unless it would take the words already written off the screen. */
+      called(name) {
+        if (!BLOCKS.has(name) && !said.length) emit({ type: 'tool', name });
+      },
+    };
+  }
+
   // `emit` receives progress as it happens: { type: 'tool', name } when a tool runs, { type: 'text', delta } as words
-  // arrive. The final reply is still returned whole, from the last turn only.
+  // arrive. The final reply is still returned whole (answerSoFar).
   async function askAnthropic({ model, key }, context, { emit, proposals, currency, signal }) {
     const client = anthropic({ apiKey: key, timeout: TIMEOUT, maxRetries: 2 });
     const used = [];
+    const answer = answerSoFar(emit);
     const messages = [...context];
     for (let round = 0; round <= MAX_ROUNDS; round++) {
       signal?.throwIfAborted();
@@ -766,7 +820,12 @@ export function createAssistant(
         content: response.content.length ? response.content : [{ type: 'text', text: '…' }],
       });
       const calls = response.content.filter(block => block.type === 'tool_use');
-      const ended = response.stop_reason !== 'tool_use' || !calls.length || round === MAX_ROUNDS;
+      const text = response.content
+        .filter(block => block.type === 'text')
+        .map(block => block.text)
+        .join('\n');
+      const reply = answer.step(text, calls, response.stop_reason !== 'tool_use' || round === MAX_ROUNDS);
+      const ended = reply !== null;
       // The provider refuses every later question while a call in the record has no result.
       if (ended && calls.length) {
         messages.push({
@@ -783,11 +842,6 @@ export function createAssistant(
         return { reply: 'The provider declined to answer this question.', messages, used };
       }
       if (ended) {
-        const reply = response.content
-          .filter(block => block.type === 'text')
-          .map(block => block.text)
-          .join('\n')
-          .trim();
         return {
           reply:
             reply || (response.stop_reason === 'max_tokens' ? 'The answer was cut off; ask for less at once.' : ''),
@@ -804,7 +858,7 @@ export function createAssistant(
           continue;
         }
         used.push(call.name);
-        emit({ type: 'tool', name: call.name });
+        answer.called(call.name);
         const { content, error } = await runTool(call.name, call.input, { proposals, currency });
         results.push({ type: 'tool_result', tool_use_id: call.id, content, ...(error ? { is_error: true } : {}) });
       }
@@ -871,6 +925,7 @@ export function createAssistant(
       function: { name: t.name, description: t.description, parameters: t.inputSchema },
     }));
     let askedAgain = false;
+    const answer = answerSoFar(emit);
     for (let round = 0; round <= MAX_ROUNDS; round++) {
       signal?.throwIfAborted();
       const quiet = silence(silentFor);
@@ -904,26 +959,29 @@ export function createAssistant(
         content: message.content || null,
         ...(message.tool_calls?.length ? { tool_calls: message.tool_calls } : {}),
       });
-      const calls = message.tool_calls ?? [];
-      if (!calls.length || round === MAX_ROUNDS) {
-        // The provider refuses every later question while a call in the record has no result.
-        for (const call of calls) messages.push({ role: 'tool', tool_call_id: call.id, content: NOT_RUN });
-        return { reply: (message.content ?? '').trim(), messages, used };
-      }
-      for (const [index, call] of calls.entries()) {
-        if (index >= MAX_CALLS) {
-          messages.push({ role: 'tool', tool_call_id: call.id, content: TOO_MANY_CALLS });
-          continue;
-        }
-        used.push(call.function?.name);
-        emit({ type: 'tool', name: call.function?.name });
+      const calls = (message.tool_calls ?? []).map(call => {
         let input;
         try {
           input = JSON.parse(call.function?.arguments || '{}');
         } catch {
           input = {}; // arguments that aren't JSON: the tool answers with its defaults
         }
-        const { content } = await runTool(call.function?.name, input, { proposals, currency });
+        return { id: call.id, name: call.function?.name, input };
+      });
+      const reply = answer.step(message.content ?? '', calls, round === MAX_ROUNDS);
+      if (reply !== null) {
+        // The provider refuses every later question while a call in the record has no result.
+        for (const call of calls) messages.push({ role: 'tool', tool_call_id: call.id, content: NOT_RUN });
+        return { reply, messages, used };
+      }
+      for (const [index, call] of calls.entries()) {
+        if (index >= MAX_CALLS) {
+          messages.push({ role: 'tool', tool_call_id: call.id, content: TOO_MANY_CALLS });
+          continue;
+        }
+        used.push(call.name);
+        answer.called(call.name);
+        const { content } = await runTool(call.name, call.input, { proposals, currency });
         messages.push({ role: 'tool', tool_call_id: call.id, content });
       }
     }
@@ -1181,7 +1239,7 @@ export function createAssistant(
           role: 'assistant',
           text: answer.text || (result ? 'No answer.' : ''),
           // Suggestions are not reads: they show as cards with Apply and Dismiss, not in "Looked at".
-          tools: [...new Set((result?.used ?? used).filter(name => name && !PROPOSALS.has(name)))],
+          tools: [...new Set((result?.used ?? used).filter(name => name && !PROPOSALS.has(name) && !BLOCKS.has(name)))],
           at,
           provider: id,
           model: settings.model,

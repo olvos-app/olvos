@@ -167,6 +167,78 @@ test('OpenAI-compatible: tool calls and their results, and a refused key', () =>
     await assert.rejects(refused.ask({ threadId: answer.threadId, question: 'And this month?' }), /refused the key/);
   }));
 
+/** An Ollama assistant whose model takes these turns in order: `text` and the tools it calls, by name and input. */
+const scripted = (store, turns) => {
+  const sent = [];
+  const assistant = createAssistant(store, {
+    now,
+    fetchImpl: async (_, init) => {
+      sent.push(JSON.parse(init.body));
+      const { text = null, calls = [] } = turns[sent.length - 1];
+      const tool_calls = calls.map(([name, input], i) => ({
+        id: `c${sent.length}-${i}`,
+        type: 'function',
+        function: { name, arguments: JSON.stringify(input) },
+      }));
+      return Response.json({ choices: [{ message: { content: text, ...(calls.length ? { tool_calls } : {}) } }] });
+    },
+  });
+  assistant.configure({ id: 'ollama', model: 'llama3.2', active: true });
+  return { assistant, sent };
+};
+
+test('an answer whose model calls our blocks as tools is kept, with the blocks in it, and not asked for again', () =>
+  setup(async store => {
+    const { assistant, sent } = scripted(store, [
+      { text: 'Let me look.', calls: [['spending', {}]] },
+      {
+        text: 'You spent 40 less than usual.',
+        calls: [
+          ['followups', { questions: ['What about last month?', '- And groceries?', 'not a question'] }],
+          ['figure', { label: 'Spent', value: 40, unit: 'EUR' }],
+          ['chart', { title: 'nothing to draw' }],
+        ],
+      },
+    ]);
+    const { reply } = await assistant.ask({ question: 'How was my spending?' });
+    assert.equal(sent.length, 2);
+    assert.match(reply.text, /^```figure\n\{"label":"Spent".*\n```\n\nYou spent 40 less than usual\.$/);
+    assert.deepEqual(reply.followups, ['What about last month?', 'And groceries?']);
+    assert.deepEqual(reply.tools, ['spending']);
+  }));
+
+test('a block called before any answer is written is refused, and the answer that follows is the one kept', () =>
+  setup(async store => {
+    const { assistant, sent } = scripted(store, [
+      { calls: [['figure', { label: 'Spent', value: 40 }]] },
+      { text: 'You spent 40.' },
+    ]);
+    const { reply } = await assistant.ask({ question: 'How was my spending?' });
+    assert.equal(reply.text, 'You spent 40.');
+    assert.deepEqual(reply.tools, []);
+    assert.match(sent[1].messages.at(-1).content, /not a tool/);
+  }));
+
+test('an answer written beside a suggestion stays, on screen and in the reply; words before a lookup go', () =>
+  setup(async store => {
+    const { assistant } = scripted(store, [
+      { text: 'Let me look.', calls: [['spending', {}]] },
+      {
+        text: 'The shop is groceries.',
+        calls: [['propose_goal', { name: 'Trip', target: 900, currency: 'EUR' }]],
+      },
+      { text: 'You can apply it below.' },
+    ]);
+    const events = [];
+    const { reply } = await assistant.ask({ question: 'Sort this shop' }, event => events.push(event));
+    assert.equal(reply.text, 'The shop is groceries.\n\nYou can apply it below.');
+    assert.equal(reply.proposals.length, 1);
+    assert.deepEqual(
+      events.filter(event => event.type === 'tool').map(event => event.name),
+      ['spending'],
+    );
+  }));
+
 test('one turn asking for many tools runs ten; the rest are answered with a note, so planted words cannot fan out', () =>
   setup(async store => {
     let sent = null;

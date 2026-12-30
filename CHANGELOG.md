@@ -29,6 +29,8 @@ All notable changes to this project are documented here. The format follows
 - Assistant: answers use the currency you read your figures in. They were in euros unless you asked otherwise.
 - Assistant: a model that stops without writing anything is asked once more. A slow model on your own machine is no
   longer cut off after two minutes while it is still working.
+- Assistant: an answer written in the same step as a suggested rule or goal, or by a smaller model that called the
+  answer's own figures and next questions like tools, is no longer lost.
 - Assistant: text selected just after a page opens also gets its “Ask about this” button.
 - Summary tiles: four of them stand in one row or two by two, no longer three with one left over.
 - Charts: a day being read stays that day when a longer range finishes loading.
