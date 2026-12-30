@@ -7,7 +7,7 @@ import { choose, chooseView } from './controls';
 import { fitsWidth, loadWorkspace } from './setup';
 
 for (const width of [1280, 390]) {
-  test(`the allocation view shows five gauges and the composition at ${width}px`, async ({ page }) => {
+  test(`the allocation view shows two gauges, unknown facts and the composition at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/#/investments');
     await page.reload();
@@ -45,7 +45,6 @@ test('Simple offers Essentials and Allocation as its two views on Investments', 
   await page.getByRole('button', { name: 'Display options', exact: true }).click();
   await choose(page, 'Detail', 'Simple');
   await page.keyboard.press('Escape');
-  // Two views: two buttons.
   const views = page.getByRole('group', { name: 'Page view', exact: true });
   await expect(views.getByRole('button')).toHaveText(['Essentials', 'Allocation']);
   await views.getByRole('button', { name: 'Allocation', exact: true }).click();

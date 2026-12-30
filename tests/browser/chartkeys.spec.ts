@@ -20,7 +20,6 @@ test('chart styles are kept by kind of chart only, and the older store by name i
   expect(kept.old).toBeNull();
   for (const key of Object.keys(kept.now)) expect(key).toMatch(/^[a-z][a-z-]*$/);
   expect(kept.now.allocation).toBe('treemap');
-  // Remembered after a reload.
   await page.reload();
   await expect(page.locator('.allocation-chart').first().locator('.treemap-cell').first()).toBeVisible();
 });

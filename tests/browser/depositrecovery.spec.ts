@@ -15,9 +15,8 @@ let stop = () => {};
 let api: APIRequestContext;
 let accountId = '';
 
-test.describe.configure({ mode: 'serial' });
-
-test.beforeAll(async ({ playwright }) => {
+// Each test starts from its own new server, with nothing imported.
+test.beforeEach(async ({ playwright }) => {
   const own = await ownServer();
   ({ base, stop } = own);
   const store = own.store;
@@ -38,7 +37,7 @@ test.beforeAll(async ({ playwright }) => {
   await post('sources/details', { connectionId: connection.id });
   accountId = (await (await api.get('/api/workspace')).json()).accounts[0].id;
 });
-test.afterAll(async () => {
+test.afterEach(async () => {
   await api?.dispose();
   stop();
 });
@@ -98,6 +97,14 @@ async function openImport(page: Page) {
   return dialog;
 }
 
+async function importStatement(page: Page) {
+  await page.goto(`${base}/#/sources`);
+  const dialog = await openImport(page);
+  await expect(dialog.getByRole('cell', { name: /^new/i })).toHaveCount(1);
+  await dialog.getByRole('button', { name: 'Import reviewed rows', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+}
+
 test('a deposit the connection can’t date becomes known from an imported statement', async ({ page }) => {
   await savePlan('USD');
   await page.setViewportSize({ width: 390, height: 844 });
@@ -122,11 +129,7 @@ test('a deposit the connection can’t date becomes known from an imported state
   await expect(row).toContainText('Unknown');
 
   // Imported: the deposit is counted in the plan's own currency, and balances are untouched.
-  await page.goto(`${base}/#/sources`);
-  dialog = await openImport(page);
-  await expect(dialog.getByRole('cell', { name: /^new/i })).toHaveCount(1);
-  await dialog.getByRole('button', { name: 'Import reviewed rows', exact: true }).click();
-  await expect(dialog).toHaveCount(0);
+  await importStatement(page);
   expect(await (await api.get('/api/workspace')).json()).toEqual(before);
   ({ comparison, row } = await deposits(page));
   await expect(row).toContainText('$250.00');
@@ -157,6 +160,7 @@ test('an imported deposit with no exchange rate for its day stays unknown in a p
   page,
 }) => {
   // The synthetic rates are dated today, after the deposit: converting it would need a rate the server doesn't have.
+  await importStatement(page);
   await savePlan('EUR');
   const { comparison, row } = await deposits(page);
   await expect(row).toContainText('Unknown');

@@ -30,20 +30,21 @@ async function open(page: Page, route: string, prefs: Record<string, string> = {
   await settled(page);
 }
 
-test('every accent, in both themes and both densities, keeps AA on the busiest pages', async ({ page }) => {
-  test.setTimeout(300_000);
-  const found: string[] = [];
-  for (const accent of ACCENTS) {
-    for (const theme of ['light', 'dark']) {
-      for (const route of ['overview', 'cash-flow', 'investments']) {
-        const density = accent === 'teal' ? 'compact' : 'comfortable';
-        await open(page, route, { 'olvos-accent': accent, 'olvos-theme': theme, 'olvos-density': density });
-        for (const p of await violations(page)) found.push(`${accent}/${theme}/${route} ${p}`);
+for (const density of ['comfortable', 'compact']) {
+  test(`every accent, in both themes, keeps AA on the busiest pages (${density})`, async ({ page }) => {
+    test.setTimeout(300_000);
+    const found: string[] = [];
+    for (const accent of ACCENTS) {
+      for (const theme of ['light', 'dark']) {
+        for (const route of ['overview', 'cash-flow', 'investments']) {
+          await open(page, route, { 'olvos-accent': accent, 'olvos-theme': theme, 'olvos-density': density });
+          for (const p of await violations(page)) found.push(`${accent}/${theme}/${route} ${p}`);
+        }
       }
     }
-  }
-  expect(found).toEqual([]);
-});
+    expect(found).toEqual([]);
+  });
+}
 
 test('Investments, Cash flow and Planning with every section shown keep AA in both themes', async ({ page }) => {
   test.setTimeout(240_000);

@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Olvos Authors
 // SPDX-License-Identifier: AGPL-3.0-only
-// The assistant beside every page: a bubble (or Shift A) opens the conversation panel without leaving the page.
+// The assistant beside every page: a navigation bar button (or Shift A) opens the panel without leaving the page.
 // The test server's model is synthetic.
 import type { Page } from '@playwright/test';
 
