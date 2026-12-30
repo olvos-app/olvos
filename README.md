@@ -12,6 +12,7 @@
   <a href="https://github.com/olvos-app/olvos/releases"><img src="https://img.shields.io/github/v/release/olvos-app/olvos" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License: AGPL-3.0"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/olvos-app/olvos"><img src="https://api.scorecard.dev/projects/github.com/olvos-app/olvos/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/projects/19087"><img src="https://www.bestpractices.dev/projects/19087/badge" alt="OpenSSF Best Practices"></a>
   <img src="https://img.shields.io/badge/node-%E2%89%A522.13-green" alt="Node 22.13 or newer">
 </p>
 
