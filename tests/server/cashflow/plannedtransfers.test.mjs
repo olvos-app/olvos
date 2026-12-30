@@ -332,7 +332,6 @@ test('cash forecast: a transfer alone makes a forecast, and one that uses cash u
 });
 
 test('cash forecast: an account hidden after the plan was made is no longer named', () => {
-  // An account hidden after the plan was made is no longer named, like one that is gone.
   const hidden = cashForecast({
     ...args,
     meta: { accounts: accounts.map(a => (a.id === 'broker' ? { ...a, status: 'hidden' } : a)) },

@@ -218,7 +218,7 @@ test("a gain a source didn't give leaves the portfolio unknown, and the rest is 
   ]);
   // Unknown worth counts as not valued, so a mix built from these holdings says it is incomplete.
   assert.equal(unvaluedPositions({ positions: [unknown] }, { currency: 'USD' }), 1);
-  // Crypto details saved before amounts were marked as today's value still count at their amount.
+  // Crypto without the mark that says its amount is today's value still counts at that amount.
   assert.deepEqual(
     shape(
       portfolios(
@@ -1159,7 +1159,7 @@ test('an amount that is today’s value, with no purchase cost known, is never w
     positions: [
       position('LOW', { invested: '40.00', pnl: '1.00' }),
       position('BTC', { investedIsValue: true }),
-      // Saved before that was marked.
+      // Crypto counts as today's value without the mark too.
       position('ETH', { assetClass: 'Crypto', invested: '60.00' }),
       position('SYN', { invested: '90.00' }),
     ],

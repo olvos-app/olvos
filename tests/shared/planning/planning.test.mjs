@@ -463,10 +463,18 @@ test('retirement: paused years save nothing, and only those years', () => {
   assert.equal(paused.find(r => r.age === 37).balance, base.find(r => r.age === 37).balance - 12_000);
   assert.equal(paused.find(r => r.age === 38).balance, base.find(r => r.age === 38).balance - 24_000);
   assert.equal(paused.find(r => r.age === 50).balance, base.find(r => r.age === 50).balance - 24_000);
-  assert.ok(
-    planning.stressTest({ ...flat, pauses: [36, 37] }, { runs: 50 }).bands.length > 0,
-    'the stress test takes pauses too',
-  );
+  // The stress test takes pauses too: without swings its middle path is the plan's own.
+  const middle = plan => planning.stressTest(plan, { volatilityPercent: 0, runs: 1 }).bands;
+  const saved = (bands, age) => bands.find(band => band.age === age).median;
+  const steady = middle(flat);
+  const rested = middle({ ...flat, pauses: [36, 37] });
+  for (const [age, less] of [
+    [37, 12_000],
+    [38, 24_000],
+    [50, 24_000],
+  ]) {
+    assert.ok(Math.abs(saved(steady, age) - saved(rested, age) - less) < 0.01, `less at ${age}`);
+  }
 });
 
 // Planning as a couple: shared savings and spending, each partner saving until they retire and drawing their half of

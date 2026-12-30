@@ -57,12 +57,15 @@ test('a reader cannot change a shared row', keeps, () =>
 test('what was read inside a transaction that is rolled back is never kept', () =>
   withStore(store => {
     store.transactions.all();
-    assert.throws(() =>
-      store.transaction(() => {
-        store.transactions.insert([row('t3', '2026-01-04')]);
-        assert.equal(store.transactions.all().length, 2);
-        throw new Error('Synthetic failure');
-      }),
+    const failure = new Error('Synthetic failure');
+    assert.throws(
+      () =>
+        store.transaction(() => {
+          store.transactions.insert([row('t3', '2026-01-04')]);
+          assert.equal(store.transactions.all().length, 2);
+          throw failure;
+        }),
+      error => error === failure,
     );
     assert.deepEqual(
       store.transactions.all().map(t => t.id),

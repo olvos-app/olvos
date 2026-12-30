@@ -359,7 +359,7 @@ test('starting with an empty workspace is one step, refused whole when anything 
     assert.deepEqual(t.ids(), ['a', 'b', 'c']);
   }));
 
-/** An account added to the sample before it stopped taking them: saved data that leaving and resetting still handle. */
+/** Saves an account straight to storage, as the sample refuses new ones: leaving and resetting still handle it. */
 const earlier = (t, added) =>
   t.store.saveAccounts({ ...t.store.accounts(), accounts: [...t.store.accounts().accounts, added] });
 
@@ -367,7 +367,6 @@ test('in the sample, starting empty takes the sample and what was added to it at
   setup(async t => {
     // A loan added in the sample, paying for the sample's flat.
     const loan = account('my-loan', { kind: 'Debt', loan: { linkedAssetId: 'home', annualRate: 3 } });
-    // The sample takes no new account now; one from before is still handled.
     assert.equal((await (await t.page().open()).add(loan)).status, 409);
     earlier(t, loan);
     assert.equal(t.stored('my-loan').loan.linkedAssetId, 'home');

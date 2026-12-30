@@ -105,13 +105,13 @@ test('saving: manual assets only, valid values, no future dates, and part of the
   });
 });
 
-test('today in the person’s time zone is accepted while the server is still on yesterday', async () => {
+test('today in the person’s time zone is accepted while the server is still on yesterday', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-03-20T12:00:00Z') });
   await withStore(store => {
     store.save({ ...emptyWorkspace(), accounts: [home], transactions: [] });
     const valuations = createValuations(store);
-    const tomorrowUtc = new Date(Date.now() + 10 * 3_600_000).toISOString().slice(0, 10);
-    valuations.save({ accountId: 'h', date: tomorrowUtc, amount: '250000', was: null });
-    assert.equal(store.accounts().accounts[0].asOf, tomorrowUtc);
-    assert.throws(() => valuations.save({ accountId: 'h', date: '2999-01-01', amount: '1' }), /earlier/);
+    valuations.save({ accountId: 'h', date: '2026-03-21', amount: '250000', was: null });
+    assert.equal(store.accounts().accounts[0].asOf, '2026-03-21');
+    assert.throws(() => valuations.save({ accountId: 'h', date: '2026-03-22', amount: '1' }), /earlier/);
   });
 });

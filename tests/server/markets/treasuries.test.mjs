@@ -179,13 +179,16 @@ test('quotes: only dollar holdings of Treasuries, sending CUSIPs only, cached, a
     assert.deepEqual(await treasuries.quotes(positions, 'EUR'), {}, 'only holdings in dollars');
     on = false;
     store.cache.clear?.();
-    assert.deepEqual(
-      await createTreasuries(store, { fetchImpl: () => assert.fail('nothing to ask'), enabled: () => on }).quotes(
-        positions,
-        'USD',
-      ),
-      {},
-    );
+    const whileOff = [];
+    const off = createTreasuries(store, {
+      fetchImpl: async url => {
+        whileOff.push(url);
+        return new Response('', { status: 500 });
+      },
+      enabled: () => on,
+    });
+    assert.deepEqual(await off.quotes(positions, 'USD'), {});
+    assert.deepEqual(whileOff, [], 'nothing asked while prices are off');
   });
 });
 
@@ -368,6 +371,14 @@ test('cancellation is checked after every wait: no partial batch, no fallback ye
   // A caller whose own generation is already out of date: nothing is asked at all.
   const c = fake();
   c.generation = 2;
-  const stale = createTreasuries(c.store, { now, fetchImpl: () => assert.fail('nothing to ask') });
+  const askedStale = [];
+  const stale = createTreasuries(c.store, {
+    now,
+    fetchImpl: async url => {
+      askedStale.push(url);
+      return new Response('', { status: 500 });
+    },
+  });
   assert.deepEqual(await stale.quotes(positions, 'USD', { generation: 1 }), {});
+  assert.deepEqual(askedStale, []);
 });
