@@ -239,6 +239,43 @@ test('an answer written beside a suggestion stays, on screen and in the reply; w
     );
   }));
 
+test('Claude: an answer written beside a suggestion stays, on screen and in the reply', () =>
+  setup(async store => {
+    const goal = { name: 'Trip', target: 900, currency: 'EUR' };
+    const replies = [
+      {
+        stop_reason: 'tool_use',
+        content: [
+          { type: 'text', text: 'You keep enough for a trip.' },
+          { type: 'tool_use', id: 't1', name: 'propose_goal', input: goal },
+        ],
+      },
+      { stop_reason: 'end_turn', content: [{ type: 'text', text: 'You can apply it below.' }] },
+    ];
+    const stream = () => {
+      const reply = replies.shift();
+      const listeners = [];
+      return {
+        on: (event, listener) => event === 'text' && listeners.push(listener),
+        finalMessage: async () => {
+          listeners.forEach(listener => listener(reply.content[0].text));
+          return reply;
+        },
+      };
+    };
+    const assistant = createAssistant(store, { now, anthropic: () => ({ beta: { messages: { stream } } }) });
+    assistant.configure({ id: 'anthropic', key: 'sk-ant-synthetic', active: true });
+    const events = [];
+    const { reply } = await assistant.ask({ question: 'Could I save for a trip?' }, event => events.push(event));
+    const whole = 'You keep enough for a trip.\n\nYou can apply it below.';
+    assert.equal(reply.text, whole);
+    assert.equal(reply.proposals.length, 1);
+    // A tool event takes the words written so far off the screen, so none is sent here.
+    assert.ok(!events.some(event => event.type === 'tool'));
+    const shown = events.filter(event => event.type === 'text').map(event => event.delta);
+    assert.equal(shown.join(''), whole);
+  }));
+
 test('one turn asking for many tools runs ten; the rest are answered with a note, so planted words cannot fan out', () =>
   setup(async store => {
     let sent = null;
