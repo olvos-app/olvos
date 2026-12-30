@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 The Olvos Authors
 // SPDX-License-Identifier: AGPL-3.0-only
 // Scaffold an Overview widget: npm run new-widget -- <id> "<Name>"
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -82,16 +82,22 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     );
     process.exit(1);
   }
-  if (existsSync(file) || catalogue.widgets[id]) {
+  const taken = () => {
     console.error(`There is already a widget called "${id}".`);
     process.exit(1);
-  }
+  };
+  if (catalogue.widgets[id]) taken();
   const index = join(root, 'src/pages/overview/widgets/index.ts');
   if (!nameFree(readFileSync(index, 'utf8'), camel(id))) {
     console.error(`"${id}" can't be used as a name in code. Choose another id.`);
     process.exit(1);
   }
-  writeFileSync(file, widget(id), { flag: 'wx' });
+  try {
+    writeFileSync(file, widget(id), { flag: 'wx' });
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    taken();
+  }
   writeFileSync(index, register(readFileSync(index, 'utf8'), id));
   catalogue.widgets[id] = name.trim();
   writeFileSync(text, `${JSON.stringify(catalogue, null, 2)}\n`);
