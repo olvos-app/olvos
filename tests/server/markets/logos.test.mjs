@@ -77,7 +77,6 @@ test('logos are cached, missing ones too, SVG is refused, and nothing is fetched
     on = false;
     assert.equal(await logos.get('ticker', 'MSFT'), null);
     assert.equal(calls.length, before, 'off means no network');
-    // A rate limit or outage is not "no logo": it's tried again next time.
     const flaky = createLogos(store, { fetchImpl: async () => new Response('', { status: 429 }) });
     assert.equal(await flaky.get('ticker', 'NFLX'), null);
     assert.equal(store.logos.get('v5:ticker:nflx'), null, 'nothing remembered after a temporary failure');
@@ -116,6 +115,12 @@ test('ISIN-only holdings resolve and unknown exchanges never trigger listing gue
     'https://assets.parqet.com/logos/isin/IE00B0000014?format=png',
   ]);
   assert.deepEqual(logoSources('security', 'ABC'), ['https://financialmodelingprep.com/image-stock/ABC.png']);
+  const plain = 'https://financialmodelingprep.com/image-stock/ABC.png';
+  assert.deepEqual(logoSources('security', 'ABC', { exchange: 'UNKNOWN' }), [plain]);
+  assert.deepEqual(logoSources('security', 'ABC', { exchange: 'UNKNOWN', isin: 'IE00B0000014' }), [
+    'https://assets.parqet.com/logos/isin/IE00B0000014?format=png',
+    plain,
+  ]);
   assert.deepEqual(logoSources('ticker', 'BRK-B'), ['https://financialmodelingprep.com/image-stock/BRK-B.png']);
 });
 

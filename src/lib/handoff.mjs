@@ -19,17 +19,20 @@ export function handOver({
 }) {
   let live = true;
   const asked = now();
+  const late = () => now() - asked >= limit;
+  const stop = () => {
+    live = false;
+    abort();
+  };
   const next = () => {
     if (!live) return;
-    if (!clear()) {
-      if (now() - asked < limit) return void frame(next);
-      live = false;
-      return abort();
-    }
+    // Time first: a tab that was asleep opens nothing long after it was asked.
+    if (late()) return stop();
+    if (!clear()) return void frame(next);
     // Checked again as it opens: something else (search, another sheet) may have opened while the page settled.
     const settled = () => {
       if (!live) return;
-      if (!clear()) return next();
+      if (late() || !clear()) return next();
       live = false;
       open();
     };

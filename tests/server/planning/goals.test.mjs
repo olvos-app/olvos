@@ -305,8 +305,20 @@ test('goals in different currencies share one saving, and a missing rate leaves 
     // Nor is what is kept, when a payment in it has no rate.
     store.save({ ...emptyWorkspace(), accounts, transactions: [paid('cash', '100.00'), paid('other', '50.00')] });
     const byName = Object.fromEntries(goals.list({ rates: null }).goals.map(g => [g.name, g]));
-    assert.equal(byName.Second.monthlyKept, null);
+    // In euros the account's own saved rate still answers.
+    assert.deepEqual([byName.First.monthlyKept, byName.Second.monthlyKept], [125, null]);
   });
+});
+
+test('a payment with no rate leaves its month unknown, whichever payment comes first', () => {
+  const accounts = [account('eur', '0.00'), account('usd', '0.00', { currency: 'USD', fx: undefined })];
+  const rows = [
+    { id: '1', accountId: 'usd', date: '2026-01-10', kind: 'Income', category: 'Salary', amount: '50.00' },
+    { id: '2', accountId: 'eur', date: '2026-01-20', kind: 'Income', category: 'Salary', amount: '100.00' },
+  ];
+  for (const list of [rows, rows.toReversed()]) {
+    assert.equal(averageKept(list, accounts, { currency: 'EUR', rates: null, now: '2026-02-01' }), null);
+  }
 });
 
 test('a removed goal can be put back in its place, once, with its original start', async () => {

@@ -13,6 +13,8 @@ function clock() {
   return {
     frame: run => queue.push(run),
     now: () => at,
+    /** Time passes with no frame, as in a tab in the background. */
+    wait: ms => (at += ms),
     /** Runs frames until nothing is waiting or `max` frames have passed. */
     run(max = 1000) {
       for (let i = 0; i < max && queue.length; i++) {
@@ -123,5 +125,27 @@ test('cancelled in either settling frame, it opens nothing', () => {
     cancel = handOver({ clear: () => true, open: () => opened++, frame, now: c.now });
     c.run();
     assert.equal(opened, 0, `cancelled in frame ${at}`);
+  }
+});
+
+test('nothing opens after the limit, however the time passed', () => {
+  // Before the first frame, before a settling one, and with the sheet gone only between two frames.
+  for (const [frames, gone] of [
+    [0, true],
+    [1, true],
+    [2, true],
+    [2, false],
+  ]) {
+    const c = clock();
+    let clear = gone;
+    let opened = 0;
+    let aborted = 0;
+    const input = { clear: () => clear, open: () => opened++, abort: () => aborted++, limit: 100 };
+    handOver({ ...input, frame: c.frame, now: c.now });
+    c.run(frames);
+    c.wait(100);
+    clear = true;
+    c.run();
+    assert.deepEqual([opened, aborted], [0, 1], `after ${frames} frames`);
   }
 });

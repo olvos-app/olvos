@@ -37,6 +37,7 @@ function storage(entries = {}) {
 const SERVER = '';
 const ADMIN = whose(SERVER, 'admin');
 const MEMBER = whose(SERVER, 'p-synthetic');
+const OTHER = whose('https://olvos.example', 'other');
 const OFF = whose(SERVER, null);
 const COPIES = {
   'olvos-planning': '{"start":424242}',
@@ -218,4 +219,34 @@ test('recent lookups kept before they were named are removed once, even with the
   // Signing out removes the marker with the list.
   forget(kept);
   assert.deepEqual(kept.entries(), { 'olvos-sidebar': 'open' });
+});
+
+test('storage that fails and recovers never shows one person’s copies to the next', async () => {
+  const flaky = (entries, broken) => {
+    const kept = storage(entries);
+    const guard =
+      name =>
+      (...args) => {
+        if (broken.has(name)) throw Error('blocked');
+        return kept[name](...args);
+      };
+    return { ...kept, getItem: guard('getItem'), setItem: guard('setItem'), removeItem: guard('removeItem') };
+  };
+  const deny = async () => false;
+  for (const operation of ['getItem', 'setItem', 'removeItem']) {
+    const broken = new Set([operation]);
+    const kept = flaky({ ...COPIES, [KEPT_FOR]: ADMIN }, broken);
+    // The admin's own page can't read it, or the member's can't take it.
+    await claim(kept, operation === 'getItem' ? ADMIN : MEMBER, { confirm: async () => true });
+    if (operation === 'setItem') assert.equal(ours(kept), true, 'emptied, so what is kept now is this page’s');
+    if (operation === 'removeItem') assert.equal(ours(kept), false, 'still the admin’s');
+    broken.clear();
+    await claim(kept, operation === 'getItem' ? MEMBER : OTHER, { confirm: deny });
+    assert.equal(ours(kept), false, operation);
+    assert.equal(keptValue(kept, 'olvos-planning'), null, operation);
+    await claim(kept, OTHER, { confirm: async () => true });
+    assert.equal(ours(kept), true);
+    take(kept, ADMIN);
+    assert.equal(ours(kept), false, 'and whose they are is checked again');
+  }
 });

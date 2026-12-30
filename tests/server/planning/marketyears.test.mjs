@@ -95,9 +95,9 @@ test('read once and kept; not asked while outside data is off; a failure waits a
 
 test('only the old Excel container is read; a sheet claiming too many columns is not', () => {
   assert.throws(() => parseYears(Buffer.from('PK\u0003\u0004 not an old workbook')), /unreadable/);
-  const rows = [['Date', ...Array(80).fill('x')]];
-  const book = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(rows), 'Data');
+  // The good file with one cell far to the right: only the width is wrong.
+  const book = XLSX.read(workbook(), { type: 'buffer' });
+  XLSX.utils.sheet_add_aoa(book.Sheets.Data, [['x']], { origin: 'CC1' });
   assert.throws(() => parseYears(XLSX.write(book, { type: 'buffer', bookType: 'biff8' })), /unreadable/);
 });
 

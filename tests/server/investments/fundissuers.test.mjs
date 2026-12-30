@@ -5,6 +5,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import * as XLSX from 'xlsx';
+
 import {
   fromAmundi,
   fromIShares,
@@ -833,6 +835,7 @@ test('a fund held without an ISIN is found at its issuer by ticker, only at the 
 test('SPDR knows a fund by ticker in its list of funds, and its file is read for the ISIN the list gives', async () => {
   const path = '/library-content/products/fund-data/etfs/emea/holdings-daily-emea-en-abcd-gy.xlsx';
   const asked = [];
+  let file = () => new Response('', { status: 503 });
   const fetchImpl = async url => {
     const { pathname } = new URL(url);
     asked.push(pathname);
@@ -853,10 +856,32 @@ test('SPDR knows a fund by ticker in its list of funds, and its file is read for
         },
       });
     }
-    return new Response('', { status: 503 });
+    return file();
   };
   await assert.rejects(issuerByTicker('ABCD.L', 'SS SPDR Example UCITS ETF', null, { fetchImpl }), /Unavailable/);
   assert.deepEqual(asked.slice(1), [path], 'the file of the fund trading under that ticker');
+  // The file itself, as the workbook it is.
+  const workbook = isin => {
+    const book = XLSX.utils.book_new();
+    const rows = [
+      ['ISIN:', isin],
+      ['Holdings As Of:', '30-Oct-2026'],
+      ['ISIN', 'Security Name', 'Currency', 'Percent of Fund', 'Trade Country Name', 'Sector Classification'],
+      ['XX0000000019', 'Synthetic One', 'USD', 60, 'United States', 'Energy'],
+      ['XX0000000027', 'Synthetic Two', 'EUR', 40, 'Germany', 'Utilities'],
+    ];
+    XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(rows), 'holdings');
+    return () => new Response(XLSX.write(book, { type: 'buffer', bookType: 'xlsx' }));
+  };
+  const read = () => issuerByTicker('ABCD.L', 'SS SPDR Example UCITS ETF', null, { fetchImpl });
+  file = workbook(FUND);
+  const found = await read();
+  assert.deepEqual([found.issuer, found.isin, found.ref.path], ['spdr', FUND, path]);
+  assert.equal(found.facts.asOf, '2026-10-30');
+  assert.equal(found.facts.lines.length, 2);
+  assert.ok(found.facts.countryWeights && found.facts.sectorWeights);
+  file = workbook('IE00B0000022');
+  assert.equal((await read())?.facts ?? null, null, 'a file about another fund is no answer');
 });
 
 test('the facts job: a fund held without an ISIN takes its issuer’s whole answer, found by ticker and remembered', () =>

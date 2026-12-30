@@ -37,6 +37,8 @@ export function take(storage, now, { adopt = false } = {}) {
       storage.removeItem(key);
       removed = true;
     }
+    // No longer theirs, even if the next line can't write a new name.
+    storage.removeItem(KEPT_FOR);
   }
   storage.setItem(KEPT_FOR, now);
   return removed;
@@ -73,16 +75,16 @@ export function forget(storage) {
 
 // Whose this page is: unknown until the sign-in state is read.
 let here;
-// Storage that can't be written can't be named either; it holds nothing for anyone else.
+// Storage that can't be written can't be named either; once emptied it holds nothing for anyone else.
 let unnamed = false;
 /** Who this page's copies are for is known. */
 export const known = () => here !== undefined;
 /** The copies in `storage` are this page's person's. */
 export function ours(storage) {
   if (here === undefined) return false;
-  if (unnamed) return true;
   try {
-    return storage.getItem(KEPT_FOR) === here;
+    const owner = storage.getItem(KEPT_FOR);
+    return owner === here || (owner === null && unnamed);
   } catch {
     return true;
   }
@@ -118,17 +120,18 @@ export function deviceChoices(storage) {
  */
 export async function claim(storage, now, { adopt = false, confirm }) {
   here = now;
+  unnamed = false;
   let kept;
   try {
     kept = storage.getItem(KEPT_FOR);
     if (kept === now) return false;
-    if (kept === null && adopt) return take(storage, now, { adopt });
   } catch {
-    unnamed = true;
     return false;
   }
-  const agreed = await confirm(now).catch(() => false);
-  if (!agreed || here !== now) return false;
+  if (kept !== null || !adopt) {
+    const agreed = await confirm(now).catch(() => false);
+    if (!agreed || here !== now) return false;
+  }
   try {
     return take(storage, now, { adopt });
   } catch {

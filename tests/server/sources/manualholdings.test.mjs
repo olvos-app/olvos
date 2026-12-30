@@ -338,9 +338,14 @@ test('sale gains are exact: a half-cent rounds the same way every time, not by b
     },
   ];
   const { details } = fromHistory({ activities }, { currency: 'EUR', cash: false });
-  // Half of 2.01 is 1.005: exactly, so it rounds to 1.01 (in floats it's 1.00499…, which rounds to 1.00).
-  assert.deepEqual([details.trades[0].invested, details.trades[0].pnl], ['1.01', '0.50']);
-  assert.deepEqual([details.positions[0].quantity, details.positions[0].invested], ['1', '1.01']);
+  // The sale takes the rounded 1.01 cost; the remaining unit keeps the other 1.00.
+  assert.deepEqual([details.trades[0].invested, details.trades[0].pnl], ['1.01', '0.49']);
+  assert.deepEqual([details.positions[0].quantity, details.positions[0].invested], ['1', '1.00']);
+  // Sold out: the costs add up to what was paid, the gains to what came in less that.
+  const last = { ...activities[1], date: '2026-03-02', externalId: 'z' };
+  const { trades } = fromHistory({ activities: [...activities, last] }, { currency: 'EUR', cash: false }).details;
+  const sum = field => trades.reduce((total, trade) => total + Math.round(Number(trade[field]) * 100), 0);
+  assert.deepEqual([sum('invested'), sum('pnl')], [201, 99]);
   // A three-way split of a lot still adds back up to its cost.
   const thirds = fromHistory(
     {

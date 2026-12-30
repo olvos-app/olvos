@@ -45,9 +45,14 @@ test('a synced account’s foreign-currency dividend is income, converted at its
     const analytics = createAnalytics(store, { today: () => '2026-04-01' });
     assert.deepEqual(analytics.movementCurrencies(), ['EUR'], 'past rates are fetched for the dividend’s currency too');
 
-    const ratesOn = () => ({ EUR: '1', USD: '1.10' });
+    const asked = [];
+    const ratesOn = day => {
+      asked.push(day);
+      return { EUR: '1', USD: day === '2026-03-10' ? '1.10' : '1.50' };
+    };
     const change = analytics.insights({ from: '2026-03-01', to: '2026-03-31', ratesOn }).accounts.broker.change;
     assert.equal(change.income, '55.00');
+    assert.ok(asked.includes('2026-03-10'), String(asked));
     assert.equal(change.unconverted, 0);
     assert.equal(change.unrealized, '45.00', 'the dividend is no longer counted as market movement');
   });

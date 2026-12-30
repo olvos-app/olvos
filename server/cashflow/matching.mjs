@@ -57,8 +57,11 @@ export function findTransfers(transactions, accounts) {
   return pairs;
 }
 
-/** Money back into the same account, for the same amount, from the same merchant, soon after a purchase. */
-export function findRefunds(transactions) {
+/**
+ * Money back into the same account, for the same amount, from the same merchant, soon after a purchase. `repaid` holds
+ * the purchases money already came back for, in full or in part: they answer for no other.
+ */
+export function findRefunds(transactions, repaid = new Set()) {
   const pairs = [];
   const purchases = transactions.filter(t => t.kind === 'Expense' && !t.pending && t.category !== 'Payments to people');
   // By account and amount first, so a long history isn't gone through again for every payment that came in.
@@ -67,9 +70,10 @@ export function findRefunds(transactions) {
     if (!wordsOf.has(t)) wordsOf.set(t, words(t));
     return wordsOf.get(t);
   };
-  const keyOf = t => `${t.accountId}\n${t.amount}`;
+  // '40' and '40.00' are the same money.
+  const keyOf = t => `${t.accountId}\n${minor(t.amount, 12)}`;
   const byAmount = Map.groupBy(purchases, keyOf);
-  const used = new Set();
+  const used = new Set(repaid);
   for (const back of transactions) {
     if (back.kind !== 'Income' || back.refundOf || back.categoryManual || back.pending || back.category === 'Salary') {
       continue;

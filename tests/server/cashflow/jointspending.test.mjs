@@ -40,9 +40,7 @@ test('a joint account’s payments, and their split parts, are your share; your 
     ['12.00', '8.00'],
   );
   assert.equal(whole, own);
-  // Through twice, scaled once.
   assert.deepEqual(ownedTransactions([joint, whole], accounts), [joint, whole]);
-  // The stored rows are left as they were.
   assert.equal(split.amount, '50.00');
 });
 

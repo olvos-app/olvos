@@ -165,11 +165,11 @@ test('reviewed: the record keeps the day, the note and the figures; a later chan
     const dollars = await review.get({ month: '2026-09', currency: 'USD' });
     assert.equal(dollars.figures.spending, 280);
     assert.equal(dollars.changed, null);
-    // A recategorised transaction changes what was reviewed but no figure.
+    // Recategorisation changes the digest without changing totals.
     state.rows[1] = { ...state.rows[1], category: 'Dining' };
     const sorted = await review.get({ month: '2026-09', currency: 'EUR' });
     assert.deepEqual(sorted.changed, { currency: 'EUR', transactions: true, figures: [] });
-    // A transaction added later moves the figures (was and now), in the review's own currency.
+    // Changes are compared in the saved review's currency, not the display currency.
     state.rows.push(row('4', '2026-09-28', '60.00'));
     state.asked.length = 0;
     const moved = await review.get({ month: '2026-09', currency: 'USD' });
@@ -195,7 +195,6 @@ test('reviewed: the record keeps the day, the note and the figures; a later chan
     state.rate.USD = 2;
     assert.equal((await review.get({ month: '2026-09', currency: 'EUR' })).changed, null);
     assert.equal((await review.get({ month: '2026-10', currency: 'EUR' })).changed, null);
-    // Reviewed again: the record takes the month as it is now.
     const again = await review.close({ month: '2026-09', note: '', currency: 'USD' });
     assert.equal(again.changed, null);
     assert.deepEqual(again.record.figures, { income: 4000, spending: 400, saved: 3600, count: 4 });

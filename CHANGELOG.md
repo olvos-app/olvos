@@ -21,6 +21,13 @@ All notable changes to this project are documented here. The format follows
   minus (`12.34- €`, `12.34−`), was read as money in. It is money out. `CHF 5.–` still means five francs.
 - Importing a card's statement: a repayment is a transfer, as it is from a connected bank, no longer income. One imported
   before stays as it was, and importing the file again doesn't add it twice; give it the category Card repayment.
+- Suggested refunds: a purchase that already has its money back, in full or in part, takes no second refund, which made
+  spending too low. An amount written `40` now matches `40.00`.
+- Goals: a payment with no exchange rate leaves its month unknown, instead of sometimes being left out of what you keep.
+- Holdings kept by hand or from statements: when a cost can't be split evenly to the cent, the parts still add up to
+  what was paid, and the gain to what came in less that.
+- Shared browsers: if the browser's storage failed for a moment, one person's planning figures could show to the next
+  person signing in there. They no longer do.
 - What drove your result: a holding bought after the period no longer counts as one whose gain isn't known.
 - Search: Escape closes it in Safari after Tab has moved the focus out of the panel.
 - Overview on a phone: a payment's long category no longer covers its date, and with large text a very long amount in

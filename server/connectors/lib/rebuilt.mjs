@@ -20,6 +20,8 @@ function money(value, currency) {
   const places = currencies[currency] ?? 2;
   return toAmount(divide(value, 10n ** BigInt(TEN_PLACES - places)), places);
 }
+/** A value as `money` shows it, still at ten decimals: what a sale takes from a lot is what the lot loses. */
+const rounded = (value, currency) => scaled(money(value, currency));
 
 /**
  * Positions and closed trades rebuilt FIFO from the archive's activity, with cash and value. `prices`
@@ -78,7 +80,7 @@ export function fromHistory(history, { currency, now = new Date(), prices = {}, 
       while (left > 0n && open.length) {
         const lot = open[0];
         const take = lot.quantity < left ? lot.quantity : left;
-        const part = divide(lot.cost * take, lot.quantity);
+        const part = take === lot.quantity ? lot.cost : rounded(divide(lot.cost * take, lot.quantity), currency);
         cost += part;
         openedAt = lot.openedAt < openedAt ? lot.openedAt : openedAt;
         lot.quantity -= take;

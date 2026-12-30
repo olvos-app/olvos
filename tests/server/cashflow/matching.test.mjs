@@ -76,6 +76,21 @@ test('refunds need the same merchant, not just the same amount', () => {
   const buy = t('a', '2026-05-01', 'QORVEX STORE 123', '40.00', 'Expense');
   const back = t('a', '2026-05-10', 'REFUND QORVEX STORE', '40.00', 'Income');
   assert.equal(findRefunds([buy, back]).length, 1);
+  for (const [spent, returned] of [
+    ['40.00', '40'],
+    ['40', '40.00'],
+  ]) {
+    assert.equal(
+      findRefunds([
+        { ...buy, amount: spent },
+        { ...back, amount: returned },
+      ]).length,
+      1,
+      'the same money',
+    );
+  }
+  assert.equal(findRefunds([buy, { ...back, amount: '40.01' }]).length, 0);
+  assert.equal(findRefunds([buy, back], new Set([buy.id])).length, 0, 'already paid back');
   const friend = t('a', '2026-05-10', 'Maria Example', '40.00', 'Income');
   assert.equal(findRefunds([buy, friend]).length, 0, 'a friend paying the same amount is not a refund');
   const person = t('a', '2026-05-01', 'Maria Example', '40.00', 'Expense', { category: 'Payments to people' });
@@ -220,6 +235,44 @@ test('refunds: each takes the latest purchase its words name, and a purchase ans
       [garden.id, named.id],
     ],
   );
+});
+
+test('a purchase already paid back takes no second refund, suggested or confirmed', async () => {
+  await withStore(store => {
+    const buy = t('a', '2026-05-01', 'QORVEX STORE', '40.00', 'Expense', { category: 'Shopping' });
+    const backs = ['2026-05-08', '2026-05-09'].map(date => t('a', date, 'QORVEX REFUND', '40.00', 'Income'));
+    const account = {
+      id: 'a',
+      name: 'A',
+      institution: 'Example Bank',
+      kind: 'Cash',
+      currency: 'EUR',
+      amount: '100.00',
+      asOf: '2026-05-31',
+      fx: '1',
+      fxDate: '2026-05-31',
+    };
+    const start = rows => store.save({ version: 1, demo: false, accounts: [account], transactions: rows });
+    const categories = createCategorization(store);
+    const suggested = () => categories.matches().items.filter(m => m.type === 'refund');
+    start([buy, ...backs]);
+    const [first] = suggested();
+    categories.confirmMatch(first);
+    assert.deepEqual(suggested(), [], 'the purchase has its refund');
+    const other = backs.find(b => b.id !== first.inId);
+    const before = store.transactions.get(other.id);
+    assert.throws(() => categories.confirmMatch({ ...first, inId: other.id }), /more than the purchase cost/);
+    assert.deepEqual(store.transactions.get(other.id), before);
+    // Partly paid back by hand: a refund of the whole price would be too much.
+    const part = t('a', '2026-05-03', 'Maria Example', '10.00', 'Income');
+    start([buy, part, backs[0]]);
+    categories.payBack({ id: part.id, purchaseId: buy.id });
+    assert.deepEqual(suggested(), []);
+    assert.throws(
+      () => categories.confirmMatch({ type: 'refund', outId: buy.id, inId: backs[0].id }),
+      /more than the purchase cost/,
+    );
+  });
 });
 
 test('refunds in a long history are found in a moment', () => {

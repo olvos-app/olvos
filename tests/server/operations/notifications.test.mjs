@@ -236,6 +236,7 @@ test('notifications are worded in the language the person chose in the app', asy
   detailed.store.cache.put('preferences-v1', { values: { 'olvos-language': 'de' } });
   detailed.service.save({ enabled: true, includeAmounts: true, kinds: { source: false } });
   await detailed.service.tick();
+  assert.equal(calls.length, 2, 'both channels');
   assert.ok(
     calls.every(
       body => body.includes('Synthetic merchant ist über dem Budget') && body.includes('Ausgaben: 987.65 EUR'),

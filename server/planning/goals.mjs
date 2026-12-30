@@ -160,7 +160,7 @@ export function averageKept(transactions, accounts, { currency, rates = null, no
     } catch {
       value = NaN; // the month is unknown, not without this payment
     }
-    months.set(month, (months.get(month) || 0) + (t.kind === 'Income' ? value : -value));
+    months.set(month, (months.get(month) ?? 0) + (t.kind === 'Income' ? value : -value));
   }
   // The month under way counts only when it is all there is: early in a month it would pull the average down.
   const running = now.slice(0, 7);

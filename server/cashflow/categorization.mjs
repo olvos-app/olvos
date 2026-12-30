@@ -149,6 +149,16 @@ export function createCategorization(store) {
       }
     }
   };
+  // Every pay-back of the purchase counts, also those into accounts this viewer doesn't see.
+  const checkPayBack = (back, purchase, currency) => {
+    const places = currencies[currency] ?? 2;
+    const others = asServer(() => store.transactions.all())
+      .filter(t => t.refundOf === purchase.id && t.id !== back.id)
+      .reduce((sum, t) => sum + minor(t.amount, places), 0n);
+    if (others + minor(back.amount, places) > minor(purchase.amount, places)) {
+      throw fail('That would pay back more than the purchase cost.');
+    }
+  };
   // What's asked about (queues, suggestions, counts) leaves out hidden accounts; rules still apply to every row.
   const shown = () => {
     const hidden = new Set(
@@ -314,7 +324,8 @@ export function createCategorization(store) {
       const all = shown();
       const dismissed = new Set(store.cache.get(DISMISSED)?.keys ?? []);
       const names = new Map(store.accounts().accounts.map(a => [a.id, a.name]));
-      const items = [...findTransfers(all, store.accounts().accounts), ...findRefunds(all)]
+      const repaid = new Set(asServer(() => store.transactions.all()).flatMap(t => t.refundOf ?? []));
+      const items = [...findTransfers(all, store.accounts().accounts), ...findRefunds(all, repaid)]
         .filter(m => !dismissed.has(matchKey(m.type, m.out.id, m.in.id)))
         .map(m => ({
           type: m.type,
@@ -333,6 +344,7 @@ export function createCategorization(store) {
       const back = store.transactions.get(String(inId));
       if (!out || !back) throw fail('Transaction not found.', 404);
       if (type === 'refund') {
+        checkPayBack(back, out, store.accounts().accounts.find(a => a.id === out.accountId)?.currency);
         store.transactions.update([
           { ...back, refundOf: out.id, category: out.category, categoryManual: true, categoryBefore: back.category },
         ]);
@@ -404,14 +416,7 @@ export function createCategorization(store) {
       if (currency !== accounts.find(a => a.id === back.accountId)?.currency) {
         throw fail('Choose a purchase in the same currency as the money paid back.');
       }
-      const places = currencies[currency] ?? 2;
-      // Every pay-back of the purchase counts, also those into accounts this viewer doesn't see.
-      const others = asServer(() => store.transactions.all())
-        .filter(t => t.refundOf === purchase.id && t.id !== back.id)
-        .reduce((sum, t) => sum + minor(t.amount, places), 0n);
-      if (others + minor(back.amount, places) > minor(purchase.amount, places)) {
-        throw fail('That would pay back more than the purchase cost.');
-      }
+      checkPayBack(back, purchase, currency);
       store.transactions.update([
         {
           ...back,
