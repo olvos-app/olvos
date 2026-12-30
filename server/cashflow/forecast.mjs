@@ -113,17 +113,19 @@ export function cashRunway({ meta: everything, transactions: every, recurring, c
   const transactions = ownedTransactions(all, meta.accounts);
   // A balance no statement has said is left out and named, so the months say what they don't include.
   const unknown = [];
+  const summed = new Set();
+  const reachable = kinds => a => kinds.includes(a.kind) && !locked(a, today) && counts(a, today);
   const sum = kinds =>
-    meta.accounts
-      .filter(a => kinds.includes(a.kind) && !locked(a, today) && counts(a, today))
-      .reduce((total, account) => {
-        try {
-          return total + Number(balanceMinor(account, { currency, rates })) / scale;
-        } catch (error) {
-          if (error.balanceUnknown) unknown.push(account.name);
-          return total;
-        }
-      }, 0);
+    meta.accounts.filter(reachable(kinds)).reduce((total, account) => {
+      try {
+        const value = Number(balanceMinor(account, { currency, rates })) / scale;
+        summed.add(account.id);
+        return total + value;
+      } catch (error) {
+        if (error.balanceUnknown) unknown.push(account.name);
+        return total;
+      }
+    }, 0);
   const manual = recurring.items.filter(r => r.manual && r.active).reduce((s, r) => s + r.monthly, 0);
   const usual = usualSpending(transactions, meta, { currency, rates, today });
   if (usual === null) return null;
@@ -142,6 +144,7 @@ export function cashRunway({ meta: everything, transactions: every, recurring, c
   const monthly = usual + manual + loans;
   const cash = sum(['Cash']);
   const investments = sum(['Investments', 'Crypto']);
+  const short = kinds => everything.accounts.filter(reachable(kinds)).some(a => !summed.has(a.id));
   return {
     currency,
     monthly,
@@ -154,6 +157,8 @@ export function cashRunway({ meta: everything, transactions: every, recurring, c
     loansUnknown: repayments.unknown,
     unknown,
     left,
+    // Whether each sum lacks an account: by account, since two can share a name.
+    lacks: { cash: short(['Cash']), investments: short(['Investments', 'Crypto']) },
   };
 }
 

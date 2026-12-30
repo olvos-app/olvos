@@ -59,6 +59,9 @@ function factsKey(position, accountId) {
   return position.fundKey ?? position.metadataKey ?? instrumentIdentity(position, accountId).key;
 }
 
+/** A row by its full name, which is what tells a fund that is cash in all but name; its ticker can't. */
+export const fullyNamed = row => ({ ...row, name: row.title });
+
 export function createAnalytics(store, { today = () => localDate() } = {}) {
   const derived = createDerivedHistory(store);
   // Saved names may still contain "&amp;"; clean them on the way out.
@@ -674,7 +677,7 @@ export function createAnalytics(store, { today = () => localDate() } = {}) {
           }
         }, 0);
       const emergency = { months: usual ? Math.max(0, cashHeld) / usual : null, cash: cashHeld, unknown: unknownCash };
-      const exposure = list.length ? exposureOf(list, invested) : null;
+      const exposure = list.length ? exposureOf(list.map(fullyNamed), invested) : null;
       let rules;
       try {
         rules = normalizeRules(store.cache.get(RULES_KEY));
@@ -715,7 +718,7 @@ export function createAnalytics(store, { today = () => localDate() } = {}) {
       // What isn't in a holding is cash only when every holding has a value.
       const cash = unvalued || noHoldings.length ? null : Math.max(0, total - invested);
       if (cash) classes.Cash = (classes.Cash ?? 0) + cash;
-      const { sectors, countries, annualCost, charged, fundValue } = exposureOf(list, invested);
+      const { sectors, countries, annualCost, charged, fundValue } = exposureOf(list.map(fullyNamed), invested);
       return { ...held, cash, classes, sectors, countries, annualCost, charged, fundValue };
     },
     /** Dividends received, and an estimate of the next 12 months where a full year of history allows one. */

@@ -26,6 +26,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Assistant: a fund earning the overnight rate counts as cash, as on Investments, not as an unknown country or sector.
 - Net worth: money put into investments in another currency counts at the exchange rate of the day it went in, so what the
   rate did afterwards shows as made or lost, not as money added.
 - Assistant: answers use the currency you read your figures in. They were in euros unless you asked otherwise.

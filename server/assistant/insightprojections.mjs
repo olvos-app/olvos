@@ -15,6 +15,7 @@ import { limitAmount } from '../../shared/investments/limits.mjs';
 import { cashForecast, cashRunway, monthBegunLate } from '../cashflow/forecast.mjs';
 import { withoutOneOffs } from '../cashflow/oneoffs.mjs';
 import { categoryChanges } from '../cashflow/spending.mjs';
+import { fullyNamed } from '../investments/analytics.mjs';
 import { fail } from '../lib/errors.mjs';
 
 const MAX_MONTHS = 36;
@@ -240,9 +241,7 @@ export function createInsightProjections(
         unknown.push('Not enough is recorded to forecast cash: it needs a cash balance and past payments.');
       }
       const { toLowest, usable, assumes } = forecast ?? {};
-      const missing = new Set([...(runway?.unknown ?? []), ...(runway?.left ?? [])]);
-      const lacks = part => meta.accounts.some(a => bridgePart(a.kind) === part && missing.has(a.name));
-      const [cashless, unvalued] = [lacks('cash'), lacks('investments')];
+      const { cash: cashless, investments: unvalued } = runway?.lacks ?? {};
       return {
         days: FORECAST_DAYS,
         cashToday: decimal(forecast?.start),
@@ -486,11 +485,11 @@ export function createInsightProjections(
     },
     fund_overlap({ currency, accounts, rates, unknown, decimal }) {
       nameBare({ accounts, unknown });
-      const { list, invested, unvalued, noRate } = analytics.mix({ currency, rates });
+      const { list: rows, invested, unvalued, noRate } = analytics.mix({ currency, rates });
       nameUnconverted(unknown, 'accounts', noRate.length);
       if (unvalued) unknown.push(`Holdings with no value today: ${unvalued}. Shares are of what is known.`);
+      const list = rows.map(fullyNamed);
       const overlap = fundOverlap();
-      const titled = list.map(row => ({ ...row, name: row.title }));
       const holding = key => list.find(row => row.fundKeys.includes(key));
       const contents = row => row.facts?.constituents?.length || row.fundKeys.some(key => overlap.funds[key]);
       const funds = list.filter(row => FUNDS.includes(row.assetClass) && !cashLike(row));
@@ -506,7 +505,7 @@ export function createInsightProjections(
           companiesInBoth: shared,
           contentsAsOf: [overlap.funds[a].asOf, overlap.funds[b].asOf],
         })),
-        heldMoreThanOnce: exposureOf(titled, invested, overlap)
+        heldMoreThanOnce: exposureOf(list, invested, overlap)
           .overlaps.slice(0, TOP)
           .map(row => ({
             name: row.name,

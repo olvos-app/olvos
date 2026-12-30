@@ -100,14 +100,17 @@ const briefly = tool =>
     : tool;
 const PROPOSALS = new Set(PROPOSAL_TOOLS.map(t => t.name));
 
+// What a result doesn't know is never cut: without it, its figures would read as complete.
+const NEVER_CUT = new Set(['unknown', 'incomplete']);
 /** The list that takes the most room in a result, however deep. */
 function longestList(value) {
   if (!value || typeof value !== 'object') return null;
   const own = Array.isArray(value) && value.length > 1 ? { rows: value, size: JSON.stringify(value).length } : null;
   // A list's own rows are never larger than the list, so only what isn't one is looked into.
   if (own) return own;
-  return Object.values(value)
-    .map(longestList)
+  return Object.entries(value)
+    .filter(([key]) => !NEVER_CUT.has(key))
+    .map(([, part]) => longestList(part))
     .reduce((most, list) => (list && (!most || list.size > most.size) ? list : most), null);
 }
 /**
@@ -789,9 +792,8 @@ export function createAssistant(
    * The words of an answer over its steps. What is written before looking something up is a preamble and goes; what is
    * written beside a suggestion, or beside a block called as a tool, is the answer and stays, whatever comes after.
    */
-  function answerSoFar(emit) {
+  function answerSoFar(emit, blocks) {
     const kept = [];
-    const blocks = [];
     let cleared = false;
     const looksUp = name => !PROPOSALS.has(name) && !BLOCKS.has(name);
     return {
@@ -825,10 +827,10 @@ export function createAssistant(
 
   // `emit` receives progress as it happens: { type: 'tool', name } when a tool runs, { type: 'text', delta } as words
   // arrive. The final reply is still returned whole (answerSoFar).
-  async function askAnthropic({ model, key }, context, { emit, proposals, currency, signal }) {
+  async function askAnthropic({ model, key }, context, { emit, proposals, blocks, currency, signal }) {
     const client = anthropic({ apiKey: key, timeout: TIMEOUT, maxRetries: 2 });
     const used = [];
-    const answer = answerSoFar(emit);
+    const answer = answerSoFar(emit, blocks);
     const messages = [...context];
     for (let round = 0; round <= MAX_ROUNDS; round++) {
       signal?.throwIfAborted();
@@ -966,7 +968,7 @@ export function createAssistant(
     return message;
   }
 
-  async function askOpenAI({ model, key, base }, context, { emit, proposals, currency, signal }) {
+  async function askOpenAI({ model, key, base }, context, { emit, proposals, blocks, currency, signal }) {
     const used = [];
     const messages = [...context];
     const definitions = toolList().map(t => ({
@@ -974,7 +976,7 @@ export function createAssistant(
       function: { name: t.name, description: t.description, parameters: t.inputSchema },
     }));
     let askedAgain = false;
-    const answer = answerSoFar(emit);
+    const answer = answerSoFar(emit, blocks);
     for (let round = 0; round <= MAX_ROUNDS; round++) {
       signal?.throwIfAborted();
       const quiet = silence(silentFor);
@@ -1255,6 +1257,7 @@ export function createAssistant(
       ].join('\n');
       const turn = [...context, { role: 'user', content: `${today}\n\n${q}` }];
       const proposals = [];
+      const blocks = [];
       // The conversation's id goes first, so a new one stopped before its answer can still be opened.
       emit({ type: 'thread', threadId: conversation.id });
       // The words of the current turn, kept in case the answer is stopped (a tool call starts a new turn).
@@ -1274,7 +1277,7 @@ export function createAssistant(
       const ownMachine = settings.base ? onOwnNetwork(new URL(settings.base).hostname) : false;
       const deadline = AbortSignal.timeout(questionTimeout ?? (ownMachine ? OWN_MACHINE_TIMEOUT : QUESTION_TIMEOUT));
       const stop = signal ? AbortSignal.any([signal, deadline]) : deadline;
-      const how = { emit: progress, proposals, currency, signal: stop };
+      const how = { emit: progress, proposals, blocks, currency, signal: stop };
       try {
         result =
           p.kind === 'anthropic' ? await askAnthropic(settings, turn, how) : await askOpenAI(settings, turn, how);
@@ -1289,7 +1292,7 @@ export function createAssistant(
       const late = !result && deadline.aborted && !signal?.aborted;
       const answer = result
         ? splitFollowups(result.reply)
-        : { text: splitFollowups(partial.trim()).text, followups: [] };
+        : { text: splitFollowups(withBlocks(partial.trim(), blocks)).text, followups: [] };
       if (late) answer.text = [answer.text, TOO_LONG].filter(Boolean).join('\n\n');
       const at = now().toISOString();
       conversation.display = [

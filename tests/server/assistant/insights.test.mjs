@@ -254,6 +254,10 @@ test('the forecast says what its runway leaves out, and a balance not updated fo
     assert.ok(unknown.some(line => /Synthetic own.*last updated/.test(line)));
     saved(store, [account('own')], paid);
     assert.equal(createReadTools(store).call('cash_forecast', {}).runway.monthsWithInvestments, 10);
+    // An account is told apart by what it is, not by its name: two can share one.
+    saved(store, [account('own', { name: 'Same' }), { ...unpriced, name: 'Same' }], paid);
+    const { runway: named } = createReadTools(store).call('cash_forecast', {});
+    assert.deepEqual([named.months, named.monthsWithInvestments, named.cash], [10, null, '1000.00']);
     // Cash nobody has said is not no cash.
     saved(store, [account('own', { balanceUnknown: true })], paid);
     const { runway: blind } = createReadTools(store).call('cash_forecast', {});
@@ -350,6 +354,7 @@ test('fund overlap: what two funds share, one company held directly and inside b
             position('TECH', 'XX0000000043', '500.00'),
             position('OTHER', 'XX0000000050', '300.00'),
             position('ONE', company, '200.00', 'Stock'),
+            { ...position('CASH', 'XX0000000068', '0.00'), name: 'Synthetic SOFR overnight ETF', invested: '400.00' },
           ],
         },
       ],
@@ -378,12 +383,18 @@ test('fund overlap: what two funds share, one company held directly and inside b
     const answer = createReadTools(store).call('fund_overlap', {});
     assert.deepEqual(answer.fundsCompared.toSorted(), ['Synthetic TECH', 'Synthetic WORLD']);
     assert.deepEqual([answer.pairs.length, answer.pairs[0].percent, answer.pairs[0].companiesInBoth], [1, 10, 1]);
-    assert.ok(answer.unknown.includes('Contents not known: Synthetic OTHER.'));
-    // At half: 100 held directly, 10% of 500 and 40% of 250 through the funds, of 1,000 invested.
+    // A fund earning the overnight rate is cash in all but name: it holds no companies to know.
+    assert.deepEqual(
+      answer.unknown.filter(line => /Contents/.test(line)),
+      ['Contents not known: Synthetic OTHER.'],
+    );
+    // Nor is it a country nobody knows: 1,000 of the 1,200 invested is.
+    assert.equal(createReadTools(store).call('portfolio_mix', {}).countriesUnknownPercent, 83.33);
+    // At half: 100 held directly, 10% of 500 and 40% of 250 through the funds, of 1,200 invested.
     const [held] = answer.heldMoreThanOnce;
     assert.deepEqual(
       [answer.heldMoreThanOnce.length, held.name, held.value, held.percent],
-      [1, 'Synthetic ONE', '250.00', 25],
+      [1, 'Synthetic ONE', '250.00', 20.83],
     );
     assert.deepEqual(held.through.map(route => [route.holding, route.directly, route.value]).toSorted(), [
       ['Synthetic ONE', true, '100.00'],
