@@ -28,6 +28,9 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     baseURL: 'http://127.0.0.1:5174',
+    // Nothing answers at this proxy, so a request to any address but the test servers fails before it leaves the machine.
+    // `<-loopback>` puts Chromium's other local names behind it too.
+    proxy: { server: 'http://127.0.0.1:9', bypass: '<-loopback>,127.0.0.1' },
     actionTimeout: 10_000,
     navigationTimeout: slow ? 30_000 : 10_000,
     reducedMotion: 'reduce',
