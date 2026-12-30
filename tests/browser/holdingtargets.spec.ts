@@ -7,6 +7,9 @@ import { chooseView } from './controls';
 test('targets can be set per holding, from the current mix, and are kept apart from asset-class targets', async ({
   page,
 }) => {
+  const byClass = { Stock: 60, ETF: 40 };
+  const kept = await page.request.post('/api/allocation/save', { data: { dimension: 'assetClass', targets: byClass } });
+  expect(kept.ok()).toBe(true);
   await page.goto('/#/investments');
   await chooseView(page, 'Allocation');
   const card = page.locator('.card').filter({ has: page.getByRole('heading', { name: 'Allocation targets' }) });
@@ -24,5 +27,5 @@ test('targets can be set per holding, from the current mix, and are kept apart f
   const saved = await (await page.request.get('/api/allocation?dimension=holding')).json();
   expect(Object.keys(saved.targets).length).toBeGreaterThan(3);
   const classes = await (await page.request.get('/api/allocation')).json();
-  expect(classes.targets).toEqual({});
+  expect(classes.targets).toEqual(byClass);
 });

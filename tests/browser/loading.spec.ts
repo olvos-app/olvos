@@ -174,7 +174,7 @@ for (const [id, other, from, to, said] of [
     await page.route('**/api/sources', route =>
       route.fulfill({ json: { providers: [], connections: [{ id: 'synthetic-broker', status: 'ready' }] } }),
     );
-    // The source answers, but its money in and out is known only from 1 September.
+    // The source answers, but its money-in/out coverage is limited to this case's interval.
     await page.route('**/api/insights', async route => {
       const answer = await (await route.fetch()).json();
       // A connected account with no saved details has no entry: one shaped like another account's stands in.

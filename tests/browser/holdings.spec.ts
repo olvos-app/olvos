@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Olvos Authors
 // SPDX-License-Identifier: AGPL-3.0-only
-// A holding opens in place from either entry point, with its sources one action away.
+// Holdings list controls and navigation to a holding's page and its sources.
 import { expect, test } from './clock';
 import { choose, chooseView, openHolding, overviewView } from './controls';
 import { fitsWidth, loadWorkspace } from './setup';

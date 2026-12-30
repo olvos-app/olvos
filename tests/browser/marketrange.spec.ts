@@ -39,7 +39,7 @@ const prices = (days: number, range: string) => {
     points: Array.from({ length: days }, (_, i) => ({
       date: new Date(last - (days - 1 - i) * 86_400_000).toISOString().slice(0, 10),
       ...(range === '5d' || range === '1d' ? { time: '10:00' } : {}),
-      close: 100 + (10 * i) / (days - 1),
+      close: days === 1 ? 110 : 100 + (10 * i) / (days - 1),
     })),
     dividends: range === '1y' ? [{ date: '2026-09-25', amount: 0.4 }] : [],
   };

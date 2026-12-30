@@ -69,4 +69,7 @@ test('a loan repaid each month shows in the forecast and shortens the runway', a
   await expect(forecast).toContainText('Paid from Current account');
   const runway = page.locator('section', { has: page.getByRole('heading', { name: 'Cash runway' }) });
   await expect(runway).toContainText('That includes €800.00 of loan repayments a month.');
+  // €6,000 of cash against €1,000 spent and €800 repaid a month.
+  await expect(runway).toContainText('€1,800.00');
+  await expect(runway.locator('.stat-answer')).toContainText('3.3');
 });
