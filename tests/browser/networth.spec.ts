@@ -111,9 +111,11 @@ for (const [width, scheme] of [
     const chart = page.locator('.hero-chart');
     await expect(chart.getByText('Estimated', { exact: true })).toHaveCount(1);
     await expect(chart.getByText('Recorded', { exact: true })).toHaveCount(1);
-    // The longest range shows both halves.
-    await choose(page, 'Chart range', 'All');
+    // The longest range shows both halves, once it has arrived.
     const slider = chart.getByRole('slider');
+    const shorter = await slider.getAttribute('max');
+    await choose(page, 'Chart range', 'All');
+    await expect(slider).not.toHaveAttribute('max', shorter!);
     const tip = chart.locator('.plot-tooltip');
     await slider.focus();
     // The first day is an estimate: read as one, with no recorded value said to be unknown beside it.
@@ -130,3 +132,26 @@ for (const [width, scheme] of [
     expect(await fitsWidth(page)).toBeTruthy();
   });
 }
+
+test('a day read on the chart stays that day when a longer range arrives', async ({ page }) => {
+  let hold = false;
+  let release = () => {};
+  const held = new Promise<void>(resolve => (release = resolve));
+  await page.route('**/api/insights', async route => {
+    if (hold) await held;
+    await route.fallback();
+  });
+  await page.goto('/#/overview');
+  const slider = page.locator('.hero-chart').getByRole('slider');
+  await expect(slider).toBeVisible();
+  const shorter = await slider.getAttribute('max');
+  hold = true;
+  await choose(page, 'Chart range', 'All');
+  await slider.focus();
+  await page.keyboard.press('Home');
+  const read = (await slider.getAttribute('aria-valuetext'))!;
+  release();
+  await expect(slider).not.toHaveAttribute('max', shorter!);
+  await expect(slider).toHaveAttribute('aria-valuetext', read);
+  await expect(slider).not.toHaveValue('0');
+});

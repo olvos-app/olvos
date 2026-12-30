@@ -49,6 +49,13 @@ const readings = (series: PlotLine[], at: number) =>
 const PATTERNS = { dots: '0 5', dashdot: '9 4 0 4' } as const;
 export type Trade = { index: number; kind: 'buy' | 'sell'; label: string };
 
+/** Where a kept point is among these labels; null when it is gone, or when two points share its label. */
+function placeOf(pin: { at: number; label: string } | null, labels: string[]) {
+  if (!pin || labels[pin.at] === pin.label) return pin && pin.at;
+  const first = labels.indexOf(pin.label);
+  return first >= 0 && first === labels.lastIndexOf(pin.label) ? first : null;
+}
+
 export function Plot({
   series,
   positions,
@@ -144,15 +151,17 @@ export function Plot({
   const touch = useRef<{ x: number; y: number; dragging: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
   const skipClick = useRef(false);
-  const [internalPinned, setPinned] = useState<number | null>(null);
-  const pinned = selection === undefined ? internalPinned : selection;
+  // Kept with its label: when other points arrive (a longer range), the reading stays on its day or lets go.
+  const [ownPin, setOwnPin] = useState<{ at: number; label: string } | null>(null);
+  const setPinned = (at: number | null) => setOwnPin(at === null ? null : { at, label: labels[at] });
+  const pinned = selection === undefined ? placeOf(ownPin, labels) : selection;
   // Escape lets go of a pinned reading wherever focus is, and only that: an open dialog stays open.
   useEffect(() => {
     if (pinned === null) return;
     function unpin(event: KeyboardEvent) {
       if (event.key !== 'Escape') return;
       event.preventDefault();
-      setPinned(null);
+      setOwnPin(null);
       onPin?.(null);
     }
     document.addEventListener('keydown', unpin, true);

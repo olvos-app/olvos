@@ -19,6 +19,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Charts: a day being read stays that day when a longer range finishes loading.
 - File imports: an amount whose minus sign is a dash (`–12.34`), or comes after the number with a currency or a longer
   minus (`12.34- €`, `12.34−`), was read as money in. It is money out. `CHF 5.–` still means five francs.
 - Importing a card's statement: a repayment is a transfer, as it is from a connected bank, no longer income. One imported

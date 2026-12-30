@@ -15,6 +15,8 @@ test('a cost is entered in a decision without a minus key, and closing it keeps 
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#/planning/decisions');
+  // The page has drawn its list: `fill` in WebKit loses its text to a drawing that lands in the middle of it.
+  await expect(page.getByText('No decisions yet.')).toBeVisible();
   await page.getByLabel('Question').fill('A new roof?');
   await page.getByRole('button', { name: 'Weigh it' }).click();
   const decision = page.getByRole('region', { name: 'A new roof?' });
