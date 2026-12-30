@@ -4,6 +4,7 @@
 // visit starts from the sample data, kept in memory only, so nothing is sent anywhere and a reload starts afresh.
 import './storage.mjs';
 
+import { stopIfExpired } from './expired';
 import { showPanel } from './panel';
 
 interface Answer {
@@ -40,5 +41,7 @@ window.fetch = async (input, options = {}) => {
   return new Response(empty ? null : answer.body, { status: answer.status, headers: answer.headers });
 };
 
-await import('../src/main');
-showPanel();
+if (!stopIfExpired()) {
+  await import('../src/main');
+  showPanel();
+}

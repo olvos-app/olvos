@@ -121,6 +121,22 @@ test('every question on the front page opens the panel it promises', async ({ pa
   }
 });
 
+test('a sample whose rates are too old says so, also in a tab left open', async ({ page }) => {
+  const main = page.locator('main');
+  await page.goto('./#/overview');
+  await expect(main).toContainText(/€\d/);
+  await page.clock.setFixedTime(Date.now() + 9 * 86_400_000);
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(main).toContainText('This sample is out of date');
+  await expect(main).not.toContainText('€');
+  await main.getByRole('button', { name: 'Reload' }).click();
+  await expect(main).toContainText('This sample is out of date');
+  await expect(main.getByRole('link', { name: 'Get Olvos' })).toHaveAttribute('href', '/#run');
+  await page.clock.setFixedTime(new Date());
+  await main.getByRole('button', { name: 'Reload' }).click();
+  await expect(main).toContainText(/€\d/);
+});
+
 test('the banner leads to getting Olvos', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('link', { name: 'Get Olvos' })).toHaveAttribute('href', '/#run');

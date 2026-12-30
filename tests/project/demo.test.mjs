@@ -8,6 +8,8 @@ import { test } from 'node:test';
 import init from '@sqlite.org/sqlite-wasm';
 
 import { DatabaseSync, useSqlite } from '../../demo/node/sqlite.mjs';
+import { packRates } from '../../demo/rates.mjs';
+import { DAY, utcDay } from '../../shared/core/period.mjs';
 
 test('the demo’s database lets go of every statement, also after a failure', async () => {
   const sqlite = await init();
@@ -36,6 +38,27 @@ test('the demo’s database lets go of every statement, also after a failure', a
   assert.equal(db.prepare('SELECT id FROM kept').all().length, 50);
   assert.equal(open, 0);
   db.close();
+});
+
+test('only rates the server would convert with are built into the demo', () => {
+  const now = new Date('2026-06-30T12:00:00Z');
+  const row = (daysAgo, quote = 'USD') => ({
+    date: utcDay(new Date(now.getTime() - daysAgo * DAY)),
+    base: 'EUR',
+    quote,
+    rate: 1.1,
+  });
+  const codes = ['USD', 'GBP'];
+  const year = Array.from({ length: 300 }, (_, i) => row(i));
+  const packed = packRates([row(1)], [...year, row(2, 'GBP')], codes, now);
+  assert.equal(packed.expires, Date.parse('2026-07-06'));
+  assert.equal(packed.days.length, 300);
+  assert.equal(packed.past.USD.at(-1), 1.1);
+  assert.equal(packed.past.GBP.filter(rate => rate !== null).length, 1);
+  assert.throws(() => packRates([row(8)], year, codes, now), /out of date/);
+  assert.throws(() => packRates([row(1)], [], codes, now), /incomplete/);
+  for (const nothing of [null, []]) assert.throws(() => packRates(nothing, year, codes, now));
+  assert.throws(() => packRates([row(1)], null, codes, now));
 });
 
 test('a change to anything the demo is built from tries and publishes the website', () => {

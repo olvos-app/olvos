@@ -8,6 +8,7 @@ import { defineConfig, mergeConfig } from 'vite';
 import { ENDPOINT, historyEndpoint } from '../server/markets/fx.mjs';
 import { DAY, utcDay } from '../shared/core/period.mjs';
 import app from '../vite.config';
+import { packRates } from './rates.mjs';
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const SYSTEM = 'assert/strict|async_hooks|dns/promises|fs|http|https|net|os|path|stream|util|worker_threads|zlib';
@@ -24,29 +25,30 @@ async function ask(url: string) {
   }
 }
 
-/**
- * The exchange rates of today and the year before, so the demo can convert without asking anyone; without them it says
- * a rate is missing. Past ones are kept as a list of days and each currency's rates on them, a tenth of the size.
- */
+/** The exchange rates of today and the year before, so the demo can convert without asking anyone. */
 async function rates() {
   const codes = new URL(ENDPOINT).searchParams.get('quotes')!.split(',');
   const since = utcDay(new Date(Date.now() - PAST_DAYS * DAY));
   const [latest, rows] = await Promise.all([ask(ENDPOINT), ask(historyEndpoint(codes, since, utcDay(new Date())))]);
-  // Published without rates the demo would be broken, so the website stays as it was until the next try.
-  if ((!latest || !rows) && process.env.DEMO_NEEDS_RATES) throw Error('The exchange rates could not be read.');
-  if (!latest) return null;
-  const days = [...new Set<string>((rows ?? []).map((row: { date: string }) => row.date))].sort();
-  const past = Object.fromEntries(codes.map(code => [code, days.map((): number | null => null)]));
-  const at = new Map(days.map((day, i) => [day, i]));
-  for (const { date, quote, rate } of rows ?? []) past[quote][at.get(date)!] = rate;
-  return { service: ENDPOINT.split('?')[0], latest, days, past };
+  try {
+    return { service: ENDPOINT.split('?')[0], ...packRates(latest, rows, codes) };
+  } catch (error) {
+    // Published without good rates the demo would be broken, so the website stays as it was until the next try.
+    if (process.env.DEMO_NEEDS_RATES) throw error;
+    return null;
+  }
 }
 
-export default defineConfig(async () =>
-  mergeConfig(app, {
+export default defineConfig(async () => {
+  const known = await rates();
+  return mergeConfig(app, {
     root: at('..'),
     base: '/demo/',
-    define: { DEMO_RATES: JSON.stringify(await rates()), 'import.meta.env.VITE_DEMO': '"1"' },
+    define: {
+      DEMO_RATES: JSON.stringify(known),
+      DEMO_EXPIRES: JSON.stringify(known?.expires ?? null),
+      'import.meta.env.VITE_DEMO': '"1"',
+    },
     resolve: {
       alias: [
         { find: 'node:crypto', replacement: at('./node/crypto.mjs') },
@@ -68,5 +70,5 @@ export default defineConfig(async () =>
     ],
     worker: { format: 'es' },
     build: { target: 'es2024', outDir: at('../docs/.vitepress/dist/demo'), emptyOutDir: true },
-  }),
-);
+  });
+});
