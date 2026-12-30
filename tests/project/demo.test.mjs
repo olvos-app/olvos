@@ -70,6 +70,12 @@ test('only rates the server would convert with are built into the demo', () => {
   assert.throws(() => pack(today, [...days('USD', 400, 300), ...days('GBP', 1, 300)]), /of USD are incomplete/);
   assert.throws(() => pack(today, [...days('USD', 20, 281), ...days('GBP', 1, 300)]), /of USD are incomplete/);
   assert.throws(() => pack(today, [...days('USD', 1, 260), ...days('GBP', 1, 300)]), /of USD are incomplete/);
+  // Enough days, from the start until now, with three weeks missing between them.
+  const gap = [...days('USD', 1, 100), ...days('USD', 121, 180)];
+  assert.throws(() => pack(today, [...gap, ...days('GBP', 1, 300)]), /of USD are incomplete/);
+  const longer = utcDay(new Date(now.getTime() - 400 * DAY));
+  const weekdays = quote => days(quote, 1, 400).filter(each => ![0, 6].includes(new Date(each.date).getUTCDay()));
+  packRates(today, [...weekdays('USD'), ...weekdays('GBP')], ['USD', 'GBP'], longer, now);
   assert.throws(() => pack(today, []), /incomplete/);
   assert.throws(() => pack(today, null));
   for (const nothing of [null, []]) assert.throws(() => pack(nothing, year));

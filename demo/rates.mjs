@@ -13,7 +13,7 @@ const PAUSE = 7 * DAY;
 /**
  * Today's rates and the past ones since a day, packed as a list of days and each currency's rates on them: a tenth of
  * the size. `expires` is when the server stops converting with them. Throws when they aren't fit to publish: too old, or
- * a currency with a rate today whose past ones don't reach from that day until now.
+ * a currency with a rate today whose past ones don't run from that day until now without a longer pause.
  */
 export function packRates(latest, rows, codes, since, now = new Date()) {
   const { date: newest, rates } = normalizeRates(latest, now);
@@ -28,8 +28,7 @@ export function packRates(latest, rows, codes, since, now = new Date()) {
     const has = days.filter((_, i) => past[code][i] !== null);
     const whole =
       has.length >= ENOUGH_DAYS &&
-      Date.parse(has[0]) - Date.parse(since) <= PAUSE &&
-      Date.parse(newest) - Date.parse(has.at(-1)) <= PAUSE;
+      [since, ...has, newest].every((day, i, all) => i === 0 || Date.parse(day) - Date.parse(all[i - 1]) <= PAUSE);
     if (!whole) throw Error(`The past exchange rates of ${code} are incomplete.`);
   }
   return { latest, days, past, expires };
