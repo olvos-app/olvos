@@ -156,34 +156,45 @@ try {
 
   const asked = QUESTIONS.filter(({ ask }) => ask.toLowerCase().includes(options.only.toLowerCase()));
   let passed = 0;
+  let scored = 0;
   for (const question of asked) {
     const started = Date.now();
     let problems;
+    // A tool this version lacks leaves nothing to check the answer against: said as that, never as a wrong answer.
+    let wanted = null;
+    try {
+      wanted = question.says(read);
+    } catch (error) {
+      console.log(`Can't score the next answer: ${error.message}`);
+    }
     let reply = { text: '', tools: [] };
     try {
       ({ reply } = await assistant.ask({ question: question.ask, currency: CURRENCY }));
-      const wanted = question.says(read);
       problems = [
         question.reads.length && !question.reads.some(name => reply.tools.includes(name))
           ? `didn't read ${question.reads.join(' or ')}`
           : null,
-        wanted.some(expected => isSaid(expected, reply.text)) ? null : `didn't say ${wanted.slice(0, 3).join(' or ')}`,
+        !wanted || wanted.some(expected => isSaid(expected, reply.text))
+          ? null
+          : `didn't say ${wanted.slice(0, 3).join(' or ')}`,
         question.never?.test(reply.text) ? 'said what it must not' : null,
         /€|\bEUR\b/.test(reply.text) && !/£|\bGBP\b/.test(reply.text) ? 'answered in the wrong currency' : null,
       ].filter(Boolean);
     } catch (error) {
       problems = [error.message];
     }
-    if (!problems.length) passed++;
+    if (wanted) scored++;
+    if (wanted && !problems.length) passed++;
     const seconds = Math.round((Date.now() - started) / 1000);
     console.log(
-      `${problems.length ? '✖' : '✔'} ${question.ask} (${seconds} s, ${reply.text.split(/\s+/).length} words)`,
+      `${!wanted ? '?' : problems.length ? '✖' : '✔'} ${question.ask} (${seconds} s, ${reply.text.split(/\s+/).length} words)`,
     );
     if (reply.tools.length) console.log(`    read ${reply.tools.join(', ')}`);
     for (const problem of problems) console.log(`    ${problem}`);
     if (options.show) console.log(reply.text.replace(/^/gm, '    | '));
   }
-  console.log(`${passed} of ${asked.length} right`);
+  const unscored = asked.length - scored;
+  console.log(`${passed} of ${scored} right${unscored ? `, ${unscored} not scored` : ''}`);
 } finally {
   store.close();
   await rm(folder, { recursive: true, force: true });
