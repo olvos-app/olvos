@@ -278,6 +278,7 @@ export function createAnalytics(store, { today = () => localDate() } = {}) {
         const row = merged.get(h.key) ?? {
           key: h.key,
           name: h.symbol || h.name,
+          title: h.name || h.symbol,
           assetClass: h.assetClass,
           value: 0,
           facts: null,

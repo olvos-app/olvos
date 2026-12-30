@@ -10,7 +10,7 @@ import { reportMinor } from '../../shared/core/currency.mjs';
 import { currencies, metrics } from '../../shared/core/domain.mjs';
 import { addDays, monthEnd, shiftMonth } from '../../shared/core/period.mjs';
 import { allocationRows, targetsOn } from '../../shared/investments/allocation.mjs';
-import { cashForecast, cashRunway } from '../cashflow/forecast.mjs';
+import { cashForecast, cashRunway, monthBegunLate } from '../cashflow/forecast.mjs';
 import { withoutOneOffs } from '../cashflow/oneoffs.mjs';
 import { categoryChanges } from '../cashflow/spending.mjs';
 import { fail } from '../lib/errors.mjs';
@@ -80,6 +80,7 @@ export function createInsightProjections(
       const transactions = store.transactions.inRange({ from, to: last });
       const first = transactions.reduce((day, t) => (t.date < day ? t.date : day), '9999-12-31');
       const options = { currency, rates, ratesOn: ratesOn(), purchaseOf, leaveOut: true };
+      const begun = monthBegunLate(store.transactions.all());
       const rows = months
         // Months before anything was recorded are not months without income.
         .filter(month => transactions.length && month >= first.slice(0, 7))
@@ -89,7 +90,7 @@ export function createInsightProjections(
           nameUnconverted(unknown, `payments in ${month}`, all.unconverted);
           return {
             month,
-            whole: `${month}-01` >= from && monthEnd(month) <= last && month < today.slice(0, 7),
+            whole: `${month}-01` >= from && monthEnd(month) <= last && month < today.slice(0, 7) && month !== begun,
             known: !all.unconverted,
             all,
             usual,
@@ -399,7 +400,11 @@ export function createInsightProjections(
         sectors: parts(known(mix.sectors), mix.invested, decimal),
         sectorsUnknownPercent: unknownPercent(mix.sectors),
         accountCurrencies: parts(named(mix.byCurrency), mix.total, decimal),
-        largestHoldings: parts(mix.list, whole, decimal),
+        largestHoldings: parts(
+          mix.list.map(row => ({ ...row, name: row.title })),
+          whole,
+          decimal,
+        ),
         targets:
           Object.keys(targets).length && complete
             ? allocationRows(mix.classes, targets).map(row => ({

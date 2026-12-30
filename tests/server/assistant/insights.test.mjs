@@ -47,6 +47,7 @@ test('cash flow: each month at the share owned, one-offs apart, the running mont
       store,
       [account('own'), account('joint', { share: 50 })],
       [
+        row('own', `${month(3)}-20`, 'Expense', '80.00'), // the records begin late in this month
         row('own', `${month(2)}-10`, 'Income', '2000.00'),
         row('own', `${month(2)}-12`, 'Expense', '500.00'),
         row('joint', `${month(2)}-14`, 'Expense', '200.00'),
@@ -62,6 +63,7 @@ test('cash flow: each month at the share owned, one-offs apart, the running mont
     assert.deepEqual(
       flow.months.map(m => [m.month, m.whole]),
       [
+        [month(3), false],
         [month(2), true],
         [month(1), true],
         [thisMonth, false],
@@ -94,7 +96,7 @@ test('cash flow: past amounts at the rate of their day; a month with no rate at 
       store,
       [account('usd', { currency: 'USD' }), account('gbp', { currency: 'GBP' })],
       [
-        row('usd', `${month(2)}-10`, 'Income', '100.00'),
+        row('usd', `${month(2)}-02`, 'Income', '100.00'),
         row('usd', `${month(1)}-10`, 'Income', '100.00'),
         row('gbp', `${month(1)}-11`, 'Expense', '10.00'),
       ],
@@ -103,7 +105,7 @@ test('cash flow: past amounts at the rate of their day; a month with no rate at 
     store.rates.put([
       [`${month(12)}-01`, 'USD', '1'],
       [`${month(12)}-01`, 'CHF', '1'],
-      [`${month(2)}-09`, 'USD', '2'],
+      [`${month(2)}-01`, 'USD', '2'],
       [`${month(1)}-09`, 'USD', '4'],
     ]);
     const flow = createReadTools(store).call('cash_flow', { currency: 'CHF' });
