@@ -460,6 +460,25 @@
         }
       }
     },
+    "/api/v1/fund-overlap": {
+      "get": {
+        "operationId": "fund_overlap",
+        "description": "fundsCompared, pairs (percent: the share of two funds’ contents they have in common) and heldMoreThanOnce: companies held through more than one holding, with their whole value and what each is held through. Funds whose contents are not known are named in unknown.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/currency"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Read"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/api/v1/monthly-plan": {
       "get": {
         "operationId": "monthly_plan",

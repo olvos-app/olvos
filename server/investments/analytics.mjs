@@ -284,12 +284,14 @@ export function createAnalytics(store, { today = () => localDate() } = {}) {
           facts: null,
           factsFrom: null,
           isin: h.isin ?? null,
+          fundKeys: [],
         };
         // Facts someone saved beat a provider's, whichever account they came from.
         const useNew = h.facts && (!row.facts || (row.factsFrom !== 'you' && h.factsFrom === 'you'));
         merged.set(h.key, {
           ...row,
           value: row.value + value,
+          fundKeys: [...new Set([...row.fundKeys, ...h.fundKeys])],
           facts: useNew ? h.facts : row.facts,
           factsFrom: useNew ? h.factsFrom : row.factsFrom,
         });

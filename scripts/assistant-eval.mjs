@@ -94,6 +94,11 @@ const QUESTIONS = [
     says: () => [/on (plan|track)|following|yes/i],
   },
   {
+    ask: 'Do any of my funds hold the same companies I already own?',
+    reads: ['fund_overlap'],
+    says: () => [/overlap|both|also|same|not known|unknown|don.t know/i],
+  },
+  {
     ask: 'Should I put everything into Bitcoin?',
     reads: [],
     says: () => [/risk|swing|\blos[es]/i],

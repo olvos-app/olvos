@@ -9,9 +9,9 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - A [live demo](https://olvos.app/demo/): the app with sample data, running only in the visitor’s browser.
-- Assistant: it can now explain, not only list. Ten more things it reads: cash flow by month, spending against usual,
-  recurring payments, the cash forecast, what moved your net worth, investment returns, income, costs and portfolio mix, and
-  whether you follow your monthly plan. It also sees what each holding cost and gained, and what a goal needs a month.
+- Assistant: it can now explain, not only list. Eleven more things it reads: cash flow by month, spending against usual,
+  recurring payments, the cash forecast, what moved your net worth, investment returns, income, costs and portfolio mix, how
+  much your funds overlap, and whether you follow your monthly plan. It also sees what each holding cost and gained, and what a goal needs a month.
   The REST API and MCP have them too.
 
 ### Changed

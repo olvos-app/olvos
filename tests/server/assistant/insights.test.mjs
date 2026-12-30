@@ -307,6 +307,72 @@ test('investment answers are the pages’ own figures, and reading them changes 
     assert.deepEqual(store.backup.snapshot(), before);
   }));
 
+test('fund overlap: what two funds share, one company held directly and inside both, and a fund nobody has read', () =>
+  withStore(async store => {
+    const [company, other] = ['XX0000000019', 'XX0000000027'];
+    const position = (symbol, isin, invested, assetClass = 'ETF') => ({
+      symbol,
+      name: `Synthetic ${symbol}`,
+      isin,
+      assetClass,
+      quantity: '10',
+      invested,
+      pnl: '0.00',
+      currency: 'EUR',
+      direction: 'Long',
+    });
+    store.sources.put({ id: 'source-fund', providerId: 'snaptrade', label: 'Synthetic source' });
+    store.sources.putDetails('source-fund', {
+      accounts: [
+        {
+          accountExternalId: 'fund',
+          positions: [
+            position('WORLD', 'XX0000000035', '1000.00'),
+            position('TECH', 'XX0000000043', '500.00'),
+            position('OTHER', 'XX0000000050', '300.00'),
+            position('ONE', company, '200.00', 'Stock'),
+          ],
+        },
+      ],
+    });
+    const source = {
+      providerId: 'snaptrade',
+      connectionId: 'source-fund',
+      externalAccountId: 'fund',
+      asOf: `${today}T00:00:00Z`,
+    };
+    saved(store, [account('fund', { kind: 'Investments', amount: '4000.00', share: 50, source })], []);
+    const isins = createFigures(store).analytics.fundIsins();
+    const keyOf = isin => Object.keys(isins).find(key => isins[key] === isin);
+    const lines = weights => ({ lines: weights, source: 'Synthetic issuer', asOf: '2026-11-20' });
+    store.cache.put('provider-facts-v1', {
+      version: 1,
+      entries: {},
+      lines: {
+        [keyOf('XX0000000035')]: lines([
+          [company, 'USD', 10, 'COMPANY ONE INC'],
+          [other, 'USD', 90, 'COMPANY TWO INC'],
+        ]),
+        [keyOf('XX0000000043')]: lines([[company, 'USD', 40, 'COMPANY ONE INC']]),
+      },
+    });
+    const answer = createReadTools(store).call('fund_overlap', {});
+    assert.deepEqual(answer.fundsCompared.toSorted(), ['Synthetic TECH', 'Synthetic WORLD']);
+    assert.deepEqual([answer.pairs.length, answer.pairs[0].percent, answer.pairs[0].companiesInBoth], [1, 10, 1]);
+    assert.ok(answer.unknown.includes('Contents not known: Synthetic OTHER.'));
+    // At half: 100 held directly, 10% of 500 and 40% of 250 through the funds, of 1,000 invested.
+    const [held] = answer.heldMoreThanOnce;
+    assert.deepEqual(
+      [answer.heldMoreThanOnce.length, held.name, held.value, held.percent],
+      [1, 'Synthetic ONE', '250.00', 25],
+    );
+    assert.deepEqual(held.through.map(route => [route.holding, route.directly, route.value]).toSorted(), [
+      ['Synthetic ONE', true, '100.00'],
+      ['Synthetic TECH', false, '100.00'],
+      ['Synthetic WORLD', false, '50.00'],
+    ]);
+  }));
+
 test('the forecast reads planned transfers without dropping the ones that have passed', () =>
   withStore(async store => {
     saved(store, [account('own'), account('pot')], [row('own', `${month(1)}-05`, 'Expense', '300.00')]);

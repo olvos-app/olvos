@@ -10,6 +10,7 @@ import { convertMinor, reportMinor } from '../../shared/core/currency.mjs';
 import { currencies, metrics } from '../../shared/core/domain.mjs';
 import { addDays, monthEnd, shiftMonth } from '../../shared/core/period.mjs';
 import { allocationRows, targetsOn } from '../../shared/investments/allocation.mjs';
+import { cashLike, exposureOf, FUNDS } from '../../shared/investments/exposure.mjs';
 import { limitAmount } from '../../shared/investments/limits.mjs';
 import { cashForecast, cashRunway, monthBegunLate } from '../cashflow/forecast.mjs';
 import { withoutOneOffs } from '../cashflow/oneoffs.mjs';
@@ -45,7 +46,7 @@ const parts = (rows, whole, decimal) =>
  */
 export function createInsightProjections(
   store,
-  { analytics, recurring, allocation, plannedTransfers, netWorthChanges, monthlyPlan },
+  { analytics, recurring, allocation, fundOverlap, plannedTransfers, netWorthChanges, monthlyPlan },
   { closeOn },
 ) {
   const purchaseOf = id => store.transactions.get(id);
@@ -477,6 +478,42 @@ export function createInsightProjections(
             title: check.title,
             detail: check.detail,
             unknown: Boolean(check.unknown),
+          })),
+      };
+    },
+    fund_overlap({ currency, accounts, rates, unknown, decimal }) {
+      nameBare({ accounts, unknown });
+      const { list, invested, unvalued, noRate } = analytics.mix({ currency, rates });
+      nameUnconverted(unknown, 'accounts', noRate.length);
+      if (unvalued) unknown.push(`Holdings with no value today: ${unvalued}. Shares are of what is known.`);
+      const overlap = fundOverlap();
+      const titled = list.map(row => ({ ...row, name: row.title }));
+      const holding = key => list.find(row => row.fundKeys.includes(key));
+      const contents = row => row.facts?.constituents?.length || row.fundKeys.some(key => overlap.funds[key]);
+      const funds = list.filter(row => FUNDS.includes(row.assetClass) && !cashLike(row));
+      for (const fund of funds.filter(row => !contents(row))) unknown.push(`Contents not known: ${fund.title}.`);
+      const pairs = overlap.pairs
+        .map(pair => ({ ...pair, first: holding(pair.a), second: holding(pair.b) }))
+        .filter(({ first, second }) => first && second && first !== second);
+      return {
+        fundsCompared: funds.filter(contents).map(row => row.title),
+        pairs: pairs.slice(0, TOP).map(({ first, second, a, b, percent: common, shared }) => ({
+          funds: [first.title, second.title],
+          percent: common,
+          companiesInBoth: shared,
+          contentsAsOf: [overlap.funds[a].asOf, overlap.funds[b].asOf],
+        })),
+        heldMoreThanOnce: exposureOf(titled, invested, overlap)
+          .overlaps.slice(0, TOP)
+          .map(row => ({
+            name: row.name,
+            value: decimal(row.value),
+            percent: invested > 0 ? percent((row.value / invested) * 100) : null,
+            through: row.routes.map(route => ({
+              holding: route.holding.title,
+              directly: route.kind === 'direct',
+              value: decimal(route.value),
+            })),
           })),
       };
     },

@@ -304,6 +304,7 @@ test('every tool has a safe synthetic response without provider calls or financi
       investment_income: 'largestPayers',
       investment_fees: 'bySource',
       portfolio_mix: 'assetClasses',
+      fund_overlap: 'pairs',
     };
     const originalFetch = globalThis.fetch;
     globalThis.fetch = () => {

@@ -167,7 +167,8 @@
     "investment_income": "Dividenden und Erträge",
     "investment_fees": "Anlagekosten",
     "portfolio_mix": "Aufteilung des Portfolios",
-    "monthly_plan": "Monatsplan"
+    "monthly_plan": "Monatsplan",
+    "fund_overlap": "Überschneidung der Fonds"
   },
   "panel": {
     "resize": "Breite des Bereichs: ziehen oder Pfeiltasten verwenden",

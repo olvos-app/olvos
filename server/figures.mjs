@@ -11,7 +11,9 @@ import { createPlannedTransfers } from './cashflow/plannedtransfers.mjs';
 import { createRecurring } from './cashflow/recurring.mjs';
 import { createAllocation } from './investments/allocation.mjs';
 import { createAnalytics } from './investments/analytics.mjs';
+import { heldOverlap } from './investments/fundoverlap.mjs';
 import { createLimits } from './investments/limits.mjs';
+import { createProviderFacts } from './investments/providerfacts.mjs';
 import { createGoals } from './planning/goals.mjs';
 import { createMonthlyPlan } from './planning/monthlyplan.mjs';
 
@@ -38,6 +40,8 @@ export function createFigures(store, { deposits = undefined } = {}) {
     snapshots: createSnapshots(store, range => analytics.fullSeries(range)),
     events: createEvents(store),
     allocation: createAllocation(store),
+    // Only what is kept is read here: looking fund contents up is the server's own job (services.mjs).
+    fundOverlap: () => heldOverlap(analytics, createProviderFacts(store, { enabled: () => false })),
     plannedTransfers: createPlannedTransfers(store),
     netWorthChanges: createNetWorthChanges(store, analytics),
     monthlyPlan: createMonthlyPlan(store, { history, deposits }),

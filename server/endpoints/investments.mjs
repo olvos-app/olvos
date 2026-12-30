@@ -6,7 +6,7 @@ import { addDays, localDate } from '../../shared/core/period.mjs';
 import { afterSale, benchmarkFrom, followedSales, neededFrom, salesOf } from '../../shared/investments/aftersale.mjs';
 import { benchmarkIn } from '../../shared/investments/returns.mjs';
 import { currentViewer } from '../access/viewer.mjs';
-import { fundOverlap } from '../investments/fundoverlap.mjs';
+import { heldOverlap } from '../investments/fundoverlap.mjs';
 import { fail } from '../lib/errors.mjs';
 import { pricesAllowed } from '../markets/prices.mjs';
 
@@ -62,21 +62,7 @@ export function investmentsEndpoints({
       '/api/limits': async () => limits.list({ rates: await latestRates() }),
       '/api/risk/rules': () => rules.get(),
       '/api/holdings/notes': () => holdingNotes.list(),
-      '/api/funds/overlap': () => {
-        // Looked-up lines count only for the ISIN they were read for; saved holdings always stand.
-        const isins = analytics.fundIsins();
-        const readFor = providerFacts.readFor();
-        const lines = Object.fromEntries(
-          Object.entries(providerFacts.lines()).filter(
-            ([key]) => !Object.hasOwn(readFor, key) || !Object.hasOwn(isins, key) || readFor[key] === isins[key],
-          ),
-        );
-        return fundOverlap(
-          { ...lines, ...analytics.savedFundLines() },
-          analytics.heldFunds(),
-          analytics.isinsHeldOtherwise(),
-        );
-      },
+      '/api/funds/overlap': () => heldOverlap(analytics, providerFacts),
     },
     post: {
       // With `reporting`, each charted day's rates come too, so the browser converts that day at its own rate whatever

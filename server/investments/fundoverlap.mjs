@@ -72,3 +72,20 @@ export function fundOverlap(lines, funds, direct = new Set()) {
   pairs.sort((x, y) => y.percent - x.percent);
   return { funds: out, names, pairs };
 }
+
+/** The overlap of the funds held today, over the contents kept here: saved by hand first, else read from the issuer. */
+export function heldOverlap(analytics, providerFacts) {
+  // Looked-up lines count only for the ISIN they were read for; saved holdings always stand.
+  const isins = analytics.fundIsins();
+  const readFor = providerFacts.readFor();
+  const lines = Object.fromEntries(
+    Object.entries(providerFacts.lines()).filter(
+      ([key]) => !Object.hasOwn(readFor, key) || !Object.hasOwn(isins, key) || readFor[key] === isins[key],
+    ),
+  );
+  return fundOverlap(
+    { ...lines, ...analytics.savedFundLines() },
+    analytics.heldFunds(),
+    analytics.isinsHeldOtherwise(),
+  );
+}

@@ -7,6 +7,7 @@ import { currencies, dateValid, owned, UNRATED } from '../../shared/core/domain.
 import { addDays, localDate, shiftMonth } from '../../shared/core/period.mjs';
 import { limitAmount } from '../../shared/investments/limits.mjs';
 import { createFigures } from '../figures.mjs';
+import { PROVIDER_FACTS_KEY } from '../investments/providerfacts.mjs';
 import { fail } from '../lib/errors.mjs';
 import { keptAs } from '../lib/kept.mjs';
 import { savedRatesOn } from '../markets/pastrates.mjs';
@@ -52,6 +53,7 @@ const BEHIND = {
   recurring_payments: ['recurringEdits'],
   cash_forecast: ['recurringEdits', 'planned-transfers-v1'],
   portfolio_mix: ['instrument-facts-v1', 'allocation'],
+  fund_overlap: ['instrument-facts-v1', PROVIDER_FACTS_KEY],
 };
 const DESCRIPTIONS = {
   net_worth:
@@ -96,6 +98,8 @@ const DESCRIPTIONS = {
     'Investment costs recorded over a period (default the last 12 months): commissions, spreads and other fees, by source and by holding, and byYear over everything recorded. Sources that report no fees are named, not counted as free. annualFundCost is the yearly charge inside the funds held today.',
   portfolio_mix:
     'What the investments are spread over today: asset classes, countries, sectors, account currencies, the largest holdings, targets with the drift from them, yearly volatility, the deepest fall of the last 12 months, and the app’s own checks (one large holding, idle cash, emergency fund, fund costs). Funds count by the countries and sectors saved for them; the part not known is given as unknownPercent.',
+  fund_overlap:
+    'How much the funds held overlap, and the companies held through more than one holding (directly, or inside a fund), from the fund contents saved here. For each two funds, percent is the share of their contents they have in common, not a share of the portfolio. heldMoreThanOnce gives each such company’s whole value, its share of the investments and what it is held through. A fund whose contents are not known is named in unknown: that is not the same as no overlap.',
 };
 
 /** What an argument may be, so whoever asked can put it right; the value sent is never repeated. */

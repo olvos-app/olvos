@@ -22,6 +22,7 @@ const TOOLS = [
   'cash_flow',
   'cash_forecast',
   'contribution_limits',
+  'fund_overlap',
   'goals',
   'holdings',
   'investment_fees',

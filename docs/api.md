@@ -51,6 +51,7 @@ All paths start with `/api/v1/`. Only `GET` is supported.
 | `investment-income`      | currency, from, to                                | received, largestPayers, nextTwelveMonths         |
 | `investment-fees`        | currency, from, to                                | total, bySource, byYear, annualFundCost           |
 | `portfolio-mix`          | currency                                          | assetClasses, countries, sectors, targets, checks |
+| `fund-overlap`           | currency                                          | fundsCompared, pairs, heldMoreThanOnce            |
 
 A response is `{ "data": { ... }, "unknown": [], "meta": { "currency": "EUR", "asOf": "..." } }`.
 

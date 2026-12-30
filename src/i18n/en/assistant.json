@@ -167,7 +167,8 @@
     "investment_income": "Dividends and income",
     "investment_fees": "Investment costs",
     "portfolio_mix": "Portfolio mix",
-    "monthly_plan": "Monthly plan"
+    "monthly_plan": "Monthly plan",
+    "fund_overlap": "Fund overlap"
   },
   "panel": {
     "resize": "Panel width: drag, or use the arrow keys",
