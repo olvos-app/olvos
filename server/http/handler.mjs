@@ -83,6 +83,8 @@ export function createHandler(
     metrics: meter = createMetrics(),
     /** A request slower than this is logged at info with its route and duration, so slow routes show without debug logs. */
     slowMs = 250,
+    /** Between two signs of life while the assistant is awaited: under the minute most proxies wait. */
+    aliveMs = 20_000,
     ...options
   } = {},
 ) {
@@ -461,7 +463,11 @@ export function createHandler(
             };
             // Stop pressed (the page cancels its request) or the page closed: the answer stops, what was written is kept.
             const stop = new AbortController();
+            // An empty line now and then, which the page skips: a proxy closes a connection that says nothing while a slow
+            // model thinks.
+            const alive = setInterval(() => !res.writableEnded && !res.destroyed && res.write('\n'), aliveMs);
             res.on('close', () => {
+              clearInterval(alive);
               if (!res.writableFinished) stop.abort();
             });
             try {

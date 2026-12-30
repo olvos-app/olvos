@@ -24,14 +24,16 @@ const MAX_MESSAGES = 200;
 const MAX_QUESTION = 4000;
 const MAX_ROUNDS = 8; // tool rounds per question
 const MAX_CALLS = 10; // tool calls run in one round; more are answered with a note instead
-const TOO_LONG = 'Stopped: this took longer than five minutes. Ask for less at once, or ask again.';
+const TOO_LONG = 'Stopped: this took too long. Ask for less at once, or ask again.';
 const TOO_MANY_CALLS = `Not run: at most ${MAX_CALLS} tools at once. Ask for fewer, or for a wider period in one call.`;
 const NOT_RUN = 'Not run: the answer had ended.';
 const MAX_STREAM = 2_000_000; // characters of one streamed answer, its tool calls included
 const MAX_RESULT = 60_000; // characters of one tool result sent back to the model
-const TIMEOUT = 120_000;
+const TIMEOUT = 120_000; // without a word from the provider; one still writing or thinking is left to go on
 // One question, every round and tool included: past this the answer stops, keeping what was written.
 const QUESTION_TIMEOUT = 300_000;
+// A model on the person's own machine can take minutes to read before it writes, and costs nothing while it does.
+const OWN_MACHINE_TIMEOUT = 900_000;
 // Earlier questions' tool results kept for OpenAI-style providers: each cut to this many characters. (Claude's are
 // cleared on its side instead, see CLEAR_OLD_RESULTS: editing its history would void its kept reasoning.)
 const OLD_RESULT = 2_000;
@@ -398,13 +400,30 @@ export function keptContext(messages, kind) {
 /** The wait before a short answer's one retry. */
 const RETRY_AFTER_MS = 500;
 
+/** A signal that aborts once nothing was `heard` for `ms`: a slow answer goes on, one that has stopped doesn't. */
+function silence(ms) {
+  const controller = new AbortController();
+  const stop = () => controller.abort(new DOMException('The provider went quiet.', 'TimeoutError'));
+  let timer = setTimeout(stop, ms);
+  timer.unref?.();
+  return {
+    signal: controller.signal,
+    heard: () => {
+      clearTimeout(timer);
+      timer = setTimeout(stop, ms);
+      timer.unref?.();
+    },
+  };
+}
+
 export function createAssistant(
   store,
   {
     fetchImpl = fetch,
     now = () => new Date(),
     anthropic = options => new Anthropic(options),
-    questionTimeout = QUESTION_TIMEOUT,
+    questionTimeout = null,
+    silentFor = TIMEOUT,
     tools = createReadTools(store),
   } = {},
 ) {
@@ -783,7 +802,7 @@ export function createAssistant(
   }
 
   /** An OpenAI-style streamed answer (server-sent events) put back together as one message. */
-  async function readStream(response, emit) {
+  async function readStream(response, emit, heard = () => {}) {
     const message = { role: 'assistant', content: '', tool_calls: [] };
     const decoder = new TextDecoder();
     let buffer = '';
@@ -820,6 +839,7 @@ export function createAssistant(
       }
     };
     for await (const bytes of response.body) {
+      heard();
       buffer += decoder.decode(bytes, { stream: true });
       const lines = buffer.split('\n');
       buffer = lines.pop();
@@ -841,10 +861,11 @@ export function createAssistant(
     let askedAgain = false;
     for (let round = 0; round <= MAX_ROUNDS; round++) {
       signal?.throwIfAborted();
+      const quiet = silence(silentFor);
       const response = await fetchImpl(`${base}/chat/completions`, {
         method: 'POST',
         redirect: 'error',
-        signal: signal ? AbortSignal.any([AbortSignal.timeout(TIMEOUT), signal]) : AbortSignal.timeout(TIMEOUT),
+        signal: AbortSignal.any([quiet.signal, signal]),
         headers: { 'Content-Type': 'application/json', ...(key ? { Authorization: `Bearer ${key}` } : {}) },
         body: JSON.stringify({
           model,
@@ -858,7 +879,7 @@ export function createAssistant(
       if (!response.ok) throw providerError(response.status, await response.json().catch(() => null), { key, base });
       // Servers that ignore `stream` answer with one JSON body instead.
       const message = response.headers.get('content-type')?.includes('text/event-stream')
-        ? await readStream(response, emit)
+        ? await readStream(response, emit, quiet.heard)
         : (await response.json())?.choices?.[0]?.message;
       if (!message) throw fail('The provider gave no answer.', 502);
       // Smaller models now and then stop without a word after reading: asked once more, they usually answer.
@@ -1120,7 +1141,8 @@ export function createAssistant(
       };
       let result;
       // Stopped by the person, or by the question's own time limit: either way what was written so far is kept.
-      const deadline = AbortSignal.timeout(questionTimeout);
+      const ownMachine = settings.base ? onOwnNetwork(new URL(settings.base).hostname) : false;
+      const deadline = AbortSignal.timeout(questionTimeout ?? (ownMachine ? OWN_MACHINE_TIMEOUT : QUESTION_TIMEOUT));
       const stop = signal ? AbortSignal.any([signal, deadline]) : deadline;
       const how = { emit: progress, proposals, currency, signal: stop };
       try {

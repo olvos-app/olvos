@@ -26,7 +26,8 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 
 - Assistant: answers use the currency you read your figures in. They were in euros unless you asked otherwise.
-- Assistant: a model that stops without writing anything is asked once more.
+- Assistant: a model that stops without writing anything is asked once more. A slow model on your own machine is no
+  longer cut off after two minutes while it is still working.
 - Charts: a day being read stays that day when a longer range finishes loading.
 - File imports: an amount whose minus sign is a dash (`–12.34`), or comes after the number with a currency or a longer
   minus (`12.34- €`, `12.34−`), was read as money in. It is money out. `CHF 5.–` still means five francs.

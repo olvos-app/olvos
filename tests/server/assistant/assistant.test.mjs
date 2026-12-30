@@ -1273,6 +1273,35 @@ test('figures come in the currency the person reads: said with the question, els
     assert.doesNotMatch(question(), /Ignore/);
   }));
 
+test('a slow model that keeps writing is left to go on; one gone quiet is not waited for', () =>
+  setup(async store => {
+    const word = text =>
+      new TextEncoder().encode(`data: ${JSON.stringify({ choices: [{ delta: { content: text } }] })}\n\n`);
+    const answering = (words, every) => async (_url, init) => {
+      async function* body() {
+        for (const text of words) {
+          await new Promise((resolve, reject) => {
+            const timer = setTimeout(resolve, every);
+            init.signal.addEventListener('abort', () => (clearTimeout(timer), reject(init.signal.reason)), {
+              once: true,
+            });
+          });
+          yield word(text);
+        }
+      }
+      return new Response(ReadableStream.from(body()), { headers: { 'Content-Type': 'text/event-stream' } });
+    };
+    const ask = fetchImpl => {
+      const assistant = createAssistant(store, { now, fetchImpl, silentFor: 150 });
+      assistant.configure({ id: 'ollama', model: 'synthetic', active: true });
+      return assistant.ask({ question: 'How am I doing?' });
+    };
+    // Six words 50 ms apart take twice the silence allowed.
+    const { reply } = await ask(answering(['You ', 'are ', 'doing ', 'rather ', 'well ', 'now.'], 50));
+    assert.equal(reply.text, 'You are doing rather well now.');
+    await assert.rejects(ask(answering(['Never.'], 5_000)), { status: 504, code: 'timeout' });
+  }));
+
 test('a model that stops without a word is asked once more, never again and again', () =>
   setup(async store => {
     const replies = ['', 'You kept 200.', '', ''];
@@ -1557,7 +1586,7 @@ test('a question has a time limit: past it the answer stops, keeping what was wr
       .finally(() => clearInterval(awake));
     assert.equal(answer.reply.stopped, true);
     assert.match(answer.reply.text, /^Your savings/);
-    assert.match(answer.reply.text, /longer than five minutes/);
+    assert.match(answer.reply.text, /this took too long/);
   }));
 
 test('the kept record starts at a question, drops Claude’s reasoning once cut, and shortens old OpenAI results', () => {
