@@ -100,7 +100,7 @@
     "globals": "^17.15.1",
     "i18next": "27.2.16",
     "klinecharts": "10.1.1",
-    "knip": "6.57.0",
+    "knip": "6.58.0",
     "lucide-react": "^1.96.0",
     "prettier": "^3.10.3",
     "react": "^19.0.0",
