@@ -808,13 +808,14 @@ figcaption {
   font-size: 14px;
 }
 
-/* A band of its own: the list and its panel read as one piece, the chosen row running into the panel. */
+/* A band of its own: the list, and beside it the panel with the chosen question's answer. */
 .asks {
   background: var(--tint);
 }
 .desk {
   display: grid;
   grid-template-columns: minmax(300px, 4fr) 7fr;
+  column-gap: clamp(20px, 2.4vw, 32px);
   margin-top: clamp(28px, 3.4vw, 48px);
 }
 .desk h3 {
@@ -837,7 +838,7 @@ figcaption {
   gap: 16px;
   min-height: 46px;
   padding: 8px 20px;
-  border-radius: 10px 0 0 10px;
+  border-radius: 12px;
   color: var(--ink);
   font-size: 18px;
   font-weight: 650;
@@ -849,7 +850,7 @@ figcaption {
   color: var(--leaf);
 }
 .desk [aria-expanded='true'] {
-  background: linear-gradient(var(--leaf), var(--leaf)) 0 50% / 3px 22px no-repeat var(--card);
+  background: linear-gradient(var(--leaf), var(--leaf)) 8px 50% / 3px 18px no-repeat var(--card);
   color: var(--leaf);
 }
 .desk button svg {
