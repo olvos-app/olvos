@@ -38,6 +38,7 @@
   "deleteConfirm": "{{name}} löschen",
   "ready": {
     "title": "Rechnungen, für die du vorsorgst",
+    "readWhat": "deine viertel- und jährlichen Rechnungen",
     "perMonth": "{{amount}} im Monat",
     "now": "Jetzt nötig",
     "late": "Überfällig",

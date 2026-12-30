@@ -82,3 +82,19 @@ test('the card stays away when every bill is monthly', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Cash forecast' })).toBeVisible();
   await expect(page.locator('#cash-flow-ready .bills-ready')).toHaveCount(0);
 });
+
+test('bills that couldn’t be read say so, with a way to try again', async ({ page }) => {
+  await loadWorkspace(page, workspace);
+  await page.request.post('/api/recurring/add', {
+    data: { name: 'Water', amount: '90', start: '2026-11-05', cadence: 'quarterly', currency: 'EUR' },
+  });
+  let down = true;
+  await page.route('**/api/recurring', route => (down ? route.fulfill({ status: 500, json: {} }) : route.continue()));
+  await page.goto('/#/cash-flow');
+  await chooseView(page, 'Coming up');
+  const card = page.locator('#cash-flow-ready');
+  await expect(card.getByRole('alert')).toContainText('Couldn’t load your quarterly and yearly bills.');
+  down = false;
+  await card.getByRole('button', { name: 'Try again' }).click();
+  await expect(card.locator('.ready-list li')).toHaveCount(1);
+});

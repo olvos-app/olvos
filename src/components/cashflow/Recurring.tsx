@@ -36,11 +36,7 @@ import { Dialog, ReadFailed } from '../ui/ui';
 
 const CADENCES = ['monthly', 'weekly', 'quarterly', 'yearly'] as const;
 
-export function useRecurring() {
-  return useRecurringRead().data;
-}
-
-/** The recurring read whole, for a card that says when it failed. */
+/** The recurring payments as a read, so a card can say when it failed. */
 export function useRecurringRead() {
   const { revision } = useData();
   const { currency } = usePreferences();

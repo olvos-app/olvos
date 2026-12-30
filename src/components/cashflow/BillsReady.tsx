@@ -7,14 +7,21 @@ import { useTranslation } from 'react-i18next';
 
 import { usePreferences } from '../../app/preferences';
 import { shortDate } from '../../lib/model';
-import { Card } from '../ui/ui';
-import { useRecurring } from './Recurring';
+import { Card, ReadFailed } from '../ui/ui';
+import { useRecurringRead } from './Recurring';
 
 export function BillsReady() {
   const { t } = useTranslation('recurring');
   const { format, currency } = usePreferences();
-  const data = useRecurring();
-  const ready = data?.ready;
+  const read = useRecurringRead();
+  const ready = read.data?.ready;
+  if (read.failed && !read.data) {
+    return (
+      <Card title={t('ready.title')}>
+        <ReadFailed what={t('ready.readWhat')} onRetry={read.retry} />
+      </Card>
+    );
+  }
   if (!ready?.items.length) return null;
   return (
     <Card title={t('ready.title')} className="bills-ready">

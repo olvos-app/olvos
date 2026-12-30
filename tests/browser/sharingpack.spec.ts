@@ -84,3 +84,22 @@ test('a preview still on its way when a choice changes is dropped, never shown o
   await expect(page.locator('iframe.pack-preview')).toHaveCount(0);
   await expect(dialog.getByRole('button', { name: 'Save the file' })).toBeDisabled();
 });
+
+test('a note typed for the pack isn’t lost to a stray Escape, and once saved the dialog just closes', async ({
+  page,
+}) => {
+  await page.goto('/#/settings/data');
+  await page.getByRole('button', { name: 'Make a pack' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Sharing pack' });
+  const note = dialog.getByLabel('A note at the top (optional)');
+  await note.fill('For the mortgage meeting.');
+  await page.keyboard.press('Escape');
+  await dialog.getByRole('button', { name: 'Keep editing' }).click();
+  await expect(note).toHaveValue('For the mortgage meeting.');
+  await dialog.getByRole('button', { name: 'Preview' }).click();
+  const download = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Save the file' }).click();
+  await download;
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+});

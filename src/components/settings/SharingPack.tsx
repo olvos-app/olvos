@@ -217,6 +217,7 @@ export function SharingPackDialog({ onClose }: { onClose: () => void }) {
   // Each preview is numbered; an answer for choices changed since is dropped, never shown or saved.
   const asked = useRef(0);
   const [error, setError] = useState('');
+  const [savedCount, setSavedCount] = useState(0);
   // Any change makes the preview old, so what is saved is always what was last seen.
   const changed = () => {
     asked.current++;
@@ -240,12 +241,13 @@ export function SharingPackDialog({ onClose }: { onClose: () => void }) {
     if (!html) return;
     try {
       await saveFile(`olvos-pack-${today}.html`, html, 'text/html');
+      setSavedCount(n => n + 1);
     } catch (e) {
       setError((e as Error).message);
     }
   }
   return (
-    <Dialog title={t('pack.title')} onClose={onClose} wide>
+    <Dialog title={t('pack.title')} onClose={onClose} wide guard saved={savedCount}>
       <p className="form-hint">{t('pack.intro')}</p>
       <fieldset className="pack-parts">
         <legend>{t('pack.holds')}</legend>

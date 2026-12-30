@@ -38,6 +38,7 @@
   "deleteConfirm": "Delete {{name}}",
   "ready": {
     "title": "Bills to get ready for",
+    "readWhat": "your quarterly and yearly bills",
     "perMonth": "{{amount}} a month",
     "now": "Needed now",
     "late": "Late",
