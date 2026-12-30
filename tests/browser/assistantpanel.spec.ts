@@ -190,6 +190,23 @@ test('selected text on a page is asked about with one button, and only when pres
   await expect(ask).toHaveCount(0);
 });
 
+test('text selected before the page knows a provider is set up gets the button too', async ({ page }) => {
+  let answer = () => {};
+  const held = new Promise<void>(resolve => (answer = resolve));
+  await page.route('**/api/assistant/providers*', async route => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/#/overview');
+  const heading = page.getByRole('heading', { name: 'Overview', level: 1 });
+  await heading.evaluate(el => window.getSelection()!.selectAllChildren(el));
+  const ask = page.getByRole('button', { name: 'Ask about this', exact: true });
+  await page.waitForTimeout(400); // past the pause the button waits after a selection
+  await expect(ask).toHaveCount(0);
+  answer();
+  await expect(ask).toBeVisible();
+});
+
 test('the panel’s width is dragged at its edge or set with the arrow keys, and kept', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) <= 860, 'a phone shows the panel full screen');
   await page.setViewportSize({ width: 1600, height: 900 });

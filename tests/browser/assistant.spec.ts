@@ -15,6 +15,16 @@ async function openAssistant(page: Page) {
   await expect(page.getByRole('dialog', { name: 'Assistant' })).toBeVisible();
 }
 
+/** Ask it. WebKit can drop text filled in while the panel redraws, so it is filled again until it stays. */
+async function askQuestion(page: Page, question: string) {
+  const send = page.getByRole('button', { name: 'Ask', exact: true });
+  await expect(async () => {
+    await page.getByRole('textbox', { name: 'Your question', exact: true }).fill(question);
+    await expect(send).toBeEnabled({ timeout: 500 });
+  }).toPass();
+  await send.click();
+}
+
 /** A fresh load: the panel's open state lives in the tab, so it opens again. */
 async function reloadAssistant(page: Page) {
   await page.reload();
@@ -49,8 +59,7 @@ test('set up a local model, ask a question, keep the conversation', async ({ pag
   await expect(ollama.getByText('Default', { exact: true })).toBeVisible();
 
   await openAssistant(page);
-  await page.getByRole('textbox', { name: 'Your question', exact: true }).fill('What is my net worth?');
-  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  await askQuestion(page, 'What is my net worth?');
   await expect(page.locator('.assistant-thinking').getByText('Looking at Net worth…', { exact: true })).toBeVisible();
   // Said once for a screen reader too, in the status line rather than the streaming log.
   await expect(page.locator('p.sr-only[role="status"]')).toHaveText('Looking at Net worth…');
@@ -99,8 +108,7 @@ test('set up a local model, ask a question, keep the conversation', async ({ pag
 test('a suggested rule and goal wait for the person, who applies one and dismisses the other', async ({ page }) => {
   await setUpAssistant(page);
   await openAssistant(page);
-  await page.getByRole('textbox', { name: 'Your question', exact: true }).fill('Suggest a rule and a goal');
-  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  await askQuestion(page, 'Suggest a rule and a goal');
   const answer = page.locator('.assistant-message.assistant').last();
   await expect(answer).toContainText('Two suggestions are waiting for you.', { timeout: 15_000 });
   const suggestions = answer.getByRole('group', { name: 'Suggested changes' });
@@ -171,8 +179,7 @@ test('a suggested rule and goal wait for the person, who applies one and dismiss
 
   // A goal applied in the conversation links to Planning, where it now is.
   await openAssistant(page);
-  await page.getByRole('textbox', { name: 'Your question', exact: true }).fill('Suggest a rule and a goal');
-  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  await askQuestion(page, 'Suggest a rule and a goal');
   const next = page.locator('.assistant-message.assistant').last();
   const nextGoal = next.locator('.assistant-proposal').filter({ hasText: /Goal: Emergency fund/ });
   await nextGoal.getByRole('button', { name: 'Apply', exact: true }).click({ timeout: 15_000 });
@@ -186,8 +193,7 @@ test('a suggested rule and goal wait for the person, who applies one and dismiss
 test('two suggestions decided at once each keep their own answer', async ({ page }) => {
   await setUpAssistant(page);
   await openAssistant(page);
-  await page.getByRole('textbox', { name: 'Your question', exact: true }).fill('Suggest a rule and a goal');
-  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  await askQuestion(page, 'Suggest a rule and a goal');
   const answer = page.locator('.assistant-message.assistant').last();
   await expect(answer).toContainText('Two suggestions are waiting for you.', { timeout: 15_000 });
   const rule = answer.locator('.assistant-proposal').filter({ hasText: 'Supermarket' });
@@ -222,8 +228,7 @@ test('an applied suggestion can be undone: the rule and the goal go, and Apply i
   const rulesBefore = await rules();
   const goalsBefore = await goalNamed();
   await openAssistant(page);
-  await page.getByRole('textbox', { name: 'Your question', exact: true }).fill('Suggest a rule and a goal');
-  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  await askQuestion(page, 'Suggest a rule and a goal');
   const answer = page.locator('.assistant-message.assistant').last();
   const suggestions = answer.getByRole('group', { name: 'Suggested changes' });
   const rule = suggestions.locator('.assistant-proposal').filter({ hasText: 'Supermarket' });
@@ -265,8 +270,7 @@ test('a suggested goal says which account it will follow, when one clearly fits,
   await loadWorkspace(page, workspace);
   await setUpAssistant(page);
   await openAssistant(page);
-  await page.getByRole('textbox', { name: 'Your question', exact: true }).fill('Suggest a rule and a goal');
-  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  await askQuestion(page, 'Suggest a rule and a goal');
   const goal = page
     .locator('.assistant-message.assistant')
     .last()
@@ -334,8 +338,7 @@ test('a headline figure in an answer is drawn as the app’s own figure, formatt
   await loadWorkspace(page);
   await setUpAssistant(page);
   await openAssistant(page);
-  await page.getByRole('textbox', { name: 'Your question', exact: true }).fill('My net worth in one figure?');
-  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  await askQuestion(page, 'My net worth in one figure?');
   const answer = page.locator('.assistant-message.assistant').last();
   await expect(answer).toContainText(/looked at: Net worth/i, { timeout: 15_000 });
   const figure = answer.locator('.answer-figures .stat');
@@ -373,8 +376,7 @@ test('several models: one chosen per question, and another model answers the sam
   await expect(model.locator('optgroup[label="Other OpenAI-compatible"] option')).toHaveText([
     'Couldn’t list more models',
   ]);
-  await page.getByRole('textbox', { name: 'Your question', exact: true }).fill('What is my net worth?');
-  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  await askQuestion(page, 'What is my net worth?');
   const answers = page.locator('.assistant-message.assistant');
   // Whose answer is said once it has finished: wait for that, not for the model's name, which the "Answer again"
   // choices inside the message already carry.
@@ -403,8 +405,7 @@ test('several models: one chosen per question, and another model answers the sam
   }
   // The next question goes to the model chosen for it, and the choice is remembered on this device.
   await model.selectOption('custom|second-model');
-  await page.getByRole('textbox', { name: 'Your question', exact: true }).fill('And now?');
-  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  await askQuestion(page, 'And now?');
   await expect(answers).toHaveCount(3);
   await expect(answers.nth(2)).toContainText('Other OpenAI-compatible, second-model');
   await expect(page.getByText(/Sent only to Other OpenAI-compatible/)).toBeVisible();
@@ -422,8 +423,7 @@ test('stop while it writes keeps the words, and a suggested next question asks w
   await reloadAssistant(page);
   await expect(page.getByRole('heading', { name: 'What would you like to know?' })).toBeInViewport({ ratio: 1 });
   const box = page.getByRole('textbox', { name: 'Your question', exact: true });
-  await box.fill('Tell me slowly about my spending');
-  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  await askQuestion(page, 'Tell me slowly about my spending');
   const writing = page.locator('.assistant-message.writing');
   await expect(writing).toContainText('word2');
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
@@ -586,8 +586,7 @@ test('the models a provider offers are listed under its name, and the one picked
     await model.locator('option').evaluateAll(options => options.map(o => (o as HTMLOptionElement).value)),
   ).toContain('ollama|llama3.2');
   await model.selectOption('ollama|qwen3:8b');
-  await page.getByRole('textbox', { name: 'Your question', exact: true }).fill('What is my net worth?');
-  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  await askQuestion(page, 'What is my net worth?');
   const answers = page.locator('.assistant-message.assistant');
   await expect(answers.last()).toContainText('qwen3:8b');
   expect(sent.at(-1)).toMatchObject({ provider: 'ollama', model: 'qwen3:8b' });
@@ -665,8 +664,7 @@ test('an answer stopped while it writes is labelled with the model chosen for it
   );
   await reloadAssistant(page);
   await page.getByRole('combobox', { name: 'Model for this question' }).selectOption('ollama|qwen3:8b');
-  await page.getByRole('textbox', { name: 'Your question', exact: true }).fill('Tell me slowly about my spending');
-  await page.getByRole('button', { name: 'Ask', exact: true }).click();
+  await askQuestion(page, 'Tell me slowly about my spending');
   await expect(page.locator('.assistant-message.writing')).toContainText('word2');
   await expect(page.locator('.assistant-message.writing .assistant-from')).toContainText('qwen3:8b');
   await page.getByRole('button', { name: 'Stop', exact: true }).click();

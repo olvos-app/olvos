@@ -91,6 +91,7 @@ export function SelectionAsk() {
     const hide = () => setPicked(null);
     document.addEventListener('selectionchange', later);
     window.addEventListener('scroll', hide, { passive: true });
+    later(); // text selected before the provider was read
     return () => {
       window.clearTimeout(timer);
       document.removeEventListener('selectionchange', later);
