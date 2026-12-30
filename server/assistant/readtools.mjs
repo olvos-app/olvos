@@ -44,6 +44,7 @@ const BEHIND = {
   budgets: ['budgets'],
   upcoming_bills: ['recurringEdits'],
   goals: ['goals'],
+  monthly_plan: ['monthlyPlan'],
   spending_events: ['events'],
   contribution_limits: ['contributionLimits'],
   cash_flow: ['categoryRules'],
@@ -58,7 +59,7 @@ const DESCRIPTIONS = {
   accounts:
     'Accounts and balances, both native whole balances and your share in the reporting currency. No credentials or connection settings.',
   holdings:
-    'Locally saved holdings, ownership-adjusted values and allocation among known holdings. Each holding has a `basis`: `price` (valued at a price), `cost` (no price since it was bought: the value is what was paid, from `costSince`) or `mixed` (some lots at what was paid). knownTotal and allocationPercent count cost-basis values at what was paid, and each is named in `unknown`. Missing market values and holdings coverage are unknown. No live prices or provider calls.',
+    'Locally saved holdings, ownership-adjusted values and allocation among known holdings, with quantity (units in the whole account), paid, and gain and gainPercent so far (open positions only: results already sold and dividends are in investment_performance); null when not known. Each holding has a `basis`: `price` (valued at a price), `cost` (no price since it was bought: the value is what was paid, from `costSince`) or `mixed` (some lots at what was paid). knownTotal and allocationPercent count cost-basis values at what was paid, and each is named in `unknown`. Missing market values and holdings coverage are unknown. No live prices or provider calls.',
   transactions:
     'Search local transactions by inclusive dates, text and exact category (including splits). At most 500 rows. Transfers are labelled, not treated as income or spending; transactions count in full. Pending (not yet booked) rows are marked pending.',
   spending:
@@ -67,7 +68,10 @@ const DESCRIPTIONS = {
     'Saved monthly budget status in the reporting currency, including rollover unknowns. Spent counts settled transactions only; each item has its pending spending beside it. No budget changes.',
   upcoming_bills:
     'Upcoming locally detected and saved recurring bills for the next 30 days, at your ownership share on a part-owned account. These are estimates, not bank instructions.',
-  goals: 'Saved goals and progress. Incomplete coverage is unknown. Goal amounts retain their configured currencies.',
+  goals:
+    'Saved goals and progress: the day each is wanted by, what it needs a month to get there, and monthlyAvailable, what is usually kept a month after the goals before it. Incomplete coverage is unknown. Goal amounts retain their configured currencies.',
+  monthly_plan:
+    'Whether the monthly investing plan is being followed: each line’s amount planned and due by today against what was really bought, for this month and the year so far, and the money set aside for it. Status is on-plan, behind, ahead or unknown, with the reasons it can’t be checked. Amounts are in the plan’s own currency unless a line names another.',
   contribution_limits:
     'Saved contribution allowances, usage and remaining room. Incomplete history means remaining room is unknown, not zero. Amounts retain each allowance currency.',
   market_signals:

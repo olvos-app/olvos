@@ -13,9 +13,12 @@ import { createAllocation } from './investments/allocation.mjs';
 import { createAnalytics } from './investments/analytics.mjs';
 import { createLimits } from './investments/limits.mjs';
 import { createGoals } from './planning/goals.mjs';
+import { createMonthlyPlan } from './planning/monthlyplan.mjs';
 
 /** @typedef {ReturnType<typeof createFigures>} Figures */
-export function createFigures(store) {
+
+/** `deposits`: how an account's source dates its deposits (depositRoute), for the plan's checks. */
+export function createFigures(store, { deposits = undefined } = {}) {
   const analytics = createAnalytics(store);
   const recurring = createRecurring(store);
   // A budget knows the month's bills, so what is still to be paid counts.
@@ -37,5 +40,6 @@ export function createFigures(store) {
     allocation: createAllocation(store),
     plannedTransfers: createPlannedTransfers(store),
     netWorthChanges: createNetWorthChanges(store, analytics),
+    monthlyPlan: createMonthlyPlan(store, { history, deposits }),
   };
 }

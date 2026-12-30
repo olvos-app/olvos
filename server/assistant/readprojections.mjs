@@ -106,13 +106,22 @@ export function createReadProjections(store, { analytics, recurring, budgets, go
           continue;
         }
         for (const holding of holdings(details, { currency: account.currency, rates, scope: account.id })) {
-          const value = holding.value === null ? null : money(owned(account, holding.value), account.currency);
+          const share = amount => (amount === null ? null : money(owned(account, amount), account.currency));
+          const value = share(holding.value);
+          const paid = share(holding.invested);
+          // One standing at what was paid has no price, so no gain either: unknown, never zero.
+          const gain = holding.atCost ? null : share(holding.pnl);
           items.push({
             accountId: account.id,
             name: holding.name,
             symbol: holding.symbol ?? null,
             assetClass: holding.assetClass,
             value,
+            quantity: holding.quantity ?? null,
+            paid,
+            gain,
+            gainPercent:
+              gain !== null && Number(paid) > 0 ? Number(((Number(gain) / Number(paid)) * 100).toFixed(1)) : null,
             currency,
             // What the value rests on: a price, only what was paid (no price since the buy), or both across lots.
             basis: value === null ? null : holding.costOnly ? 'cost' : holding.atCost ? 'mixed' : 'price',
@@ -313,6 +322,9 @@ export function createReadProjections(store, { analytics, recurring, budgets, go
           target: goal.target,
           amount: goal.complete ? decimal(goal.amount, goal.currency) : null,
           remaining: goal.complete ? decimal(goal.left, goal.currency) : null,
+          by: goal.date ?? null,
+          monthlyNeeded: decimal(goal.monthlyNeeded, goal.currency),
+          monthlyAvailable: decimal(goal.monthlyKept, goal.currency),
           status: goal.status,
         })),
       };

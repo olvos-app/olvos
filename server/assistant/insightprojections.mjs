@@ -44,7 +44,7 @@ const parts = (rows, whole, decimal) =>
  */
 export function createInsightProjections(
   store,
-  { analytics, recurring, allocation, plannedTransfers, netWorthChanges },
+  { analytics, recurring, allocation, plannedTransfers, netWorthChanges, monthlyPlan },
   { closeOn },
 ) {
   const purchaseOf = id => store.transactions.get(id);
@@ -153,6 +153,26 @@ export function createInsightProjections(
           difference: decimal(row.change),
         })),
       };
+    },
+    monthly_plan({ unknown }) {
+      const { currency: planCurrency, month, monthResult, yearResult } = monthlyPlan.actual();
+      if (!monthResult.rows.length) unknown.push('No monthly plan saved.');
+      const checked = ({ planned, due, actual, status, currency = planCurrency, through = null }) => ({
+        planned,
+        due,
+        bought: actual,
+        currency,
+        status,
+        checkedUpTo: through,
+      });
+      const period = ({ from, to, rows, deposits, ...total }) => ({
+        from,
+        to,
+        ...checked(total),
+        lines: rows.map(row => ({ name: row.name, ...checked(row), reasons: row.reasons })),
+        setAside: { ...checked(deposits), reasons: deposits.reasons },
+      });
+      return { planCurrency, month, thisMonth: period(monthResult), yearSoFar: period(yearResult) };
     },
     recurring_payments({ currency, today, rates, unknown, decimal }) {
       const found = recurringNow({ currency, rates, today });

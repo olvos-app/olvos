@@ -298,6 +298,7 @@ test('every tool has a safe synthetic response without provider calls or financi
       spending_changes: 'categories',
       recurring_payments: 'items',
       cash_forecast: null,
+      monthly_plan: null,
       net_worth_changes: 'incomplete',
       investment_performance: 'drivers',
       investment_income: 'largestPayers',

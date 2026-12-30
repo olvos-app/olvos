@@ -313,3 +313,76 @@ test('a wrong argument is answered with what is accepted, never with what was se
       );
     }
   }));
+
+test('how one holding is doing: units, what was paid and the gain at the share owned; without a price no gain', () =>
+  withStore(store => {
+    const position = more => ({
+      quantity: '5',
+      invested: '90.00',
+      pnl: '9.00',
+      currency: 'EUR',
+      direction: 'Long',
+      ...more,
+    });
+    store.sources.put({ id: 'source', providerId: 'snaptrade', label: 'Broker' });
+    store.sources.putDetails('source', {
+      accounts: [
+        {
+          accountExternalId: 'broker',
+          positions: [
+            position({ symbol: 'UP', name: 'Up Corp' }),
+            position({
+              symbol: 'NOPRICE',
+              name: 'Quiet Fund',
+              pnl: '0.00',
+              valueUnknown: true,
+              openedAt: '2026-01-05',
+            }),
+          ],
+        },
+      ],
+    });
+    const source = {
+      providerId: 'snaptrade',
+      connectionId: 'source',
+      externalAccountId: 'broker',
+      asOf: `${today}T00:00:00.000Z`,
+    };
+    saved(store, [account('broker', { kind: 'Investments', amount: '189.00', share: 50, source })], []);
+    const { holdings } = createReadTools(store).call('holdings', {});
+    const figures = symbol => {
+      const { quantity, paid, gain, gainPercent } = holdings.find(h => h.symbol === symbol);
+      return { quantity, paid, gain, gainPercent };
+    };
+    assert.deepEqual(figures('UP'), { quantity: '5', paid: '45.00', gain: '4.50', gainPercent: 10 });
+    assert.deepEqual(figures('NOPRICE'), { quantity: '5', paid: '45.00', gain: null, gainPercent: null });
+  }));
+
+test('the monthly plan and goals: what is due and what a goal needs a month; none saved is said', () =>
+  withStore(store => {
+    saved(store, [account('own')], []);
+    const { call } = createReadTools(store);
+    assert.deepEqual(call('monthly_plan', {}).unknown, ['No monthly plan saved.']);
+    store.save(demoWorkspace());
+    const plan = call('monthly_plan', { currency: 'GBP' });
+    // The sample's lines are in dollars and no rate is saved: each line is known, their total is not.
+    assert.deepEqual(
+      plan.thisMonth.lines.map(line => line.currency),
+      ['USD', 'USD'],
+    );
+    assert.equal(plan.thisMonth.planned, null);
+    assert.equal(plan.thisMonth.status, 'unknown');
+    assert.match(plan.thisMonth.setAside.reasons[0], /exchange rate/);
+    const by = addDays(today, 304);
+    createFigures(store).goals.save({
+      name: 'Boat',
+      target: '1000',
+      currency: 'EUR',
+      date: by,
+      accountIds: [],
+      saved: '0',
+    });
+    const [goal] = call('goals', {}).goals;
+    assert.equal(goal.by, by);
+    assert.ok(Math.abs(Number(goal.monthlyNeeded) - 100) < 1, goal.monthlyNeeded);
+  }));

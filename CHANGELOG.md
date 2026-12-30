@@ -9,8 +9,9 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - A [live demo](https://olvos.app/demo/): the app with sample data, running only in the visitor’s browser.
-- Assistant: it can now explain, not only list. Nine more things it reads: cash flow by month, spending against usual,
-  recurring payments, the cash forecast, what moved your net worth, investment returns, income, costs and portfolio mix.
+- Assistant: it can now explain, not only list. Ten more things it reads: cash flow by month, spending against usual,
+  recurring payments, the cash forecast, what moved your net worth, investment returns, income, costs and portfolio mix, and
+  whether you follow your monthly plan. It also sees what each holding cost and gained, and what a goal needs a month.
   The REST API and MCP have them too.
 
 ### Changed
@@ -41,8 +42,8 @@ All notable changes to this project are documented here. The format follows
 - The assistant and MCP clients are told which argument was wrong and what is accepted, so they can ask again.
 - Bills to get ready for says when it couldn’t load, with a way to try again; a note typed for a sharing pack is no
   longer lost to a stray Escape.
-- How long your cash lasts, the forecast and the emergency-fund check: the month a bank was connected partway through no
-  longer makes your usual spending look smaller than it is.
+- How long your cash lasts, the forecast, the emergency-fund check and what your goals can count on each month: a first
+  month recorded only in part, as when a bank is connected partway through, no longer distorts what is usual.
 - Goals: a payment with no exchange rate leaves its month unknown, instead of sometimes being left out of what you keep.
 - Holdings kept by hand or from statements: when a cost can't be split evenly to the cent, the parts still add up to
   what was paid, and the gain to what came in less that.

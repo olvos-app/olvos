@@ -28,6 +28,7 @@ const TOOLS = [
   'investment_income',
   'investment_performance',
   'market_signals',
+  'monthly_plan',
   'net_worth',
   'net_worth_changes',
   'portfolio_mix',

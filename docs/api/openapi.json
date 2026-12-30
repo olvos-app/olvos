@@ -58,7 +58,7 @@
     "/api/v1/holdings": {
       "get": {
         "operationId": "holdings",
-        "description": "knownTotal and holdings with accountId, name, symbol, assetClass, ownership-adjusted value, currency, allocationPercent among known holdings, basis (price, cost or mixed) and costSince. A cost-basis value is what was paid, with no price since the buy: it counts in knownTotal and allocationPercent at that amount and is named in unknown. Missing market values and coverage remain unknown.",
+        "description": "knownTotal and holdings with accountId, name, symbol, assetClass, ownership-adjusted value, quantity (whole account), paid, gain and gainPercent on open positions, currency, allocationPercent among known holdings, basis (price, cost or mixed) and costSince. A cost-basis value is what was paid, with no price since the buy: it counts in knownTotal and allocationPercent at that amount and is named in unknown. Missing market values and coverage remain unknown.",
         "parameters": [
           {
             "$ref": "#/components/parameters/currency"
@@ -180,7 +180,7 @@
     "/api/v1/goals": {
       "get": {
         "operationId": "goals",
-        "description": "goals with id, name, configured currency, target, amount, remaining and status. Incomplete progress remains unknown.",
+        "description": "goals with id, name, configured currency, target, amount, remaining, by, monthlyNeeded, monthlyAvailable and status. Incomplete progress remains unknown.",
         "parameters": [
           {
             "$ref": "#/components/parameters/currency"
@@ -445,6 +445,25 @@
       "get": {
         "operationId": "portfolio_mix",
         "description": "What the investments are spread over today: asset classes, countries, sectors, account currencies, the largest holdings, targets with the drift from them, yearly volatility, the deepest fall of the last 12 months, and the app’s own checks (one large holding, idle cash, emergency fund, fund costs). Funds count by the countries and sectors saved for them; the part not known is given as unknownPercent.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/currency"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Read"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/monthly-plan": {
+      "get": {
+        "operationId": "monthly_plan",
+        "description": "planCurrency, month, thisMonth and yearSoFar: what the monthly investing plan planned and had due by today, what was bought, status, each line and the money set aside, with reasons where it can’t be checked.",
         "parameters": [
           {
             "$ref": "#/components/parameters/currency"

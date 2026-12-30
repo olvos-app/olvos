@@ -70,7 +70,7 @@ import { wording } from './operations/wording.mjs';
 import { createDecisions } from './planning/decisions.mjs';
 import { createLifeEvents } from './planning/lifeevents.mjs';
 import { createMarketYears } from './planning/marketyears.mjs';
-import { createMonthlyPlan, depositRoute } from './planning/monthlyplan.mjs';
+import { depositRoute } from './planning/monthlyplan.mjs';
 import { createPlanningProfile } from './planning/planningprofile.mjs';
 import { createPlanningScenarios } from './planning/planningscenarios.mjs';
 import { createProjection } from './planning/projection.mjs';
@@ -119,9 +119,12 @@ export function createServices(
     available: auth.enabled && passwordSignIn,
     people: [{ id: 'admin', name: null, role: 'admin', joined: true }, ...auth.people.list()],
   });
-  const figures = createFigures(store);
+  const figures = createFigures(store, {
+    // Only an importer that brings dated deposits is a way to them (a holdings list isn't).
+    deposits: account => depositRoute(connectors.get(account.source?.providerId)),
+  });
   const { analytics, recurring, budgets, goals, limits, snapshots, events } = figures;
-  const { allocation, plannedTransfers, netWorthChanges } = figures;
+  const { allocation, plannedTransfers, netWorthChanges, monthlyPlan } = figures;
   // Whatever answers outside the app's own pages gets this read-only face, never the services themselves.
   const readTools = createReadTools(store, figures, { closeOn: sources?.closeOn });
   const mcp = createMcp(store, config, readTools);
@@ -136,11 +139,6 @@ export function createServices(
   // A card's rows read the other way round (server/sources/cardrows.mjs) start again from their new kind: categorise them.
   store.onReoriented = () => categories.apply();
   const strategies = createStrategies(store, allocation);
-  const monthlyPlan = createMonthlyPlan(store, {
-    history: analytics.fundingHistory,
-    // Only an importer that brings dated deposits is a way to them (a holdings list isn't).
-    deposits: account => depositRoute(connectors.get(account.source?.providerId)),
-  });
   // Past amounts convert at the rate of their day. Everything looking ahead (forecasts, budgets) keeps today's.
   // Which currencies and from which day are worked out once per data change and viewer (a member sees fewer
   // accounts): that reads every account's history.

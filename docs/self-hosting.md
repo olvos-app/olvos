@@ -215,8 +215,8 @@ MCP lets an AI client you choose read your data. It is off by default.
    `http://127.0.0.1:5173/mcp`, with the header `Authorization: Bearer <your-token>`. Use HTTPS outside this computer.
    Clients that need OAuth instead of a header don't work.
 
-Twenty tools read your saved figures: net worth and what moved it, accounts and transactions, cash flow, spending and
-what differs from usual, bills and subscriptions, the cash forecast, budgets, goals and contribution limits, and for
+Twenty-one tools read your saved figures: net worth and what moved it, accounts and transactions, cash flow, spending and
+what differs from usual, bills and subscriptions, the cash forecast, budgets, goals, contribution limits and the monthly plan, and for
 investments the holdings, returns, income, costs, mix, and signals. The client can list them, and [the API](api.md) has
 the same ones. None syncs a source or changes anything.
 

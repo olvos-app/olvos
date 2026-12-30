@@ -166,7 +166,8 @@
     "investment_performance": "Rendite der Anlagen",
     "investment_income": "Dividenden und Erträge",
     "investment_fees": "Anlagekosten",
-    "portfolio_mix": "Aufteilung des Portfolios"
+    "portfolio_mix": "Aufteilung des Portfolios",
+    "monthly_plan": "Monatsplan"
   },
   "panel": {
     "resize": "Breite des Bereichs: ziehen oder Pfeiltasten verwenden",

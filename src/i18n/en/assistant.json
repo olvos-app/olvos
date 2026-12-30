@@ -166,7 +166,8 @@
     "investment_performance": "Investment returns",
     "investment_income": "Dividends and income",
     "investment_fees": "Investment costs",
-    "portfolio_mix": "Portfolio mix"
+    "portfolio_mix": "Portfolio mix",
+    "monthly_plan": "Monthly plan"
   },
   "panel": {
     "resize": "Panel width: drag, or use the arrow keys",
