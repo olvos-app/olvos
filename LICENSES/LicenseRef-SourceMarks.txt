@@ -1,0 +1,3 @@
+The pictures in docs/.vitepress/theme/marks/ are the logos of the companies they name, and belong to those companies.
+Olvos claims no rights to them and grants none. The website shows them only to say which sources Olvos can read; it does
+not mean that a company endorses Olvos or is connected with it.

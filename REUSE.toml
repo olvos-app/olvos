@@ -16,6 +16,11 @@ SPDX-FileCopyrightText = "NONE (Natural Earth, public domain; reduced by scripts
 SPDX-License-Identifier = "LicenseRef-NaturalEarth-PublicDomain"
 
 [[annotations]]
+path = "docs/.vitepress/theme/marks/**"
+SPDX-FileCopyrightText = "The companies whose logos they are"
+SPDX-License-Identifier = "LicenseRef-SourceMarks"
+
+[[annotations]]
 path = "mobile/android/gradle/wrapper/**"
 SPDX-FileCopyrightText = "the original author or authors of the Gradle Wrapper"
 SPDX-License-Identifier = "Apache-2.0"

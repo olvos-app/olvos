@@ -5,13 +5,19 @@
 <script setup>
 import {
   ArrowRight,
+  Banknote,
   Check,
   ChevronDown,
   Copy,
+  FileSpreadsheet,
+  House,
   Landmark,
   Maximize2,
   MonitorSmartphone,
+  PenLine,
+  PiggyBank,
   Play,
+  Plug,
   Server,
 } from '@lucide/vue';
 import { withBase } from 'vitepress';
@@ -43,7 +49,7 @@ async function tryHere(event) {
 const STEPS = [
   { name: 'You saved', amount: 2580, from: 0, to: 2580, at: 2580, kind: 'saved' },
   { name: 'Dividends', amount: 110, from: 2580, to: 2690, at: 2690, kind: 'earned' },
-  { name: 'Markets fell', amount: -740, from: 1950, to: 2690, at: 1950, kind: 'lost' },
+  { name: 'Markets', amount: -740, from: 1950, to: 2690, at: 1950, kind: 'lost' },
   { name: 'You grew', amount: 1950, from: 0, to: 1950, kind: 'total' },
 ];
 const share = value => `${(value / 2690) * 100}%`;
@@ -163,17 +169,34 @@ async function choose(next, event) {
   window.scrollBy({ top: button.getBoundingClientRect().top - before, behavior: 'instant' });
 }
 
+/** Sources whose mark the page shows, as the app shows it (scripts/screenshots.mjs keeps them in marks/). */
+const marks = import.meta.glob('./marks/*.webp', { eager: true, import: 'default', query: '?url' });
+const MARKS = [
+  ['etoro', 'eToro'],
+  ['ibkr', 'Interactive Brokers'],
+  ['trading212', 'Trading 212'],
+  ['binance', 'Binance'],
+  ['coinbase', 'Coinbase'],
+  ['kraken', 'Kraken'],
+];
+const FILES = ['CSV', 'OFX', 'QIF', 'CAMT'];
+const BY_HAND = [
+  [House, 'Property'],
+  [PiggyBank, 'Pension'],
+  [Banknote, 'Cash'],
+];
+
 const PATH = [
   {
     icon: Landmark,
     name: 'Your banks and brokers',
-    says: 'Olvos can only read: it can’t move money or place a trade. Some connect through a service you sign up with.',
+    says: 'Read-only: Olvos can’t move money or trade.',
   },
-  { icon: Server, name: 'Your server', says: 'Everything is kept here, with keys and backups encrypted.' },
+  { icon: Server, name: 'Your server', says: 'Your data stays here.' },
   {
     icon: MonitorSmartphone,
     name: 'Your screens',
-    says: 'Computer or phone. Other devices need your password, and you can add a second factor.',
+    says: 'Your computer or phone. Other devices need your password.',
   },
 ];
 
@@ -202,6 +225,16 @@ async function copy() {
   }
 }
 
+/** The two usual next steps, then every guide. */
+const NEXT = [
+  {
+    icon: House,
+    name: 'At home',
+    says: 'A computer that stays on, reached from your phone.',
+    go: 'home-server-with-tailscale',
+  },
+  { icon: Server, name: 'On a hosted server', says: 'One you rent, with its own address.', go: 'vps-or-cloud-server' },
+];
 const HOSTS = [
   ['Tailscale', 'home-server-with-tailscale'],
   ['Cloudflare Tunnel', 'home-server-with-cloudflare-tunnel'],
@@ -251,13 +284,10 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
     <main>
       <section class="hero">
         <h1>Know what you have, and why it changed.</h1>
-        <p>
-          Olvos brings your banks, brokers, crypto and everything else you own onto a server of your own. It’s free and
-          open source.
-        </p>
+        <p>Your banks, investments and spending, on a server of your own. Free and open source.</p>
         <div class="actions">
           <a class="button sun" :href="DEMO" target="_self" @click="tryHere">Try the live demo</a>
-          <a class="button" href="#run">Install Olvos</a>
+          <a class="button quiet" href="#run">Install Olvos</a>
         </div>
       </section>
 
@@ -280,11 +310,7 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
       <section class="month">
         <div class="says">
           <h2>€1,950 more this month. Well done, or just lucky?</h2>
-          <p>
-            Most apps show you the total. Olvos takes it apart: here the saving did all the work, and the markets took
-            some of it back.
-          </p>
-          <p>When a part can’t be known, it says so instead of guessing.</p>
+          <p>Olvos takes the total apart. Here the saving did all the work, and the markets took some of it back.</p>
         </div>
         <figure>
           <ol>
@@ -297,7 +323,7 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
               </span>
             </li>
           </ol>
-          <figcaption>An example month.</figcaption>
+          <figcaption>An example month. When a part can’t be known, Olvos says so instead of guessing.</figcaption>
         </figure>
       </section>
 
@@ -326,17 +352,57 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
         <div class="says">
           <h2>Bring what you have</h2>
           <p>
-            Banks in Europe, the Americas, Africa, Asia and Australia. Brokers, exchanges and wallets. A file, or a
-            value you type in.
+            Your history stays, even if a bank only shares months of it. Many sources are in beta until people confirm
+            them with real accounts.
           </p>
-          <p>Your history stays, even if a bank only shares months of it.</p>
-          <p>Many sources are in beta until people confirm them with real accounts.</p>
           <a class="more" :href="withBase('/sources')"
             >See what each source provides<ArrowRight :size="17" aria-hidden="true"
           /></a>
         </div>
-        <div class="window">
-          <Shot name="sources" small alt="Adding an account: by hand, from a file, or from a broker such as eToro" />
+        <div class="ways">
+          <ul>
+            <li>
+              <div>
+                <h3><Plug :size="18" aria-hidden="true" />Connect</h3>
+                <p class="marks">
+                  <span class="bank"><Landmark :size="22" aria-hidden="true" />Banks</span>
+                  <img
+                    v-for="[id, name] in MARKS"
+                    :key="id"
+                    :src="marks[`./marks/${id}.webp`]"
+                    :alt="name"
+                    :title="name"
+                    width="40"
+                    height="40"
+                    loading="lazy"
+                  />
+                </p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <h3><FileSpreadsheet :size="18" aria-hidden="true" />Import a file</h3>
+                <p>
+                  <span v-for="kind in FILES" :key="kind">{{ kind }}</span>
+                </p>
+              </div>
+            </li>
+            <li>
+              <div>
+                <h3><PenLine :size="18" aria-hidden="true" />Add by hand</h3>
+                <p>
+                  <span v-for="[icon, name] in BY_HAND" :key="name"
+                    ><component :is="icon" :size="18" aria-hidden="true" />{{ name }}</span
+                  >
+                </p>
+              </div>
+            </li>
+          </ul>
+          <!-- Each way in runs to the same place: the middle of its own third of the height. -->
+          <svg viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 50C60 50 40 150 100 150M0 150H100M0 250C60 250 40 150 100 150" />
+          </svg>
+          <p class="one"><img :src="withBase('/olvos-mark.svg')" alt="" width="64" height="64" />One total</p>
         </div>
       </section>
 
@@ -351,7 +417,8 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
             </li>
           </ol>
           <p class="aside">
-            No Olvos account, no telemetry, no ads. Every outside service it can contact is
+            No Olvos account, no telemetry, no ads. Some banks connect through a service you sign up with. Every outside
+            service it can contact is
             <a :href="withBase('/outside-services')">listed</a>, and the
             <a :href="withBase('/security-model')">security model</a> is public.
           </p>
@@ -363,11 +430,8 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
         <div class="says">
           <h2>Yours in one command</h2>
           <p>
-            Run this, then open <strong>127.0.0.1:5173</strong>. It starts with sample data, so nothing is at stake.
-          </p>
-          <p class="aside">
-            Olvos is in beta: keep backups and read the <a :href="withBase('/known-limits')">known limits</a>. You can
-            <a :href="withBase('/data-export')">export everything</a> whenever you like, in a documented format.
+            Start on your computer: run this, then open <strong>127.0.0.1:5173</strong>. It begins with sample data, so
+            nothing is at stake.
           </p>
         </div>
         <div class="terminal">
@@ -387,13 +451,33 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
           </div>
           <pre tabindex="0"><code>{{ command.lines.join('\n') }}</code></pre>
         </div>
-        <div class="hosts">
-          <h3>Or keep it always on, at home or hosted</h3>
-          <ul>
-            <li v-for="[name, anchor] in HOSTS" :key="name">
-              <a :href="withBase(`/deploy#${anchor}`)">{{ name }}</a>
-            </li>
-          </ul>
+        <div class="next">
+          <h3>Then keep it always on</h3>
+          <a v-for="n in NEXT" :key="n.name" class="choice" :href="withBase(`/deploy#${n.go}`)">
+            <component :is="n.icon" :size="22" aria-hidden="true" />
+            <strong>{{ n.name }}</strong>
+            <span>{{ n.says }}</span>
+          </a>
+          <details>
+            <summary>All deployment options<ChevronDown :size="18" aria-hidden="true" /></summary>
+            <ul>
+              <li v-for="[name, anchor] in HOSTS" :key="name">
+                <a :href="withBase(`/deploy#${anchor}`)">{{ name }}</a>
+              </li>
+            </ul>
+          </details>
+          <p class="aside">
+            Olvos is in beta: keep backups and read the <a :href="withBase('/known-limits')">known limits</a>. You can
+            <a :href="withBase('/data-export')">export everything</a> whenever you like, in a documented format.
+          </p>
+        </div>
+      </section>
+
+      <section class="close">
+        <h2>See your money clearly</h2>
+        <div class="actions">
+          <a class="button sun" :href="DEMO" target="_self">Try the live demo</a>
+          <a class="button quiet" href="#run">Install Olvos</a>
         </div>
       </section>
     </main>
@@ -432,17 +516,17 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
 }
 .dark .front {
   --grove: #242d10;
-  --page: #13150e;
-  --tint: #1e2216;
-  --line: #363c28;
-  --card: #1a1d13;
-  --ink: #f1f3e9;
-  --soft: #abb19c;
+  --page: #14170f;
+  --tint: #0e100a;
+  --line: #424a30;
+  --card: #24291a;
+  --ink: #f2f1e8;
+  --soft: #c0c4ae;
   --leaf: #b7cc6a;
   --clay: #e58a68;
 }
 section {
-  padding: clamp(80px, 9vw, 128px) var(--edge);
+  padding: clamp(64px, 8.5vw, 120px) var(--edge);
 }
 h1,
 h2 {
@@ -553,6 +637,18 @@ pre:focus-visible {
 .button:hover {
   border-color: #fff;
 }
+/* Beside the demo, not competing with it. */
+.quiet {
+  padding: 0 14px;
+  border-color: transparent;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.4);
+  text-underline-offset: 6px;
+}
+.quiet:hover {
+  border-color: transparent;
+  text-decoration-color: #fff;
+}
 .sun {
   border-color: var(--sun);
   background: var(--sun);
@@ -566,6 +662,7 @@ pre:focus-visible {
   --rise: clamp(48px, 5vw, 64px);
   --sun-size: clamp(300px, 35vw, 500px);
   position: relative;
+  margin-top: -1px; /* no seam where the two greens meet */
   padding: var(--rise) var(--edge) 0;
   background: linear-gradient(var(--grove) 62%, var(--page) 62%);
 }
@@ -752,7 +849,7 @@ figcaption {
   color: var(--leaf);
 }
 .desk [aria-expanded='true'] {
-  background: var(--card);
+  background: linear-gradient(var(--leaf), var(--leaf)) 0 50% / 3px 22px no-repeat var(--card);
   color: var(--leaf);
 }
 .desk button svg {
@@ -795,12 +892,82 @@ figcaption {
 .sources .more {
   margin-top: 14px;
 }
-.window {
-  max-height: 640px;
-  overflow: hidden;
+.ways {
+  display: grid;
+  grid-template-columns: 1fr clamp(56px, 7vw, 96px) auto;
+  align-items: stretch;
+}
+.ways ul {
+  display: grid;
+  grid-auto-rows: 1fr;
+}
+.ways li {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8px 0;
+}
+.ways li > div {
+  padding: 16px 22px 18px;
   border: 1px solid var(--line);
-  border-radius: 20px;
-  box-shadow: 0 30px 60px -40px rgb(20 26 6 / 0.45);
+  border-radius: 16px;
+  background: var(--card);
+}
+.ways h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.ways li p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.ways li span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--page);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+}
+.ways .marks span {
+  min-height: 40px;
+}
+.ways li img {
+  border-radius: 50%;
+}
+.ways svg:not(.lucide) {
+  width: 100%;
+  height: 100%;
+}
+.ways path {
+  fill: none;
+}
+.ways > svg path {
+  stroke: var(--soft);
+  stroke-dasharray: 2 5;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.one {
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+  align-items: center;
+  gap: 10px;
+  /* The lines meet the mark, not the words under it. */
+  margin-top: 37px;
+  padding-left: 12px;
+  color: var(--ink);
+  font-weight: 700;
 }
 
 .path {
@@ -812,7 +979,7 @@ figcaption {
   color: #fff;
 }
 .path .says {
-  padding-bottom: clamp(80px, 9vw, 128px);
+  padding-bottom: clamp(64px, 8.5vw, 120px);
 }
 .path li {
   display: grid;
@@ -868,7 +1035,7 @@ figcaption {
   align-self: end;
   justify-self: center;
   width: min(100%, 340px);
-  height: 590px;
+  height: 520px;
   padding: 10px 10px 0;
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 0.25);
@@ -939,29 +1106,86 @@ figcaption {
   font-size: clamp(14px, 1.3vw, 17px);
   line-height: 1.9;
 }
-.hosts {
+.next {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.next > :not(.choice) {
   grid-column: 1 / -1;
 }
-.hosts ul {
+.choice {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin-top: 18px;
-}
-.hosts a {
-  display: flex;
+  grid-template-columns: auto 1fr;
+  gap: 2px 16px;
+  align-content: center;
   align-items: center;
-  min-height: 56px;
-  padding: 0 18px;
+  padding: 20px 22px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--card);
-  font-size: 16px;
-  font-weight: 650;
 }
-.hosts a:hover {
-  border-color: var(--leaf);
+.choice svg {
+  grid-row: span 2;
   color: var(--leaf);
+}
+.choice span {
+  color: var(--soft);
+  font-size: 16px;
+}
+.choice:hover {
+  border-color: var(--leaf);
+}
+summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--leaf);
+  font-weight: 650;
+  cursor: pointer;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:focus-visible {
+  outline: 3px solid var(--leaf);
+  outline-offset: 3px;
+}
+[open] > summary svg {
+  transform: rotate(180deg);
+}
+details ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+details a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 5px;
+}
+details a:hover {
+  color: var(--leaf);
+}
+
+/* The last word, on the footer's own ground. */
+.close {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 48px;
+  padding-block: clamp(56px, 6vw, 80px);
+  background: var(--grove);
+  color: #fff;
+}
+.close a:focus-visible {
+  outline-color: #fff;
 }
 
 footer {
@@ -969,6 +1193,7 @@ footer {
   grid-template-columns: 2fr 1fr 1fr 1fr;
   gap: 40px 32px;
   padding: 64px var(--edge) 56px;
+  border-top: 1px solid rgb(255 255 255 / 0.16);
   background: var(--grove);
   color: #fff;
   font-size: 16px;
@@ -1039,24 +1264,69 @@ footer a:focus-visible {
     padding-bottom: 0;
   }
   .phone {
-    height: 460px;
-  }
-  .hosts ul {
-    grid-template-columns: 1fr 1fr;
+    height: 300px;
   }
 }
 @media (max-width: 640px) {
-  .name {
-    min-height: 2.8em;
-    line-height: 1.4;
-  }
   .actions,
   .actions .button {
     width: 100%;
     justify-content: center;
   }
+  /* From the page's title to the end of the total's card. */
   .poster {
-    aspect-ratio: 10 / 13;
+    aspect-ratio: 1;
+  }
+  .poster .tall {
+    margin-top: -12.5%;
+  }
+  .plot {
+    height: 180px;
+  }
+  .ways {
+    grid-template-columns: 1fr;
+  }
+  .ways ul {
+    grid-auto-rows: auto;
+  }
+  .ways li > div {
+    padding-inline: 16px;
+  }
+  .ways li span {
+    padding: 0 9px;
+  }
+  /* The marks keep a row of their own. */
+  .ways .marks::before {
+    order: 1;
+    width: 100%;
+    content: '';
+  }
+  .ways .marks img {
+    order: 2;
+  }
+  .ways > svg {
+    display: none;
+  }
+  .ways li:not(:last-child) {
+    padding-bottom: 0;
+  }
+  .one {
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 0;
+    position: relative;
+    padding: 44px 0 0;
+  }
+  .one::before {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 32px;
+    border-left: 2px dotted var(--soft);
+    content: '';
+  }
+  .next {
+    grid-template-columns: 1fr;
   }
   .start {
     display: none;

@@ -13,6 +13,7 @@ import { freePort, sampleReady } from './lib/sampleserver.mjs';
 
 const README = 'docs/screenshots';
 const SITE = 'docs/.vitepress/theme/shots';
+const MARKS = 'docs/.vitepress/theme/marks';
 const DESKTOP = { width: 1280, height: 800 };
 const PHONE = { width: 390, height: 844 };
 const THEMES = ['light', 'dark'];
@@ -28,13 +29,12 @@ const SITE_PAGES = [
 ];
 /** How wide the website shows a card, so its text is the app's own size there. */
 const CARD_WIDTH = 600;
-/** Single cards, found by their heading, with the `tab` in them to choose first. */
+/** Single cards, found by their heading. */
 const SITE_CARDS = [
   { name: 'holdings', path: 'investments', heading: 'Holdings' },
   { name: 'usual', path: 'cash-flow', heading: 'Compared with usual' },
   { name: 'recurring', path: 'cash-flow', heading: 'Recurring payments' },
   { name: 'sits', path: 'overview', heading: 'Where it sits' },
-  { name: 'sources', path: 'sources', heading: 'Bring your accounts together', wide: 700, tab: 'Investments' },
   { name: 'growth', path: 'planning/growth', heading: 'Balance over time' },
 ];
 /** Cards only Advanced shows. */
@@ -44,13 +44,16 @@ const SITE_ADVANCED_CARDS = [
   { name: 'risk', path: 'investments', heading: 'Risk' },
   { name: 'rent', path: 'planning/choices', heading: 'Rent or buy?' },
 ];
+/** Sources the website shows by their mark, and twice the size it shows them at. */
+const SOURCES = ['etoro', 'ibkr', 'trading212', 'binance', 'coinbase', 'kraken'];
+const MARK_SIZE = 80;
 /** What Advanced keeps in the browser: the level, and Investments with every section. */
 const ADVANCED = {
   'olvos-detail': 'advanced',
   'olvos-page-layouts': JSON.stringify({ investments: { preset: 'all' } }),
 };
 
-/** `npm run screenshots -- sources growth` retakes only those of the website; without names, everything. */
+/** `npm run screenshots -- marks growth` retakes only those of the website; without names, everything. */
 const ONLY = process.argv.slice(2);
 const wanted = name => !ONLY.length || ONLY.includes(name);
 
@@ -95,19 +98,37 @@ async function open(browser, { path, theme, size, advanced = false, now = false 
 
 /** Playwright writes PNG and JPEG only, so the browser itself makes the WebP. */
 /* global Image, document */
-async function webp(page, png) {
+async function webp(page, picture, size) {
   const url = await page.evaluate(
-    async source => {
+    async ([source, side]) => {
       const image = new Image();
       image.src = source;
       await image.decode();
-      const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
-      canvas.getContext('2d').drawImage(image, 0, 0);
+      const [width, height] = side ? [side, side] : [image.width, image.height];
+      const canvas = Object.assign(document.createElement('canvas'), { width, height });
+      const context = canvas.getContext('2d');
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(image, 0, 0, width, height);
       return canvas.toDataURL('image/webp', 0.9);
     },
-    `data:image/png;base64,${png.toString('base64')}`,
+    [`data:image/png;base64,${picture.toString('base64')}`, size],
   );
   return Buffer.from(url.split(',')[1], 'base64');
+}
+
+/** The marks as the app shows them, from the logo service it asks. */
+async function saveMarks(page) {
+  await mkdir(MARKS, { recursive: true });
+  for (const id of SOURCES) {
+    const { default: source } = await import(`../server/connectors/${id}/index.mjs`);
+    const query = new URLSearchParams({
+      type: 'domain',
+      id: new URL(source.manifest.website).hostname.replace(/^www\./, ''),
+    });
+    const logo = await page.request.get(`${BASE}/api/logo?${query}`);
+    if (!logo.ok()) throw Error(`No mark for ${id}.`);
+    await writeFile(`${MARKS}/${id}.webp`, await webp(page, await logo.body(), MARK_SIZE));
+  }
 }
 
 async function photograph(browser, { theme, advanced }) {
@@ -130,7 +151,7 @@ async function photograph(browser, { theme, advanced }) {
       await page.context().close();
     }
   }
-  for (const { name, path, heading, now, tab, wide = CARD_WIDTH } of advanced ? SITE_ADVANCED_CARDS : SITE_CARDS) {
+  for (const { name, path, heading, now } of advanced ? SITE_ADVANCED_CARDS : SITE_CARDS) {
     if (!wanted(name)) continue;
     // A tall window, so the whole card is on screen and no bar covers it.
     for (const [suffix, window] of [
@@ -154,11 +175,8 @@ async function photograph(browser, { theme, advanced }) {
             boxShadow: 'none',
             ...(width && { width: `${width}px` }),
           }),
-        suffix ? 0 : wide,
+        suffix ? 0 : CARD_WIDTH,
       );
-      // A phone has a menu instead of tabs, and shows the first one.
-      if (tab && !suffix) await card.getByRole('button', { name: tab, exact: true }).click();
-      await page.waitForLoadState('networkidle'); // the logos it brings
       await page.waitForTimeout(600); // charts fit the new width
       await save(page, `${name}${suffix}`, await card.screenshot());
       await page.context().close();
@@ -173,6 +191,7 @@ try {
   // The first look fetches the logos, which are kept; every picture after it has them.
   const first = await open(browser, { path: 'investments', theme: 'light', size: { width: 1280, height: 3000 } });
   await first.waitForTimeout(8000);
+  if (wanted('marks')) await saveMarks(first);
   await first.context().close();
   for (const shot of ONLY.length ? [] : README_SHOTS) {
     const page = await open(browser, shot);
