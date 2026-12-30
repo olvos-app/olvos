@@ -3,6 +3,9 @@
 For whoever runs the server: see what Olvos is doing, know when something is wrong, and fix it. For installing it, see
 the [deploy guide](deploy.md). For every setting, see [self-hosting](self-hosting.md#configuration-reference).
 
+> **Usual tasks:** [back up](#backups), [restore](#restoring), [update](#upgrades-and-rollback), and
+> [get a source syncing again](#a-source-that-stops-syncing).
+
 Olvos has no telemetry. Logs and metrics stay on your server, and nothing here sends data anywhere unless you set
 that up yourself.
 

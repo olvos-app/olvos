@@ -20,6 +20,14 @@ export function GetOlvos() {
   );
 }
 
+/** Back to the website: to its questions when one of them led here. Inside the front page, that page closes the demo. */
+export function BackToWebsite() {
+  const { t } = useTranslation();
+  if (window.self !== window.top) return null;
+  const asked = new URLSearchParams(window.location.search).has('panel');
+  return <a href={asked ? '/#questions' : '/'}>{t('shell.demoBack')}</a>;
+}
+
 /** In place of a settings section that takes keys, backups or passwords. */
 export function NotInDemo() {
   const { t } = useTranslation();

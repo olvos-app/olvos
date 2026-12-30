@@ -13,6 +13,8 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 
 - Website: a new front page, with the live demo in it, and search in the middle of the bar.
+- Website: a source finder, suggested pages and excerpts in search, tables that read as lists on a phone, and a way
+  back from the demo.
 - Phone app: built on Capacitor 9. Building it now takes Node 24 or newer and, for Android, SDK platform 37.
 
 ### Fixed

@@ -419,6 +419,15 @@
 .demo-banner .grow {
   flex: 1 1 260px;
 }
+.demo-banner .demo-ways {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.demo-banner .demo-ways a {
+  display: inline-flex;
+  align-items: center;
+}
 /* On a dark page the accent's tint turns muddy: the banner is a plain raised surface, the icon carries the accent. */
 :root[data-theme='dark'] .demo-banner {
   border-color: var(--border);
@@ -471,6 +480,17 @@
   }
   .demo-banner > :is(button, a) {
     flex: none;
+  }
+  /* The live demo's two ways out: a row of their own, easy to press. */
+  .demo-banner:has(.demo-ways) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .demo-banner .demo-ways {
+    justify-content: space-between;
+  }
+  .demo-banner .demo-ways a {
+    min-height: 44px;
   }
   :root[data-text-size='xlarge'] .demo-banner {
     flex-wrap: wrap;

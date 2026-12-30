@@ -19,9 +19,10 @@ import {
   Play,
   Plug,
   Server,
+  X,
 } from '@lucide/vue';
 import { withBase } from 'vitepress';
-import { nextTick, ref, shallowRef } from 'vue';
+import { nextTick, onMounted, ref, shallowRef } from 'vue';
 
 import Shot from './Shot.vue';
 
@@ -42,6 +43,11 @@ async function tryHere(event) {
   await nextTick();
   stage.value.scrollIntoView({ block: 'center' });
   stage.value.querySelector('iframe').focus();
+}
+async function closeDemo() {
+  running.value = false;
+  await nextTick();
+  stage.value.querySelector('.poster').focus({ preventScroll: true });
 }
 
 /** An example month, in the order it adds up: each step starts where the one before it ended (`at`). */
@@ -155,6 +161,13 @@ const TOPICS = [
 /** The panel beside the list is as tall as the list: every question and every topic's name. */
 const ROWS = TOPICS.reduce((rows, topic) => rows + 1 + topic.questions.length, 0);
 const question = shallowRef(TOPICS[0].questions[0]);
+/** The demo's way back leads here (demo/panel.ts), so the question asked last is still the open one. */
+const ASKED = 'olvos-asked';
+const remember = q => sessionStorage.setItem(ASKED, q.shot);
+onMounted(() => {
+  const last = location.hash === '#questions' && sessionStorage.getItem(ASKED);
+  question.value = TOPICS.flatMap(topic => topic.questions).find(q => q.shot === last) ?? question.value;
+});
 /** On a phone the answer opens under its question; the one pressed stays under the finger as the last one closes. */
 async function choose(next, event) {
   const button = event.currentTarget;
@@ -198,6 +211,8 @@ const PATH = [
 const COMMANDS = [
   {
     name: 'Docker',
+    needs: 'Requires Docker. Runs on this computer only.',
+    help: ['Get Docker', 'https://docs.docker.com/get-started/get-docker/'],
     lines: [
       'docker run -d --name olvos \\',
       '  --restart unless-stopped \\',
@@ -206,7 +221,12 @@ const COMMANDS = [
       '  ghcr.io/olvos-app/olvos:latest',
     ],
   },
-  { name: 'Node.js', lines: [`git clone ${REPOSITORY}`, 'cd olvos', 'npm ci && npm run build', 'npm start'] },
+  {
+    name: 'Node.js',
+    needs: 'Requires Git and Node.js 22.13 or newer. Builds the app here.',
+    help: ['Get Node.js', 'https://nodejs.org/en/download'],
+    lines: [`git clone ${REPOSITORY}`, 'cd olvos', 'npm ci && npm run build', 'npm start'],
+  },
 ];
 const command = shallowRef(COMMANDS[0]);
 const copied = ref(false);
@@ -287,8 +307,15 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
       </section>
 
       <div ref="stage" class="stage">
-        <span class="dawn" aria-hidden="true"></span>
-        <iframe v-if="running" :src="DEMO" title="Olvos, running with sample data"></iframe>
+        <span v-if="!running" class="dawn" aria-hidden="true"></span>
+        <template v-if="running">
+          <div class="controls">
+            <span>Sample workspace</span>
+            <a :href="DEMO" target="_self"><Maximize2 :size="16" aria-hidden="true" />Full page</a>
+            <button type="button" @click="closeDemo"><X :size="18" aria-hidden="true" />Close demo</button>
+          </div>
+          <iframe :src="DEMO" title="Olvos, running with sample data"></iframe>
+        </template>
         <a v-else class="poster" :href="DEMO" target="_self" @click="tryHere">
           <span class="wide"><Shot name="overview" alt="Olvos’s Overview on a computer" /></span>
           <span class="tall"><Shot name="overview-phone" alt="Olvos’s Overview on a phone" /></span>
@@ -298,7 +325,7 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
           <span
             >The real app with sample data, running only in your browser. It forgets everything when you leave.</span
           >
-          <a :href="DEMO" target="_self"><Maximize2 :size="16" aria-hidden="true" />Full page</a>
+          <a v-if="!running" :href="DEMO" target="_self"><Maximize2 :size="16" aria-hidden="true" />Full page</a>
         </p>
       </div>
 
@@ -322,7 +349,7 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
         </figure>
       </section>
 
-      <section class="asks">
+      <section id="questions" class="asks">
         <h2>The questions it answers</h2>
         <div class="desk">
           <template v-for="topic in TOPICS" :key="topic.name">
@@ -333,7 +360,7 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
               </button>
               <div v-if="q === question" class="answer" :style="{ '--rows': ROWS }">
                 <p>{{ q.says }}</p>
-                <a class="more" :href="inDemo(q)" target="_self"
+                <a class="more" :href="inDemo(q)" target="_self" @click="remember(q)"
                   >{{ q.go }}<ArrowRight :size="17" aria-hidden="true"
                 /></a>
                 <div class="picture"><Shot :name="q.shot" small :alt="q.alt" /></div>
@@ -444,6 +471,9 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
               <component :is="copied ? Check : Copy" :size="16" aria-hidden="true" />{{ copied ? 'Copied' : 'Copy' }}
             </button>
           </div>
+          <p class="needs">
+            {{ command.needs }} <a :href="command.help[1]">{{ command.help[0] }}</a>
+          </p>
           <pre tabindex="0"><code>{{ command.lines.join('\n') }}</code></pre>
         </div>
         <div class="next">
@@ -679,6 +709,31 @@ iframe {
 }
 .poster .tall {
   display: none;
+}
+.controls {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 8px 24px;
+  min-height: 44px;
+  margin-bottom: 8px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 650;
+}
+.controls span {
+  margin-right: auto;
+}
+.controls :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  color: inherit;
+  font: inherit;
+}
+.controls :is(a, button):hover {
+  color: var(--sun);
 }
 .start {
   position: absolute;
@@ -1093,10 +1148,21 @@ figcaption {
 .terminal .copy {
   margin-left: auto;
 }
+.needs {
+  padding: 14px 28px 0;
+  color: #d3dabf;
+  font-size: 14px;
+}
+.needs a {
+  display: inline-block;
+  padding: 6px 4px;
+  color: var(--sun);
+  font-weight: 650;
+}
 .terminal pre {
   min-height: 218px;
   margin: 0;
-  padding: 24px 28px 32px;
+  padding: 14px 28px 32px;
   overflow-x: auto;
   font-family: var(--vp-font-family-mono);
   font-size: clamp(14px, 1.3vw, 17px);

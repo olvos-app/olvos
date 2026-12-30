@@ -40,9 +40,8 @@ function page() {
   const lines = [
     '# Sources',
     '',
-    'What each source gives Olvos, written from the connectors themselves (`npm run sources` rewrites this page). Every',
-    'source only reads: none can move money or trade. **Beta** sources are built from the provider’s documentation and',
-    'tested with sample data; reports from real accounts move them to stable.',
+    'Check what your source can provide. Every source only reads: none can move money or trade. **Beta** sources are',
+    'built from the provider’s documentation and tested with sample data; reports from real accounts move them to stable.',
     '',
   ];
   for (const [category, title] of KINDS) {
@@ -75,6 +74,12 @@ function page() {
     }
     lines.push('');
   }
+  lines.push(
+    '---',
+    '',
+    'For contributors: this page is written from the connectors themselves. `npm run sources` rewrites it.',
+    '',
+  );
   return `${lines.join('\n')}`;
 }
 

@@ -117,7 +117,7 @@ test('there is no way on to real data, only to installing Olvos', async ({ page 
   const dialog = page.getByRole('dialog');
   await expect(dialog.locator('input, textarea')).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Start with my own data' }).click();
-  await expect(dialog.getByRole('link', { name: 'Get Olvos' })).toHaveAttribute('href', '/#run');
+  await expect(dialog.getByRole('link', { name: 'Install Olvos' })).toHaveAttribute('href', '/#run');
   await expect(dialog.getByRole('button', { name: /Start fresh|Restore/ })).toHaveCount(0);
   await page.keyboard.press('Escape');
   for (const section of ['data', 'assistant', 'market', 'alerts', 'tokens', 'household', 'beneficiaries']) {
@@ -155,13 +155,25 @@ test('a sample whose rates are too old says so, also in a tab left open', async 
   await expect(main).not.toContainText('€');
   await main.getByRole('button', { name: 'Reload' }).click();
   await expect(main).toContainText('This sample is out of date');
-  await expect(main.getByRole('link', { name: 'Get Olvos' })).toHaveAttribute('href', '/#run');
+  await expect(main.getByRole('link', { name: 'Install Olvos' })).toHaveAttribute('href', '/#run');
   await page.clock.setFixedTime(new Date());
   await main.getByRole('button', { name: 'Reload' }).click();
   await expect(main).toContainText(/€\d/);
 });
 
-test('the banner leads to getting Olvos', async ({ page }) => {
+test('the banner leads to installing Olvos, and back to where the visitor came from', async ({ page }) => {
+  const back = page.getByRole('link', { name: 'Back to website' });
   await page.goto('./');
-  await expect(page.getByRole('link', { name: 'Get Olvos' })).toHaveAttribute('href', '/#run');
+  await expect(page.getByRole('link', { name: 'Install Olvos' })).toHaveAttribute('href', '/#run');
+  await expect(back).toHaveAttribute('href', '/');
+  await page.goto('./?panel=Risk#/investments');
+  await expect(back).toHaveAttribute('href', '/#questions');
+});
+
+test('inside the front page, the way back is that page’s own', async ({ page }) => {
+  await page.goto('./');
+  await page.setContent(`<iframe src="${page.url()}" style="width: 100%; height: 700px"></iframe>`);
+  const demo = page.frameLocator('iframe');
+  await expect(demo.getByRole('link', { name: 'Install Olvos' })).toBeVisible();
+  await expect(demo.getByRole('link', { name: 'Back to website' })).toHaveCount(0);
 });

@@ -4,6 +4,14 @@ What Olvos guarantees about access, credentials and your data, and where it reli
 [threat model](threat-model.md) reasons about who might attack and how; to report a problem, see the
 [security policy](../SECURITY.md).
 
+> **In plain terms**
+>
+> - Your finances live on your server, not with us.
+> - Connections only read. They can't move money or trade.
+> - Protect the computer it runs on: Olvos encrypts credentials and backups, but not your accounts and transactions.
+>
+> See [what can leave your server](outside-services.md) and [how to back up safely](operations.md#backups).
+
 ## Where your data is
 
 - **One server, yours.** Data lives in `DATA_DIR` on the host. There is no telemetry and no Olvos-operated server.

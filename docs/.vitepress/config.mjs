@@ -42,11 +42,40 @@ function linksOut(md) {
   };
 }
 
+/** From this many columns, a table on a phone is a list: each row a block, each cell beside its column's name. */
+const COLUMNS_TO_STACK = 4;
+const ROLES = {
+  thead_open: 'rowgroup',
+  tbody_open: 'rowgroup',
+  tr_open: 'row',
+  th_open: 'columnheader',
+  td_open: 'cell',
+};
+
 /** Wide tables scroll inside a box of their own, which can be reached and scrolled with the keyboard. */
 function wideTables(md) {
+  md.core.ruler.push('stacked', ({ tokens }) => {
+    let names = [];
+    let table;
+    let column = 0;
+    tokens.forEach((token, at) => {
+      if (token.type === 'table_open') [table, names] = [token, []];
+      if (token.type === 'tr_open') column = 0;
+      if (token.type === 'th_open') names.push(tokens[at + 1].content.replace(/[*`]/g, ''));
+      if (token.type === 'td_open') token.attrSet('data-label', names[column++]);
+      if (token.type === 'thead_close') table.meta = { stacks: names.length >= COLUMNS_TO_STACK };
+    });
+    // Shown as blocks, a table stops being one to a screen reader unless its parts say what they are.
+    let stacks = false;
+    for (const token of tokens) {
+      if (token.type === 'table_open') stacks = token.meta.stacks;
+      if (stacks && ROLES[token.type]) token.attrSet('role', ROLES[token.type]);
+    }
+  });
   md.renderer.rules.table_open = (tokens, i) => {
     const number = tokens.slice(0, i + 1).filter(token => token.type === 'table_open').length;
-    return `<div class="table-scroll" role="region" aria-label="Table ${number}" tabindex="0"><table>\n`;
+    const [box, role] = tokens[i].meta.stacks ? ['table-scroll stacks', ' role="table"'] : ['table-scroll', ''];
+    return `<div class="${box}" role="region" aria-label="Table ${number}" tabindex="0"><table${role}>\n`;
   };
   md.renderer.rules.table_close = () => '</table></div>\n';
 }
@@ -69,6 +98,20 @@ function checklists(md) {
         tokens[at - 2]?.attrJoin('class', 'to-check'); // the item: list_item_open, paragraph_open, then this text
       }
     });
+  });
+}
+
+/** The sources page can be searched: its field goes above the first table (theme/SourceFinder.vue). */
+function sourceFinder(md) {
+  md.core.ruler.push('source-finder', ({ tokens, env, Token }) => {
+    if (env.relativePath !== 'sources.md') return;
+    const field = new Token('html_block', '', 0);
+    field.content = '<SourceFinder />\n';
+    tokens.splice(
+      tokens.findIndex(token => token.type === 'heading_open' && token.tag === 'h2'),
+      0,
+      field,
+    );
   });
 }
 
@@ -124,6 +167,7 @@ export default defineConfig({
       linksOut(md);
       diagrams(md);
       wideTables(md);
+      sourceFinder(md);
       plainCode(md);
       checklists(md);
     },
@@ -138,17 +182,22 @@ export default defineConfig({
     },
   },
   // The logos live in docs/brand/ once, for the README and for this site.
-  vite: { publicDir: 'brand' },
+  vite: {
+    publicDir: 'brand',
+    resolve: {
+      alias: [
+        {
+          find: /^\.\/VPLocalSearchBox\.vue$/,
+          replacement: fileURLToPath(new URL('./theme/SearchBox.vue', import.meta.url)),
+        },
+      ],
+    },
+  },
   themeConfig: {
     logo: '/olvos-mark.svg',
-    search: { provider: 'local' },
-    outline: [2, 3],
-    notFound: {
-      title: 'Page not found',
-      quote: 'It may have moved. The search and the menu have every page.',
-      linkText: 'Go to the front page',
-      linkLabel: 'Go to the front page',
-    },
+    search: { provider: 'local', options: { detailedView: true } },
+    sidebarMenuLabel: 'All docs',
+    outline: { level: [2, 3], label: 'Page sections' },
     nav: [
       page('Docs', 'deploy'),
       page('Sources', 'sources'),
@@ -158,10 +207,10 @@ export default defineConfig({
     ],
     sidebar: [
       {
-        text: 'Run Olvos',
+        text: 'Get started',
         items: [
-          page('Deploy', 'deploy'),
-          page('Self-hosting', 'self-hosting'),
+          page('Install', 'deploy'),
+          page('Configuration', 'self-hosting'),
           page('Operations', 'operations'),
           page('Sources', 'sources'),
           page('Phone app', 'phone-app'),
@@ -178,6 +227,16 @@ export default defineConfig({
         ],
       },
       {
+        text: 'Security & privacy',
+        items: [
+          onGitHub('Security policy', 'SECURITY.md'),
+          page('Security model', 'security-model'),
+          page('Outside services', 'outside-services'),
+          page('Threat model', 'threat-model'),
+          page('Beneficiaries', 'beneficiaries'),
+        ],
+      },
+      {
         text: 'Build on Olvos',
         items: [
           onGitHub('Contributing', 'CONTRIBUTING.md'),
@@ -186,16 +245,6 @@ export default defineConfig({
           page('Connectors', 'connectors'),
           page('Code guidelines', 'code-guidelines'),
           page('Design guidelines', 'design-guidelines'),
-        ],
-      },
-      {
-        text: 'Security',
-        items: [
-          onGitHub('Security policy', 'SECURITY.md'),
-          page('Security model', 'security-model'),
-          page('Outside services', 'outside-services'),
-          page('Threat model', 'threat-model'),
-          page('Beneficiaries', 'beneficiaries'),
         ],
       },
     ],

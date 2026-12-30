@@ -1,17 +1,41 @@
-# Deploy
+# Install Olvos
 
-Pick where Olvos should run, then follow that one section. Every option uses the same published image, so there is
-nothing to build or fork. Not sure? **Start on your own computer**, and move later with an encrypted backup
-(**Settings → Data & backups**).
+Start on your own computer: it takes one command, and you can move later with an encrypted backup
+(**Settings → Data & backups**). Every other place Olvos can run is [further down](#anywhere-else).
 
-| You want                             | Choose                                                                                               | Cost           | Your data lives     |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------- | -------------- | ------------------- |
-| To try it, or use it on one computer | [Your computer](#your-computer)                                                                      | Free           | Your computer       |
-| Your phone too, with data at home    | [Tailscale](#home-server-with-tailscale) or [Cloudflare Tunnel](#home-server-with-cloudflare-tunnel) | Free           | Your home machine   |
-| A NAS or a server panel you have     | [Synology, Unraid, TrueNAS, CasaOS, Portainer, Coolify](#nas-and-server-panels)                      | Free           | That machine        |
-| Hosted, with no server to manage     | [Render](#render), [Railway](#railway) or [Fly.io](#flyio)                                           | Paid, by usage | The provider's disk |
-| Your own server and domain           | [Any VPS or cloud server](#vps-or-cloud-server)                                                      | Server price   | Your server         |
-| It in a cluster                      | [Kubernetes](#kubernetes)                                                                            | Your cluster   | Your cluster        |
+## Your computer
+
+Install Olvos with [Docker](https://docs.docker.com/get-started/get-docker/):
+
+```sh
+docker run -d --name olvos --restart unless-stopped \
+  -p 127.0.0.1:5173:5173 -v olvos-data:/data \
+  ghcr.io/olvos-app/olvos:latest
+```
+
+Open <http://127.0.0.1:5173>. Only this computer can. It begins with sample data, so you can look around first.
+
+Without Docker, use Git and [Node.js](https://nodejs.org/en/download) 22.13 or newer:
+
+```sh
+git clone https://github.com/olvos-app/olvos && cd olvos
+npm ci && npm run build && npm start
+```
+
+## Anywhere else
+
+Need it on your phone, or always on? Most people choose [a computer at home](#home-server-with-tailscale) or
+[a small hosted server](#vps-or-cloud-server). These are all the options, each with its own section. They use the same
+published image, so there is nothing to build or fork.
+
+| Where                             | Choose                                                                                               | Cost           | Your data lives     |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------- | -------------- | ------------------- |
+| One computer, or just to try it   | [Your computer](#your-computer)                                                                      | Free           | Your computer       |
+| Your phone too, with data at home | [Tailscale](#home-server-with-tailscale) or [Cloudflare Tunnel](#home-server-with-cloudflare-tunnel) | Free           | Your home machine   |
+| A NAS or a server panel you have  | [Synology, Unraid, TrueNAS, CasaOS, Portainer, Coolify](#nas-and-server-panels)                      | Free           | That machine        |
+| Hosted, with no server to manage  | [Render](#render), [Railway](#railway) or [Fly.io](#flyio)                                           | Paid, by usage | The provider's disk |
+| Your own server and domain        | [Any VPS or cloud server](#vps-or-cloud-server)                                                      | Server price   | Your server         |
+| A Kubernetes cluster              | [Kubernetes](#kubernetes)                                                                            | Your cluster   | Your cluster        |
 
 **Where it can't run:** Vercel, Netlify, Cloudflare Workers, Heroku, Google Cloud Run, AWS App Runner and DigitalOcean
 App Platform. Olvos keeps your data in a file and syncs in the background, so it needs a disk that stays and a server
@@ -27,23 +51,6 @@ that keeps running. On those clouds, use a small [server](#vps-or-cloud-server) 
   start without it.
 - **On the internet, add two-factor:** set `OLVOS_2FA=totp`, and the next sign-in asks you to scan a QR code
   ([details](self-hosting.md#sign-in-and-two-factor)).
-
-## Your computer
-
-With Docker:
-
-```sh
-docker run -d --name olvos --restart unless-stopped \
-  -p 127.0.0.1:5173:5173 -v olvos-data:/data \
-  ghcr.io/olvos-app/olvos:latest
-```
-
-Open <http://127.0.0.1:5173>. Only this computer can. Without Docker, use Node.js 22.13 or newer:
-
-```sh
-git clone https://github.com/olvos-app/olvos && cd olvos
-npm ci && npm run build && npm start
-```
 
 ## Home server with Tailscale
 

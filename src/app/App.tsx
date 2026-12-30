@@ -46,7 +46,7 @@ import { CommandPalette } from '../components/shell/CommandPalette';
 import { InboxSheet } from '../components/shell/InboxSheet';
 import { CurrencySelect } from '../components/ui/CurrencySelect';
 import { NotFound } from '../components/ui/NotFound';
-import { GetOlvos } from '../components/ui/NotInDemo';
+import { BackToWebsite, GetOlvos } from '../components/ui/NotInDemo';
 import { PageSkeleton } from '../components/ui/PageSkeleton';
 import { PeriodPicker } from '../components/ui/PeriodPicker';
 import { Button } from '../components/ui/primitives/button';
@@ -662,7 +662,10 @@ function Shell() {
                 {/* Starting over is the household admin's. Beside a page whose header has its own add button it steps
                     back to secondary, so one action leads. */}
                 {DEMO ? (
-                  <GetOlvos />
+                  <span className="demo-ways">
+                    <BackToWebsite />
+                    <GetOlvos />
+                  </span>
                 ) : (
                   status.person?.role !== 'member' && (
                     <Button

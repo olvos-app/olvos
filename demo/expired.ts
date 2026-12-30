@@ -20,7 +20,7 @@ const SCREEN = `
       <h1>This sample is out of date</h1>
       <p>Its exchange rates are more than a week old, so its figures would be wrong. Reload to look for a newer one.</p>
       <button type="button" class="${cn(buttonVariants({ variant: 'primary', size: 'lg' }))}">Reload</button>
-      <a class="${cn(buttonVariants({ variant: 'link' }))}" href="/#run">Get Olvos</a>
+      <a class="${cn(buttonVariants({ variant: 'link' }))}" href="/#run">Install Olvos</a>
     </main>
   </div>`;
 

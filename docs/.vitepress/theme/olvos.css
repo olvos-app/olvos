@@ -61,10 +61,74 @@ html.dark {
   .vp-doc .table-scroll td:nth-child(n + 3):last-child {
     min-width: 17em;
   }
-  /* What each source provides is a list, before a short last column. */
-  .vp-doc .table-scroll td:nth-child(4):nth-last-child(2) {
-    min-width: 13em;
+  /* A table of many columns is a list: a block for each row, named by its first cell. */
+  .vp-doc .stacks {
+    position: relative;
+    overflow: clip;
+    background: none;
   }
+  .vp-doc .stacks :is(table, tbody, tr, td) {
+    display: block;
+    border: 0;
+  }
+  .vp-doc .stacks thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .vp-doc .stacks tr {
+    position: relative;
+    padding: 14px 0;
+    border-top: 1px solid var(--vp-c-divider);
+  }
+  .vp-doc .stacks tr td:is(td, :last-child) {
+    position: relative;
+    min-width: 0;
+    padding: 2px 0 2px 7.5em;
+    font-size: 14px;
+    line-height: 22px;
+  }
+  .vp-doc .stacks td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    width: 7em;
+    color: var(--vp-c-text-2);
+  }
+  .vp-doc .stacks tr td:first-child {
+    padding: 0 4em 4px 0;
+    font-size: 16px;
+    font-weight: 650;
+  }
+  .vp-doc .stacks td:first-child::before,
+  .vp-doc .stacks td[data-label='Status']::before {
+    content: none;
+  }
+  .vp-doc .stacks tr td[data-label='Status'] {
+    position: absolute;
+    top: 14px;
+    right: 0;
+    padding: 0;
+    color: var(--vp-c-text-2);
+  }
+}
+.vp-doc [hidden] {
+  display: none !important;
+}
+
+/* What a page means, before how it works. */
+.vp-doc blockquote {
+  padding: 4px 0 4px 20px;
+  border-left: 3px solid var(--vp-c-brand-1);
+}
+.vp-doc blockquote > :is(p, ul) {
+  color: var(--vp-c-text-1);
+  font-size: 16px;
+}
+
+/* On a phone, the two controls above a page are easy to press. */
+.VPLocalNav .menu,
+.VPLocalNavOutlineDropdown button {
+  min-height: 44px;
 }
 .vp-doc li.to-check {
   margin-left: -1.25rem;
@@ -234,6 +298,35 @@ html .VPLocalSearchBox .title {
 html .VPLocalSearchBox .title.main {
   color: var(--vp-c-text-1);
   font-weight: 650;
+}
+/* Two lines of what the result says. */
+html .VPLocalSearchBox .titles {
+  font-size: 13px;
+}
+html .VPLocalSearchBox .title.main {
+  font-size: 16px;
+}
+html .VPLocalSearchBox .excerpt-wrapper {
+  height: 40px;
+  margin-top: 4px;
+}
+html .VPLocalSearchBox .excerpt {
+  max-height: 40px;
+  opacity: 1;
+}
+html .VPLocalSearchBox .excerpt :is(*, .vp-doc *) {
+  margin: 0;
+  padding: 0;
+  font-size: 14px !important;
+  line-height: 20px !important;
+}
+/* Whole lines: the word found is on the first of the two, and a command, which is cut short, is left out. */
+html .VPLocalSearchBox .excerpt mark {
+  scroll-margin-bottom: 20px;
+}
+html .VPLocalSearchBox .excerpt [class*='language-'],
+html .VPLocalSearchBox :is(.excerpt-gradient-top, .excerpt-gradient-bottom) {
+  display: none;
 }
 html .VPLocalSearchBox mark {
   padding: 0;
