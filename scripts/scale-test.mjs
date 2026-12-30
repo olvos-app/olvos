@@ -8,6 +8,7 @@ import http from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { createReadTools } from '../server/assistant/readtools.mjs';
 import { createHandler } from '../server/http/handler.mjs';
 import { createFX } from '../server/markets/fx.mjs';
 import { createSources } from '../server/sources/sources.mjs';
@@ -136,6 +137,12 @@ try {
 
   const password = randomBytes(16).toString('hex');
   const backups = createBackups(store);
+  // Each thing the assistant, the REST API and MCP can read.
+  const tools = createReadTools(store);
+  for (const { name } of tools.list) {
+    const [ms] = await timed(() => tools.call(name, {}));
+    record(`Reads: ${name}`, ms, BUDGET_MS.heavy);
+  }
   const [exported, backup] = await timed(() => backups.export({ password }));
   record('Encrypted backup', exported, BUDGET_MS.backup);
   const [inspected, review] = await timed(() => backups.inspect({ backup, password }));
