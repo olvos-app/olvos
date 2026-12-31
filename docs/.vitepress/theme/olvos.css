@@ -381,3 +381,8 @@ html .VPLocalSearchBox .search-input::-webkit-search-cancel-button {
   background: #ffd252;
   color: #1b2010;
 }
+
+/* The site's font has no ancient Greek accents, so a word in it is set in one that does. */
+[lang='grc'] {
+  font-family: Georgia, 'Times New Roman', serif;
+}

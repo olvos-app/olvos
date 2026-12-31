@@ -282,6 +282,7 @@ const FOOTER = [
       ['Security model', '/security-model'],
       ['Outside services', '/outside-services'],
       ['Data export', '/data-export'],
+      ['About', '/about'],
       ['Notice', '/legal'],
     ],
   ],
@@ -515,7 +516,8 @@ const to = link => (link.startsWith('http') ? link : withBase(link));
     <footer>
       <div class="about">
         <img :src="withBase('/olvos-mark.svg')" alt="" width="36" height="36" />
-        <p>Olvos is free software under the AGPL. It is not financial advice.</p>
+        <p>Olvos, from the Greek <a :href="to('/about#the-name')" lang="grc">ὄλβος</a>: prosperity.</p>
+        <p>It is free software under the AGPL, and not financial advice.</p>
         <p>© 2026 The Olvos Authors</p>
       </div>
       <nav v-for="[title, links] in FOOTER" :key="title" :aria-label="title">
@@ -1269,6 +1271,11 @@ footer p {
   max-width: 22em;
   margin-top: 14px;
   color: #bcc5a4;
+}
+footer p a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 footer h2 {
   margin-bottom: 6px;
