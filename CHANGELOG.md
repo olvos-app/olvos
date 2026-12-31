@@ -14,6 +14,7 @@ All notable changes to this project are documented here. The format follows
 - Eleven more languages under **Settings → Display → Language**: German, Greek, Spanish, French, Brazilian Portuguese,
   Simplified Chinese, Hindi, Bengali, Russian, Arabic and Urdu, the last two laid out from right to left. Each is marked
   Beta until a native speaker has read it through. Built-in categories show in the chosen language too.
+- Android: from the next release on, the app comes ready to install, as an `.apk` beside each release.
 
 ### Fixed
 

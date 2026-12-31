@@ -14,9 +14,23 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // The release key stays outside the repository: a file and its password, named by the environment. Without them a
+    // release build comes out unsigned.
+    def keystore = System.getenv('OLVOS_ANDROID_KEYSTORE')
+    if (keystore) {
+        signingConfigs {
+            release {
+                storeFile file(keystore)
+                storePassword System.getenv('OLVOS_ANDROID_KEYSTORE_PASSWORD')
+                keyAlias 'olvos'
+                keyPassword System.getenv('OLVOS_ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
+            if (keystore) signingConfig signingConfigs.release
         }
     }
 }
