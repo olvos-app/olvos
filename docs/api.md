@@ -46,7 +46,7 @@ All paths start with `/api/v1/`. Only `GET` is supported.
 | `spending-changes`       | currency, from, to                                | total, usual, categories, comparedWith            |
 | `recurring-payments`     | currency                                          | monthly, yearly, items                            |
 | `cash-forecast`          | currency                                          | cashToday, lowest, end, freeToSpend, runway       |
-| `net-worth-changes`      | currency, from, to                                | cash, debts, investments, incomplete              |
+| `net-worth-changes`      | currency, from, to                                | netWorth, cash, debts, investments, incomplete    |
 | `investment-performance` | currency, from, to                                | timeWeightedPercent, months, drivers, excluded    |
 | `investment-income`      | currency, from, to                                | received, largestPayers, nextTwelveMonths         |
 | `investment-fees`        | currency, from, to                                | total, bySource, byYear, annualFundCost           |

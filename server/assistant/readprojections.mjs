@@ -44,16 +44,18 @@ export function createReadProjections(store, { analytics, recurring, budgets, go
         })),
       };
     },
-    net_worth({ all, input, to, currency, today, accounts, rates, unknown, decimal, total, balance }) {
+    net_worth({ all, input, to, currency, today, accounts, rates, unknown, decimal, total, balance, ratesOn }) {
       const byId = new Map(all.map(account => [account.id, account]));
-      const worth = rows =>
+      const worth = (rows, at = rates) =>
         total(
           rows.map(account => {
-            const amount = balance(account);
+            const amount = balance(account, at);
             return amount === null ? null : account.kind === 'Debt' ? `-${amount}` : amount;
           }),
         );
-      const history = snapshots.months({ currency, rates, today, record: false });
+      // Each month at its own day's rate, as the Overview has it.
+      const dated = ratesOn(today);
+      const history = snapshots.months({ currency, rates, ratesOn: dated, today, record: false });
       // Months that leave an account out for want of a rate are partial: no amounts, and the reason said.
       const partial = Boolean(history.noRate?.length);
       const months = history.rows
@@ -63,6 +65,7 @@ export function createReadProjections(store, { analytics, recurring, budgets, go
           month: row.month,
           date: row.date,
           amount: partial ? null : decimal(row.netWorth),
+          change: partial ? null : decimal(row.change),
           saved: decimal(row.saved),
           rebuilt: row.rebuilt,
           running: row.running,
@@ -80,9 +83,12 @@ export function createReadProjections(store, { analytics, recurring, budgets, go
               accountsFor(snapshot.accounts, currentViewer()).filter(
                 row => !byId.has(row.id) || counts(byId.get(row.id), snapshot.date),
               ),
+              { ...rates, ...dated?.(snapshot.date) },
             ),
           })),
       };
+      const first = [months[0]?.date, data.history[0]?.date].filter(Boolean).sort()[0];
+      if (first) ratesOn(first); // says when the oldest day shown has no rate of its own
       if (partial) {
         // By id, like every account here: a sharing pack puts its own label there, so a name left out stays out.
         const without = history.noRateIds.map(id => `account ${id}`).join(', ');

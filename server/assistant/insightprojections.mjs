@@ -47,7 +47,7 @@ const parts = (rows, whole, decimal) =>
  */
 export function createInsightProjections(
   store,
-  { analytics, recurring, allocation, fundOverlap, plannedTransfers, netWorthChanges, monthlyPlan },
+  { analytics, recurring, allocation, fundOverlap, plannedTransfers, netWorthChanges, monthlyPlan, snapshots },
   { closeOn },
 ) {
   const purchaseOf = id => store.transactions.get(id);
@@ -330,16 +330,42 @@ export function createInsightProjections(
         unknown.push('Property and other assets change only when a new value is entered; see net_worth for totals.');
       }
       const said = (part, value) => (broken.has(part) ? null : decimal(value));
+      // What the balances did, where a month's end stands on each side: causes alone would pass for the change.
+      const { rows } = snapshots.months({ currency, rates, ratesOn: dated, today, record: false, byPart: true });
+      const on = day => rows.find(row => row.whole && (row.running ? today : row.date) === day);
+      const [start, end] = [on(before), on(last)];
+      const changed = part => (start && end ? decimal((end.parts[part] ?? 0) - (start.parts[part] ?? 0)) : null);
+      const recorded = sums.moneyIn + sums.moneyOut + sums.moved;
+      if (start && end && !broken.has('cash') && Math.abs(changed('cash') - recorded) >= 1) {
+        const apart = broken.has('moved') ? ', apart from transfers with no direction' : '';
+        unknown.push(
+          `Cash balances changed by ${changed('cash')}, but recorded payments come to ${decimal(recorded)}${apart}: a balance may not be up to date, or payments are missing. Only what the balances did is in net worth.`,
+        );
+      }
       return {
         from,
         to: last,
+        netWorth:
+          start && end
+            ? {
+                start: decimal(start.netWorth),
+                end: decimal(end.netWorth),
+                change: decimal(end.netWorth - start.netWorth),
+              }
+            : null,
         cash: {
+          balancesChanged: changed('cash'),
           moneyIn: said('cash', sums.moneyIn),
           moneyOut: said('cash', sums.moneyOut),
           movedBetweenAccounts: broken.has('cash') ? null : said('moved', sums.moved),
         },
-        debts: { paidDown: said('debts', sums.paidDown), added: said('debts', sums.added) },
+        debts: {
+          balancesChanged: changed('debts'),
+          paidDown: said('debts', sums.paidDown),
+          added: said('debts', sums.added),
+        },
         investments: {
+          balancesChanged: changed('investments'),
           moneyPutIn: said('investments', sums.contributions),
           madeOrLost: said('investments', sums.made),
         },

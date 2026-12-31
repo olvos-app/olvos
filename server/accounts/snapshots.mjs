@@ -3,6 +3,7 @@
 // Monthly records of what everything was worth, kept as taken so later source changes can't rewrite the past. Earlier
 // months are rebuilt from history only where every account is known, and marked as such.
 import { countedOn, counts } from '../../shared/accounts/accountstatus.mjs';
+import { bridgePart } from '../../shared/accounts/networthbridge.mjs';
 import { monthlyRows } from '../../shared/accounts/snapshots.mjs';
 import { history, knownValueOn } from '../../shared/accounts/valuations.mjs';
 import { reportMinor } from '../../shared/core/currency.mjs';
@@ -84,7 +85,7 @@ export function createSnapshots(store, seriesOf) {
 
   return {
     capture,
-    months({ currency = 'EUR', rates = null, ratesOn, today = localDate(), record = true }) {
+    months({ currency = 'EUR', rates = null, ratesOn, today = localDate(), record = true, byPart = false }) {
       if (record) capture(today); // a read-only caller (the assistant's tools) leaves saving today's snapshot to the app
       const meta = store.accounts();
       const transactions = store.transactions.all();
@@ -97,6 +98,7 @@ export function createSnapshots(store, seriesOf) {
       const worth = (rows, date) => {
         const dated = ratesOn ? { ...rates, ...ratesOn(date) } : rates;
         let netWorth = 0;
+        const parts = {};
         const without = new Set();
         for (const account of rows) {
           if (account.balanceUnknown) continue;
@@ -109,9 +111,12 @@ export function createSnapshots(store, seriesOf) {
             rateless.set(account.id, account.name);
             continue;
           }
-          netWorth += account.kind === 'Debt' ? -value : value;
+          const signed = account.kind === 'Debt' ? -value : value;
+          netWorth += signed;
+          const part = bridgePart(account.kind);
+          parts[part] = (parts[part] ?? 0) + signed;
         }
-        return { netWorth, without };
+        return { netWorth, parts, without };
       };
       const kept = new Map(saved().map(s => [s.month, s]));
       const firstPayment = new Map(); // each account's first payment
@@ -154,7 +159,7 @@ export function createSnapshots(store, seriesOf) {
           withoutBefore = false;
           continue;
         }
-        const { netWorth, without } = valued;
+        const { netWorth, parts, without } = valued;
         const counted = metrics({ ...meta, transactions }, month, { currency, rates, ratesOn, leaveOut: true });
         const { income, spending } = counted;
         // Known only from the rows the figures count: settled, on accounts that count that day, all converted.
@@ -191,6 +196,7 @@ export function createSnapshots(store, seriesOf) {
           month,
           date: snapshot?.date ?? monthEnd(month),
           netWorth,
+          ...(byPart ? { parts, whole: !without.size && !rows.some(row => row.balanceUnknown) } : {}),
           comparable,
           saved: tracked ? income - spending : null,
           rebuilt: !snapshot,

@@ -26,6 +26,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Assistant, API and sharing pack: past months of net worth use each month's own exchange rate, as Overview does. They used
+  today's.
 - Sharing pack: with names left out, a pack in a currency with no exchange rate saved still named the accounts in a
   notice. They are numbered there too now.
 - Net worth: money put into investments in another currency counts at the exchange rate of the day it went in, so what the

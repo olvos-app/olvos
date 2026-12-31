@@ -57,7 +57,7 @@ const BEHIND = {
 };
 const DESCRIPTIONS = {
   net_worth:
-    'Current net worth at ownership shares; month-end net worth within optional dates as the Overview reports it (rebuilt from account values and transactions where no snapshot was saved, flagged rebuilt; at today’s exchange rates); and saved daily snapshots. A month with no values is left out, never guessed. Components are not counted twice.',
+    'Current net worth at ownership shares; month-end net worth within optional dates as the Overview reports it (rebuilt from account values and transactions where no snapshot was saved, flagged rebuilt; at that day’s exchange rates), with its change from the month before and saved (income less spending, which can differ from the change: never add the two); and saved daily snapshots. A month with no values is left out, never guessed. Components are not counted twice.',
   accounts:
     'Accounts and balances, both native whole balances and your share in the reporting currency. No credentials or connection settings.',
   holdings:
@@ -89,7 +89,7 @@ const DESCRIPTIONS = {
   cash_forecast:
     'Where cash is heading over the next 90 days: today’s cash, the lowest point and what leads there, the end, the first day below zero if any, what is free to spend until the next reliable income, and the runway in months at usual spending (with and without investments). Estimates from recurring income, bills, card and loan repayments, planned transfers and usual everyday spending.',
   net_worth_changes:
-    'Why net worth moved over a period (default this calendar month so far): money in and out of cash accounts, debts paid down or added, money put into investments and what the investments themselves made or lost. A part that is not fully known is null and named in incomplete, never guessed.',
+    'Why net worth moved over a period (default this calendar month so far): what net worth and each part did (balancesChanged), and the causes known: money in and out of cash accounts, debts paid down or added, money put into investments and what the investments themselves made or lost. When balancesChanged differs from what the causes add up to, a balance was not updated or a payment is not recorded: say so, never count that money as gained. A part that is not fully known is null and named in incomplete, never guessed.',
   investment_performance:
     'How the investments did over a period (default the last 12 months): time-weighted return (the investments themselves), money-weighted return (counting when money went in), a yearly rate, each month’s return, and the holdings that made or lost the most (open gain, realised result and income). Accounts whose deposits or values are not known are in excluded with a reason.',
   investment_income:
@@ -194,13 +194,13 @@ export function createReadTools(store, figures = createFigures(store), { closeOn
             rows.reduce((sum, amount) => sum + convertMinor(amount, currency, currency), 0n),
             currency,
           );
-    const balance = account => {
+    const balance = (account, at = rates) => {
       if (account.balanceUnknown) {
         unknown.push(`Balance unknown for account ${account.id}: its statements had no balance it can hold.`);
         return null;
       }
       try {
-        return limitAmount(reportMinor(owned(account), account, { currency, rates }), currency);
+        return limitAmount(reportMinor(owned(account), account, { currency, rates: at }), currency);
       } catch {
         unknown.push(`Balance unavailable for account ${account.id}.`);
         return null;
@@ -208,12 +208,12 @@ export function createReadTools(store, figures = createFigures(store), { closeOn
     };
     // Each past day's own rates, as the pages convert it, from the ones kept here. Days before the first one kept, or
     // currencies with none, take the nearest known rate, and the answer says so.
-    const ratesOn = () => {
+    const ratesOn = (since = from) => {
       const codes = [...new Set([...all.map(a => a.currency), ...figures.analytics.movementCurrencies(), currency])];
       if (codes.length < 2) return null;
       const dated = codes.filter(code => code !== 'EUR' && !UNRATED.has(code));
-      const since = dated.map(code => store.rates.of(code)[0]?.date ?? null);
-      if (since.some(date => date === null || date > addDays(from, 7))) {
+      const firsts = dated.map(code => store.rates.of(code)[0]?.date ?? null);
+      if (firsts.some(date => date === null || date > addDays(since, 7))) {
         unknown.push('Some past amounts are converted at a later exchange rate: none is saved for their day.');
       }
       return savedRatesOn(store, dated);

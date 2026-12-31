@@ -158,7 +158,16 @@ test('net worth changes: a transfer with no direction hides only what was moved'
       ],
     );
     const why = createReadTools(store).call('net_worth_changes', { from, to });
-    assert.deepEqual(why.cash, { moneyIn: '2000.00', moneyOut: '-500.00', movedBetweenAccounts: null });
+    assert.deepEqual(why.cash, {
+      balancesChanged: '0.00', // the balance was never updated: the 1,500 kept is not in net worth
+      moneyIn: '2000.00',
+      moneyOut: '-500.00',
+      movedBetweenAccounts: null,
+    });
+    assert.equal(why.netWorth.change, '0.00');
+    assert.ok(
+      why.unknown.some(line => /changed by 0\.00, but recorded payments come to 1500\.00, apart from/.test(line)),
+    );
     assert.deepEqual(why.incomplete, [
       { account: 'Synthetic own', part: 'cash', reason: 'a transfer doesn’t say which way it went' },
     ]);
@@ -220,7 +229,19 @@ test('net worth changes: what investments made holds the exchange rate’s part,
     };
     const whole = made([usd('flat', flat)]);
     assert.deepEqual(whole.incomplete, []);
-    assert.deepEqual(whole.investments, { moneyPutIn: '0.00', madeOrLost: '50.00' }); // 100 less 50
+    assert.deepEqual(whole.investments, { balancesChanged: '50.00', moneyPutIn: '0.00', madeOrLost: '50.00' }); // 100 less 50
+    assert.deepEqual(whole.netWorth, { start: '50.00', end: '100.00', change: '50.00' });
+    // The months net_worth lists are the same ones: each at its own day's rate, as on Overview.
+    const { months } = createReadTools(store).call('net_worth', { from: start, to, currency: 'EUR' });
+    assert.deepEqual(
+      months.map(m => [m.amount, m.change]),
+      [
+        ['50.00', null],
+        ['100.00', '50.00'],
+      ],
+    );
+    const midway = createReadTools(store).call('net_worth_changes', { from: addDays(from, 5), to, currency: 'EUR' });
+    assert.deepEqual([midway.netWorth, midway.investments.balancesChanged], [null, null]);
     assert.equal(made([usd('flat', flat, { share: 50 })]).investments.madeOrLost, '25.00');
     assert.equal(made([usd('grown', grown)]).investments.madeOrLost, '80.00'); // 130 less 50
     // 100 dollars in while one is worth half a euro, 60 out once it is worth a whole one: 10 put in less than taken out.
@@ -236,7 +257,8 @@ test('net worth changes: what investments made holds the exchange rate’s part,
       flow('Withdrawal', addDays(from, 19), '-60.00'),
     ]);
     store.rates.put([[addDays(from, 14), 'USD', '1']]);
-    assert.deepEqual(made([moved]).investments, { moneyPutIn: '-10.00', madeOrLost: '60.00' }); // 100 less 50, plus 10
+    const { moneyPutIn, madeOrLost } = made([moved]).investments;
+    assert.deepEqual([moneyPutIn, madeOrLost], ['-10.00', '60.00']); // 100 less 50, plus 10
     const partial = made([usd('late', late)]);
     assert.equal(partial.investments.madeOrLost, null);
     assert.match(partial.incomplete[0].reason, /known only from/);

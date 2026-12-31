@@ -14,7 +14,7 @@
     "/api/v1/net-worth": {
       "get": {
         "operationId": "net_worth",
-        "description": "Current ownership-adjusted net worth, asOf calendar date, months (month-end net worth as the Overview reports it: from a saved snapshot, or rebuilt from account values and transactions and flagged rebuilt; months without values are left out) and history (saved daily snapshots). Optional dates filter months and snapshots, not current balances.",
+        "description": "Current ownership-adjusted net worth, asOf calendar date, months (month-end net worth as the Overview reports it: from a saved snapshot, or rebuilt from account values and transactions and flagged rebuilt; at that day’s exchange rates; change is from the month before, saved is income less spending; months without values are left out) and history (saved daily snapshots). Optional dates filter months and snapshots, not current balances.",
         "parameters": [
           {
             "$ref": "#/components/parameters/from"
@@ -344,7 +344,7 @@
     "/api/v1/net-worth-changes": {
       "get": {
         "operationId": "net_worth_changes",
-        "description": "Why net worth moved over a period (default this calendar month so far): money in and out of cash accounts, debts paid down or added, money put into investments and what the investments themselves made or lost. A part that is not fully known is null and named in incomplete, never guessed.",
+        "description": "Why net worth moved over a period (default this calendar month so far): what net worth and each part did (balancesChanged, null when the period does not start and end where months do), and the causes known: money in and out of cash accounts, debts paid down or added, money put into investments and what the investments themselves made or lost. A part that is not fully known is null and named in incomplete, never guessed.",
         "parameters": [
           {
             "$ref": "#/components/parameters/from"
