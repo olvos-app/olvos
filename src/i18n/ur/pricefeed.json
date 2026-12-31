@@ -1,0 +1,72 @@
+{
+  "readSavedError": "محفوظ قیمتوں کے لنک نہیں پڑھے جا سکے۔",
+  "readError": "قیمت کا لنک نہیں پڑھا جا سکا۔",
+  "summary": "لنک سے قیمت",
+  "summaryLinked": "لنک سے قیمت، منسلک",
+  "lastPrice": "آخری قیمت {{price}}، {{date}}",
+  "lastSuccess": "آخری کامیاب جانچ: {{date}}",
+  "template": "ٹیمپلیٹ سے شروع کریں",
+  "templatePlaceholder": "ٹیمپلیٹ سے شروع کریں (اختیاری)",
+  "templateTerms": "{{hint}} دیکھ لیں کہ سائٹ کی شرائط اس کی اجازت دیتی ہیں۔",
+  "fillIn": "لنک بھریں",
+  "url": "HTTPS لنک",
+  "urlLabel": "قیمت کے لنک کا URL",
+  "format": "قیمت کے لنک کا فارمیٹ",
+  "webPage": "ویب صفحہ",
+  "selector": "قیمت کا سلیکٹر",
+  "selectorPlaceholder": "#price یا .quote .value",
+  "selectorHint": "قیمت دکھانے والے عنصر کا CSS سلیکٹر۔ 1.234,56 € یا $1,234.56 جیسے اعداد پڑھے جاتے ہیں۔",
+  "dateSelector": "تاریخ کا سلیکٹر (اختیاری)",
+  "dateSelectorHint": "عنصر میں تاریخ YYYY-MM-DD کی شکل میں ہونی چاہیے۔ اس کے بغیر آج کی تاریخ لی جاتی ہے۔",
+  "pricePath": "قیمت کا پاتھ",
+  "priceColumn": "قیمت کا کالم",
+  "datePath": "تاریخ کا پاتھ (اختیاری)",
+  "dateColumn": "تاریخ کا کالم",
+  "dateHint": "تاریخیں YYYY-MM-DD کی شکل میں ہونی چاہئیں۔ تاریخ کے پاتھ کے بغیر آج کی تاریخ لی جاتی ہے۔",
+  "headers": "درخواست کے ہیڈرز (اختیاری)",
+  "headersHint": "ان ذرائع کے لیے جنہیں API کلید درکار ہو۔ قدریں آپ کے سرور پر بند رکھی جاتی ہیں اور دوبارہ کبھی نہیں دکھائی جاتیں۔",
+  "headerSaved": "{{name}}: محفوظ",
+  "headerName": "ہیڈر {{n}} کا نام",
+  "headerValue": "ہیڈر {{n}} کی قدر",
+  "remove": "ہٹائیں",
+  "replaceHeaders": "ہیڈرز بدلیں",
+  "addHeader": "ہیڈر شامل کریں",
+  "multiplier": "ضرب",
+  "multiplierLabel": "قیمت کی ضرب",
+  "multiplierHint": "قیمت {{currency}} میں ہے۔ پینس کو پاؤنڈ میں بدلنے کے لیے 0.01 لکھیں۔",
+  "found": "مل گئی: {{price}}، {{date}}",
+  "checking": "دیکھا جا رہا ہے…",
+  "test": "آزمائیں",
+  "save": "لنک محفوظ کریں",
+  "checkNow": "ابھی دیکھیں",
+  "stop": "لنک کا استعمال بند کریں",
+  "savedWithHolding": "لنک اس ہولڈنگ کے ساتھ محفوظ ہوگا۔",
+  "templates": {
+    "coingecko": {
+      "name": "CoinGecko (کرپٹو)",
+      "code": "کوائن کی ID",
+      "hint": "جیسا CoinGecko کے پتے میں ہو، مثلاً bitcoin یا usd-coin۔ API کلید درکار نہیں۔"
+    },
+    "euronext": {
+      "name": "Euronext (یورپی شیئرز اور فنڈز)",
+      "code": "ISIN-مارکیٹ",
+      "hint": "ISIN اور مارکیٹ کا کوڈ، مثلاً NL0010273215-XAMS۔"
+    },
+    "ft-etf": {
+      "name": "Financial Times (لندن کے ETF)",
+      "code": "علامت",
+      "hint": "لندن کی علامت، مثلاً VWRL۔ قیمتیں پینس میں آتی ہیں اور پاؤنڈ میں بدل دی جاتی ہیں۔"
+    },
+    "ft-fund": {
+      "name": "Financial Times (فنڈز)",
+      "code": "ISIN",
+      "hint": "فنڈ کا ISIN، مثلاً GB00B3X7QG63۔ قیمت اسی کرنسی میں ہوتی ہے جس میں فنڈ آپ کے پاس ہے۔"
+    },
+    "twelvedata": {
+      "name": "Twelve Data (آپ کی اپنی کلید)",
+      "code": "علامت",
+      "hint": "علامت جیسی Twelve Data کی فہرست میں ہو، مثلاً AAPL یا VWCE:XETR۔"
+    }
+  },
+  "stopNote": "اس کے محفوظ ہیڈرز دوبارہ نہیں دکھائے جا سکتے۔ بعد میں لنک استعمال کرنے کے لیے انہیں دوبارہ درج کرنا ہوگا۔"
+}

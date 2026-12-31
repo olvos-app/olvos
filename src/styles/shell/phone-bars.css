@@ -289,7 +289,7 @@
 
 .bar-brand {
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   display: grid;
   transition: opacity var(--dur-quick) var(--ease);
 }

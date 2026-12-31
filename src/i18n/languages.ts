@@ -17,4 +17,6 @@ export const LANGUAGES: readonly { code: string; name: string; beta?: boolean }[
   { code: 'hi', name: 'हिन्दी', beta: true },
   { code: 'bn', name: 'বাংলা', beta: true },
   { code: 'ru', name: 'Русский', beta: true },
+  { code: 'ar', name: 'العربية', beta: true },
+  { code: 'ur', name: 'اردو', beta: true },
 ];

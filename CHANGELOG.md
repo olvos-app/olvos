@@ -6,12 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Eleven more languages under **Settings → Display → Language**: German, Greek, Spanish, French, Brazilian Portuguese,
+  Simplified Chinese, Hindi, Bengali, Russian, Arabic and Urdu, the last two laid out from right to left. Each is marked
+  Beta until a native speaker has read it through. Built-in categories show in the chosen language too.
+
+### Fixed
+
+- With a German region format, short amounts between 1,000 and 1 million read as “1.620 €” instead of “1620,2 €”.
+
 ## [0.1.3] - 2026-12-31
 
 ### Added
 
-- German, Greek, Spanish, French, Brazilian Portuguese, Simplified Chinese, Hindi, Bengali and Russian, under **Settings → Display → Language**. Each is marked Beta until a native speaker has read
-  it through. Built-in categories show in the chosen language too.
 - Assistant: “Check figures” under an answer shows what it read, for which dates, what was left out, and the page that
   shows the same figures.
 
@@ -20,10 +28,6 @@ All notable changes to this project are documented here. The format follows
 - An overdrawn bank account's overdraft now counts as a debt beside it, so net worth, the cash forecast and how long
   your cash lasts include it. It goes to zero when the account is back in credit. If you had added that debt by hand,
   remove yours: Olvos asks about it in the inbox.
-
-### Fixed
-
-- With a German region format, short amounts between 1,000 and 1 million read as “1.620 €” instead of “1620,2 €”.
 
 ## [0.1.2] - 2026-12-31
 

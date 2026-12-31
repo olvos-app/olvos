@@ -78,9 +78,17 @@ language.
 3. While incomplete it can be previewed by setting `olvos-language` to `<code>` in the browser's storage. Once complete,
    add `{ code, name, beta: true }` to `LANGUAGES` in `src/i18n/languages.ts` so Settings offers it.
 
-The check counts keys, not meaning: a translation whose English changed later still counts as done. So whoever changes an
-English text changes it in every language, and a language nobody who speaks it has read through carries `beta: true` in
-`LANGUAGES`, which Settings shows. Reading one through, and removing that mark, is a very welcome contribution.
+You never have to translate to add a text: write the English one, and other languages show it until someone translates
+it. A language stays offered while at least 95% of its texts are translated.
+
+The check counts keys, not meaning: a translation whose English changed later still counts as done. So when you change
+what an English text says, change it in the languages you know and delete its key in the others, which then show the
+English. A language nobody who speaks it has read through carries `beta: true` in `LANGUAGES`, which Settings shows.
+Reading one through, and removing that mark, is a very welcome contribution.
+
+Arabic and Urdu read from right to left (`src/lib/direction.mjs` lists such languages). Write styles with
+`margin-inline-start`, `inset-inline-end` and `text-align: start` rather than left and right; charts keep time running
+from left to right.
 
 Numbers, dates and currencies follow the region setting through `Intl`, not the language, so they need nothing here.
 Server messages (alerts) read the same catalogues through `server/operations/wording.mjs`.

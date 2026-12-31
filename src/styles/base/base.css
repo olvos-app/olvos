@@ -101,7 +101,15 @@ main#main-content:focus {
 }
 /* A figure or name among right-to-left words keeps its own order; drawings are placed from the left. */
 :root[dir='rtl'] :is(b, strong, small, span, em) {
-  unicode-bidi: plaintext;
+  unicode-bidi: isolate;
+}
+/* Urdu's own letterforms stand taller than Latin ones. */
+:root[lang='ur'] :is(h1, h2, h3, h4, p, small, label, legend) {
+  line-height: 1.8;
+}
+/* Part of the figure before it, not one of its own. */
+:root[dir='rtl'] .decimals {
+  unicode-bidi: normal;
 }
 svg {
   direction: ltr;
@@ -204,6 +212,7 @@ input[type='file'] {
 }
 kbd {
   display: inline-block;
+  direction: ltr;
   padding: 1px var(--space-2);
   border: 1px solid var(--border);
   border-bottom-width: 2px;
@@ -244,11 +253,11 @@ details > summary::before {
   margin: 0 var(--space-1);
   border-inline-end: 2px solid var(--text-3);
   border-bottom: 2px solid var(--text-3);
-  transform: rotate(-45deg);
+  transform: rotate(calc(-45deg * var(--along)));
   transition: transform var(--dur-quick) var(--ease);
 }
 details[open] > summary::before {
-  transform: rotate(45deg);
+  transform: rotate(calc(45deg * var(--along)));
 }
 details[open] > summary {
   margin-bottom: var(--space-3);

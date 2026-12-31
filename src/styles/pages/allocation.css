@@ -80,10 +80,10 @@
   height: 7px;
   border-inline-end: 2px solid var(--text-3);
   border-bottom: 2px solid var(--text-3);
-  transform: rotate(-45deg);
+  transform: rotate(calc(-45deg * var(--along)));
 }
 .overlap-row[open] summary::before {
-  transform: rotate(45deg);
+  transform: rotate(calc(45deg * var(--along)));
 }
 .overlap-row summary > .identity {
   flex: 1;

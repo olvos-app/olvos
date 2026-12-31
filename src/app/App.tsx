@@ -56,6 +56,7 @@ import type { Resources } from '../i18n';
 import { assistantSession, useAssistantSession } from '../lib/assistantSession';
 import { openAttention, useAttention } from '../lib/attention';
 import { PHONE, PHONE_BAR } from '../lib/breakpoints';
+import { readsRtl } from '../lib/direction.mjs';
 import { handOver } from '../lib/handoff.mjs';
 import { reducedMotion } from '../lib/motion';
 import { DEMO } from '../lib/server';
@@ -487,7 +488,7 @@ function Shell() {
                     <Popover.Content
                       aria-label={t('shell.display')}
                       className="category-pop display-pop"
-                      side="right"
+                      side={readsRtl() ? 'left' : 'right'}
                       align="end"
                       sideOffset={10}
                       collisionPadding={12}

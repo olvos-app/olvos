@@ -178,7 +178,7 @@ export function AddSourceDialog({
       <div className="setup-intro">
         <ProviderAvatar name={provider.name} website={provider.website} size={44} />
         <div>
-          <p>{provider.description}</p>
+          <p dir="auto">{provider.description}</p>
           <div className="catalog-tags" style={{ marginTop: 8 }}>
             <span className="chip accent">{authLabel(t, provider.auth.type)}</span>
             {provider.provides.map(x => (

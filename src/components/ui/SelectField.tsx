@@ -7,6 +7,8 @@ import { Check, ChevronDown, Search } from 'lucide-react';
 import { type KeyboardEvent, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { directionNow } from '../../lib/direction.mjs';
+
 /** `hint` shows in the list only (the closed control shows `label`); `group` sections the list. */
 type Option = { value: string; label: string; hint?: string; group?: string };
 type Props = {
@@ -41,7 +43,14 @@ type Field = Omit<Props, 'defaultValue' | 'value' | 'onChange'> & { value: strin
 
 function SimpleSelect({ label, value, onChange, options, name, required, disabled, placeholder }: Field) {
   return (
-    <Select.Root value={value} onValueChange={onChange} name={name} required={required} disabled={disabled}>
+    <Select.Root
+      dir={directionNow()}
+      value={value}
+      onValueChange={onChange}
+      name={name}
+      required={required}
+      disabled={disabled}
+    >
       {/* On the trigger, so a guarded dialog can tell the form changed. */}
       <Select.Trigger className="select-trigger" aria-label={label} data-value={value}>
         <Select.Value placeholder={<span className="select-placeholder">{placeholder}</span>} />

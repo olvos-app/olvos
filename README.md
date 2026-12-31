@@ -167,6 +167,8 @@ Olvos opens in **Simple**, with each page's essentials. Switch to **Advanced** i
 - Encrypted backups, by hand or scheduled, each scheduled one test-restored before it is kept. CSV of any list, and a
   full data export.
 - A read-only REST API and MCP server with scoped tokens. Alerts by ntfy, webhook, email or Signal.
+- Twelve languages, right to left for Arabic and Urdu. All but English are marked Beta until a native speaker has read
+  them through.
 - Sign-in with two-factor or OpenID Connect.
 - 31 currencies with daily reference rates, numbers and dates in your region's format, light and dark. Installable on a
   phone or computer.

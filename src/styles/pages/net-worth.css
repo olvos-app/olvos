@@ -341,7 +341,7 @@
   .hero .time-chart > .chart-style {
     position: absolute;
     top: 0;
-    right: 0;
+    inset-inline-end: 0;
     margin: 0;
   }
   /* Here the menu sits beside the range, not in the reading's strip, so a reading leaves it in place. */

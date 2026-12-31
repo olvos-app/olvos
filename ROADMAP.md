@@ -19,8 +19,8 @@ verification and polish rather than breadth.
 
 ## Next
 
-- **Translations.** The world's most spoken languages, and Greek. Each starts as Beta until a native speaker has read it
-  through: reading one is a very welcome contribution.
+- **Translations.** The languages marked Beta in Settings, read through by people who speak them: a very welcome
+  contribution. Messages from the server in your language too.
 
 ## Later
 

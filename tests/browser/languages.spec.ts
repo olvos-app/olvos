@@ -40,6 +40,34 @@ test('built-in categories read in the chosen language and still filter their pay
   await expect(page.getByText('Utilities', { exact: true }).locator('visible=true')).toHaveCount(0);
 });
 
+test('a right-to-left language turns the page around, and time still runs left to right', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.addInitScript(() => localStorage.setItem('olvos-language', 'ar'));
+  await page.goto('/#/overview');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  const left = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate(e => e.getBoundingClientRect().left);
+  const cards = page.locator('.react-grid-item');
+  await expect(cards.first()).toBeVisible();
+  expect(await left('.sidebar')).toBeGreaterThan(await left('main'));
+  // The card that starts the row in English starts it here too, on the right.
+  const row = await cards.evaluateAll(all => {
+    const boxes = all.map(e => e.getBoundingClientRect());
+    return boxes.filter(box => Math.abs(box.top - boxes[0]!.top) < 4).map(box => box.left);
+  });
+  expect(row.length).toBeGreaterThan(1);
+  expect(row[0]).toBe(Math.max(...row));
+  await expect(page.locator('.plot-grid').first()).toHaveCSS('direction', 'ltr');
+  await page.setViewportSize({ width: 390, height: 844 });
+  const brand = page.locator('.bar-brand');
+  await expect(brand).toBeVisible();
+  expect((await brand.boundingBox())!.x).toBeGreaterThan(300);
+  expect(await fitsWidth(page)).toBe(true);
+});
+
 for (const { code, name } of LANGUAGES.filter(language => language.code !== 'en')) {
   test(`every page fits a phone in ${name}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });

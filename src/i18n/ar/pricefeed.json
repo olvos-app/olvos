@@ -1,0 +1,72 @@
+{
+  "readSavedError": "تعذّرت قراءة روابط الأسعار المحفوظة.",
+  "readError": "تعذّرت قراءة رابط السعر.",
+  "summary": "السعر من رابط",
+  "summaryLinked": "السعر من رابط، مرتبط",
+  "lastPrice": "آخر سعر {{price}}، {{date}}",
+  "lastSuccess": "آخر فحص ناجح {{date}}",
+  "template": "البدء من قالب",
+  "templatePlaceholder": "البدء من قالب (اختياري)",
+  "templateTerms": "{{hint}} تأكد من أن شروط الموقع تسمح بذلك.",
+  "fillIn": "ملء الرابط",
+  "url": "رابط HTTPS",
+  "urlLabel": "عنوان URL لمصدر السعر",
+  "format": "تنسيق مصدر السعر",
+  "webPage": "صفحة ويب",
+  "selector": "محدِّد السعر",
+  "selectorPlaceholder": "#price أو .quote .value",
+  "selectorHint": "محدِّد CSS للعنصر الذي يعرض السعر. تُقرأ أرقام مثل 1.234,56 € أو $1,234.56.",
+  "dateSelector": "محدِّد التاريخ (اختياري)",
+  "dateSelectorHint": "يجب أن يكون العنصر بصيغة YYYY-MM-DD. من دونه يُستخدم تاريخ اليوم.",
+  "pricePath": "مسار السعر",
+  "priceColumn": "عمود السعر",
+  "datePath": "مسار التاريخ (اختياري)",
+  "dateColumn": "عمود التاريخ",
+  "dateHint": "يجب أن تكون التواريخ بصيغة YYYY-MM-DD. من دون مسار للتاريخ يُستخدم تاريخ اليوم.",
+  "headers": "ترويسات الطلب (اختيارية)",
+  "headersHint": "لمصدر يحتاج إلى مفتاح API. تُحفظ القيم مشفرة على خادمك ولا تُعرض مرة أخرى.",
+  "headerSaved": "{{name}}: محفوظة",
+  "headerName": "اسم الترويسة {{n}}",
+  "headerValue": "قيمة الترويسة {{n}}",
+  "remove": "إزالة",
+  "replaceHeaders": "استبدال الترويسات",
+  "addHeader": "إضافة ترويسة",
+  "multiplier": "المُضاعِف",
+  "multiplierLabel": "مُضاعِف السعر",
+  "multiplierHint": "السعر بعملة {{currency}}. استخدم 0.01 لتحويل البنسات إلى جنيهات.",
+  "found": "السعر الموجود {{price}}، {{date}}",
+  "checking": "جارٍ الفحص…",
+  "test": "اختبار",
+  "save": "حفظ الرابط",
+  "checkNow": "الفحص الآن",
+  "stop": "إيقاف استخدام الرابط",
+  "savedWithHolding": "سيُحفظ الرابط مع هذا المركز.",
+  "templates": {
+    "coingecko": {
+      "name": "CoinGecko (عملات مشفرة)",
+      "code": "معرّف العملة",
+      "hint": "كما يظهر في عنوان CoinGecko، مثل bitcoin أو usd-coin. لا حاجة إلى مفتاح."
+    },
+    "euronext": {
+      "name": "Euronext (أسهم وصناديق أوروبية)",
+      "code": "ISIN ورمز السوق",
+      "hint": "رمز ISIN ورمز السوق، مثل NL0010273215-XAMS."
+    },
+    "ft-etf": {
+      "name": "Financial Times (صناديق متداولة في لندن)",
+      "code": "رمز التداول",
+      "hint": "رمز التداول في لندن، مثل VWRL. تأتي الأسعار بالبنس وتُحوَّل إلى جنيهات."
+    },
+    "ft-fund": {
+      "name": "Financial Times (صناديق)",
+      "code": "ISIN",
+      "hint": "رمز ISIN للصندوق، مثل GB00B3X7QG63. السعر بالعملة التي تملكه بها."
+    },
+    "twelvedata": {
+      "name": "Twelve Data (بمفتاحك)",
+      "code": "الرمز",
+      "hint": "الرمز كما يورده Twelve Data، مثل AAPL أو VWCE:XETR."
+    }
+  },
+  "stopNote": "لا يمكن عرض ترويساته المحفوظة مرة أخرى. لاستخدام الرابط لاحقًا، ستحتاج إلى إدخالها من جديد."
+}
