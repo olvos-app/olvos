@@ -86,11 +86,3 @@ test('every language names every built-in category', () => {
     assert.deepEqual(Object.keys(categories), CATEGORIES, language);
   }
 });
-
-test('every language names every built-in category', () => {
-  const root = join(dirname(fileURLToPath(import.meta.url)), '../..', 'src', 'i18n');
-  for (const { language } of [{ language: 'en' }, ...checkTranslations(root)]) {
-    const { categories } = JSON.parse(readFileSync(join(root, language, 'common.json'), 'utf8'));
-    assert.deepEqual(Object.keys(categories), CATEGORIES, language);
-  }
-});
