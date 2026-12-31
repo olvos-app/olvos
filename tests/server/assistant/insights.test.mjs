@@ -220,6 +220,27 @@ test('net worth: a month with no rate for an account is unknown, and only that o
     assert.ok(!ask(1).unknown.some(line => /exchange rate for account/.test(line)));
   }));
 
+test('net worth: a month with a balance not known has no amount, and no gain or loss is read into it', () =>
+  withStore(async store => {
+    const end = addDays(`${thisMonth}-01`, -1);
+    const blank = { amount: '0.00', balanceUnknown: true };
+    const ask = (before, now) => {
+      saved(store, [account('own', now), account('other')], []);
+      const kept = [{ month: month(1), date: end, accounts: [account('own', before), account('other')] }];
+      store.cache.put('snapshots', kept);
+      const answer = createReadTools(store).call('net_worth', { from: `${thisMonth}-01` });
+      assert.deepEqual(store.cache.get('snapshots'), kept);
+      return answer;
+    };
+    const lost = ask({}, blank);
+    assert.deepEqual([lost.amount, lost.months[0].amount, lost.months[0].change], [null, null, null]);
+    assert.ok(lost.unknown.some(line => /Monthly net worth is unknown: no balance known for account own/.test(line)));
+    const found = ask(blank, {});
+    assert.deepEqual([found.months[0].amount, found.months[0].change], ['2000.00', null]);
+    assert.ok(found.unknown.some(line => /the month before has no balance known for account own/.test(line)));
+    assert.deepEqual([ask({}, {}).months[0].amount, ask({}, {}).months[0].change], ['2000.00', '0.00']);
+  }));
+
 test('net worth changes: cash that doesn’t add up is said to the cent, and a moved exchange rate is named as a reason', () =>
   withStore(async store => {
     const from = `${month(1)}-01`;
@@ -235,7 +256,13 @@ test('net worth changes: cash that doesn’t add up is said to the cent, and a m
     assert.equal(half, '0.50');
     assert.match(said, /changed by 0\.50, but recorded payments come to 0\.00: a balance may not be up to date/);
     assert.deepEqual(why('1000.00', '1000.00'), ['0.00', undefined]);
-    const [, dollars] = why('1000.00', '2000.00', { currency: 'USD', fx: '0.5' });
+    // The same dollars, worth twice as much: all of it is the exchange rate, so that is the first reason named.
+    store.rates.put([
+      [addDays(from, -1), 'USD', '2'],
+      [to, 'USD', '1'],
+    ]);
+    const [gained, dollars] = why('1000.00', '1000.00', { currency: 'USD', fx: '1' });
+    assert.equal(gained, '500.00');
     assert.match(dollars, /exchange rates may have moved, a balance may not be up to date/);
   }));
 

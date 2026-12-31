@@ -91,7 +91,7 @@ export function createSnapshots(store, seriesOf) {
     capture,
     /**
      * `record: false` answers the same without saving today's snapshot (the assistant's tools only read). `detail` adds
-     * to each month what its parts came to, whether every account is in it, and which were left out for want of a rate.
+     * to each month what its parts came to, whether every account is in it, and the ids of those left out: no rate that day, or no balance known.
      */
     months({ currency = 'EUR', rates = null, ratesOn, today = localDate(), record = true, detail = false }) {
       if (record) capture(today);
@@ -206,7 +206,12 @@ export function createSnapshots(store, seriesOf) {
           date: snapshot?.date ?? monthEnd(month),
           netWorth,
           ...(detail
-            ? { parts, whole: !without.size && !rows.some(row => row.balanceUnknown), missing: [...without] }
+            ? {
+                parts,
+                whole: !without.size && !rows.some(row => row.balanceUnknown),
+                noRate: [...without],
+                noBalance: rows.filter(row => row.balanceUnknown).map(row => row.id),
+              }
             : {}),
           comparable,
           saved: tracked ? income - spending : null,
