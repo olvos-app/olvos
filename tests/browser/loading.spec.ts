@@ -62,7 +62,7 @@ test('in German a label keeps its capital in the loading and retry sentences', a
     route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }),
   );
   await page.goto('/#/cash-flow');
-  await expect(page.getByRole('button', { name: 'Cashflow erneut laden', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Erneut laden: Cashflow', exact: true })).toBeVisible();
 });
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`expired bank access is visible beside cash totals on phones in ${colorScheme}`, async ({ page }) => {

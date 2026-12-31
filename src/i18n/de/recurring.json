@@ -38,7 +38,7 @@
   "deleteConfirm": "{{name}} löschen",
   "ready": {
     "title": "Rechnungen, für die du vorsorgst",
-    "readWhat": "deine viertel- und jährlichen Rechnungen",
+    "readWhat": "deine vierteljährlichen und jährlichen Rechnungen",
     "perMonth": "{{amount}} im Monat",
     "now": "Jetzt nötig",
     "late": "Überfällig",
@@ -51,6 +51,6 @@
     }
   },
   "ends": "Vertrag oder Angebot endet (optional)",
-  "endsHint": "Olvos fragt einen Monat vorher, damit du den Preis danach prüfen oder rechtzeitig kündigen kannst.",
+  "endsHint": "Du wirst einen Monat vorher erinnert.",
   "readCandidates": "die passenden Zahlungen"
 }

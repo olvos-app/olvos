@@ -900,7 +900,7 @@ test('alerts are worded in the page language from their key: German has every ki
     { key: 'sourceFailed', params: { name: null }, title: '', detail: '', action: { label: '' } },
     german,
   );
-  assert.equal(unnamed.title, 'Eine Quelle konnte nicht synchronisieren');
+  assert.equal(unnamed.title, 'Eine Quelle konnte nicht synchronisiert werden');
   const old = { title: 'Old English', detail: 'Kept.', action: { label: 'View' } };
   assert.deepEqual(alertText(old, german), {
     title: 'Old English',

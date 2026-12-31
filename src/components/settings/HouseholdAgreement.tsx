@@ -22,6 +22,7 @@ import {
   readFailure,
   REVIEW_GROUPS,
 } from '../../lib/api';
+import { categoryName } from '../../lib/categoryName';
 import { listText } from '../../lib/listText';
 import { shortDate } from '../../lib/model';
 import { amountText, decimalText, editableText } from '../../lib/numbers.mjs';
@@ -263,7 +264,7 @@ function Terms({
       <li>
         {terms.shared.categories.length
           ? t(terms.shared.split === 'custom' ? 'agreement.sharedCustom' : 'agreement.sharedEqual', {
-              categories: listText(terms.shared.categories),
+              categories: listText(terms.shared.categories.map(categoryName)),
               parts: listText(
                 Object.entries(terms.shared.parts).map(([id, part]) =>
                   t('agreement.partOf', { name: nameOf(id), percent: part }),
@@ -363,7 +364,7 @@ function Propose({
                 checked={categories.includes(category)}
                 onChange={e => setCategories(list => toggle(list, category, e.target.checked))}
               />
-              {category}
+              {categoryName(category)}
             </label>
           ))}
         </fieldset>

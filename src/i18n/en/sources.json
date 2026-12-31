@@ -42,7 +42,7 @@
   "syncingAll": "Syncing all…",
   "syncAll": "Sync all",
   "add": "Add a source",
-  "schedule": "Sources sync by themselves {{interval}}.",
+  "schedule": "Sources sync by themselves {{interval, midsentence}}.",
   "changeDefault": "Change the default",
   "perSource": "or set it per source in its settings.",
   "together": "Bring your accounts together",

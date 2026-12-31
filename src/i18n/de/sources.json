@@ -36,13 +36,13 @@
   "notApproved": "{{label}}: Die Anmeldung bei der Bank wurde nicht abgeschlossen. Verbinde erneut.",
   "signInFailed": "Die Anmeldung bei der Bank wurde nicht abgeschlossen. Versuche die Verbindung noch einmal.",
   "title": "Quellen",
-  "intro": "Woher deine Zahlen kommen. Verbindungen lesen nur, und deine Schlüssel bleiben verschlüsselt auf diesem Computer.",
+  "intro": "Woher deine Zahlen kommen. Verbindungen lesen nur, und deine Schlüssel bleiben verschlüsselt auf deinem Olvos-Server.",
   "loadFailed": "Deine Quellen konnten nicht geladen werden.",
   "syncAllTitle": "Jede verbundene Quelle jetzt synchronisieren",
   "syncingAll": "Alle werden synchronisiert…",
   "syncAll": "Alle synchronisieren",
   "add": "Quelle hinzufügen",
-  "schedule": "Quellen synchronisieren sich selbst {{interval}}.",
+  "schedule": "Quellen synchronisieren sich selbst {{interval, midsentence}}.",
   "changeDefault": "Voreinstellung ändern",
   "perSource": "oder lege es je Quelle in ihren Einstellungen fest.",
   "together": "Bring deine Konten zusammen",
@@ -103,16 +103,16 @@
     "exchanges": "Börsen",
     "wallets": "Wallets (öffentliche Adresse, keine Schlüssel)",
     "none": "Keine Quelle gefunden",
-    "noneHint": "Versuche einen anderen Namen oder eine andere Region, oder füge es oben manuell hinzu. Fehlt eine Quelle? Jeder kann eine hinzufügen: siehe docs/connectors.md.",
+    "noneHint": "Versuche einen anderen Namen oder eine andere Region, oder beginne oben ohne Verbindung. Fehlt eine Quelle? <0>Jeder kann eine hinzufügen</0>.",
     "without": "Ohne Verbindung",
     "manual": "Manuell hinzufügen",
     "manualHint": "Immobilien, Gold, Bargeld, Kredite oder jedes Konto, das du selbst aktualisierst.",
     "file": "Datei importieren",
     "fileHint": "Auszüge und Exporte von jeder Bank, Karte oder Budget-App.",
-    "pension": "Ein Pensionstopf",
+    "pension": "Ein Rententopf",
     "pensionHint": "Fonds nach Namen mit Anteilen, Kursen und wer eingezahlt hat, von dir gepflegt.",
     "sample": "Starte zuerst mit deinen eigenen Daten: Der Beispiel-Arbeitsbereich nimmt keine echten Einträge auf.",
-    "sampleMember": "Der Haushalt nutzt noch Beispieldaten. Deine Haushaltsverwaltung beginnt zuerst mit echten Daten; dann kannst du deine eigenen hinzufügen."
+    "sampleMember": "Der Haushalt nutzt noch Beispieldaten. Zuerst beginnt der Admin des Haushalts mit echten Daten; dann kannst du deine eigenen hinzufügen."
   },
   "setup": {
     "addressSet": "Rücksprungadresse auf {{url}} gesetzt. Drücke erneut „Weiter zur Anmeldung bei der Bank“.",
@@ -146,14 +146,14 @@
     "privacyRedirect": "Du meldest dich auf der Website deiner Bank an; Olvos sieht dein Bankpasswort nie. Du prüfst alles, bevor es gespeichert wird.",
     "privacyPublic": "Es werden nur öffentliche Adressen verwendet; Olvos fragt nie nach einer Seed-Phrase oder einem privaten Schlüssel. Du prüfst alles, bevor es gespeichert wird.",
     "privacyFile": "Die Datei geht nur an deinen Olvos-Server, der sie liest und nicht behält. Du prüfst jede Zeile, bevor sie gespeichert wird.",
-    "privacyKeys": "Schlüssel werden auf diesem Computer verschlüsselt. Du prüfst alles, bevor es gespeichert wird.",
+    "privacyKeys": "Schlüssel werden auf deinem Olvos-Server verschlüsselt. Du prüfst alles, bevor es gespeichert wird.",
     "cancel": "Abbrechen",
     "connecting": "Wird verbunden…",
     "continueBank": "Weiter zur Anmeldung bei der Bank",
     "createImport": "Anlegen & Auszug importieren",
     "connectPreview": "Verbinden & Vorschau",
     "sample": "Das ist der Beispiel-Arbeitsbereich, der keine echten Daten aufnehmen kann. Beginne zuerst mit deinen eigenen Daten und verbinde dann diese Quelle.",
-    "sampleMember": "Der Haushalt nutzt noch Beispieldaten. Die Verwaltung deines Haushalts beginnt zuerst mit echten Daten; danach kannst du diese Quelle verbinden.",
+    "sampleMember": "Der Haushalt nutzt noch Beispieldaten. Zuerst beginnt der Admin des Haushalts mit echten Daten; dann kannst du diese Quelle verbinden.",
     "startOwn": "Mit eigenen Daten beginnen"
   },
   "returnAddress": {
@@ -174,7 +174,7 @@
     "approve": "Zugriff bei deiner Bank freigeben"
   },
   "review": {
-    "title": "Daten der Quelle prüfen",
+    "title": "Vor dem Speichern prüfen",
     "intro": "Das hat {{label}} geliefert. Vergleiche die Werte mit dem Anbieter und wähle dann, was du hinzufügst. Nichts wird gespeichert, bevor du bestätigst.",
     "owed": "Karte oder Kredit, offener Betrag",
     "overdraft": "Um {{amount}} überzogen. Das zählt als Schuld neben diesem Konto.",
@@ -189,12 +189,12 @@
     "updateHint": "Wenn du eines davon schon von Hand führst, wähle „Aktualisieren“, damit es nicht doppelt zählt. Andere Währungen werden zum heutigen Referenzkurs umgerechnet.",
     "duplicated": "Wähle für jedes Konto ein anderes Ziel. Zwei Konten einer Quelle können nicht dasselbe gespeicherte Konto aktualisieren.",
     "demo": "Das ist der Beispiel-Arbeitsbereich, der keine echten Daten aufnehmen kann. Klicke oben auf der Seite auf „Mit eigenen Daten beginnen“ und prüfe diese Quelle dann erneut.",
-    "demoMember": "Der Haushalt nutzt noch Beispieldaten. Die Verwaltung deines Haushalts beginnt zuerst mit echten Daten; danach kannst du deine eigenen hinzufügen.",
+    "demoMember": "Der Haushalt nutzt noch Beispieldaten. Zuerst beginnt der Admin des Haushalts mit echten Daten; dann kannst du deine eigenen hinzufügen.",
     "close": "Vorschau schließen",
     "saving": "Wird gespeichert…",
     "save_one": "{{count}} Konto speichern",
     "save_other": "{{count}} Konten speichern",
-    "saveSnapshot": "Stand des Portfolios speichern"
+    "saveSnapshot": "Portfolio speichern"
   },
   "confirm": {
     "disconnected": "Quelle getrennt. Gespeicherte Werte und Verlauf bleiben.",
@@ -204,8 +204,8 @@
     "disconnectTitle": "Quelle trennen",
     "removeText": "Entfernt {{label}} und die gespeicherten Schlüssel. Die Konten bleiben als manuelle Einträge, wenn du nichts anderes wählst.",
     "disconnectText": "Löscht die gespeicherten Schlüssel für {{label}}. Kontowerte und Verlauf bleiben. Du kannst den Zugriff auch beim Anbieter widerrufen.",
-    "alsoDelete_one": "Auch das {{count}} verknüpfte Konto, seine Umsätze und den archivierten Verlauf löschen",
-    "alsoDelete_other": "Auch die {{count}} verknüpften Konten, ihre Umsätze und den archivierten Verlauf löschen",
+    "alsoDelete_one": "Auch das verknüpfte Konto, seine Umsätze und den gespeicherten Verlauf löschen",
+    "alsoDelete_other": "Auch die {{count}} verknüpften Konten, ihre Umsätze und den gespeicherten Verlauf löschen",
     "cancel": "Abbrechen"
   },
   "secret": {
@@ -220,7 +220,7 @@
     "sync": "Automatische Synchronisierung",
     "default": "Voreinstellung ({{interval}})",
     "fromSettings": "Aus den Einstellungen",
-    "syncHint": "Manche Banken erlauben nur wenige automatische Abrufe am Tag; täglich ist eine sichere Wahl. Du kannst jederzeit Jetzt synchronisieren drücken.",
+    "syncHint": "Manche Banken erlauben nur wenige automatische Abrufe am Tag; täglich ist eine sichere Wahl. Du kannst jederzeit „Jetzt synchronisieren“ drücken.",
     "bankAccess": "Bankzugriff",
     "keys": "Schlüssel",
     "bankHint": "Melde dich erneut bei deiner Bank an, um den Zugriff zu verlängern oder zu ändern, welche Konten sie teilt.",
@@ -242,7 +242,7 @@
     "label": "Gezeigte Quellen",
     "all": "Alle",
     "banks": "Banken",
-    "investments": "Anlagen",
+    "investments": "Investments",
     "crypto": "Krypto",
     "hand": "Von Hand"
   },
@@ -254,8 +254,8 @@
   "outcome": {
     "title": "Synchronisierung fertig",
     "close": "Ergebnis schließen",
-    "open_one": "{{count}} braucht dich",
-    "open_other": "{{count}} brauchen dich",
+    "open_one": "{{count}} offen",
+    "open_other": "{{count}} offen",
     "new_one": "{{count}} neuer Umsatz",
     "new_other": "{{count}} neue Umsätze",
     "review": "Etwas zum Bestätigen gefunden",

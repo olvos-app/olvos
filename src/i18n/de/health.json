@@ -10,11 +10,11 @@
   },
   "title": "Datenqualität",
   "note1": "Prüft nur gespeicherte Daten. Nichts wird synchronisiert oder geändert, und kein Anbieter wird kontaktiert.",
-  "note2": "Vorschläge zu Umbuchungen können fehlende Gegenbuchungen nicht prüfen. Kurse werden für {{currency}} geprüft; manuelle Kontokurse lassen sich für EUR verwenden. Bei großen Verläufen können Prüfungen unvollständig bleiben; Hinweise erklären, wo du nachsehen solltest.",
+  "note2": "Eine Umbuchung, deren Gegenseite fehlt, lässt sich hier nicht finden. Kurse werden für {{currency}} geprüft; ein Kurs, den du bei einem Konto eingegeben hast, gilt nur für EUR. Bei einem langen Verlauf werden manche Prüfungen vielleicht nicht fertig; ein Hinweis sagt dann, wo du nachsehen kannst.",
   "again": "Prüfungen erneut ausführen",
   "checking": "Gespeicherte Daten werden geprüft…",
-  "attention_one": "{{count}} Sache braucht Aufmerksamkeit",
-  "attention_other": "{{count}} Sachen brauchen Aufmerksamkeit",
+  "attention_one": "{{count}} Punkt braucht Aufmerksamkeit",
+  "attention_other": "{{count}} Punkte brauchen Aufmerksamkeit",
   "nothing": "Nichts braucht Aufmerksamkeit",
   "notes_one": "{{count}} Hinweis",
   "notes_other": "{{count}} Hinweise",
@@ -29,8 +29,8 @@
   "sources": {
     "label": "Daten, die Aufmerksamkeit brauchen",
     "couldNotCheck": "Der Verbindungsstatus ließ sich nicht prüfen",
-    "reviewData_one": "{{count}} Konto prüfen",
-    "reviewData_other": "{{count}} Konten prüfen",
+    "reviewData_one": "{{count}} Konto zu prüfen",
+    "reviewData_other": "{{count}} Konten zu prüfen",
     "open": "Quellen öffnen",
     "reviewValuation": "Wert aktualisieren",
     "retry": "Status erneut laden",
@@ -42,22 +42,24 @@
       "authorizing": "Wartet auf die Bank",
       "expiresSoon": "Bankzugriff endet bald",
       "staleSynced": "Seit {{count}} Tagen nicht synchronisiert",
+      "staleRefresh": "Kurse seit {{count}} Tagen nicht aktualisiert",
       "staleManual": "Wert ist {{count}} Tage alt",
       "atCost": "Einige Positionen zum Einstandswert",
-      "cashIncomplete": "Ein- und Auszahlungen nicht vollständig bekannt: ein Teil der Veränderung lässt sich nicht in Einzahlungen und Ertrag aufteilen",
-      "cashFrom": "Ein- und Auszahlungen bekannt ab {{date}}: frühere Veränderung lässt sich nicht aufteilen",
-      "cashUntil": "Ein- und Auszahlungen bekannt bis {{date}}: spätere Veränderung lässt sich nicht in eingezahlt und verdient aufteilen",
-      "cashBetween": "Ein- und Auszahlungen nur vom {{from}} bis {{to}} bekannt: Veränderung außerhalb dieser Tage lässt sich nicht in eingezahlt und verdient aufteilen"
+      "cashIncomplete": "Ein- und Auszahlungen nicht vollständig bekannt: Ein Teil der Veränderung lässt sich nicht in eingezahlt und erwirtschaftet aufteilen",
+      "cashFrom": "Ein- und Auszahlungen bekannt ab {{date}}: Frühere Veränderung lässt sich nicht in eingezahlt und erwirtschaftet aufteilen",
+      "cashUntil": "Ein- und Auszahlungen bekannt bis {{date}}: Spätere Veränderung lässt sich nicht in eingezahlt und erwirtschaftet aufteilen",
+      "cashBetween": "Ein- und Auszahlungen nur vom {{from}} bis {{to}} bekannt: Veränderung außerhalb dieser Tage lässt sich nicht in eingezahlt und erwirtschaftet aufteilen"
     },
     "historyGaps_one": "{{count}} Konto mit Lücken im Verlauf",
     "historyGaps_other": "{{count}} Konten mit Lücken im Verlauf",
     "seeAccount": "Konto ansehen",
-    "seeAccounts": "Konten ansehen"
+    "seeAccounts": "Konten ansehen",
+    "showFewer": "Weniger zeigen"
   },
   "issues": {
     "overdraftTwice": {
       "title": "Die Überziehung von {{name}} zählt jetzt als Schulden",
-      "detail": "Hast du diese Schulden auch selbst eingetragen, entferne deinen Eintrag, sonst zählen sie doppelt."
+      "detail": "Hast du diese Schulden auch von Hand hinzugefügt, entferne deinen Eintrag, sonst zählen sie doppelt."
     },
     "unavailable": {
       "title": "Prüfung nicht abgeschlossen",
@@ -76,9 +78,9 @@
         "detail_other": "{{count}} Konten haben kein Bewertungsdatum."
       },
       "unlinked": {
-        "title": "Status der Quelle nicht verfügbar",
-        "detail_one": "1 Konto hat gespeicherte Werte aus einer Quelle, aber keine Verbindung, die sich prüfen lässt.",
-        "detail_other": "{{count}} Konten haben gespeicherte Werte aus einer Quelle, aber keine Verbindung, die sich prüfen lässt."
+        "title": "Konten ohne ihre Verbindung",
+        "detail_one": "1 Konto hat Werte aus einer Quelle, aber ihre Verbindung ist hier nicht gespeichert und lässt sich daher nicht prüfen.",
+        "detail_other": "{{count}} Konten haben Werte aus einer Quelle, aber ihre Verbindungen sind hier nicht gespeichert und lassen sich daher nicht prüfen."
       },
       "connections": {
         "title": "Verbindungen prüfen",
@@ -104,8 +106,8 @@
       },
       "valuations": {
         "title": "Kurse der Positionen aktualisieren",
-        "detail_one": "1 Konto hat Kurse, die älter als sieben Tage sind.",
-        "detail_other": "{{count}} Konten haben Kurse, die älter als sieben Tage sind."
+        "detail_one": "1 Konto hat einen alten Kurs: einen Marktpreis, der über eine Woche alt ist, oder einen eingegebenen, der über drei Monate alt ist.",
+        "detail_other": "{{count}} Konten haben alte Kurse: Marktpreise, die über eine Woche alt sind, oder eingegebene, die über drei Monate alt sind."
       }
     },
     "fx": {
@@ -122,44 +124,44 @@
     "transfers": {
       "suggested": {
         "title": "Mögliche Umbuchungen bestätigen",
-        "detail_one": "1 mögliches Umbuchungspaar. Es kann Geld zwischen deinen Konten sein, kein Einkommen und keine Ausgabe.",
-        "detail_other": "{{count}} mögliche Umbuchungspaare. Es kann Geld zwischen deinen Konten sein, kein Einkommen und keine Ausgabe."
+        "detail_one": "1 mögliches Umbuchungspaar. Vielleicht ist es Geld, das zwischen deinen Konten fließt, weder Einnahme noch Ausgabe.",
+        "detail_other": "{{count}} mögliche Umbuchungspaare. Vielleicht ist es Geld, das zwischen deinen Konten fließt, weder Einnahmen noch Ausgaben."
       },
       "limits": {
         "title": "Gegenseiten von Umbuchungen nicht geprüft",
-        "detail_one": "1 Umbuchung oder Einzahlung hat keine Prüfung der Gegenseite. Eine fehlende Gegenseite beweist keine fehlerhafte Umbuchung.",
-        "detail_other": "{{count}} Umbuchungen oder Einzahlungen haben keine Prüfung der Gegenseite. Eine fehlende Gegenseite beweist keine fehlerhafte Umbuchung."
+        "detail_one": "Olvos prüft nicht, ob die Gegenseite von 1 Umbuchung oder Einzahlung erfasst wurde. Fehlt sie, heißt das nicht, dass die Umbuchung falsch ist.",
+        "detail_other": "Olvos prüft nicht, ob die Gegenseiten von {{count}} Umbuchungen oder Einzahlungen erfasst wurden. Fehlt eine, heißt das nicht, dass die Umbuchung falsch ist."
       }
     },
     "categories": {
       "open": {
-        "title": "Transaktionen brauchen Kategorien",
-        "detail_one": "1 Transaktion wartet auf eine Kategorie.",
-        "detail_other": "{{count}} Transaktionen warten auf eine Kategorie."
+        "title": "Umsätze brauchen Kategorien",
+        "detail_one": "1 Umsatz wartet auf eine Kategorie.",
+        "detail_other": "{{count}} Umsätze warten auf eine Kategorie."
       }
     },
     "coverage": {
       "difference": {
-        "title": "Gespeicherte Nachweise weichen ab",
-        "detail_one": "1 Konto hat Abweichungen zwischen unabhängigen gespeicherten Nachweisen.",
-        "detail_other": "{{count}} Konten haben Abweichungen zwischen unabhängigen gespeicherten Nachweisen."
+        "title": "Gespeicherte Daten stimmen nicht überein",
+        "detail_one": "1 Konto hat gespeicherte Daten, die nicht zueinander passen.",
+        "detail_other": "{{count}} Konten haben gespeicherte Daten, die nicht zueinander passen."
       },
       "unknown": {
         "title": "Einige Werte lassen sich nicht prüfen",
-        "detail_one": "1 Konto fehlen Nachweise zu Bewertung, Positionen oder Geldbewegungen.",
-        "detail_other": "{{count}} Konten fehlen Nachweise zu Bewertung, Positionen oder Geldbewegungen."
+        "detail_one": "1 Konto fehlt ein gespeicherter Wert, Positionen oder Geldbewegungen zum Vergleichen.",
+        "detail_other": "{{count}} Konten fehlen ein gespeicherter Wert, Positionen oder Geldbewegungen zum Vergleichen."
       },
       "partial": {
-        "title": "Transaktionen unvollständig",
-        "detail_one": "1 Konto aus einer Quelle hat teilweise oder keine gebuchten Transaktionen.",
-        "detail_other": "{{count}} Konten aus Quellen haben teilweise oder keine gebuchten Transaktionen."
+        "title": "Möglicherweise fehlen Umsätze",
+        "detail_one": "1 Konto aus einer Quelle hat nur einen Teil seiner gebuchten Umsätze oder keine.",
+        "detail_other": "{{count}} Konten aus Quellen haben nur einen Teil ihrer gebuchten Umsätze oder keine."
       }
     },
     "lots": {
       "unknown": {
         "title": "Lot-Verlauf unbekannt",
-        "detail_one": "1 Anlagekonto hat fehlende oder nicht unterstützte gespeicherte Trades. Das ist keine Steuer- oder Vollständigkeitsprüfung.",
-        "detail_other": "{{count}} Anlagekonten haben fehlende oder nicht unterstützte gespeicherte Trades. Das ist keine Steuer- oder Vollständigkeitsprüfung."
+        "detail_one": "1 Anlagekonto hat fehlende oder nicht unterstützte gespeicherte Käufe und Verkäufe. Das ist keine Steuer- oder Vollständigkeitsprüfung.",
+        "detail_other": "{{count}} Anlagekonten haben fehlende oder nicht unterstützte gespeicherte Käufe und Verkäufe. Das ist keine Steuer- oder Vollständigkeitsprüfung."
       }
     }
   },
@@ -168,7 +170,7 @@
     "prices": "Anlagewerte prüfen",
     "fx": "Wechselkurse der Konten prüfen",
     "transfers": "Umbuchungen prüfen",
-    "categories": "Transaktionen sortieren",
+    "categories": "Umsätze zuordnen",
     "coverage": "Gespeicherte Daten prüfen",
     "lots": "Lots prüfen"
   },

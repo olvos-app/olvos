@@ -115,6 +115,7 @@ test('alerts speak German on a German page', async ({ page }) => {
   await expect(item).toBeVisible();
   await expect(item.getByRole('button', { name: 'Budget ansehen', exact: true })).toBeVisible();
   await expect(page.getByText(/is over budget$/)).toHaveCount(0);
+  await expect(page.getByText(/^(Groceries|Shopping|Transport|Health) ist über dem Budget/)).toHaveCount(0);
 });
 
 test('the bill reminder window is a short list with no search box, the saved choice marked', async ({ page }) => {

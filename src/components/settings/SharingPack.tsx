@@ -12,6 +12,7 @@ import { appLocale } from '../../../shared/core/locale.mjs';
 import { addDays, localDate } from '../../../shared/core/period.mjs';
 import { usePreferences } from '../../app/preferences';
 import { buildPack, PACK_PARTS, type PackPart, saveFile, type SharingPack as Pack } from '../../lib/api';
+import { categoryName } from '../../lib/categoryName';
 import { monthShortYear } from '../../lib/dates';
 import { Button } from '../ui/primitives/button';
 import { Dialog } from '../ui/ui';
@@ -132,7 +133,7 @@ export function packHtml(pack: Pack, t: Text) {
           pack.spending.length
             ? table(
                 [t('pack.file.category'), t('pack.file.value')],
-                pack.spending.map(s => [s.category, money(s.amount)]),
+                pack.spending.map(s => [categoryName(s.category), money(s.amount)]),
                 [1],
               )
             : `<p class="muted">${escape(t('pack.file.none'))}</p>`

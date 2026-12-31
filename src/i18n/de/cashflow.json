@@ -36,7 +36,7 @@
     "events": "Ausgabenereignisse",
     "review": "Monatsrückblick",
     "places": "Wo du ausgegeben hast",
-    "owed": "Dir geschuldet",
+    "owed": "Was du noch bekommst",
     "ready": "Rechnungen, für die du vorsorgst"
   },
   "previousPage": "Vorherige Seite der Umsätze",
@@ -55,7 +55,7 @@
   "transactions": "Umsätze",
   "exportLabel": "Diese Liste als CSV exportieren",
   "export": "Exportieren",
-  "exportFailed": "Die Buchungen konnten nicht exportiert werden. Versuche es noch einmal.",
+  "exportFailed": "Die Umsätze konnten nicht exportiert werden. Versuche es noch einmal.",
   "search": "Umsätze durchsuchen",
   "searchPlaceholder": "Beschreibung oder Kategorie suchen",
   "perPage": "Umsätze pro Seite",
@@ -83,7 +83,7 @@
     "connect": "Bank verbinden",
     "importFile": "Datei importieren",
     "sample": "Beispiel-CSV",
-    "hint": "Verbundene Banken liefern Umsätze automatisch. Du siehst Einnahmen, Ausgaben nach Kategorie und wie viel dir jeden Monat bleibt. Geld, das du zwischen deinen eigenen Konten verschiebst, zählt nie als Ausgabe.",
+    "hint": "Verbundene Banken liefern Umsätze automatisch. Du siehst Einnahmen, Ausgaben nach Kategorie und wie viel dir jeden Monat bleibt. Umbuchungen zwischen deinen eigenen Konten findet Olvos für dich. Sobald du sie bestätigst, zählen sie nicht als Ausgabe.",
     "waiting": "Deine Bank ist verbunden: Importiere sie, um deinen Cashflow zu sehen",
     "finish": "Import abschließen"
   },
@@ -95,7 +95,7 @@
     "kept": "Behalten",
     "keptInfo": "Eingänge minus Ausgänge. Umbuchungen zwischen deinen Konten und Kartenrückzahlungen zählen nicht.",
     "shareInfo": "Gemeinsame Konten zählen mit deinem Anteil. Die Zahlungen dieser Konten stehen vollständig in der Liste.",
-    "noIncome": "Kein Einkommen in diesem Zeitraum",
+    "noIncome": "Keine Einnahmen in diesem Zeitraum",
     "ofIncome": "{{percent}} % der Einnahmen",
     "spentMore": "Mehr als das Doppelte der Einnahmen ging hinaus",
     "movedNote": "{{amount}} in Investments verschoben, keine Ausgabe"
@@ -110,8 +110,8 @@
   "savings": {
     "title": "Sparen im Zeitverlauf",
     "note": "Übliche Einnahmen und Ausgaben: Einmalige Zahlungen bleiben außen vor, damit ein einzelner großer Kauf oder Bonus das Bild nicht verzerrt.",
-    "savedShare_one": "{{rate}} % des Einkommens gespart in {{count}} Monat",
-    "savedShare_other": "{{rate}} % des Einkommens gespart in {{count}} Monaten",
+    "savedShare_one": "{{rate}} % der Einnahmen gespart in {{count}} Monat",
+    "savedShare_other": "{{rate}} % der Einnahmen gespart in {{count}} Monaten",
     "monthsSaved": "In {{saved}} von {{months}} Monaten gespart",
     "streak": "{{count}} Monate in Folge",
     "trend": "{{points}} Punkte gegenüber den 3 Monaten davor",
@@ -133,6 +133,8 @@
     "usual": "etwa üblich",
     "show": "Umsätze für {{name}} zeigen",
     "noUsual": "kein früherer Monat",
+    "unconverted_one": "{{count}} Zahlung hat keinen Wechselkurs, daher ist ihr Monat nicht bekannt.",
+    "unconverted_other": "{{count}} Zahlungen haben keinen Wechselkurs, daher sind ihre Monate nicht bekannt.",
     "readWhat": "deine Ausgaben nach Kategorie"
   },
   "pace": {
@@ -142,7 +144,7 @@
     "aboveUsual": "{{difference}} über dem Üblichen",
     "belowUsual": "{{difference}} unter dem Üblichen",
     "nearUsual": "Etwa ein üblicher Monat",
-    "note": "Was bisher ausgegeben ist, plus wiederkehrende Rechnungen, die diesen Monat noch fällig sind, plus alltägliche Ausgaben im üblichen Tagesmaß. Einmalige Zahlungen bleiben außen vor.",
+    "note": "Was bisher ausgegeben ist, plus wiederkehrende Rechnungen, die diesen Monat noch fällig sind, plus alltägliche Ausgaben in der üblichen Höhe pro Tag. Einmalige Zahlungen bleiben außen vor.",
     "bar": "Ausgegeben {{spent}}, noch fällige Rechnungen {{bills}}, Alltägliches für {{days}} etwa {{daily}}; ein üblicher Monat liegt bei {{usual}}.",
     "days_one": "{{count}} Tag",
     "days_other": "{{count}} Tage",
@@ -154,11 +156,12 @@
     "readWhat": "die Schätzung für diesen Monat",
     "billsStill": "Noch fällige Rechnungen"
   },
-  "totalsWhat": "Die Summen dieses Zeitraums",
-  "transactionsWhat": "Diese Buchungen",
+  "monthsWhat": "deine Einnahmen und Ausgaben nach Monat",
+  "totalsWhat": "die Summen dieses Zeitraums",
+  "transactionsWhat": "diese Umsätze",
   "noMatch": "Nichts passt zu „{{query}}“ in diesem Zeitraum",
-  "found_one": "{{count}} Buchung gefunden",
-  "found_other": "{{count}} Buchungen gefunden",
+  "found_one": "{{count}} Umsatz gefunden",
+  "found_other": "{{count}} Umsätze gefunden",
   "noMatchHint": "Versuche andere Wörter oder einen anderen Zeitraum.",
   "clearSearch": "Suche leeren",
   "showAllAccounts": "Alle Konten zeigen",
@@ -173,21 +176,21 @@
     "reviewedOn": "Geprüft am {{date}}",
     "changedChip": "Seit der Prüfung geändert",
     "figures": {
-      "income": "Einnahmen",
-      "spending": "Ausgaben",
+      "income": "Eingänge",
+      "spending": "Ausgänge",
       "saved": "Behalten",
-      "count": "Buchungen"
+      "count": "Umsätze"
     },
     "changedTitle": "Dieser Monat hat sich geändert, nachdem du ihn geprüft hast.",
-    "changedSame": "Buchungen wurden bearbeitet, die Zahlen sind aber gleich.",
+    "changedSame": "Umsätze wurden bearbeitet, die Zahlen sind aber gleich.",
     "moved": "{{figure}}: vorher {{was}}, jetzt {{now}}",
-    "steps": "Was anzusehen ist",
+    "steps": "Worauf du schauen solltest",
     "done": "Erledigt:",
     "toLook": "Anzusehen:",
-    "sorted": "Jede Buchung in diesem Monat hat eine Kategorie",
-    "unsorted_one": "{{count}} Buchung in diesem Monat hat noch keine Kategorie",
-    "unsorted_other": "{{count}} Buchungen in diesem Monat haben noch keine Kategorie",
-    "sort": "Buchungen sortieren",
+    "sorted": "Jeder Umsatz in diesem Monat hat eine Kategorie",
+    "unsorted_one": "{{count}} Umsatz in diesem Monat hat noch keine Kategorie",
+    "unsorted_other": "{{count}} Umsätze in diesem Monat haben noch keine Kategorie",
+    "sort": "Umsätze zuordnen",
     "healthy": "Die Datenprüfungen melden nichts, was Aufmerksamkeit braucht",
     "attention_one": "{{count}} Punkt in deinen Daten braucht heute Aufmerksamkeit",
     "attention_other": "{{count}} Punkte in deinen Daten brauchen heute Aufmerksamkeit",
@@ -202,7 +205,7 @@
     "reopen": "Prüfung zurücknehmen",
     "download": "Zusammenfassung speichern",
     "hint": "Die Prüfung behält den Tag, deine Notiz und die Zahlen des Monats, wie sie waren. Die Datenprüfungen sind die von heute, egal welchen Monat du ansiehst.",
-    "changedRates": "Keine Buchung hat sich geändert: Die Zahlen haben sich von selbst bewegt, etwa weil ein Wechselkurs korrigiert wurde.",
+    "changedRates": "Kein Umsatz hat sich geändert: Die Zahlen haben sich von selbst bewegt, etwa weil ein Wechselkurs korrigiert wurde.",
     "unchecked_one": "{{count}} Datenprüfung konnte nicht laufen und sagt daher nichts aus",
     "unchecked_other": "{{count}} Datenprüfungen konnten nicht laufen und sagen daher nichts aus",
     "usual": "Keine Kategorie lag deutlich über dem Üblichen",
@@ -252,11 +255,11 @@
     "passedLabel": "Bestandene Prüfungen",
     "healthyBesides": "Sonst braucht nichts in deinen Daten Aufmerksamkeit",
     "notOver": "{{month}} läuft noch: Hier steht der letzte ganze Monat.",
-    "readWhat": "die Monatsübersicht"
+    "readWhat": "der Rückblick auf diesen Monat"
   },
   "map": {
     "title": "Wo du ausgegeben hast",
-    "subtitle": "{{share}} % der Ausgaben in diesem Zeitraum haben einen Ort",
+    "subtitle": "{{share}} % der Ausgaben haben einen Ort",
     "note": "Auf der Karte sind nur Zahlungen, bei denen eine Quelle den Ort mitgeschickt hat: Kartenzahlungen über Plaid und Basiq und von manchen Banken über Enable Banking. Orte werden nie aus Beschreibungen erraten.",
     "label": "Karte der Ausgaben nach Land: {{places}}",
     "readWhat": "wo dein Geld ausgegeben wurde"
@@ -266,7 +269,7 @@
   "unconverted_one": "{{count}} Zahlung ist in einer Währung ohne Wechselkurs und fehlt deshalb.",
   "unconverted_other": "{{count}} Zahlungen sind in einer Währung ohne Wechselkurs und fehlen deshalb.",
   "owed": {
-    "title": "Dir geschuldet",
+    "title": "Was du noch bekommst",
     "left_one": "stehen noch für {{count}} Kauf aus",
     "left_other": "stehen noch für {{count}} Käufe aus",
     "received": "{{amount}} zurück",
@@ -300,16 +303,16 @@
       "reading": "Wird gelesen…"
     },
     "read": {
-      "merchant": "wofür",
-      "date": "den Tag",
-      "amount": "den Betrag",
+      "merchant": "Zweck",
+      "date": "Tag",
+      "amount": "Betrag",
       "filled": "Ausgefüllt: {{what}}. Prüfe es vor dem Hinzufügen.",
       "nothing": "Nichts war klar lesbar: Fülle es selbst aus.",
       "otherCurrency": "Belegsumme: {{amount}}"
     },
     "repaid": "Abbezahlt",
     "short": "Neu",
-    "amountInvalid": "Einen Betrag über null eingeben, etwa 12,50.",
+    "amountInvalid": "Gib einen Betrag über null ein, etwa 12,50.",
     "sample": "Das Beispiel kann keine echten Zahlungen aufnehmen: beginne zuerst mit eigenen Daten.",
     "sampleMember": "Der Haushalt nutzt noch Beispieldaten. Zuerst beginnt der Admin des Haushalts mit echten Daten; dann kannst du deine eigenen hinzufügen."
   }

@@ -171,6 +171,15 @@ export function drawnShare(percent) {
   return shown >= 0 && Math.round(shown * 10) <= 1000 ? Math.min(100, shown) : null;
 }
 
+/**
+ * Whether `locale` has a short form for `n` ("1.6K", "12,3 mil"). German and Chinese have none for thousands: their
+ * short notation only drops decimals and separators ("1620,2"), so such an amount is written out instead.
+ * @param {number} n
+ * @param {string | undefined} locale
+ */
+export const hasShortForm = (n, locale) =>
+  new Intl.NumberFormat(locale, { notation: 'compact' }).formatToParts(n).some(part => part.type === 'compact');
+
 /** What a hidden amount shows instead of its figure. */
 export const MASK = '•••••';
 // Every part of a formatted number that says how much: digits of any script, separators and size words ("K", "Mio.").

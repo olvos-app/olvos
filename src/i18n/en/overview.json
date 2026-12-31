@@ -194,7 +194,7 @@
   "plan": {
     "title": "Investment plan",
     "invest": "{{amount}} planned this month",
-    "investOn": "{{amount}} planned this month, {{when}}",
+    "investOn": "{{amount}} planned this month, {{when, midsentence}}",
     "open": "Open",
     "setUp": "Set up",
     "readWhat": "your investment plan"

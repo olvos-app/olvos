@@ -30,7 +30,7 @@
     "to": "Bis",
     "accounts": "Konten",
     "accountsHint": "Lass alle leer, um jedes Konto zu zählen.",
-    "tagHint": "Alles mit dem Tag „{{name}}“ zählt auch, egal wann es bezahlt wurde.",
+    "tagHint": "Alles mit dem Schlagwort „{{name}}“ zählt auch, egal wann es bezahlt wurde.",
     "removeConfirm": "Dieses Ereignis entfernen? Deine Umsätze und Schlagwörter bleiben unverändert.",
     "confirmRemoval": "Entfernen bestätigen",
     "remove": "Ereignis entfernen",

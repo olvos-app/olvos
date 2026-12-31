@@ -25,9 +25,14 @@
   "lead": "Dein ganzes Geld an einem Ort: was du besitzt, was du schuldest, was du ausgibst und warum es sich verändert. Privat, auf deinem eigenen Server.",
   "currency": "Wähle deine Hauptwährung",
   "currencyNote": "Summen werden darin angezeigt. Jedes Konto behält seine eigene Währung, und du kannst jederzeit wechseln.",
-  "firstAccount": "Füge dein erstes Konto hinzu",
-  "firstAccountNote": "Beginne mit dem, was am einfachsten ist; den Rest kannst du später hinzufügen.",
-  "foot": "Nur lesende Verbindungen, verschlüsselte Schlüssel, kein Tracking",
+  "firstAccount": "Was möchtest du zuerst verstehen?",
+  "firstAccountNote": "Eine Quelle reicht für den Anfang; der Rest kann folgen.",
+  "goals": {
+    "spending": "Wohin mein Geld geht",
+    "investments": "Wie meine Investments laufen",
+    "worth": "Was ich besitze und schulde"
+  },
+  "foot": "Nur lesende Verbindungen, Schlüssel verschlüsselt, kein Tracking",
   "explore": "Lieber erst umsehen? Mit Beispieldaten erkunden",
   "checklist": "Erste Schritte",
   "complete": "Vervollständige dein Bild",

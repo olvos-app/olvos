@@ -12,6 +12,7 @@ import { useIsMember } from '../../app/auth';
 import { usePreferences } from '../../app/preferences';
 import { useRoute } from '../../app/router';
 import { api, resetCategory } from '../../lib/api';
+import { categoryName, categoryOptions } from '../../lib/categoryName';
 import { shortDate } from '../../lib/model';
 import { LoadState } from '../ui/LoadState';
 import { Button } from '../ui/primitives/button';
@@ -35,10 +36,7 @@ type Done = { category: string; updated: number; rule: boolean; ids?: string[]; 
 type Auto = { enabled: boolean; available: boolean };
 const PAGE = 30;
 // An account's category for nameless spending is a spending one: never income, never a transfer.
-const SPENDING = SPENDING_CATEGORIES.filter(c => c !== 'Uncategorized' && !TRANSFER_CATEGORIES.has(c)).map(c => ({
-  value: c,
-  label: c,
-}));
+const SPENDING = SPENDING_CATEGORIES.filter(c => c !== 'Uncategorized' && !TRANSFER_CATEGORIES.has(c));
 
 export function SortUncategorized({ onClose, onChanged }: { onClose: () => void; onChanged: () => void }) {
   const { t } = useTranslation('sort');
@@ -186,7 +184,7 @@ export function SortUncategorized({ onClose, onChanged }: { onClose: () => void;
   const unnamed = member ? [] : (data?.unnamed ?? []);
 
   const sorted = Object.values(done).reduce((s, d) => s + d.updated, 0);
-  const options = categories.filter(c => c !== 'Uncategorized').map(c => ({ value: c, label: c }));
+  const options = categoryOptions(categories.filter(c => c !== 'Uncategorized'));
   const rows: { group?: Group; single?: Single }[] = data
     ? [...data.groups.map(group => ({ group })), ...data.singles.map(single => ({ single }))]
     : [];
@@ -264,7 +262,7 @@ export function SortUncategorized({ onClose, onChanged }: { onClose: () => void;
                     <div className="sort-choice">
                       {result ? (
                         <span className="sort-done">
-                          <Check size={14} /> {result.category}
+                          <Check size={14} /> {categoryName(result.category)}
                           <button
                             className="text-button"
                             disabled={!!busy}
@@ -281,7 +279,7 @@ export function SortUncategorized({ onClose, onChanged }: { onClose: () => void;
                           placeholder={busy === `u:${u.accountId}` ? t('saving') : t('choose')}
                           disabled={!!busy}
                           onChange={c => void sortUnnamed(u, c)}
-                          options={SPENDING}
+                          options={categoryOptions(SPENDING)}
                         />
                       )}
                     </div>
@@ -319,7 +317,7 @@ export function SortUncategorized({ onClose, onChanged }: { onClose: () => void;
                   <div className="sort-choice">
                     {result ? (
                       <span className="sort-done">
-                        <Check size={14} /> {result.category}
+                        <Check size={14} /> {categoryName(result.category)}
                         <button
                           className="text-button"
                           disabled={!!busy}

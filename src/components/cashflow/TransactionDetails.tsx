@@ -18,6 +18,7 @@ import {
   saveTransactionDetails,
   type Transaction,
 } from '../../lib/api';
+import { categoryName, categoryOptions } from '../../lib/categoryName';
 import { sentencesText } from '../../lib/listText';
 import { shortDate } from '../../lib/model';
 import { amountText, decimalText, editableText, plainDecimal } from '../../lib/numbers.mjs';
@@ -114,7 +115,7 @@ export function TransactionDetails({
       setSaving(false);
     }
   }
-  const options = lists.spending.map(c => ({ value: c, label: c }));
+  const options = categoryOptions(lists.spending);
   const blocked = splitting && (left !== 0 || parts.some(p => !p.category));
   return (
     <Dialog title={t.merchant ?? t.description} onClose={onClose} guard>
@@ -220,7 +221,7 @@ export function TransactionDetails({
                           })
                         : text('payBack.option', {
                             amount: format(Number(item.amount), item.currency ?? currency),
-                            category: item.category,
+                            category: categoryName(item.category),
                           }),
                       // Pending money in linked to it, beside what's paid back.
                       Number(item.pendingBack) > 0

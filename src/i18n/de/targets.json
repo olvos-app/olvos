@@ -5,8 +5,9 @@
   "title": "Zielaufteilung",
   "retry": "Zielwerte erneut laden",
   "loading": "Zielwerte werden geladen…",
-  "decide": "Lege die Mischung fest, die du willst, und sieh, was dich dorthin bringt.",
+  "decide": "Lege die Mischung fest, die du willst.",
   "someUnknown": "Einige Werte von Positionen sind unbekannt.",
+  "someAtCost": "Einige Positionen haben keinen aktuellen Preis.",
   "groupsOff_one": "{{count}} Gruppe mehr als {{points}} Punkte vom Ziel entfernt",
   "groupsOff_other": "{{count}} Gruppen mehr als {{points}} Punkte vom Ziel entfernt",
   "classesOff_one": "{{count}} Anlageklasse mehr als {{points}} Punkte vom Ziel entfernt",
@@ -67,7 +68,7 @@
     "stays": "Hält dich bis {{when}} innerhalb von {{points}} Punkten deiner Ziele",
     "never": "Bringt dich bis {{when}} nicht auf {{points}} Punkte an deine Ziele heran",
     "puts": "Auf lange Sicht nähert sich die Aufteilung der des Plans: {{share}} jedes Monats in {{name}}, bei einem Ziel von {{target}} %.",
-    "assumes": "Etwa {{amount}} neues Geld im Monat, an den Kaufterminen und Mindestbeträgen des Plans, wenn die Preise gleich bleiben und nichts verkauft wird.",
+    "assumes": "Etwa {{amount}} neues Geld im Monat, zu den Kaufterminen und mit den Mindestbeträgen des Plans, wenn die Preise gleich bleiben und nichts verkauft wird.",
     "unplaced_one": "{{count}} Planzeile lässt sich diesen Gruppen nicht zuordnen, daher ist offen, wohin der Plan führt.",
     "unplaced_other": "{{count}} Planzeilen lassen sich diesen Gruppen nicht zuordnen, daher ist offen, wohin der Plan führt.",
     "unconverted": "Für eine Planzeile fehlt ein Wechselkurs, daher ist offen, wohin der Plan führt.",
@@ -75,6 +76,14 @@
     "back": "Bringt dich {{when}} auf {{points}} Punkte an deine Ziele heran",
     "thisMonth": "diesen Monat",
     "inMonth": "im {{month}}"
+  },
+  "missing": {
+    "atCost_one": "Kein Preis seit dem Kauf: Füge einen aktuellen Preis hinzu, um Abweichung, Käufe und Verkäufe zu sehen.",
+    "atCost_other": "Keine Preise seit dem Kauf: Füge jeweils einen aktuellen Preis hinzu, um Abweichung, Käufe und Verkäufe zu sehen.",
+    "noValue": "Wert nicht bekannt: {{names}}.",
+    "noRate": "Kein Wechselkurs für {{names}}.",
+    "openHolding": "{{name}} öffnen, um einen Preis hinzuzufügen",
+    "wait": "Abweichung und Kauf- oder Verkaufsbeträge erscheinen, sobald diese bekannt sind. Die Zielprozente kannst du trotzdem bearbeiten."
   },
   "noLongerHeld": "Nicht mehr gehalten"
 }

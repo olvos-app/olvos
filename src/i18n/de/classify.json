@@ -10,7 +10,7 @@
   "classification": "Klassifizierung für die Aufteilung",
   "loadingValues": "Werte der Positionen werden geladen…",
   "valuesUnavailable": "Die Werte der Positionen sind nicht verfügbar. Lade die Daten der Investments erneut, bevor du diese Aufteilung liest.",
-  "someUnknown": "Einige Werte von Positionen oder Wechselkurse sind unbekannt. Gruppensummen mit dem Vermerk unbekannt haben fehlende Werte; Anteile am Portfolio und das Diagramm sind nicht verfügbar.",
+  "someUnknown": "Einige Werte von Positionen oder Wechselkurse sind unbekannt. Bei Gruppensummen mit dem Vermerk „Unbekannt“ fehlen Werte; Anteile am Portfolio und das Diagramm sind nicht verfügbar.",
   "chartLabel": "Klassifizierung {{name}}",
   "total": "Gesamt",
   "nothingToChart": "Keine positive Portfoliomischung zum Darstellen.",
@@ -18,7 +18,7 @@
   "shareUnknown": "Anteil unbekannt",
   "editor": {
     "title": "Klassifizierungen verwalten",
-    "intro": "Gruppiere Positionen auf deine Art, etwa Kern und Satellit. Positionen, die du nicht zuordnest, bleiben Nicht zugeordnet.",
+    "intro": "Gruppiere Positionen auf deine Art, etwa Kern und Satellit.",
     "newName": "Name der neuen Klassifizierung",
     "addClassification": "Klassifizierung hinzufügen",
     "toEdit": "Zu bearbeitende Klassifizierung",

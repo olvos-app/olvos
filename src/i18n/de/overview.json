@@ -1,6 +1,6 @@
 {
   "change": {
-    "title": "Was deine Anlagen bewegt hat",
+    "title": "Was deine Investments bewegt hat",
     "none": "Noch kein verbundener Verlauf",
     "connect": "Broker verbinden",
     "noneHint": "Verbinde einen Broker, um zu sehen, woher Gewinne und Verluste kamen."
@@ -28,7 +28,7 @@
     "unknown_other": "{{count}} unbekannte Gewinne",
     "trades_one": "{{count}} Trade, {{rate}} % im Gewinn",
     "trades_other": "{{count}} Trades, {{rate}} % im Gewinn",
-    "none": "In diesem Zeitraum nichts verkauft: ein Gewinn zählt, sobald eine Position geschlossen ist"
+    "none": "In diesem Zeitraum nichts verkauft"
   },
   "cashflow": {
     "title": "Cashflow",
@@ -42,11 +42,11 @@
     "waiting": "Eine verbundene Quelle wartet auf den Import",
     "finish": "Import abschließen",
     "month": "Cashflow öffnen",
-    "readWhat": "Einnahmen und Ausgaben dieses Zeitraums"
+    "readWhat": "die Einnahmen und Ausgaben dieses Zeitraums"
   },
   "accounts": {
     "title": "Konten",
-    "count_one": "{{count}} Konto",
+    "count_one": "{{count}} Konto oder Vermögenswert",
     "count_other": "{{count}} Konten und Vermögenswerte",
     "manage": "Verwalten",
     "synced": "Synchronisiert am {{date}}",
@@ -60,7 +60,7 @@
     "title": "Monatliche Veränderung",
     "change": "Veränderung",
     "none": "Noch nicht genug Verlauf",
-    "readWhat": "Dein Nettovermögen nach Monaten"
+    "readWhat": "dein Nettovermögen nach Monaten"
   },
   "debts": {
     "title": "Schulden",
@@ -70,8 +70,8 @@
   },
   "crypto": {
     "title": "Krypto",
-    "across_one": "{{amount}} aus {{count}} Quelle",
-    "across_other": "{{amount}} aus {{count}} Quellen",
+    "across_one": "{{amount}} in Coins, aus {{count}} Quelle",
+    "across_other": "{{amount}} in Coins, aus {{count}} Quellen",
     "none": "Noch keine Krypto",
     "connect": "Börse oder Wallet verbinden",
     "noneHint": "Nur lesende API-Schlüssel für Börsen, oder einfach eine öffentliche Adresse für Wallets.",
@@ -89,6 +89,7 @@
     "issues_one": "{{count}} braucht Aufmerksamkeit",
     "issues_other": "{{count}} brauchen Aufmerksamkeit",
     "allGood": "Alles aktuell",
+    "none": "Nichts verbunden",
     "manage": "Verwalten",
     "synced": "Synchronisiert {{when}}",
     "connected": "Verbunden",
@@ -97,14 +98,13 @@
     "hoursAgo": "vor {{count}} Std.",
     "notImported": "Noch nichts importiert",
     "updated": "Aktualisiert {{when}}",
-    "none": "Nichts verbunden: von Hand hinzugefügte Konten funktionieren auch ohne",
     "readWhat": "deine Quellen"
   },
   "budgets": {
     "title": "Budgets",
     "open": "Öffnen",
     "set": "Budgets festlegen",
-    "none": "Noch keine Budgets: lege eines fest und sieh, was jeden Monat übrig ist"
+    "none": "Noch keine Budgets"
   },
   "upcoming": {
     "title": "Anstehende Rechnungen",
@@ -119,15 +119,15 @@
   "runway": {
     "title": "Finanzielle Reichweite",
     "needs": "Braucht einen Kontostand und einen Monat an Ausgaben",
-    "readWhat": "deine Bargeldreichweite"
+    "readWhat": "deine finanzielle Reichweite"
   },
   "outlook": {
     "title": "Nettovermögen in einem Jahr",
-    "readWhat": "Deine Lebensereignisse",
+    "readWhat": "deine Lebensereignisse",
     "subtitle": "Etwa {{amount}} (eine Schätzung)",
     "assumptions": "Annahmen ändern",
     "between": "Zwischen {{low}} und {{high}}",
-    "assumes": "Angenommen",
+    "assumes": "Annahmen",
     "chart": "Nettovermögen, erfasst und geschätzt",
     "recorded": "Erfasst",
     "estimate": "Schätzung",
@@ -136,12 +136,17 @@
     "range": "Spanne bei {{low}}–{{high}} % im Jahr",
     "invested": "{{amount}} investiert zu {{low}}–{{high}} %",
     "events": "und {{names}}",
-    "flat": "Lege fest, was du monatlich sparst, oder füge Anlagen hinzu, um ein Jahr vorauszuschauen",
+    "flat": "Lege fest, was du monatlich sparst, oder füge Investments hinzu, um ein Jahr vorauszuschauen",
+    "monthlyFrom": {
+      "typed": "{{amount}} im Monat gespart (in der Planung festgelegt)",
+      "plan": "{{amount}} im Monat investiert (dein Monatsplan)",
+      "kept": "{{amount}} im Monat gespart (ein üblicher Monat)"
+    },
     "monthlyUnknown": "keine monatliche Sparrate, da noch keine bekannt ist"
   },
   "milestones": {
     "title": "Meilensteine beim Nettovermögen",
-    "readWhat": "Dein Nettovermögen nach Monaten",
+    "readWhat": "dein Nettovermögen nach Monaten",
     "every": "Alle {{amount}}",
     "needs": "Braucht zwei Monate Nettovermögen",
     "next": "Nächster: {{amount}}",
@@ -156,16 +161,20 @@
   },
   "keys": {
     "savingsRate": "Sparquote",
-    "savingsHint": "Vom Einkommen, 6 Monate",
+    "savingsHint": "Der Einnahmen, 6 Monate",
     "spending": "Monatliche Ausgaben",
     "spendingHint": "Ein üblicher Monat",
     "runway": "Finanzielle Reichweite",
     "runwayValue": "{{months}} Mon.",
-    "runwayHint": "An Ausgaben, auf Konten",
+    "runwayHint": "Bei üblichen Ausgaben",
     "debt": "Schulden zu Vermögen",
     "debtHint": "Schulden gegen Vermögen",
     "debtMissing_one": "{{count}} Konto ohne Betrag",
     "debtMissing_other": "{{count}} Konten ohne Betrag",
+    "savingsInfo": "Eingänge minus Ausgänge der letzten sechs abgeschlossenen Monate, als Anteil der Eingänge. Als einmalig markierte Zahlungen zählen nicht, und ein Monat mit unbekannten Zahlen bleibt außen vor.",
+    "spendingInfo": "Der Durchschnitt der letzten sechs abgeschlossenen Monate, ohne als einmalig markierte Zahlungen.",
+    "runwayInfo": "Wie viele Monate dein Geld ohne neue Einnahmen reichen würde: das Guthaben auf deinen Konten gegen übliche Ausgaben, von dir eingetragene Rechnungen und Kreditraten. Investments zählen nicht.",
+    "debtInfo": "Was du schuldest, als Anteil an allem, was du besitzt. Gemeinsame Konten zählen mit deinem Anteil.",
     "readWhat": "deine üblichen Einnahmen und Ausgaben"
   },
   "goals": {
@@ -174,7 +183,7 @@
     "onCourse": "Alle auf Kurs",
     "open": "Öffnen",
     "add": "Ziel hinzufügen",
-    "none": "Noch keine Ziele: nenne eines und sieh, ob du auf Kurs bist",
+    "none": "Noch keine Ziele",
     "unknown_one": "{{count}} Ziel lässt sich noch nicht beurteilen",
     "unknown_other": "{{count}} Ziele lassen sich noch nicht beurteilen"
   },
@@ -185,10 +194,10 @@
   "plan": {
     "title": "Anlageplan",
     "invest": "{{amount}} diesen Monat geplant",
-    "investOn": "{{amount}} diesen Monat geplant, {{when}}",
+    "investOn": "{{amount}} diesen Monat geplant, {{when, midsentence}}",
     "open": "Öffnen",
     "setUp": "Einrichten",
-    "readWhat": "deinen Anlageplan"
+    "readWhat": "dein Anlageplan"
   },
   "risk": {
     "title": "Risiko & Rückgang",
@@ -197,6 +206,8 @@
     "review_one": "{{count}} Punkt zu prüfen",
     "review_other": "{{count}} Punkte zu prüfen",
     "healthy": "Keine Regel braucht einen Blick",
+    "unchecked_one": "{{count}} weitere Regel ließ sich nicht prüfen",
+    "unchecked_other": "{{count}} weitere Regeln ließen sich nicht prüfen",
     "fall": "Größter Rückgang",
     "recovered": "Erholt",
     "unrecovered": "Nicht erholt",
@@ -206,22 +217,22 @@
     "low": "Niedrig",
     "moderate": "Mittel",
     "sharpe": "Rendite je Schwankung",
-    "sharpeInfo": "Die Rendite über Bargeld je Einheit Schwankung (die Sharpe-Ratio). Über 1 ist hoch; sie beschreibt die Vergangenheit, nicht die Zukunft.",
+    "sharpeInfo": "Die Rendite über einem sicheren Zins je Einheit Schwankung (die Sharpe-Ratio). Über 1 ist hoch; sie beschreibt die Vergangenheit, nicht die Zukunft.",
     "readWhat": "deine Risikokennzahlen"
   },
   "held": {
     "title": "Wo dein Geld liegt",
     "across_one": "{{amount}} bei {{count}} Anbieter",
     "across_other": "{{amount}} bei {{count}} Anbietern",
-    "share": "{{percent}} % deines Besitzes",
-    "none": "Noch nichts angelegt",
+    "share": "{{percent}} % deines Vermögens",
+    "none": "Noch nichts vorhanden",
     "noneHint": "Füge ein Konto hinzu, um zu sehen, wo dein Geld liegt.",
     "byHand": "Von Hand geführt, ohne Anbieter",
     "allByHand": "{{amount}}, alles von Hand geführt"
   },
   "widgets": {
     "keys": "Kennzahlen",
-    "change": "Was deine Anlagen bewegt hat",
+    "change": "Was deine Investments bewegt hat",
     "allocation": "Wo dein Geld steckt",
     "holdings": "Größte Positionen",
     "performers": "Realisierte Gewinne nach Portfolio",
@@ -240,7 +251,10 @@
     "risk": "Risiko & Rückgang",
     "milestones": "Meilensteine beim Nettovermögen",
     "outlook": "Nettovermögen in einem Jahr",
-    "sources-distribution": "Wo dein Geld liegt"
+    "sources-distribution": "Wo dein Geld liegt",
+    "moneyFlow": "Ein- und Ausgänge nach Monat",
+    "spending": "Ausgaben nach Kategorie",
+    "payments": "Letzte Zahlungen"
   },
   "options": {
     "rows": "Angezeigte Zeilen",
@@ -253,8 +267,8 @@
     "customizeTitle": "Übersicht anpassen",
     "customize": "Anpassen",
     "netWorth": "Nettovermögen",
-    "netWorthInfo": "Alles, was du besitzt, abzüglich dessen, was du schuldest, mit dem zuletzt gespeicherten Wert jedes Kontos und den Wechselkursen der Anzeige. Die Veränderung beschreibt den im Diagramm gezeigten erfassten Verlauf ({{range}}), der vor der zuletzt gespeicherten Summe enden kann. Sie zählt ein- und ausgezahltes Geld ebenso wie Marktbewegungen; tippe auf die Veränderung, um jeden Teil zu sehen.",
-    "estimatedDays": "Gestrichelte Tage ({{days}}) sind aus deinen Auszügen und gespeicherten Preisen geschätzt; die durchgezogene Linie zeigt erfasste Werte.",
+    "netWorthInfo": "Was du besitzt, abzüglich dessen, was du schuldest, mit dem letzten Wert jedes Kontos. Die Veränderung gilt für den Zeitraum des Diagramms ({{range}}): Tippe darauf, um den Grund zu sehen.",
+    "estimatedDays": "Gestrichelte Tage ({{days}}) sind geschätzt.",
     "chartRange": "Zeitraum des Diagramms",
     "ranges": {
       "30days": "1M",
@@ -262,28 +276,28 @@
       "6months": "6M",
       "ytd": "YTD",
       "12months": "1J",
-      "all": "Alle"
+      "all": "Max"
     },
     "history": "Verlauf des Nettovermögens",
     "chart": "Nettovermögen im gewählten Zeitraum",
-    "noHistory": "Noch kein Verlauf zum Zeichnen. Eine Linie erscheint, sobald eine Quelle synchronisiert oder ein Auszug importiert ist, und ein manuelles Konto bekommt seinen Verlauf aus den Werten, die du erfasst. Wähle einen längeren Zeitraum, um mehr zu sehen.",
+    "noHistory": "Noch kein Verlauf: Er beginnt mit der ersten Synchronisierung, einem Auszug oder einem erfassten Wert.",
     "parts": {
       "cash": "Bargeld & Konten",
       "investments": "Investments",
       "other": "Sonstiges Vermögen",
       "debts": "Schulden"
     },
-    "since": "Veränderung seit {{date}}",
+    "since": "seit {{date}}",
     "noChangeYet": "Die Veränderung erscheint, sobald es zwei Tage Verlauf gibt.",
     "moves": "Was es bewegt hat",
     "unchanged": "Unverändert",
     "estimateMissing": "Fehlenden Verlauf schätzen",
     "onlyRecorded": "Nur erfassten Verlauf zeigen",
-    "gapFrom": "Die Linie beginnt am {{date}}: Davor haben manche Konten keinen erfassten Wert.",
+    "gapFrom": "Manche Konten haben vor dem {{date}} keinen Wert.",
     "gapAll": "Manche Konten haben in diesem Zeitraum keinen erfassten Wert.",
     "addEarlier": "Früheren Wert hinzufügen",
     "includesEstimated": "Enthält geschätzte Salden",
-    "historyWhat": "dein Vermögen in diesem Zeitraum",
+    "historyWhat": "dein Nettovermögen in diesem Zeitraum",
     "estimates": {
       "all": "Jeder gezeigte Tag ist eine Schätzung",
       "label": "Geschätzte Tage",
@@ -296,7 +310,12 @@
       "anchored": "Von seinen Beständen am {{date}} zurückgerechnet.",
       "carried": "Vor seinem ersten Eintrag zählt es mit seinem ersten bekannten Wert."
     },
-    "changesSince": "Änderungen seit {{date}}"
+    "shareOfAssets": "{{percent}} % deines Vermögens",
+    "overTime": "Nettovermögen im Zeitverlauf",
+    "whereItSits": "Wo es liegt",
+    "accountsLink": "Konten",
+    "shareOfAssetsHidden": "•• % deines Vermögens",
+    "changesSince": "Veränderungen seit {{date}}"
   },
   "edit": {
     "optionsFor": "Optionen für {{name}}",
@@ -306,7 +325,7 @@
     "custom": "Eigene",
     "toolbar": "Übersicht anpassen",
     "narrowHint": "Widgets verschieben, entfernen oder hinzufügen.",
-    "hint": "Ziehe Widgets an ihrer Titelleiste, ändere die Größe am rechten Rand, oder entferne sie.",
+    "hint": "Zum Verschieben den Titel ziehen oder seine Pfeile nutzen, für die Größe am rechten Rand ziehen.",
     "reset": "Zurücksetzen",
     "cancel": "Abbrechen",
     "done": "Fertig",
@@ -324,7 +343,7 @@
     "buttonCount_one": "{{count}} Notiz",
     "buttonCount_other": "{{count}} Notizen",
     "title": "Notizen zu deinem Nettovermögen",
-    "intro": "Markiere ein Datum mit ein paar Worten, etwa eine neu bewertete Immobilie oder einen großen Kauf, damit das Diagramm zeigt, warum es sich bewegt hat. Notizen markieren nur das Diagramm: Sie ändern nie eine Zahl.",
+    "intro": "Markiere ein Datum, etwa einen großen Kauf, damit das Diagramm zeigt, warum es sich bewegt hat.",
     "date": "Datum",
     "text": "Notiz",
     "placeholder": "z. B. Wohnung gekauft",
@@ -336,7 +355,7 @@
     "editShort": "Bearbeiten",
     "remove": "Notiz entfernen: {{text}}",
     "removeShort": "Entfernen",
-    "readWhat": "Deine Notizen",
+    "readWhat": "deine Notizen",
     "legend": "Deine Notizen",
     "removeAsk": "Diese Notiz entfernen?",
     "keep": "Behalten",
@@ -349,10 +368,10 @@
     "span": "{{from}} bis {{to}}",
     "start": "Anfang",
     "end": "Ende",
-    "cashAndOverdrafts": "Bargeld & Konten mit Überziehungen",
+    "cashAndOverdrafts": "Bargeld, Konten & Überziehungen",
     "causes": {
-      "moneyIn": "Geld rein",
-      "moneyOut": "Geld raus",
+      "moneyIn": "Eingänge",
+      "moneyOut": "Ausgänge",
       "moved": "Zwischen deinen Konten",
       "contributions": "Eingezahlt",
       "market": "Markt",
@@ -364,18 +383,112 @@
     "unexplainedInfo": "Was deine Daten nicht erklären, etwa Zinsen, Gebühren oder Wechselkurse ohne gespeicherte Bewegung.",
     "gap": "{{part}}: bekannt ab {{date}}",
     "gapUnknown": "{{part}}: Verlauf unvollständig",
-    "gapDirection": "{{part}}: manche Überweisungen haben keine Richtung",
-    "gapNote": "Ungeklärte Änderung erscheint, sobald jeder Teil bekannt ist.",
+    "gapDirection": "{{part}}: manche Umbuchungen haben keine Richtung",
+    "gapNote": "Die ungeklärte Veränderung erscheint, sobald jeder Teil bekannt ist.",
     "causesLabel": "Ursachen",
     "failed": "Was es bewegt hat, konnte nicht gelesen werden.",
     "outsideHistory": "Vor oder außerhalb des bekannten Verlaufs",
     "unsplit": "Noch nicht aufgeteilt"
   },
   "cards": {
-    "insightsWhat": "deine Positionen und ihren Verlauf",
+    "insightsWhat": "deine Positionen und ihr Verlauf",
     "leftOut_one": "{{count}} Konto hat keinen Wechselkurs und fehlt deshalb.",
     "leftOut_other": "{{count}} Konten haben keinen Wechselkurs und fehlen deshalb.",
     "noBalance_one": "{{count}} Konto hat keinen bekannten Stand und fehlt deshalb.",
     "noBalance_other": "{{count}} Konten haben keinen bekannten Stand und fehlen deshalb."
+  },
+  "flow": {
+    "tiles": "Ein- und Ausgänge in diesem Zeitraum",
+    "in": "Eingänge",
+    "out": "Ausgänge",
+    "kept": "Behalten",
+    "over": "Zu viel ausgegeben",
+    "connectHint": "Verbinde eine Bank, um Ein- und Ausgänge zu sehen",
+    "ofUsualIn": "der üblichen Einnahmen ({{amount}})",
+    "ofUsualOut": "der üblichen Ausgaben ({{amount}})",
+    "ofIn": "der Eingänge",
+    "unknown": "Unbekannt",
+    "leftOut_one": "{{count}} Zahlung ohne Wechselkurs fehlt",
+    "leftOut_other": "{{count}} Zahlungen ohne Wechselkurs fehlen",
+    "nothing": "Keine Zahlungen",
+    "detail": "Ein- und Ausgänge, {{period}}",
+    "cashFlow": "Cashflow öffnen",
+    "pending": "Einiges ist noch vorgemerkt"
+  },
+  "moneyFlow": {
+    "title": "Ein- und Ausgänge",
+    "kept": "{{amount}} diesen Monat behalten",
+    "over": "{{amount}} diesen Monat zu viel ausgegeben",
+    "readWhat": "die Ein- und Ausgänge nach Monat"
+  },
+  "spending": {
+    "title": "Ausgaben nach Kategorie",
+    "center": "Ausgegeben",
+    "none": "Keine Ausgaben in diesem Zeitraum",
+    "readWhat": "die Ausgaben dieses Zeitraums",
+    "leftOut_one": "{{count}} Zahlung ohne Wechselkurs fehlt",
+    "leftOut_other": "{{count}} Zahlungen ohne Wechselkurs fehlen"
+  },
+  "payments": {
+    "title": "Letzte Zahlungen",
+    "all": "Alle Zahlungen",
+    "none": "Keine Zahlungen in diesem Zeitraum",
+    "pending": "Vorgemerkt",
+    "readWhat": "die letzten Zahlungen"
+  },
+  "next": {
+    "label": "Nächster Schritt",
+    "firstCheck_one": "Stimmt dieser Betrag?",
+    "firstCheck_other": "Stimmen diese Beträge?",
+    "firstAmount": "{{name}} {{amount}}",
+    "firstMore_one": "{{count}} weiteres",
+    "firstMore_other": "{{count}} weitere",
+    "firstDate": "{{figures}}, Stand {{date}}.",
+    "firstDates": "{{figures}}, Stand {{from}} – {{to}}.",
+    "firstYes_one": "Ja, stimmt",
+    "firstYes_other": "Ja, alle stimmen",
+    "firstNo": "Nein, genauer ansehen",
+    "firstUnknown": "Wie viel ist jetzt auf „{{name}}“?",
+    "firstUnknownHint": "Es kam ohne Saldo, daher ist das Nettovermögen unvollständig.",
+    "firstBalance": "Saldo eintragen",
+    "firstNoBalance": "„{{name}}“ kam ohne Saldo",
+    "firstNoBalanceHint": "Das Nettovermögen ist unvollständig, bis die Quelle einen liefert.",
+    "firstSource": "Quellen öffnen",
+    "firstLater": "Später",
+    "firstKept": "{{month}}: {{amount}} behalten",
+    "firstOver": "{{month}}: {{amount}} mehr ausgegeben als eingenommen",
+    "firstFlow": "{{income}} kamen herein und {{spending}} gingen hinaus.",
+    "firstFlowSoFar": "Bisher kamen {{income}} herein und {{spending}} gingen hinaus.",
+    "firstPayments": "Zahlungen ansehen",
+    "firstMoved": "Dein Nettovermögen hat sich um {{amount}} verändert",
+    "firstSince": "Seit {{date}}.",
+    "firstWhy": "Warum?",
+    "firstStart": "Ab jetzt werden Veränderungen erklärt",
+    "firstStartHint": "Wenn sich eine Zahl ändert, tippe darauf, um den Grund zu sehen.",
+    "firstDone": "Verstanden",
+    "checking": "Es wird geprüft, was ansteht",
+    "more_one": "{{count}} weitere",
+    "more_other": "{{count}} weitere",
+    "review": "Prüfen",
+    "failed": "Olvos konnte nicht prüfen, was ansteht",
+    "failedHint": "Vielleicht gibt es etwas zu prüfen.",
+    "retry": "Erneut versuchen",
+    "unknown": "Einiges lässt sich nicht prüfen",
+    "see": "Was genau?",
+    "bill": "{{name}} ist am {{date}} fällig",
+    "billLate": "{{name}} war am {{date}} fällig",
+    "bills": "Rechnungen ansehen",
+    "clear": "Gerade nichts zu tun",
+    "clearHint": "Alles wurde geprüft, nichts ist offen.",
+    "wait_one": "{{count}} Punkt kann warten",
+    "wait_other": "{{count}} Punkte können warten",
+    "seeWaiting": "Ansehen",
+    "billsFailed": "Olvos konnte deine Rechnungen nicht prüfen",
+    "billsFailedHint": "Eine könnte bald fällig sein."
+  },
+  "setup": {
+    "both": "Budgets und Ziele sind noch nicht eingerichtet",
+    "budgets": "Budgets sind noch nicht eingerichtet",
+    "goals": "Ziele sind noch nicht eingerichtet"
   }
 }
