@@ -62,7 +62,7 @@ export function GoalRow({ goal, actions, inflation }: { goal: Goal; actions?: Re
       <span className="usual-bars" aria-hidden="true">
         <span style={{ width: barWidth(goal.share, 1), background: 'var(--data)' }} />
         {goal.expectedShare !== null && (
-          <span className="usual-mark" style={{ left: `${goal.expectedShare * 100}%` }} />
+          <span className="usual-mark" style={{ insetInlineStart: `${goal.expectedShare * 100}%` }} />
         )}
       </span>
       <span className="goal-amount">

@@ -565,7 +565,7 @@ export function Segmented<T extends string>({
     const row = [group.current, group.current?.parentElement].find(el => el && el.scrollWidth > el.clientWidth + 1);
     if (!row || !chosen) return;
     const offset = chosen.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft;
-    row.scrollTo({ left: Math.max(0, offset - (row.clientWidth - chosen.offsetWidth) / 2), behavior: 'instant' });
+    row.scrollTo({ left: offset - (row.clientWidth - chosen.offsetWidth) / 2, behavior: 'instant' });
   }, [value]);
   const dropdown = () => (
     // The dropdown can't hold an empty value (used for "All …"), so it gets a stand-in key.

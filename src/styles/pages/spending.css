@@ -38,7 +38,7 @@
   border-radius: var(--radius-sm);
   background: none;
   color: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .usual-row small {
@@ -46,7 +46,7 @@
 }
 /* Compared with usual: a bar with a tick at the usual amount. */
 .usual-row > strong {
-  text-align: right;
+  text-align: end;
   min-width: 5em;
 }
 .usual-row .usual-bars {
@@ -176,7 +176,8 @@
 }
 .usual-bars > span:first-child {
   position: absolute;
-  inset: 0 auto 0 0;
+  inset-block: 0;
+  inset-inline: 0 auto;
   border-radius: var(--radius-xs);
 }
 
@@ -185,7 +186,7 @@
   top: -3px;
   bottom: -3px;
   width: 2px;
-  margin-left: -1px;
+  margin-inline-start: -1px;
   border-radius: var(--radius-xs);
   background: var(--text);
 }
@@ -250,7 +251,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   grid-template-columns: minmax(0, 1fr) minmax(72px, 0.8fr) 5.5em 5.5em;
   gap: var(--space-3);
   padding: var(--space-2);
@@ -330,7 +331,8 @@ button.trend-row:focus-visible {
   height: 100%;
 }
 .pace-track i:first-child {
-  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  border-start-start-radius: var(--radius-sm);
+  border-end-start-radius: var(--radius-sm);
 }
 .pace-track .spent,
 .pace-legend .spent {

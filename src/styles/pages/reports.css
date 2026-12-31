@@ -171,11 +171,11 @@
   grid-row: 1 / span 2;
 }
 .nw-months summary strong {
-  text-align: right;
+  text-align: end;
 }
 .nw-months summary > span.num {
   grid-column: 2 / -1;
-  text-align: right;
+  text-align: end;
   font-size: var(--text-sm);
 }
 .nw-months summary small {
@@ -189,14 +189,14 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-1) var(--space-3);
   margin: 0 0 var(--space-3);
-  padding-left: calc(11px + var(--space-2) * 2);
+  padding-inline-start: calc(11px + var(--space-2) * 2);
 }
 .nw-months dt {
   color: var(--text-2);
 }
 .nw-months dd {
   margin: 0;
-  text-align: right;
+  text-align: end;
 }
 
 /* A report's total leads on the filled panel, as each page's answer does. */

@@ -326,6 +326,7 @@ export function Donut({
           </p>
         ) : (
           <div
+            dir="ltr"
             className="part-ring donut-ring"
             ref={parts.ref}
             {...parts.ring}

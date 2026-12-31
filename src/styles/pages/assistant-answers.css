@@ -39,7 +39,8 @@
   align-self: flex-end;
   max-width: min(620px, 85%);
   padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius) var(--radius) var(--radius-xs) var(--radius);
+  border-radius: var(--radius);
+  border-end-end-radius: var(--radius-xs);
   background: var(--accent-soft);
   white-space: pre-wrap;
   position: relative;
@@ -67,7 +68,7 @@
 }
 .assistant-message .answer ul {
   margin: 0;
-  padding-left: var(--space-5);
+  padding-inline-start: var(--space-5);
 }
 .assistant-message.again {
   padding-top: var(--space-3);
@@ -85,7 +86,7 @@
 .assistant-edit {
   position: absolute;
   top: 50%;
-  right: calc(100% + var(--space-1));
+  inset-inline-end: calc(100% + var(--space-1));
   translate: 0 -50%;
   opacity: 0.6;
 }
@@ -200,17 +201,17 @@
     gap: var(--space-3);
     padding: 0;
     border: 0;
-    text-align: right;
+    text-align: end;
   }
   .answer-table.stacks td:first-child {
     font-weight: var(--weight-semibold);
-    text-align: left;
+    text-align: start;
   }
   .answer-table.stacks td[data-label]::before {
     content: attr(data-label);
     color: var(--text-2);
     font-weight: var(--weight-regular);
-    text-align: left;
+    text-align: start;
   }
 }
 
@@ -263,7 +264,7 @@
 }
 
 .assistant-another {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 button.assistant-another {
   border: 0;
@@ -300,7 +301,7 @@ button.assistant-another {
   border-top-style: solid;
 }
 .assistant-compare .assistant-another {
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 
 .assistant-stopped {
@@ -330,7 +331,7 @@ button.assistant-another {
   color: var(--text);
   font: inherit;
   font-size: var(--text-sm);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition:
     border-color var(--dur-quick) var(--ease),
@@ -417,5 +418,5 @@ button.assistant-another {
 }
 .receipt ul {
   margin: var(--space-2) 0 0;
-  padding-left: var(--space-5);
+  padding-inline-start: var(--space-5);
 }

@@ -106,7 +106,10 @@ export function ChangeExplainer({
             </span>
             <span className="explain-track" aria-hidden="true">
               {row.value !== null && (
-                <i className={row.value >= 0 ? 'up' : 'down'} style={{ left: 0, width: barWidth(row.value, max) }} />
+                <i
+                  className={row.value >= 0 ? 'up' : 'down'}
+                  style={{ insetInlineStart: 0, width: barWidth(row.value, max) }}
+                />
               )}
             </span>
             {row.value === null ? (

@@ -91,7 +91,9 @@ export function BudgetRow({ item, elapsed, onClick }: { item: BudgetItem; elapse
                   : colorFor(item.category),
           }}
         />
-        {elapsed > 0 && elapsed < 1 && <span className="usual-mark" style={{ left: `${elapsed * 100}%` }} />}
+        {elapsed > 0 && elapsed < 1 && (
+          <span className="usual-mark" style={{ insetInlineStart: `${elapsed * 100}%` }} />
+        )}
       </span>
       <small className="muted">
         {t('spentOf', { spent: format(item.spent), limit: item.limit === null ? t('unknown') : format(item.limit) })}
@@ -137,7 +139,7 @@ function BudgetHistory({ history }: { history: BudgetStatus['history'] }) {
               {!hidden && (
                 <span
                   className="usual-mark"
-                  style={{ left: `${Math.max(0, Math.min(100, (h.limit / max) * 100))}%` }}
+                  style={{ insetInlineStart: `${Math.max(0, Math.min(100, (h.limit / max) * 100))}%` }}
                 />
               )}
             </span>

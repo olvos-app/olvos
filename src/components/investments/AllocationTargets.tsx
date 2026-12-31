@@ -304,7 +304,7 @@ function TargetMix({
                         </strong>
                         <span className="usual-bars" aria-hidden="true">
                           {!hidden && <span style={{ width: barWidth(r.percent, 100), background: colourOf(r.key) }} />}
-                          <span className="usual-mark" style={{ left: `${r.target}%` }} />
+                          <span className="usual-mark" style={{ insetInlineStart: `${r.target}%` }} />
                         </span>
                         <small className="muted">
                           {Math.abs(buy) < 1

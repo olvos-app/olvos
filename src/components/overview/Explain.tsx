@@ -62,7 +62,9 @@ function Row({
         {meta && <small>{meta}</small>}
       </span>
       <span className="explain-track" aria-hidden="true">
-        {value !== 0 && <i className={up ? 'up' : 'down'} style={{ left: 0, width: barWidth(Math.abs(value), max) }} />}
+        {value !== 0 && (
+          <i className={up ? 'up' : 'down'} style={{ insetInlineStart: 0, width: barWidth(Math.abs(value), max) }} />
+        )}
       </span>
       <strong>{format(value)}</strong>
     </div>

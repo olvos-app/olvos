@@ -90,11 +90,34 @@ main#main-content:focus {
 :root[data-step='back'] {
   --step: -1;
 }
-:root[dir='rtl'][data-step='forward'] {
-  --step: -1;
+/* Reading direction for what has no start or end of its own: the way forward, and its sign for a sideways move. */
+:root {
+  --along: 1;
+  --ahead: right;
 }
-:root[dir='rtl'][data-step='back'] {
-  --step: 1;
+:root[dir='rtl'] {
+  --along: -1;
+  --ahead: left;
+}
+/* A figure or name among right-to-left words keeps its own order; drawings are placed from the left. */
+:root[dir='rtl'] :is(b, strong, small, span, em) {
+  unicode-bidi: plaintext;
+}
+svg {
+  direction: ltr;
+}
+:root[dir='rtl']
+  :is(
+    .lucide-chevron-right,
+    .lucide-chevron-left,
+    .lucide-arrow-right,
+    .lucide-arrow-left,
+    .lucide-arrow-up-right,
+    .lucide-corner-down-left,
+    .lucide-panel-left-open,
+    .lucide-panel-left-close
+  ) {
+  transform: scaleX(-1);
 }
 table {
   width: 100%;
@@ -103,7 +126,7 @@ table {
 }
 th {
   padding: var(--space-2) var(--space-3);
-  text-align: left;
+  text-align: start;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
   font-size: var(--text-xs);
@@ -140,11 +163,11 @@ tbody tr:last-child > :is(td, th) {
 }
 th:first-child,
 td:first-child {
-  padding-left: var(--space-5);
+  padding-inline-start: var(--space-5);
 }
 th:last-child,
 td:last-child {
-  padding-right: var(--space-5);
+  padding-inline-end: var(--space-5);
 }
 label {
   display: flex;
@@ -219,7 +242,7 @@ details > summary::before {
   width: 7px;
   height: 7px;
   margin: 0 var(--space-1);
-  border-right: 2px solid var(--text-3);
+  border-inline-end: 2px solid var(--text-3);
   border-bottom: 2px solid var(--text-3);
   transform: rotate(-45deg);
   transition: transform var(--dur-quick) var(--ease);
@@ -316,12 +339,12 @@ html[data-navigating] body::before {
   }
   td:first-child,
   th:first-child {
-    padding-left: var(--space-4);
+    padding-inline-start: var(--space-4);
   }
   td:last-child,
   th:last-child,
   :is(td, th):has(~ .hide-sm):not(:has(~ :not(.hide-sm))) {
-    padding-right: var(--space-4);
+    padding-inline-end: var(--space-4);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -381,7 +404,7 @@ html[data-navigating] body::before {
 }
 
 .right {
-  text-align: right;
+  text-align: end;
 }
 /* Right-aligned figures never break ("-" alone above "€25.00"). */
 td.right,

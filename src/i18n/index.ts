@@ -6,6 +6,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
 import { midSentence } from '../../shared/core/text.mjs';
+import { directionOf, inSentence, setDirection } from '../lib/direction.mjs';
 import type accounts from './en/accounts.json';
 import type activity from './en/activity.json';
 import type addholding from './en/addholding.json';
@@ -158,8 +159,10 @@ export async function applyLanguage(code: string) {
     );
     loaded.add(language);
   }
+  setDirection(language);
   await i18n.changeLanguage(language);
   document.documentElement.lang = language;
+  document.documentElement.dir = directionOf(language);
 }
 
 void i18n.use(initReactI18next).init({
@@ -168,8 +171,8 @@ void i18n.use(initReactI18next).init({
   fallbackLng: 'en',
   defaultNS: 'common',
   ns: ['common'],
-  // React escapes what it renders.
-  interpolation: { escapeValue: false },
+  // React escapes what it renders; this only keeps a value apart from right-to-left words around it.
+  interpolation: { escape: inSentence },
   returnNull: false,
   // Text found nowhere (a misspelt key, or an area a file shows without importing its text) is said out loud, so it is
   // caught by the test that opens every page with a clean console. A key given its own fallback text is not missing.

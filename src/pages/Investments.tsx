@@ -1194,7 +1194,7 @@ function HoldingsTable({
                             <button
                               key={s.id}
                               className="chip"
-                              style={{ border: 0, marginRight: 4 }}
+                              style={{ border: 0, marginInlineEnd: 4 }}
                               onClick={() => onSource(s.id)}
                             >
                               {s.name}

@@ -249,7 +249,7 @@
   background: var(--surface-2);
   color: var(--text);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 @media (hover: hover) {
@@ -259,7 +259,7 @@
 }
 
 .bill-likely {
-  margin-left: var(--space-2);
+  margin-inline-start: var(--space-2);
   padding: 0 var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--accent-soft);
@@ -490,13 +490,13 @@
 .runway-scale span {
   position: absolute;
   white-space: nowrap;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% * var(--along)));
 }
 .runway-scale span:first-child {
   transform: none;
 }
 .runway-scale span:last-child {
-  transform: translateX(-100%);
+  transform: translateX(calc(-100% * var(--along)));
 }
 
 /* Selling investments is a second, broader case: its own line under the cash-only figure. */

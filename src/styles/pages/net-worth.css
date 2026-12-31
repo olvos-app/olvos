@@ -24,8 +24,8 @@
     position: absolute;
     top: 0;
     z-index: 1;
-    right: calc(var(--view-width, 108px) + var(--space-2));
-    left: auto;
+    inset-inline-end: calc(var(--view-width, 108px) + var(--space-2));
+    inset-inline-start: auto;
   }
   .hero-graph > .hero-hint {
     margin-top: 48px;
@@ -37,7 +37,7 @@
   }
   /* Room for the View menu, held while the chart loads too, so the range doesn't narrow when it arrives. */
   .hero-graph:has(> .hero-chart) > .hero-range {
-    padding-right: calc(var(--view-width) + var(--space-2));
+    padding-inline-end: calc(var(--view-width) + var(--space-2));
   }
 }
 
@@ -152,7 +152,7 @@
 .explain-row > strong {
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: end;
   min-width: 96px;
 }
 .explain-row.total > span,
@@ -252,7 +252,7 @@
 /* A hidden hero figure: dots at the figure's height. */
 .hero-mask {
   display: inline-block;
-  margin-left: 0.08em;
+  margin-inline-start: 0.08em;
   font-size: var(--text-xl);
   letter-spacing: 0.18em;
   vertical-align: middle;
@@ -421,7 +421,7 @@
 }
 
 .why-cause > span:first-child {
-  padding-left: var(--space-4);
+  padding-inline-start: var(--space-4);
   font-size: var(--text-sm);
 }
 .why-cause > strong {
@@ -626,7 +626,7 @@
   border: 0;
   background: none;
   color: var(--text);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .hero-move strong {
@@ -690,7 +690,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  text-align: right;
+  text-align: end;
 }
 @media (max-width: 600px) {
   :root:is([data-text-size='xlarge'], [data-text-beyond]) .hero-move-end {
@@ -737,7 +737,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
 }
 button.kept-line {
   cursor: pointer;
@@ -764,7 +764,7 @@ button.kept-line:focus-visible {
   font-size: min(var(--text-xl), calc(100cqi / (var(--chars, 10) * 0.95)));
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: end;
 }
 
 .kept-line-bar {

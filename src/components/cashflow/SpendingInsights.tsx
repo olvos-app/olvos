@@ -231,7 +231,10 @@ function ComparedWithUsual({
                   <span className="usual-bars" aria-hidden="true">
                     <span style={{ width: barWidth(c.current ?? 0, max), background: colorFor(c.name) }} />
                     {c.usual && !hidden ? (
-                      <span className="usual-mark" style={{ left: `${Math.min(100, (c.usual / max) * 100)}%` }} />
+                      <span
+                        className="usual-mark"
+                        style={{ insetInlineStart: `${Math.min(100, (c.usual / max) * 100)}%` }}
+                      />
                     ) : null}
                   </span>
                 </button>

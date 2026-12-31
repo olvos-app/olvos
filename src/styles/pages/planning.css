@@ -178,7 +178,7 @@ details[open] > summary .assumption-chips {
   display: inline-block;
   width: 8px;
   height: 8px;
-  margin-right: var(--space-2);
+  margin-inline-end: var(--space-2);
   border-radius: 50%;
   vertical-align: 1px;
 }
@@ -227,7 +227,7 @@ details[open] > summary .assumption-chips {
     scrollbar-width: none;
     /* The strip fades out at its edge, so a tab past it reads as more to scroll to; scrolled to the end, the last tab
        sits clear of the fade (the end padding). */
-    mask-image: linear-gradient(to right, var(--text) calc(100% - var(--space-8)), transparent);
+    mask-image: linear-gradient(to var(--ahead), var(--text) calc(100% - var(--space-8)), transparent);
   }
   .plan-tabs::-webkit-scrollbar {
     display: none;
@@ -537,7 +537,7 @@ details.plan-form[open]::details-content {
 .plan-years-caption {
   caption-side: bottom;
   padding-top: var(--space-2);
-  text-align: left;
+  text-align: start;
   font-size: var(--text-xs);
   color: var(--text-3);
 }
@@ -600,7 +600,7 @@ details.plan-form[open]::details-content {
   }
   .plan-years-list dd {
     margin: 0;
-    text-align: right;
+    text-align: end;
   }
   .plan-years-list dd small {
     display: block;
@@ -644,7 +644,7 @@ details.plan-form[open]::details-content {
 
 /* An answer built on example terms: a small mark before its note. */
 .illustrative-mark {
-  margin-right: var(--space-1);
+  margin-inline-end: var(--space-1);
   vertical-align: 0.05em;
 }
 
@@ -748,11 +748,12 @@ details.plan-form[open]::details-content {
   border-collapse: collapse;
 }
 .scenario-differs :is(th, td) {
-  padding: var(--space-2) 0 var(--space-2) var(--space-3);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3) 0;
   overflow-wrap: anywhere;
   font-weight: var(--weight-medium);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: end;
 }
 .scenario-differs thead th {
   font-size: var(--text-sm);
@@ -764,9 +765,9 @@ details.plan-form[open]::details-content {
 }
 .scenario-differs tbody th {
   width: 42%;
-  padding-left: 0;
+  padding-inline-start: 0;
   font-weight: var(--weight-regular);
-  text-align: left;
+  text-align: start;
 }
 
 .scenario-same > summary {

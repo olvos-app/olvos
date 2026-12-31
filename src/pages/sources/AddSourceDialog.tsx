@@ -306,7 +306,7 @@ export function AddSourceDialog({
                   variant="secondary"
                   type="button"
                   key={url}
-                  style={{ marginLeft: 0 }}
+                  style={{ marginInlineStart: 0 }}
                   onClick={() => applyAddress(url)}
                 >
                   {t('setup.use', { host: new URL(url).host })}

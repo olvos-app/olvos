@@ -83,7 +83,7 @@
 }
 
 .pending-tag {
-  margin-left: var(--space-2);
+  margin-inline-start: var(--space-2);
   padding: 0 var(--space-2);
   border-radius: var(--radius-xs);
   border: 1px dashed var(--border-strong);
@@ -93,7 +93,7 @@
 }
 
 .class-tag {
-  margin-left: var(--space-2);
+  margin-inline-start: var(--space-2);
   padding: 0 var(--space-2);
   border-radius: var(--radius-xs);
   background: var(--surface-2);
@@ -176,7 +176,7 @@
 }
 .identity-text > strong .text-button {
   font-weight: inherit;
-  text-align: left;
+  text-align: start;
 }
 
 .date-tile {

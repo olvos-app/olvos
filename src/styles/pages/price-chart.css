@@ -118,7 +118,7 @@
   place-items: center;
   min-width: 18px;
   height: 18px;
-  margin-left: var(--space-1);
+  margin-inline-start: var(--space-1);
   padding: 0 var(--space-1);
   border-radius: var(--radius-pill);
   background: var(--accent);
@@ -271,7 +271,7 @@
   background: none;
   color: var(--text);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .pro-study > button:focus-visible {
@@ -312,7 +312,8 @@
 .pro-periods {
   justify-self: start;
   width: min(100%, 160px);
-  margin: 0 0 var(--space-2) calc(18px + var(--space-2) + var(--space-2));
+  margin-block: 0 var(--space-2);
+  margin-inline: calc(18px + var(--space-2) + var(--space-2)) 0;
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);

@@ -662,7 +662,7 @@ export function AccountDialog({
                 type="button"
                 disabled={saving}
                 onClick={() => setConfirmDelete(true)}
-                style={{ marginRight: 'auto' }}
+                style={{ marginInlineEnd: 'auto' }}
               >
                 {connected ? t('dialog.removeFromOlvos') : t('dialog.deleteEllipsis')}
               </Button>

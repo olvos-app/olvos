@@ -51,7 +51,7 @@
   background: none;
   padding: 0;
   color: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   min-width: 0;
 }
@@ -183,11 +183,13 @@
   cursor: pointer;
 }
 .recent-asset > button:first-child {
-  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-3) var(--space-1);
 }
 .recent-asset .recent-remove {
   display: inline-flex;
-  padding: var(--space-1) var(--space-2) var(--space-1) 2px;
+  padding-block: var(--space-1);
+  padding-inline: 2px var(--space-2);
   color: var(--text-3);
 }
 .recent-asset.current {
@@ -261,7 +263,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .market-tile:focus-visible {
@@ -484,7 +486,7 @@ svg.market-glyph.flag {
   background: none;
   color: var(--text);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 @media (hover: hover) {
@@ -671,7 +673,7 @@ svg.market-glyph.flag {
   justify-self: start;
   color: var(--text);
   font-weight: var(--weight-semibold);
-  text-align: left;
+  text-align: start;
 }
 @media (max-width: 600px) {
   .free-row {

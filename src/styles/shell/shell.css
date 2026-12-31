@@ -90,19 +90,21 @@
   }
   .shell-row > .sidebar {
     position: sticky;
-    inset: 0 auto auto 0;
+    inset-block: 0 auto;
+    inset-inline: 0 auto;
     align-self: start;
     width: auto;
     height: 100vh;
   }
   .shell-row > .main {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 }
 
 .sidebar {
   position: fixed;
-  inset: 0 auto 0 0;
+  inset-block: 0;
+  inset-inline: 0 auto;
   width: var(--sidebar);
   z-index: 30;
   display: flex;
@@ -178,7 +180,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
-  text-align: left;
+  text-align: start;
   font-weight: var(--weight-medium);
   color: var(--text-2);
   position: relative;
@@ -189,7 +191,7 @@
   outline-offset: -2px;
 }
 .nav-link .count {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: var(--text-xs);
   color: var(--text-3);
 }
@@ -248,12 +250,12 @@
 }
 
 .main {
-  margin-left: var(--sidebar);
+  margin-inline-start: var(--sidebar);
   min-width: 0;
 }
 @media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
   .main {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 }
 
@@ -303,7 +305,7 @@
 }
 
 .topbar-actions {
-  margin-left: auto;
+  margin-inline-start: auto;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -464,7 +466,8 @@
 }
 @media (max-width: 860px), (max-height: 480px) and (pointer: coarse) {
   .demo-banner {
-    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+    padding-block: var(--space-2);
+    padding-inline: var(--space-3) var(--space-2);
     margin-bottom: var(--space-3);
     border-radius: var(--radius-md);
     font-size: var(--text-sm);
@@ -551,7 +554,7 @@
   background: var(--surface-2);
   color: var(--text-3);
   font-size: var(--text-base);
-  text-align: left;
+  text-align: start;
   border-color: transparent;
   box-shadow: var(--shadow-sm);
 }
@@ -600,7 +603,7 @@
 .skip-link {
   position: fixed;
   top: 8px;
-  left: 8px;
+  inset-inline-start: 8px;
   z-index: 100;
   padding: var(--space-3) var(--space-4);
   background: var(--surface);
@@ -702,7 +705,7 @@
   flex-direction: column;
   align-items: stretch;
   gap: var(--space-2);
-  text-align: left;
+  text-align: start;
   font-size: var(--text-sm);
   color: var(--text-3);
 }
@@ -710,7 +713,7 @@
 .focus-exit {
   position: fixed;
   top: var(--space-3);
-  right: var(--space-3);
+  inset-inline-end: var(--space-3);
   z-index: 30;
   display: inline-flex;
   align-items: center;
@@ -772,6 +775,6 @@
 @keyframes page-step-in {
   from {
     opacity: 0;
-    transform: translateX(calc(var(--step, 1) * 24px));
+    transform: translateX(calc(var(--step, 1) * 24px * var(--along)));
   }
 }

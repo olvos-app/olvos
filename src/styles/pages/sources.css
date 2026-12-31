@@ -39,7 +39,7 @@
   box-shadow:
     -1px 0 0 var(--border),
     0 -1px 0 var(--border);
-  text-align: left;
+  text-align: start;
   color: var(--text);
   transition: background var(--dur-quick) var(--ease);
 }
@@ -63,7 +63,7 @@
   line-height: 1.4;
 }
 .catalog-item .chip.beta {
-  margin-left: var(--space-2);
+  margin-inline-start: var(--space-2);
   padding: 1px var(--space-2);
   font-size: var(--text-2xs);
   font-weight: var(--weight-semibold);
@@ -221,7 +221,8 @@
 
 .setup-steps {
   margin: var(--space-1) 0 0;
-  padding: var(--space-4) var(--space-4) var(--space-4) 34px;
+  padding-block: var(--space-4);
+  padding-inline: 34px var(--space-4);
   border-radius: var(--radius-sm);
   background: var(--surface-2);
   font-size: var(--text-base);
@@ -284,7 +285,7 @@
 }
 .source-card header > .icon-btn {
   flex: none;
-  margin-right: calc(-1 * var(--space-2));
+  margin-inline-end: calc(-1 * var(--space-2));
 }
 .source-card header p {
   font-size: var(--text-sm);
@@ -464,12 +465,12 @@
 }
 
 .source-review-value {
-  text-align: right;
+  text-align: end;
   flex: none;
 }
 @media (max-width: 600px) {
   .source-review-value {
-    text-align: left;
+    text-align: start;
   }
 }
 

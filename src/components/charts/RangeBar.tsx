@@ -34,14 +34,14 @@ export function RangeBar({
         {band && (
           <span
             className="range-band"
-            style={{ left: `${at(band.from)}%`, width: `${at(band.to) - at(band.from)}%` }}
+            style={{ insetInlineStart: `${at(band.from)}%`, width: `${at(band.to) - at(band.from)}%` }}
           />
         )}
         {marks.map(m => (
           <i
             key={m.kind}
             className={`range-mark ${m.kind}${m.tone ? ` ${m.tone}` : ''}`}
-            style={{ left: `${at(m.value)}%` }}
+            style={{ insetInlineStart: `${at(m.value)}%` }}
           />
         ))}
       </span>

@@ -37,7 +37,7 @@
   border-radius: var(--radius-sm);
   background: var(--surface-2);
   color: var(--text);
-  text-align: left;
+  text-align: start;
   font: inherit;
   cursor: pointer;
 }
@@ -172,7 +172,7 @@
   margin: 0;
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: end;
 }
 .decision-effects dd small {
   color: var(--text-3);

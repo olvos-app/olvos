@@ -174,7 +174,8 @@
   display: none;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3) var(--space-2);
   border-bottom: 1px solid var(--border);
   background: var(--surface-2);
   font-size: var(--text-sm);
@@ -202,7 +203,7 @@
 /* The whole right edge is the resize handle; a slim grip shows on hover. */
 .editing .react-grid-item > .react-resizable-handle.react-resizable-handle-e {
   top: 0;
-  right: -9px;
+  inset-inline-end: -9px;
   bottom: 0;
   width: 18px;
   height: auto;
@@ -217,7 +218,7 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  right: auto;
+  inset-inline-end: auto;
   bottom: auto;
   width: 4px;
   height: 44px;
@@ -523,11 +524,11 @@
   grid-template-columns: minmax(70px, auto) minmax(0, 1fr) auto;
   align-items: baseline;
   gap: var(--space-3);
-  padding-left: var(--space-4);
-  border-left: 2px solid var(--border);
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--border);
 }
 .milestone-list li:first-child {
-  border-left-color: var(--accent);
+  border-inline-start-color: var(--accent);
 }
 .milestone-list li small {
   color: var(--text-3);
@@ -638,7 +639,7 @@ button.payment-row {
   background: none;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 @media (hover: hover) {

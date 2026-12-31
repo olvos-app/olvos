@@ -3,6 +3,7 @@
 // Numbers people type and percentages they read, in the region's format.
 import { groupsValid, spacedValid } from '../../shared/core/grouping.mjs';
 import { appLocale } from '../../shared/core/locale.mjs';
+import { figure } from './direction.mjs';
 
 /** @type {Map<string, string>} */
 const decimalMarks = new Map();
@@ -122,12 +123,13 @@ const shownPercent = (/** @type {number} */ percent, /** @type {number} */ digit
  */
 export function formatPercent(percent, digits = 1, { sign = false } = {}) {
   const shown = shownPercent(percent, digits);
-  return new Intl.NumberFormat(appLocale(), {
+  const formatter = new Intl.NumberFormat(appLocale(), {
     style: 'percent',
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
     signDisplay: sign ? 'exceptZero' : 'auto',
-  }).format(shown / 100);
+  });
+  return figure(formatter.format(shown / 100));
 }
 
 /**
@@ -138,11 +140,12 @@ export function formatPercent(percent, digits = 1, { sign = false } = {}) {
  * @param {number} [fewest] decimals always written; 0 leaves the zeros off a rate someone typed
  */
 export function formatNumber(n, digits = 1, fewest = digits) {
-  return new Intl.NumberFormat(appLocale(), {
+  const formatter = new Intl.NumberFormat(appLocale(), {
     minimumFractionDigits: fewest,
     maximumFractionDigits: digits,
     signDisplay: 'negative',
-  }).format(n);
+  });
+  return figure(formatter.format(n));
 }
 
 /**

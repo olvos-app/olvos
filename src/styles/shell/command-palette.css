@@ -92,7 +92,8 @@
   .palette-input {
     grid-column: 1;
     grid-row: 1;
-    margin: var(--space-2) 0 var(--space-2) var(--space-3);
+    margin-block: var(--space-2);
+    margin-inline: var(--space-3) 0;
     padding: 0 var(--space-3);
     border: 0;
     border-radius: var(--radius-pill);
@@ -144,7 +145,7 @@
   cursor: pointer;
 }
 .palette-item small {
-  margin-left: var(--space-2);
+  margin-inline-start: var(--space-2);
   font-size: var(--text-sm);
 }
 .palette-item > svg {
@@ -161,7 +162,7 @@
 @media (max-width: 600px) {
   .palette-item small {
     display: block;
-    margin-left: 0;
+    margin-inline-start: 0;
   }
   .palette-item {
     min-height: 48px;

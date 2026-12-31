@@ -5,7 +5,7 @@
 /* Several provider notes in one box. */
 .note-list {
   margin: 0;
-  padding-left: var(--space-4);
+  padding-inline-start: var(--space-4);
   display: grid;
   gap: var(--space-1);
 }
@@ -74,7 +74,7 @@
   column-gap: var(--space-5);
   row-gap: var(--space-1);
   padding: var(--space-4) 0 var(--space-1);
-  text-align: left;
+  text-align: start;
 }
 .scroll-target:has(~ .scroll-target) .empty > svg,
 .scroll-target ~ .scroll-target .empty > svg {
@@ -144,7 +144,7 @@
   color: var(--positive);
 }
 .alert button {
-  margin-left: auto;
+  margin-inline-start: auto;
   border: 0;
   background: none;
   color: inherit;
@@ -233,7 +233,7 @@
   color: inherit;
   font: inherit;
   /* On a phone it can take two lines: they start where the figure does. */
-  text-align: left;
+  text-align: start;
   text-decoration: underline dotted;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -303,7 +303,7 @@
 .loading-row b {
   height: 16px;
   width: 20%;
-  margin-left: auto;
+  margin-inline-start: auto;
   background: var(--surface-2);
   border-radius: var(--radius-xs);
 }

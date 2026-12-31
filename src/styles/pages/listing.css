@@ -52,8 +52,8 @@
   .listing-quote {
     align-content: center;
     justify-items: end;
-    padding-left: var(--space-6);
-    border-left: 1px solid var(--border);
+    padding-inline-start: var(--space-6);
+    border-inline-start: 1px solid var(--border);
     text-align: end;
   }
 }
@@ -283,8 +283,8 @@
 }
 .card .market-facts > .card > .card-head,
 .card .market-facts > .card > .card-body {
-  padding-left: 0;
-  padding-right: 0;
+  padding-inline-start: 0;
+  padding-inline-end: 0;
 }
 .card .market-facts > .card > .card-body {
   padding-bottom: 0;
@@ -317,7 +317,7 @@
   flex: 1 1 14rem;
   gap: 2px;
   max-width: 22rem;
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--text-2);
   font-size: var(--text-sm);
 }
@@ -402,15 +402,15 @@
   border-bottom: 1px solid var(--border);
 }
 .financial-plot .financial-bar:nth-child(1) {
-  left: 0;
+  inset-inline-start: 0;
   width: calc(33.33% - 2px);
 }
 .financial-plot .financial-bar:nth-child(2) {
-  left: 33.33%;
+  inset-inline-start: 33.33%;
   width: calc(33.33% - 2px);
 }
 .financial-plot .financial-bar:nth-child(3) {
-  left: 66.66%;
+  inset-inline-start: 66.66%;
   width: calc(33.33% - 2px);
 }
 @media (max-width: 640px) {
@@ -515,7 +515,7 @@
   padding: var(--space-2) 0;
 }
 .earnings-rows li > :last-child {
-  text-align: right;
+  text-align: end;
 }
 .earnings-rows .year-range {
   margin-top: 0;

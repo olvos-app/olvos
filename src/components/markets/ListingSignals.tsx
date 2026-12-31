@@ -88,7 +88,7 @@ export function Meter({ value, zones, label }: { value: number; zones?: [number,
     <span className="signal-meter" role="img" aria-label={label}>
       {zones && <i className="zone low" style={{ width: `${zones[0]}%` }} />}
       {zones && <i className="zone high" style={{ width: `${100 - zones[1]}%` }} />}
-      <i className="marker" style={{ left: `${Math.max(0, Math.min(100, value))}%` }} />
+      <i className="marker" style={{ insetInlineStart: `${Math.max(0, Math.min(100, value))}%` }} />
     </span>
   );
 }

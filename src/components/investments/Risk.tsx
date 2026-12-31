@@ -40,10 +40,10 @@ function Scale({
     <span className="risk-scale" aria-hidden="true">
       <span className={`risk-scale-track${higherIsBetter ? ' better-high' : ''}`}>
         {marks.map(mark => (
-          <b key={mark} style={{ left: `${(mark / max) * 100}%` }} />
+          <b key={mark} style={{ insetInlineStart: `${(mark / max) * 100}%` }} />
         ))}
         {/* Kept inside the track at both ends, so a reading at the maximum doesn't poke out of it. */}
-        <i style={{ left: `clamp(2px, ${at}%, calc(100% - 2px))` }} />
+        <i style={{ insetInlineStart: `clamp(2px, ${at}%, calc(100% - 2px))` }} />
       </span>
       <span className="risk-scale-labels">
         {labels.map(label => (

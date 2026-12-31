@@ -117,7 +117,7 @@ export function ComingFree({ accounts, onEdit }: { accounts: Account[]; onEdit: 
       >
         <span className="free-track">
           {rows.map(row => (
-            <i key={row.key} className={row.date ? 'exact' : undefined} style={{ left: `${at(row)}%` }} />
+            <i key={row.key} className={row.date ? 'exact' : undefined} style={{ insetInlineStart: `${at(row)}%` }} />
           ))}
         </span>
         <span className="meter-ends">
