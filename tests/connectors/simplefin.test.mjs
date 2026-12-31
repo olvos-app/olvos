@@ -73,6 +73,7 @@ test('an account keeps the kind it started with when its balance crosses zero, a
     assert.deepEqual(owed(), [
       ['Debt', '0.00'],
       ['Cash', '0.00'],
+      ['Debt', '10.00'],
     ]);
     await later(30, '20.00');
     assert.deepEqual(owed()[0], ['Debt', '0.00'], 'in credit: nothing is owed');

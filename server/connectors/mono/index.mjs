@@ -4,7 +4,7 @@
 // link your bank on Mono's hosted page.
 // Docs: https://docs.mono.co/docs/financial-data/integration-guide
 import {
-  balanceAmount,
+  balanceOf,
   collectRows,
   cutShort,
   isoDay,
@@ -110,7 +110,7 @@ export default defineConnector({
           institution: a.institution?.name || 'Mono',
           kind,
           currency,
-          amount: balanceAmount(kind, a.balance == null ? null : Number(a.balance) / 100, currency, name, warnings),
+          ...balanceOf(kind, a.balance == null ? null : Number(a.balance) / 100, currency, name, warnings),
           asOf: ctx.now().toISOString(),
         };
         if (!withBalance([account], warnings).length) continue;

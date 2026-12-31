@@ -119,6 +119,8 @@ export function AccountDialog({
   if (!workspace) return null;
   const type = TYPES.find(item => item.kind === kind);
   const debt = kind === 'Debt';
+  // What a card or loan can be told and an overdraft can't: when, how and from where it is repaid.
+  const repayable = debt && account?.type !== 'overdraft';
   // Accounts that can pay a card: cash that counts today, and the one already chosen even when it has since been
   // hidden or closed, so saving something else never drops the choice.
   const cashAccounts = workspace.accounts.filter(
@@ -417,7 +419,7 @@ export function AccountDialog({
             )}
           </>
         )}
-        {debt && <LoanTerms account={account} accounts={workspace.accounts} focus={terms} />}
+        {repayable && <LoanTerms account={account} accounts={workspace.accounts} focus={terms} />}
         {/* What few accounts need sits folded away, and opens by itself when one of them is already set. */}
         {/* In a household a new account's owners are chosen as it is added, so they are in view. */}
         <details className="advanced" open={moreSet || (!account && people) ? true : undefined}>
@@ -439,7 +441,7 @@ export function AccountDialog({
               )}
             </OptionRow>
           )}
-          {debt && (
+          {repayable && (
             <OptionRow label={t('dialog.repaymentDay')} hint={t('dialog.repaymentDayHint')}>
               {({ id, describedBy }) => (
                 <input
@@ -455,7 +457,7 @@ export function AccountDialog({
               )}
             </OptionRow>
           )}
-          {debt && (
+          {repayable && (
             <OptionRow label={t('dialog.creditLimit', { currency })} hint={t('dialog.creditLimitHint')}>
               {({ id, describedBy }) => (
                 <input
@@ -471,7 +473,7 @@ export function AccountDialog({
               )}
             </OptionRow>
           )}
-          {debt && (
+          {repayable && (
             <OptionRow label={t('dialog.paidFrom')} hint={t('dialog.paidFromHint')} labelled={false}>
               {() => (
                 <SelectField
@@ -507,7 +509,7 @@ export function AccountDialog({
               )}
             </OptionRow>
           )}
-          {debt && connected && (
+          {repayable && connected && (
             <OptionRow label={t('dialog.purchasesAsCredits')} hint={t('dialog.purchasesAsCreditsHint')}>
               {({ id, describedBy }) => (
                 <input
