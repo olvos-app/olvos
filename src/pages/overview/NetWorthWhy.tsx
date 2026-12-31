@@ -80,7 +80,10 @@ export function NetWorthWhy({ insights, onClose }: { insights: Insights; onClose
       {n !== 0n && <i className={n > 0n ? 'up' : 'down'} style={{ left: 0, width: barWidth(money(n), max) }} />}
     </span>
   );
-  const partName = (part: string) => t(`page.parts.${part as Part}`);
+  // An overdraft moves with the payments that caused it, so here it is part of cash.
+  const overdrawn = workspace?.accounts.some(a => a.overdraftOf && a.status !== 'hidden');
+  const partName = (part: string) =>
+    part === 'cash' && overdrawn ? t('why.cashAndOverdrafts') : t(`page.parts.${part as Part}`);
   const rest = (part: (typeof bridge.parts)[number]) =>
     part.change - part.causes.reduce((sum, cause) => sum + cause.value, 0n);
 

@@ -177,14 +177,28 @@ export function createInbox(
     }
 
     // An overdraft its bank reports, and a debt kept by hand that may be the same one: only the person can tell.
-    for (const line of accounts.filter(a => a.overdraftOf && counts(a) && Number(a.amount) > 0)) {
+    // An answer is kept while the account is back in credit, or each new overdraft would ask again.
+    const resting = [];
+    for (const line of accounts.filter(a => a.overdraftOf && counts(a))) {
       const byHand = accounts.filter(
-        a => a.kind === 'Debt' && !a.source && !a.overdraftOf && a.currency === line.currency && counts(a),
+        a =>
+          a.kind === 'Debt' &&
+          !a.source &&
+          !a.overdraftOf &&
+          !a.loan &&
+          !['loan', 'credit_card'].includes(a.type) &&
+          a.currency === line.currency &&
+          counts(a),
       );
       const on = accounts.find(a => a.id === line.overdraftOf);
       if (!on || !byHand.length) continue;
+      const id = digest('overdraftTwice', [line.id, ...byHand.map(a => a.id)]);
+      if (Number(line.amount) === 0) {
+        resting.push(id);
+        continue;
+      }
       items.push({
-        id: digest('overdraftTwice', [line.id, ...byHand.map(a => a.id)]),
+        id,
         group: 'data',
         key: 'overdraftTwice',
         params: { name: on.name },
@@ -292,7 +306,7 @@ export function createInbox(
       const reviewer = item.own ? null : agreement?.reviewer(item.group);
       if (reviewer) Object.assign(item, { wait: true, reviewer: reviewer.name ?? null });
     }
-    return { items: items.map(({ own: _own, ...item }) => item), unknown };
+    return { items: items.map(({ own: _own, ...item }) => item), unknown, resting };
   }
 
   /**
@@ -300,8 +314,8 @@ export function createInbox(
    * gone, which only a look at everything can tell: while something couldn't be checked, answers are kept.
    */
   async function list({ currency = 'EUR' } = {}) {
-    const { items, unknown } = await gather(currency);
-    const current = new Set(items.map(item => item.id));
+    const { items, unknown, resting } = await gather(currency);
+    const current = new Set([...items.map(item => item.id), ...resting]);
     const day = today();
     const previous = saved().responses;
     const responses = previous.filter(r => (current.has(r.id) || unknown.length > 0) && (!r.until || r.until > day));

@@ -368,6 +368,7 @@
     "span": "{{from}} to {{to}}",
     "start": "Start",
     "end": "End",
+    "cashAndOverdrafts": "Cash and overdrafts",
     "causes": {
       "moneyIn": "Money in",
       "moneyOut": "Money out",

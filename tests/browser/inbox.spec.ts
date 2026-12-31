@@ -82,3 +82,27 @@ test("with nothing connected the inbox says what it can't check, not that all is
   await expect(dialog.getByText('No accounts yet, so there is nothing to check.')).toBeVisible();
   await expect(dialog.getByText('Nothing needs you')).toHaveCount(0);
 });
+
+test('an overdraft that may be a debt kept by hand is asked about by its account’s name', async ({ page }) => {
+  const line = {
+    ...account,
+    id: 'o',
+    name: 'Everyday overdraft',
+    kind: 'Debt',
+    type: 'overdraft',
+    overdraftOf: 'bank',
+  };
+  await loadWorkspace(page, {
+    version: 1,
+    demo: false,
+    accounts: [
+      { ...account, amount: '0.00' },
+      { ...line, amount: '50.00' },
+      { ...account, id: 'hand', name: 'Owed to the bank', kind: 'Debt', amount: '50.00' },
+    ],
+    transactions: [],
+  });
+  await page.goto('/#/overview');
+  await expect(page.locator('main').getByText('Everyday’s overdraft now counts as a debt')).toBeVisible();
+  await expect(page.locator('main').getByText(/remove yours, or it counts twice/)).toBeVisible();
+});
