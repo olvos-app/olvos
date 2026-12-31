@@ -1,0 +1,72 @@
+{
+  "readSavedError": "সেভ করা দামের লিংক পড়া যায়নি।",
+  "readError": "দামের লিংক পড়া যায়নি।",
+  "summary": "লিংক থেকে দাম",
+  "summaryLinked": "লিংক থেকে দাম, যুক্ত আছে",
+  "lastPrice": "শেষ দাম {{price}}, {{date}}",
+  "lastSuccess": "শেষ সফল যাচাই {{date}}",
+  "template": "টেমপ্লেট থেকে শুরু করুন",
+  "templatePlaceholder": "টেমপ্লেট থেকে শুরু করুন (ঐচ্ছিক)",
+  "templateTerms": "{{hint}} সাইটের শর্তে এর অনুমতি আছে কি না দেখে নিন।",
+  "fillIn": "লিংক পূরণ করুন",
+  "url": "HTTPS লিংক",
+  "urlLabel": "দামের ফিডের URL",
+  "format": "দামের ফিডের ফরম্যাট",
+  "webPage": "ওয়েব পেজ",
+  "selector": "দামের সিলেক্টর",
+  "selectorPlaceholder": "#price বা .quote .value",
+  "selectorHint": "যে এলিমেন্টে দাম দেখা যায় তার CSS সিলেক্টর। 1.234,56 € বা $1,234.56-এর মতো সংখ্যা পড়া যায়।",
+  "dateSelector": "তারিখের সিলেক্টর (ঐচ্ছিক)",
+  "dateSelectorHint": "এলিমেন্টের তারিখ YYYY-MM-DD ধরনে হতে হবে। না দিলে আজকের তারিখ ধরা হয়।",
+  "pricePath": "দামের পাথ",
+  "priceColumn": "দামের কলাম",
+  "datePath": "তারিখের পাথ (ঐচ্ছিক)",
+  "dateColumn": "তারিখের কলাম",
+  "dateHint": "তারিখ YYYY-MM-DD ধরনে হতে হবে। তারিখের পাথ না দিলে আজকের তারিখ ধরা হয়।",
+  "headers": "রিকোয়েস্ট হেডার (ঐচ্ছিক)",
+  "headersHint": "যে উৎসে API কী লাগে তার জন্য। মানগুলো আপনার সার্ভারে সিল করে রাখা হয়, আর কখনো দেখানো হয় না।",
+  "headerSaved": "{{name}}: সেভ করা",
+  "headerName": "হেডার {{n}}-এর নাম",
+  "headerValue": "হেডার {{n}}-এর মান",
+  "remove": "সরান",
+  "replaceHeaders": "হেডার বদলান",
+  "addHeader": "হেডার যোগ করুন",
+  "multiplier": "গুণক",
+  "multiplierLabel": "দামের গুণক",
+  "multiplierHint": "দাম {{currency}} মুদ্রায়। পেন্সকে পাউন্ড করতে 0.01 দিন।",
+  "found": "পাওয়া গেছে {{price}}, {{date}}",
+  "checking": "দেখা হচ্ছে…",
+  "test": "পরীক্ষা করুন",
+  "save": "লিংক সেভ করুন",
+  "checkNow": "এখনই দেখুন",
+  "stop": "লিংক ব্যবহার বন্ধ করুন",
+  "savedWithHolding": "লিংকটি এই হোল্ডিংয়ের সঙ্গে সেভ হবে।",
+  "templates": {
+    "coingecko": {
+      "name": "CoinGecko (ক্রিপ্টো)",
+      "code": "কয়েন ID",
+      "hint": "CoinGecko-র ঠিকানায় যেমন থাকে, যেমন bitcoin বা usd-coin। কোনো কী লাগে না।"
+    },
+    "euronext": {
+      "name": "Euronext (ইউরোপের শেয়ার ও ফান্ড)",
+      "code": "ISIN-বাজার",
+      "hint": "ISIN ও বাজারের কোড, যেমন NL0010273215-XAMS।"
+    },
+    "ft-etf": {
+      "name": "Financial Times (লন্ডনের ETF)",
+      "code": "টিকার",
+      "hint": "লন্ডনের টিকার, যেমন VWRL। দাম পেন্সে আসে, পাউন্ডে বদলানো হয়।"
+    },
+    "ft-fund": {
+      "name": "Financial Times (ফান্ড)",
+      "code": "ISIN",
+      "hint": "ফান্ডের ISIN, যেমন GB00B3X7QG63। আপনি যে মুদ্রায় ফান্ডটি রাখেন, দামও সেই মুদ্রায়।"
+    },
+    "twelvedata": {
+      "name": "Twelve Data (আপনার কী)",
+      "code": "প্রতীক",
+      "hint": "Twelve Data-র তালিকায় প্রতীকটি যেমন আছে, যেমন AAPL বা VWCE:XETR।"
+    }
+  },
+  "stopNote": "এর সেভ করা হেডার আর দেখানো যাবে না। পরে লিংকটি ব্যবহার করতে চাইলে সেগুলো আবার লিখতে হবে।"
+}
