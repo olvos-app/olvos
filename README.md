@@ -74,7 +74,8 @@ npm ci && npm run build && npm start
 
 Open <http://127.0.0.1:5173>. Olvos starts with sample data, so you can look around before adding anything. To use it
 from your phone or other devices, set `OLVOS_URL` and `OLVOS_PASSWORD`: see
-[self-hosting](docs/self-hosting.md#use-it-from-other-devices).
+[self-hosting](docs/self-hosting.md#use-it-from-other-devices),
+or let [the installer](docs/deploy.md#the-installer) set it up.
 
 | You want                          | Use                                                                                                                              |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |

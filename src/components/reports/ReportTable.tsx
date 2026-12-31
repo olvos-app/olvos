@@ -25,6 +25,7 @@ import {
   saveFile,
   saveReport,
 } from '../../lib/api';
+import { categoryName } from '../../lib/categoryName';
 import { colorFor } from '../../lib/model';
 import { exportState, reportCsv, reportFileName, type ReportRequest } from '../../lib/reportExport.mjs';
 import { ScrollTable } from '../ui/ScrollTable';
@@ -244,7 +245,7 @@ export function TableReport() {
                     <td>
                       <span className="category-name">
                         {data.by === 'category' && <i style={{ background: colorFor(r.name) }} />}
-                        {r.name}
+                        {data.by === 'category' ? categoryName(r.name) : r.name}
                       </span>
                       {!multi && (
                         <span className="usual-bars report-bar" aria-hidden="true">

@@ -14,10 +14,10 @@
     "low": "Tief",
     "close": "Schluss"
   },
-  "ohlcUnavailable": "OHLC nicht verfügbar",
+  "ohlcUnavailable": "Eröffnung, Hoch, Tief und Schluss nicht verfügbar",
   "candlesHint": "Hohle Kerzen steigen, gefüllte fallen. Jeder Docht zeigt das gemeldete Tief und Hoch.",
   "rangeLabel": "{{lower}} bis {{upper}}",
-  "observation": "{{label}}: Beobachtung",
+  "observation": "{{label}}: Werte",
   "monthlyValues": "Monatliche Werte",
   "noMonths": "Keine bekannten Monate für dieses Diagramm.",
   "unpinMonth": "Monat lösen",
@@ -84,7 +84,7 @@
     "aim": "Punkt {{n}} von {{of}}: {{price}}",
     "placed": "Zeichnung hinzugefügt",
     "cancelled": "Zeichnen abgebrochen",
-    "summary": "{{name}} Kurse als {{look}} von {{from}} bis {{to}}, zuletzt {{last}}. Pfeiltasten lesen jeden Wert, Pos1 und Ende springen. Mit einem Zeichenwerkzeug setzen die Pfeile nach oben und unten den Kurs, Enter einen Punkt, Escape bricht ab.",
+    "summary": "Preise von {{name}} als {{look}} von {{from}} bis {{to}}, zuletzt {{last}}. Pfeiltasten lesen jeden Balken, Pos1 und Ende springen. Mit einem Zeichenwerkzeug setzen die Pfeile nach oben und unten den Preis, Enter setzt einen Punkt, Escape bricht ab.",
     "drawnAs": {
       "candles": "Kerzen",
       "hollow": "hohle Kerzen",
@@ -128,7 +128,7 @@
       "TRIX": "Dreifach geglätteter Durchschnitt",
       "AO": "Awesome Oscillator"
     },
-    "every": "Jede Kerze ist",
+    "every": "Jeder Balken ist",
     "everyOf": {
       "day": "Tag",
       "week": "Woche",
@@ -145,10 +145,10 @@
     "yourDrawings": "deine Zeichnungen"
   },
   "estimatesDesc": "Durchgezogene Linien sind erfasste Werte, gestrichelte Linien Schätzungen; fehlende Werte lassen Lücken.",
-  "tradesPlaced": "Am Balken des Tages, nicht zum gezahlten Kurs. B Kauf, S Verkauf, eine Zahl mehrere Trades, ein Ring beides.",
-  "tradesList_one": "Dein Trade in diesem Chart",
-  "tradesList_other": "Deine {{count}} Trades in diesem Chart",
-  "tradeBefore": "{{trade}} (vor Beginn dieses Charts)",
+  "tradesPlaced": "B ist ein Kauf, S ein Verkauf, eine Zahl mehrere. Am jeweiligen Tag eingezeichnet, nicht zum gezahlten Preis.",
+  "tradesList_one": "Dein Trade in diesem Diagramm",
+  "tradesList_other": "Deine {{count}} Trades in diesem Diagramm",
+  "tradeBefore": "{{trade}} (vor Beginn dieses Diagramms)",
   "trade": {
     "buy": "Gekauft",
     "buyCount": "{{count}} gekauft",
@@ -158,5 +158,8 @@
     "buys_other": "{{count}} Käufe",
     "sales_one": "{{count}} Verkauf",
     "sales_other": "{{count}} Verkäufe"
-  }
+  },
+  "showFewer": "Weniger zeigen",
+  "showMore_one": "{{count}} weitere",
+  "showMore_other": "{{count}} weitere"
 }

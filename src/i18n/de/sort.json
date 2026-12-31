@@ -1,7 +1,7 @@
 {
   "title": "Ohne Kategorie zuordnen",
-  "intro": "Wähle eine Kategorie für einen Händler, und alle seine Buchungen folgen, auch spätere.",
-  "introMember": "Wähle eine Kategorie für einen Händler, und alle deine Buchungen von ihm folgen.",
+  "intro": "Wähle eine Kategorie für einen Händler, und alle Umsätze bei ihm folgen, auch spätere.",
+  "introMember": "Wähle eine Kategorie für einen Händler, und alle deine Umsätze bei ihm folgen.",
   "loading": "Zuzuordnende Umsätze",
   "emptyTitle": "Nichts mehr zuzuordnen",
   "emptyBody": "Jeder Umsatz hat eine Kategorie.",
@@ -29,12 +29,12 @@
     "settings": "Einrichten",
     "turnOn": "Einschalten",
     "run": "Für mich sortieren",
-    "running": "Sortiere …",
-    "done_one": "{{count}} Buchung für dich sortiert. Den Rest wählst du.",
-    "done_other": "{{count}} Buchungen für dich sortiert. Den Rest wählst du."
+    "running": "Wird sortiert…",
+    "done_one": "{{count}} Umsatz für dich sortiert. Den Rest wählst du.",
+    "done_other": "{{count}} Umsätze für dich sortiert. Den Rest wählst du."
   },
   "unnamed": {
-    "label": "Buchungen ohne Händler, nach Konto",
+    "label": "Umsätze ohne Händler, nach Konto",
     "title": "{{account}}, ohne Händler",
     "hint": "Kein Name von der Bank. Eine Kategorie für alle, auch spätere."
   },

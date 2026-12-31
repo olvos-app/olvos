@@ -5,9 +5,9 @@
     "edit": "Bedingungen bearbeiten",
     "editLabel": "Bedingungen für {{name}} bearbeiten",
     "notes": {
-      "rate": "Geht von einem festen nominalen Jahreszins aus, geteilt durch die Zahl der Raten pro Jahr, mit Zinsen, die je Rate gerundet werden. Ohne Gebühren, Versicherung, Zinsänderungen oder Sondertilgungen.",
-      "dates": "Die Raten beginnen eine Periode nach Kreditbeginn. Monatliche Termine bleiben am ursprünglichen Tag, begrenzt auf das Monatsende. Die letzte Rate fällt auf das Laufzeitende; auch eine unregelmäßige letzte Periode trägt die Zinsen einer vollen Periode.",
-      "schedule": "Verbleibende Zinsen und Ende der Tilgung folgen dem ursprünglichen Plan, nicht dem tatsächlichen Saldo. Abweichungen können auf ausgelassene oder zusätzliche Zahlungen, Gebühren oder einen älteren erfassten Wert hinweisen."
+      "rate": "Geht von einem festen Jahreszins aus, gleichmäßig auf die Raten verteilt; die Zinsen werden bei jeder Rate gerundet. Ohne Gebühren, Versicherung, Zinsänderungen oder Sondertilgungen.",
+      "dates": "Die erste Rate folgt einen Zahlungsabschnitt nach Kreditbeginn. Monatliche Raten bleiben am selben Tag oder am letzten Tag eines kürzeren Monats. Die letzte Rate fällt auf das Enddatum, mit den Zinsen eines vollen Abschnitts, egal wie lang er ist.",
+      "schedule": "Verbleibende Zinsen und Tilgungsende folgen dem ursprünglichen Plan, nicht deiner tatsächlichen Restschuld. Beide können abweichen: nach ausgelassenen oder zusätzlichen Zahlungen, durch Gebühren oder wenn der erfasste Wert alt ist."
     },
     "noSchedule": "Noch kein Tilgungsplan. Gib unter Kreditbedingungen den ursprünglichen Betrag, den Jahreszins, den Beginn und die Laufzeit oder das Enddatum an.",
     "remaining": "Restschuld",
@@ -23,7 +23,7 @@
     "expectedToday": "Heute erwartet",
     "expectedTodayInfo": "Saldo nach allen bis heute fälligen Raten. Vor Kreditbeginn unbekannt.",
     "difference": "Tatsächlich minus erwartet",
-    "differenceInfo": "Positiv heißt mehr Schulden als erwartet, negativ weniger. Das vergleicht den zuletzt erfassten Saldo mit dem heutigen Plan, auch wenn der Eintrag älter ist.",
+    "differenceInfo": "Positiv heißt mehr Schulden als erwartet, negativ weniger. Verglichen wird der zuletzt erfasste Saldo mit dem heutigen Plan, auch wenn der Eintrag älter ist.",
     "next": "Nächste geschätzte Rate {{date}}: {{payment}}, Tilgung {{principal}}, Zinsen {{interest}}"
   },
   "terms": {

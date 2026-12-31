@@ -1,0 +1,16 @@
+# Olvos on a NAS or a server panel (Synology, TrueNAS, CasaOS, Portainer): paste this file where the system asks for a
+# compose file, and change the three values marked below. See docs/deploy.md → NAS and server panels.
+services:
+  olvos:
+    image: ghcr.io/olvos-app/olvos:latest
+    container_name: olvos
+    restart: unless-stopped
+    ports: ['5173:5173']
+    environment:
+      # 1. The exact address you will open: this machine's own.
+      OLVOS_URL: http://192.168.1.10:5173
+      # 2. A password of your own, 12 or more characters.
+      OLVOS_PASSWORD: change-me
+    volumes:
+      # 3. A folder on this machine that stays, before the colon.
+      - /path/to/olvos:/data

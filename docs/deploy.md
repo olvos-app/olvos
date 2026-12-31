@@ -1,7 +1,8 @@
 # Install Olvos
 
 Start on your own computer: it takes one command, and you can move later with an encrypted backup
-(**Settings → Data & backups**). Every other place Olvos can run is [further down](#anywhere-else).
+(**Settings → Data & backups**). Every other place Olvos can run is [further down](#anywhere-else), most of
+them with [one installer](#the-installer).
 
 ## Your computer
 
@@ -52,25 +53,44 @@ that keeps running. On those clouds, use a small [server](#vps-or-cloud-server) 
 - **On the internet, add two-factor:** set `OLVOS_2FA=totp`, and the next sign-in asks you to scan a QR code
   ([details](self-hosting.md#sign-in-and-two-factor)).
 
+## The installer
+
+On a machine of your own (a computer, a home server or a VPS), one command asks where you want to open Olvos and sets
+it up, with a password it generates:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/olvos-app/olvos/main/deploy/install.sh | sh
+```
+
+| It asks: open Olvos…        | What you need                                        | Guide                                                    |
+| --------------------------- | ---------------------------------------------------- | -------------------------------------------------------- |
+| On this computer only       | Nothing                                              | [Your computer](#your-computer)                          |
+| On every device at home     | Nothing                                              | [NAS and server panels](#nas-and-server-panels)          |
+| On my own devices, anywhere | A free Tailscale account                             | [Tailscale](#home-server-with-tailscale)                 |
+| At my own domain, from home | A domain on Cloudflare                               | [Cloudflare Tunnel](#home-server-with-cloudflare-tunnel) |
+| At my own domain, on a VPS  | A domain, and a Linux server with ports 80, 443 open | [VPS](#vps-or-cloud-server)                              |
+
+It needs [Docker](https://docs.docker.com/get-started/get-docker/), which it installs for you on Linux. Everything goes
+into `~/olvos`: run it again to update. To read the [script](../deploy/install.sh) first, download it and run
+`sh install.sh`.
+
 ## Home server with Tailscale
 
-The simplest secure way to reach Olvos from your phone: it stays invisible to the internet.
+The simplest secure way to reach Olvos from your phone: it stays invisible to the internet, with no domain and no open
+ports. Run it on a machine that stays on (mini PC, Raspberry Pi, old laptop):
 
-1. Install [Tailscale](https://tailscale.com) on an always-on machine (mini PC, Raspberry Pi, old laptop) and on your
-   phone.
-2. On the machine, download the [compose file](../docker-compose.yml) and add your settings beside it:
+1. Run [the installer](#the-installer) and choose **On my own devices, anywhere**.
+2. Open the link it shows and sign in to [Tailscale](https://tailscale.com). A free account is enough.
+3. If it asks, turn on [**HTTPS Certificates**](https://console.tailscale.com/admin/dns) once. Tailscale then lists the
+   address, `olvos.your-tailnet.ts.net`, in the public record every https certificate has. Only your devices can open it.
+4. Install Tailscale on your phone with the same account, and open the address the installer printed.
 
-   ```sh
-   mkdir olvos && cd olvos
-   curl -fsSLO https://raw.githubusercontent.com/olvos-app/olvos/main/docker-compose.yml
-   cat > .env <<'ENV'
-   OLVOS_URL=https://my-server.tailnet-name.ts.net
-   OLVOS_PASSWORD=a-long-unique-passphrase
-   ENV
-   docker compose up -d
-   ```
+Tailscale asks a device to sign in again after 180 days. To avoid that for this one, choose **Disable key expiry** beside
+`olvos` on its [Machines](https://console.tailscale.com/admin/machines) page.
 
-3. Run `tailscale serve --bg 5173`, which gives it that `https://` address inside your Tailscale network only.
+By hand, use the [compose file](../deploy/tailscale/docker-compose.yml): it runs Tailscale beside Olvos, so nothing is
+installed on the machine itself. If the machine already has Tailscale, `tailscale serve --bg 5173` in front of
+[the plain setup](#your-computer) does the same; set `OLVOS_URL` to its `https://` address and `OLVOS_PASSWORD`.
 
 ## Home server with Cloudflare Tunnel
 
@@ -79,18 +99,10 @@ plan is fine.
 
 1. In Cloudflare, open **Zero Trust → Networks → Tunnels → Create a tunnel** (type _Cloudflared_) and copy the token.
 2. Add a **Public hostname** to the tunnel: `olvos.your-domain.com`, service `http://olvos:5173`.
-3. On your machine:
+3. Run [the installer](#the-installer), choose **At my own domain, from home**, and give it the domain and the token.
 
-   ```sh
-   mkdir olvos && cd olvos
-   curl -fsSLO https://raw.githubusercontent.com/olvos-app/olvos/main/deploy/cloudflare-tunnel/docker-compose.yml
-   cat > .env <<'ENV'
-   OLVOS_URL=https://olvos.your-domain.com
-   OLVOS_PASSWORD=a-long-unique-passphrase
-   CLOUDFLARE_TUNNEL_TOKEN=paste-the-token
-   ENV
-   docker compose up -d
-   ```
+By hand, use the [compose file](../deploy/cloudflare-tunnel/docker-compose.yml) with `OLVOS_URL`, `OLVOS_PASSWORD` and
+`CLOUDFLARE_TUNNEL_TOKEN` in an `.env` beside it.
 
 To let only your email reach the page at all, add a policy under **Zero Trust → Access → Applications**.
 
@@ -106,29 +118,17 @@ Any system that runs containers works with these settings:
 | Environment | `OLVOS_URL`: the exact address you open. `OLVOS_PASSWORD`: 12 or more characters |
 | Health      | `GET /healthz`                                                                   |
 
-Many of them take a compose file. Paste this one and change the three values:
+Many of them take a compose file: paste [this one](../deploy/nas/docker-compose.yml) and change the three values it
+marks. If you can sign in to the machine and it has Docker, [the installer](#the-installer) does it all.
 
-```yaml
-services:
-  olvos:
-    image: ghcr.io/olvos-app/olvos:latest
-    container_name: olvos
-    restart: unless-stopped
-    ports: ['5173:5173']
-    environment:
-      OLVOS_URL: http://192.168.1.10:5173
-      OLVOS_PASSWORD: a-long-unique-passphrase
-    volumes: ['/path/to/olvos:/data']
-```
-
-| System                     | Where                                                                                                                                          |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Synology                   | **Container Manager → Project → Create**, with the compose file                                                                                |
-| Unraid                     | **Docker → Add Container**, with the settings above; `/mnt/user/appdata/olvos` for the volume                                                  |
-| TrueNAS SCALE              | **Apps → Discover → Custom App**, with the compose file                                                                                        |
-| CasaOS                     | **App Store → Custom Install → Import**, with the compose file                                                                                 |
-| Portainer                  | **Stacks → Add stack → Web editor**, with the compose file                                                                                     |
-| Coolify, Dokploy, CapRover | A new app from the Docker image, port `5173`, a volume at `/data`, and `OLVOS_URL` set to the domain you give it. Add `OLVOS_TRUST_PROXY=true` |
+| System                     | Where                                                                                                                                                 |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Synology                   | **Container Manager → Project → Create**, with the compose file                                                                                       |
+| Unraid                     | Save [the template](../deploy/unraid.xml) as `/boot/config/plugins/dockerMan/templates-user/olvos.xml`, then **Docker → Add Container** and choose it |
+| TrueNAS SCALE              | **Apps → Discover → Custom App**, with the compose file                                                                                               |
+| CasaOS                     | **App Store → Custom Install → Import**, with the compose file                                                                                        |
+| Portainer                  | **Stacks → Add stack → Web editor**, with the compose file                                                                                            |
+| Coolify, Dokploy, CapRover | A new app from the Docker image, port `5173`, a volume at `/data`, and `OLVOS_URL` set to the domain you give it. Add `OLVOS_TRUST_PROXY=true`        |
 
 `http://` is fine inside your home network. To open Olvos from outside, put HTTPS in front of it: Tailscale, a tunnel or
 [your own reverse proxy](#behind-your-own-reverse-proxy).
@@ -174,16 +174,9 @@ alerts or scheduled backups; to keep it awake, set `min_machines_running = 1` in
 For Hetzner, DigitalOcean, Linode, Vultr, OVH, AWS (EC2, Lightsail), Google Cloud, Azure and Oracle Cloud. You need a
 domain, and a Linux server with ports 80 and 443 open.
 
-**On a server you can sign in to.** Point your domain's **A record** at it, then:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/olvos-app/olvos/main/deploy/install.sh | sh
-```
-
-The [script](../deploy/install.sh) installs Docker if needed, asks for your domain, generates a password and starts
-Olvos behind [Caddy](https://caddyserver.com), which gets the HTTPS certificate
-([compose file](../deploy/vps/docker-compose.yml)). Run it again to update. To read it first, download it and run
-`sh install.sh`.
+**On a server you can sign in to.** Point your domain's **A record** at it, then run [the installer](#the-installer)
+and choose **At my own domain, on this server**. It starts Olvos behind [Caddy](https://caddyserver.com), which gets the
+HTTPS certificate ([compose file](../deploy/vps/docker-compose.yml)).
 
 **While creating the server.** Paste [cloud-init.yml](../deploy/vps/cloud-init.yml) into the provider's **user data**
 box (also called cloud config, startup script or custom data), with your domain in it. The server sets itself up; then

@@ -27,7 +27,7 @@
     "all": "Alle Einstellungen",
     "search": "Einstellungen durchsuchen",
     "noMatch": "Keine Einstellung passt zu „{{query}}“.",
-    "find": "Eine Einstellung finden: Design, Sicherung, Zwei-Faktor…",
+    "find": "Einstellungen durchsuchen",
     "about": {
       "appearance": "Design, Akzentfarbe, Schriftgröße und Schrift",
       "display": "Währung, Sprache, Beträge und die Seiten im Menü",
@@ -73,7 +73,7 @@
       "agreement": "Haushaltsvereinbarung"
     },
     "keywords": {
-      "appearance": "design dunkel hell farbe akzent schriftgröße dichte gewinne rot grün schrift theme dark light colour color accent text size density gains red green font",
+      "appearance": "design dunkel hell farbe akzent schriftgröße dichte gewinne rot grün schrift schriftart theme dark light colour color accent text size density gains red green font typeface system",
       "display": "währung berichtswährung beträge verbergen ganze zahlen logos marktpreise startseite seiten navigation reihenfolge seitenleiste currency reporting hide amounts whole numbers logos market prices start page pages navigation order sidebar",
       "market": "preise anbieter schlüssel prices providers yahoo twelve data alpha vantage finnhub keys",
       "alerts": "benachrichtigungen hinweise ntfy signal webhook e-mail budget rechnungen preis einzahlung ruhezeiten notifications email bills price contribution quiet hours",
@@ -85,15 +85,16 @@
       "about": "version lizenz rechtliche hinweise licence license legal notice",
       "assistant": "ki assistent claude openai gemini google openrouter groq ollama modell llm chat ai assistant model",
       "securities": "wertpapiere instrumente aktien fonds etf isin symbol ticker fakten preislink positionen securities instruments stocks funds facts price feed holdings",
-      "household": "haushalt familie partner mitglieder personen einladen benutzer anmeldungen",
-      "beneficiaries": "begünstigte tod notfall freigabecode brief erbe vertrauensperson",
-      "agreement": "haushalt vereinbarung geteilte kosten aufteilen partner rücklage gemeinsam"
+      "household": "haushalt familie partner mitglieder personen einladen benutzer anmeldungen household family members people invite users logins",
+      "beneficiaries": "begünstigte tod notfall freigabecode brief erbe vertrauensperson beneficiaries death emergency release code letter inheritance trusted person",
+      "agreement": "haushalt vereinbarung geteilte kosten aufteilen partner rücklage gemeinsam wer prüft household agreement shared costs split reserve joint who reviews"
     }
   },
   "language": {
     "title": "Sprache",
-    "hint": "Die Sprache der Oberfläche. Noch nicht übersetzter Text erscheint auf Englisch; Zahlen und Daten folgen dem Regionsformat.",
-    "label": "Sprache"
+    "hint": "Die Sprache der Oberfläche. Noch nicht übersetzter Text erscheint auf Englisch; Zahlen und Daten folgen dem Regionsformat. Beta heißt: Noch kein Muttersprachler hat sie ganz gelesen.",
+    "label": "Sprache",
+    "beta": "{{name}} (Beta)"
   },
   "region": {
     "title": "Regionsformat",
@@ -132,7 +133,7 @@
     "ratesStale": "{{provider}}, {{date}} (veraltet). Berichtswährung {{currency}}.",
     "ratesNone": "Gerade nicht verfügbar.",
     "shortcuts": "Tastenkürzel",
-    "shortcutsHint": "<0>⌘</0> <1>K</1> oder <2>Strg</2> <3>K</3> suchen und überallhin springen, <4>Umschalt</4> <5>H</5> Beträge verbergen",
+    "shortcutsHint": "<0>⌘</0> <1>K</1> oder <2>Strg</2> <3>K</3> suchen und überallhin springen, <4>Umschalt</4> <5>H</5> Beträge verbergen, <6>Umschalt</6> <7>F</7> Fokusmodus",
     "advice": "Keine Beratung",
     "adviceHint": "Zahlen und Rechnungen, keine Finanz-, Anlage- oder Steuerberatung. Prüfe alles Wichtige anhand der Auszüge deines Anbieters.",
     "readNotice": "Hinweis lesen",
@@ -261,13 +262,13 @@
     "start": "Startseite",
     "show": "{{page}} zeigen",
     "pages": "Seiten",
-    "pagesHint": "Schalte aus, was du nicht nutzt, und ordne den Rest in jeder Gruppe nach deinen Wünschen. Übersicht, Quellen und Einstellungen bleiben immer, und die Übersicht zeigt kein Widget einer ausgeschalteten Seite.",
+    "pagesHint": "Schalte aus, was du nicht nutzt, und lege die Reihenfolge fest. Übersicht, Quellen und Einstellungen bleiben immer.",
     "moveUp": "{{page}} nach oben",
     "moveDown": "{{page}} nach unten"
   },
   "alerts": {
     "title": "Hinweise",
-    "intro": "Für diesen Arbeitsbereich gespeichert. Benachrichtigungen außerhalb der App sind aus, bis du sie unten einschaltest.",
+    "intro": "Außerhalb der App bleiben Benachrichtigungen aus, bis du sie einschaltest.",
     "loading": "Einstellungen für Hinweise werden geladen…",
     "retry": "Erneut versuchen",
     "billWindow": "Zeitraum für Rechnungserinnerungen",
@@ -277,37 +278,37 @@
     "kinds": {
       "budget": {
         "title": "Budgetgrenzen",
-        "hint": "Ausgaben über deiner vollen Monatsgrenze, einschließlich eines bekannten Übertrags aus Vormonaten."
+        "hint": "Die Ausgaben überschreiten eine Monatsgrenze."
       },
       "source": {
         "title": "Probleme mit Quellen",
-        "hint": "Fehlgeschlagene Synchronisierungen oder abgelaufener Zugriff, die deine Aufmerksamkeit brauchen."
+        "hint": "Eine Synchronisierung schlägt fehl oder ein Zugriff läuft ab."
       },
       "bill": {
         "title": "Anstehende Rechnungen",
-        "hint": "Nur wiederkehrende Zahlungen, die du bestätigt oder selbst hinzugefügt hast."
+        "hint": "Eine bestätigte Rechnung ist bald fällig."
       },
       "price": {
         "title": "Große Kursbewegungen",
-        "hint": "Eine Position bewegt sich zwischen den letzten bereinigten Tagesschlusskursen um mindestens 8 %."
+        "hint": "Eine Position bewegt sich zwischen zwei Tagesschlusskursen um 8 % oder mehr."
       },
       "contribution": {
         "title": "Einzahlungsgrenzen",
-        "hint": "Ein gespeicherter Freibetrag erreicht 90 % seiner Grenze, wenn der verbleibende Spielraum bekannt ist."
+        "hint": "Eine Einzahlungsgrenze ist zu 90 % ausgeschöpft."
       },
       "news": {
         "title": "Nachrichtenlage",
-        "hint": "Die bewerteten Schlagzeilen dieser Woche zu etwas, das du hältst oder beobachtest, fallen negativ oder positiv aus. Braucht unter Marktdaten eine Quelle für die Tonlage von Schlagzeilen."
+        "hint": "Schlagzeilen zu dem, was du hältst oder beobachtest, gehen in eine Richtung. Braucht die Tonlage von Schlagzeilen unter Marktdaten."
       },
       "signal": {
         "title": "Signale",
-        "hint": "Etwas, das du hältst oder beobachtest, kreuzt nachhaltig seinen 200-Tage-Durchschnitt oder fällt ein weiteres Zehntel unter sein Jahreshoch. Keine Finanzberatung."
+        "hint": "Kreuzt den 200-Tage-Durchschnitt oder fällt ein weiteres Zehntel unter das Jahreshoch. Keine Beratung."
       }
     }
   },
   "notifications": {
     "title": "Benachrichtigungen",
-    "memberNote": "Benachrichtigungen erscheinen hier in Olvos. Sie anderswohin zu senden (E-Mail, ntfy, Signal, ein Webhook), richtet der Admin des Haushalts ein.",
+    "memberNote": "Hinweise erscheinen hier in Olvos. Sie anderswohin zu senden (E-Mail, ntfy, Signal, ein Webhook), richtet der Admin des Haushalts ein.",
     "sent": "Testbenachrichtigung gesendet.",
     "loading": "Benachrichtigungen werden geladen…",
     "none": "Noch kein Zustellweg. Benachrichtigungen per ntfy, Signal, Webhook oder E-Mail werden dort hinzugefügt, wo der Server eingerichtet wird.",
@@ -344,10 +345,10 @@
     "on": "An",
     "offChip": "Aus",
     "password": "Passwort",
-    "passwordHint": "Festgelegt dort, wo der Server eingerichtet ist; dort wird es auch geändert.",
+    "passwordHint": "Wird auf dem Server festgelegt und geändert.",
     "twoFactor": "Zwei-Faktor (Authenticator-App)",
     "codesLeft": "Noch {{count}} Wiederherstellungscodes. Handy und Codes verloren? Du kannst die Zwei-Faktor-Anmeldung auf dem Server zurücksetzen.",
-    "codesLeftMember": "Noch {{count}} Wiederherstellungscodes. Handy und Codes verloren? Bitte die Verwaltung des Haushalts um einen neuen Einladungslink.",
+    "codesLeftMember": "Noch {{count}} Wiederherstellungscodes. Handy und Codes verloren? Bitte den Admin des Haushalts um einen neuen Einladungslink.",
     "addTotp": "Ein Code aus einer Authenticator-App nach dem Passwort kann dort verlangt werden, wo der Server eingerichtet ist.",
     "providerMfa": "Dein Identitätsanbieter übernimmt die Mehrfaktor-Authentifizierung. Der Authenticator von Olvos gilt nur für die Anmeldung mit Passwort.",
     "newCodes": "Neue Wiederherstellungscodes",
@@ -526,7 +527,7 @@
   "beneficiaries": {
     "title": "Begünstigte",
     "loadFailed": "Deine Begünstigten konnten nicht geladen werden.",
-    "intro": "Jemand, dem du vertraust, kann eine Übersicht über dein Geld lesen, falls dir etwas zustößt: wo es liegt, was du schuldest, was regelmäßig abgebucht wird, und einen Brief von dir. Du gibst ihr oder ihm einen Freigabecode. Damit beginnt nur eine Wartezeit, über die du auf allen Kanälen informiert wirst, und du kannst sie stoppen.",
+    "intro": "Jemand, dem du vertraust, kann eine Übersicht über dein Geld lesen, falls dir etwas zustößt. Dazu braucht die Person einen Freigabecode von dir. Wird er benutzt, beginnt eine Wartezeit, über die du informiert wirst und die du stoppen kannst.",
     "unavailable": "Ohne Anmeldung sieht jeder, der Olvos erreicht, ohnehin alles. Richte zuerst die Anmeldung ein.",
     "parts": {
       "accounts": "Konten und Salden",
@@ -556,17 +557,17 @@
     "idleOff": "Nie",
     "days_one": "{{count}} Tag",
     "days_other": "{{count}} Tage",
-    "waitHint": "Während der Wartezeit wirst du auf allen Kanälen und auf jeder Seite informiert, und Stopp beendet sie. Startet sie von selbst, wirst du 14, 7 und 1 Tag vorher gewarnt; zum Lesen braucht es trotzdem den Code.",
+    "waitHint": "Während der Wartezeit wirst du auf allen Kanälen und auf jeder Seite informiert, und „Stoppen“ beendet sie. Startet sie von selbst, wirst du 14, 7 und 1 Tag vorher gewarnt. Zum Lesen braucht es immer den Code.",
     "waiting": "{{name}} hat den Freigabecode eingegeben. Die Übersicht öffnet sich am {{date}}, wenn du es nicht stoppst.",
     "open": "{{name}} kann die Übersicht seit dem {{date}} lesen.",
     "stop": "Stoppen",
-    "note": "Nur lesen: keine Anmeldung, keine Zugangsdaten, keine Änderungen. Codes werden nur als Hash gespeichert und nie in Sicherungen, also erstelle nach einer Wiederherstellung neue. Läuft Olvos nur in deinem Heimnetz, sag ihnen, wo es steht.",
-    "memberChannels": "Hinweise zu deinen Begünstigten gehen mit deinem und ihrem Namen an die Benachrichtigungskanäle des Haushalts und erscheinen auf jeder Seite, wenn du dich anmeldest. Im Aktivitätsprotokoll des Admins steht, wen du benannt hast. Nur du siehst deinen Brief und deine Übersicht, und nur du kannst eine Wartezeit stoppen.",
+    "note": "Nur lesen: keine Anmeldung, keine Zugangsdaten, keine Änderungen. Olvos kann einen Code nicht noch einmal zeigen, und Sicherungen enthalten keine Codes, also erstelle nach einer Wiederherstellung neue. Läuft Olvos nur in deinem Heimnetz, sag den Personen, wo es steht.",
+    "memberChannels": "Hinweise gehen mit deinem Namen und dem der begünstigten Person an die Benachrichtigungskanäle des Haushalts, und im Aktivitätsprotokoll des Admins steht, wen du benannt hast. Nur du siehst deinen Brief und deine Übersicht, und nur du kannst eine Wartezeit stoppen.",
     "notice": {
       "whose": "{{name}}: {{title}}",
       "requested": {
         "title": "Jemand möchte deine Übersicht lesen",
-        "message": "{{name}} hat den Freigabecode eingegeben. Sie öffnet sich am {{date}}, wenn du es nicht stoppst."
+        "message": "{{name}} hat den Freigabecode eingegeben. Deine Übersicht öffnet sich am {{date}}, wenn du es nicht stoppst."
       },
       "reminder": {
         "title": "Deine Übersicht öffnet sich bald",
@@ -584,7 +585,7 @@
   },
   "kit": {
     "title": "Notfallpaket",
-    "intro": "Wo die Unterlagen sind, wen man anruft und wie man die Sicherungen zurückholt: für die Menschen, die sich dann kümmern. Ausgedruckt hilft es auch, wenn dieser Server nicht mehr da ist. Deine Begünstigten können es sehen.",
+    "intro": "Wo die Unterlagen sind, wen man anruft und wie man die Sicherungen zurückholt: für die Menschen, die sich dann kümmern. Ausgedruckt hilft es auch, wenn dieser Server nicht mehr da ist. Auf Wunsch sehen es auch deine Begünstigten.",
     "documents": "Wo Dinge aufbewahrt werden",
     "what": "Unterlage {{n}}",
     "whatPlaceholder": "Testament, Versicherung, Urkunden",
@@ -616,7 +617,7 @@
     "intro": "Für deine Partnerin, deinen Partner oder eine Beratung: Wähle, was es enthält, sieh dir die Datei selbst an und speichere sie dann. Olvos schickt sie nirgendwohin; du entscheidest, wer sie bekommt.",
     "holds": "Es enthält",
     "parts": {
-      "netWorth": "Vermögen und seine Monate",
+      "netWorth": "Nettovermögen und seine Monate",
       "accounts": "Konten und Salden",
       "debts": "Schulden",
       "holdings": "Anlagen",
@@ -626,7 +627,7 @@
     },
     "from": "Von",
     "to": "Bis",
-    "periodHint": "Der Zeitraum gilt für die Ausgaben und die Vermögensmonate; Salden, Anlagen, Rechnungen und Ziele sind auf dem heutigen Stand.",
+    "periodHint": "Der Zeitraum gilt für die Ausgaben und die Monate des Nettovermögens; Salden, Anlagen, Rechnungen und Ziele sind auf dem heutigen Stand.",
     "hideNames": "Kontonamen und Banken weglassen",
     "note": "Eine Notiz oben (optional)",
     "preview": "Vorschau",
@@ -634,10 +635,10 @@
     "previewTitle": "Die Datei, wie sie gespeichert wird",
     "previewFirst": "Sieh dir die Vorschau an, bevor du die Datei speicherst.",
     "kinds": {
-      "Cash": "Bargeld",
+      "Cash": "Bank & Bargeld",
       "Investments": "Anlagen",
       "Crypto": "Krypto",
-      "Property": "Immobilien",
+      "Property": "Sachwerte",
       "Metals": "Edelmetalle",
       "Other": "Sonstiges",
       "Debt": "Schulden"
@@ -658,13 +659,13 @@
       "period": "{{from}} bis {{to}}",
       "bill": "Rechnung",
       "date": "Nächste",
-      "nextDays_one": "Fällig in den nächsten {{count}} Tag; geschätzt aus früheren Zahlungen.",
+      "nextDays_one": "Fällig innerhalb von {{count}} Tag; geschätzt aus früheren Zahlungen.",
       "nextDays_other": "Fällig in den nächsten {{count}} Tagen; geschätzt aus früheren Zahlungen.",
       "goal": "Ziel",
       "saved": "Gespart",
       "target": "Zielbetrag",
       "none": "Hier ist nichts.",
-      "numbered": "{{kind}}-Konto {{n}}",
+      "numbered": "{{kind}}, Konto {{n}}",
       "unknown": "Unbekannt",
       "unknownTitle": "Was nicht ermittelt werden konnte",
       "footer": "Mit Olvos aus den gespeicherten Daten erstellt. Salden wie erfasst, nicht von den Banken bestätigt; keine Beratung."
@@ -677,12 +678,12 @@
     "loadFailed": "Die Haushaltsvereinbarung konnte nicht geladen werden.",
     "noHousehold": "Sobald jemand anderes dem Haushalt beitritt, könnt ihr hier vereinbaren, was ihr teilt und wie es aufgeteilt wird.",
     "you": "Du",
-    "admin": "Die Verwaltung",
+    "admin": "Der Admin",
     "someone": "Jemand, der gegangen ist",
     "unknown": "Unbekannt",
     "proposalTitle": "Eine vorgeschlagene Änderung",
-    "proposedBy": "{{name}} hat das am {{date}} vorgeschlagen",
-    "waitingFor": "Wartet darauf, dass {{names}} zustimmt.",
+    "proposedBy": "Vorgeschlagen am {{date}}: {{name}}",
+    "waitingFor": "Zustimmung fehlt noch: {{names}}.",
     "accept": "Annehmen",
     "decline": "Ablehnen",
     "agreedOn": "Vereinbart am {{date}}.",
@@ -704,7 +705,7 @@
     "partOf": "{{name}} {{percent}} %",
     "nothingShared": "Keine Ausgaben geteilt.",
     "reserveTerm": "Eine gemeinsame Rücklage von {{amount}}.",
-    "reviews": "{{name}} kümmert sich um {{what}}.",
+    "reviews": "Zuständig für {{what}}: {{name}}.",
     "groups": {
       "transactions": "Zahlungen zum Sortieren und Prüfen",
       "plans": "Pläne und Rechnungen",
@@ -729,7 +730,7 @@
     "partsOff": "Die Anteile passen nicht mehr zum Haushalt: Schlag neue vor.",
     "groupShared": "Gemeinsame Ausgaben",
     "groupReserve": "Rücklage",
-    "groupReviews": "Wer was prüft",
+    "groupReviews": "Wer sich um was kümmert",
     "chosen_one": "{{count}} gewählt",
     "chosen_other": "{{count}} gewählt",
     "partsTotal": "Die Anteile ergeben {{total}} %",

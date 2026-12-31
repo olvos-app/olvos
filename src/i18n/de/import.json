@@ -39,11 +39,11 @@
   "currencyMismatch": "Dieser Auszug ist in {{currency}}, das Konto aber nicht. Wähle ein Konto in {{currency}}.",
   "problems_one": "{{count}} Zeile lässt sich nicht lesen und wird übersprungen, zum Beispiel Zeile {{row}}: {{message}}.",
   "problems_other": "{{count}} Zeilen lassen sich nicht lesen und werden übersprungen, zum Beispiel Zeile {{row}}: {{message}}.",
-  "dateOrderQuestion": "Steht in diesen Daten der Tag oder der Monat zuerst?",
+  "dateOrderQuestion": "Steht in diesen Datumsangaben der Tag oder der Monat zuerst?",
   "dateOrder": "Reihenfolge im Datum",
   "checkRead": "Prüfen, wie die Datei gelesen wurde",
   "column": "Spalte {{name}}",
-  "datesLabel": "Daten",
+  "datesLabel": "Datumsangaben",
   "numbers": "Zahlen",
   "numberStyle": "Zahlenformat",
   "firstRows": "Erste Zeilen",
@@ -72,9 +72,9 @@
   "becomesUnknown": "Kontostand ab {{date}} unbekannt",
   "alreadyIn": "Schon in {{name}} importiert.",
   "demo": "Starte zuerst mit deinen eigenen Daten: Der Beispiel-Arbeitsbereich nimmt keine importierten Kontoauszüge auf.",
-  "demoMember": "Der Haushalt nutzt noch Beispieldaten. Die Verwaltung deines Haushalts beginnt zuerst mit echten Daten; danach kannst du deine eigenen hinzufügen.",
+  "demoMember": "Der Haushalt nutzt noch Beispieldaten. Zuerst beginnt der Admin des Haushalts mit echten Daten; dann kannst du deine eigenen hinzufügen.",
   "compare": {
-    "button": "Kontoauszug vergleichen",
+    "button": "Details des Auszugs vergleichen",
     "sameDay": "Gleicher Tag; die Saldo-Grundlage kann abweichen",
     "statement": "Schlusssaldo laut Auszug, {{date}}",
     "saved": "Für den Tag gespeicherter Saldo, {{time}}",
@@ -90,5 +90,5 @@
   },
   "needCurrency": "Wähle eine Währung, um zu importieren.",
   "needName": "Gib dem Konto einen Namen, um zu importieren.",
-  "unread": "In dieser Datei wurden keine Daten und Beträge gefunden. Wähle eine andere oder ihre Spalten unten."
+  "unread": "In dieser Datei wurden keine Datumsangaben und Beträge gefunden. Wähle eine andere Datei oder unten ihre Spalten."
 }

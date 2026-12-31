@@ -307,7 +307,7 @@ export function Sources() {
       </div>
       {syncable && (
         <p className="sync-summary">
-          <Clock3 size={14} /> {t('schedule', { interval: intervalLabel(ts, syncEvery).toLowerCase() })}{' '}
+          <Clock3 size={14} /> {t('schedule', { interval: intervalLabel(ts, syncEvery) })}{' '}
           <button className="text-button" onClick={() => navigate('settings', 'data')}>
             {t('changeDefault')}
           </button>{' '}

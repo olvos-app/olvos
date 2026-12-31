@@ -5,11 +5,11 @@
     "quantity": "Gib die Stückzahl ein.",
     "price": "Gib den Preis je Einheit ein.",
     "currency": "Wähle die Währung, in der es notiert.",
-    "potName": "Gib dem neuen Pensionstopf einen Namen."
+    "potName": "Gib dem neuen Rententopf einen Namen."
   },
   "title": "Position hinzufügen",
   "demo": "Beginne zuerst mit deinen eigenen Daten: Beispieldaten können keine echten Einträge aufnehmen.",
-  "demoMember": "Der Haushalt nutzt noch Beispieldaten. Die Verwaltung deines Haushalts beginnt zuerst mit echten Daten; danach kannst du deine eigenen hinzufügen.",
+  "demoMember": "Der Haushalt nutzt noch Beispieldaten. Zuerst beginnt der Admin des Haushalts mit echten Daten; dann kannst du deine eigenen hinzufügen.",
   "change": "Ändern",
   "asset": "Wertpapier",
   "held": "Von Hand geführt",
@@ -49,15 +49,15 @@
   "paidByNone": "Keine Angabe",
   "paidByYou": "Mir",
   "paidByEmployer": "Meinem Arbeitgeber",
-  "pot": "Pensionstopf",
+  "pot": "Rententopf",
   "potNone": "Keiner: von Hand hinzugefügt",
   "potNew": "Ein neuer Topf",
   "potName": "Name des Topfs",
   "potNamePlaceholder": "Betriebsrente",
   "move": {
-    "title": "In einen Pensionstopf verschieben",
+    "title": "In einen Rententopf verschieben",
     "what": "was verschoben würde",
-    "reading": "Lese, was verschoben würde…",
+    "reading": "Wird ermittelt, was verschoben würde…",
     "explain": "Jeder Eintrag dieses Fonds in {{from}} wird so in den Topf verschoben, wie er erfasst wurde: Daten, Preise und wer gezahlt hat. Nichts wird verkauft oder gekauft, dein Gesamtwert bleibt gleich.",
     "entries": "Einträge",
     "buys_one": "{{count}} Kauf",
@@ -77,10 +77,10 @@
     "unsaid_other": "{{count}} ohne Angabe",
     "same": "Es ändert, welches Konto diesen Fonds gehalten hat, auch in früheren Monaten; es ändert nicht, was dir gehört.",
     "confirm": "Verschieben",
-    "open": "In einen Pensionstopf verschieben",
+    "open": "In einen Rententopf verschieben",
     "unsure": "Olvos konnte nicht feststellen, ob der Fonds verschoben wurde. Sieh dir das Konto an, bevor du es erneut versuchst."
   },
   "removePriceNote": "Der Wert richtet sich dann wieder nach dem Preis davor. Das lässt sich nicht rückgängig machen.",
-  "removeTradeNote": "Stück, Kosten und Gewinne werden ohne diesen Eintrag neu berechnet. Das lässt sich nicht rückgängig machen.",
+  "removeTradeNote": "Stückzahl, Kosten und Gewinne werden ohne diesen Eintrag neu berechnet. Das lässt sich nicht rückgängig machen.",
   "remove": "Entfernen"
 }

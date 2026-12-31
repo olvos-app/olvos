@@ -27,6 +27,7 @@ import { useRoute } from '../../app/router';
 import { useKeptFocus } from '../../app/useKeptFocus';
 import { type Alert, getAlerts, respondToAlert } from '../../lib/api';
 import { onOpenAttention, setAttention } from '../../lib/attention';
+import { categoryName } from '../../lib/categoryName';
 import { Button } from '../ui/primitives/button';
 import { Dialog, Empty } from '../ui/ui';
 
@@ -164,7 +165,11 @@ export function Alerts({ fromMore = false }: { fromMore?: boolean }) {
                 // A kind of alert this page doesn't know yet keeps the English it came with.
                 const known = Boolean(alert.key) && i18n.exists(`alerts:items.${alert.key}.title`);
                 const words = alertText(known ? alert : { ...alert, key: undefined }, (key, values) =>
-                  t(key as never, { ...values }),
+                  // A budget alert is named after its category.
+                  t(key as never, {
+                    ...values,
+                    ...(alert.kind === 'budget' && { name: categoryName(`${values?.name}`) }),
+                  }),
                 );
                 return (
                   <li key={alert.id} className="alerts-item">

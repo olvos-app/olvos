@@ -21,6 +21,7 @@ import {
   type SpendingEvent,
   type SpendingEventInput,
 } from '../../lib/api';
+import { categoryName } from '../../lib/categoryName';
 import { continued, shortDate } from '../../lib/model';
 import { formatNumber } from '../../lib/numbers.mjs';
 import { ConfirmStep } from '../ui/ConfirmStep';
@@ -116,7 +117,7 @@ export function SpendingEvents({ onPeriod }: { onPeriod?: () => void }) {
                   <p className="plan-groups">
                     {event.categories.map(row => (
                       <span className="chip" key={row.category}>
-                        {row.category}: {format(row.amount)}
+                        {categoryName(row.category)}: {format(row.amount)}
                       </span>
                     ))}
                   </p>

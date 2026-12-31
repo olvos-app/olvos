@@ -7,7 +7,7 @@
   "hidden": "Beträge verborgen",
   "unknownValue": "Unvollständiger Verlauf oder unbekannte Werte",
   "usedOf": "{{used}} von {{limit}} genutzt",
-  "roomUnknown": "Verbleibender Betrag unbekannt",
+  "roomUnknown": "Verbleibender Spielraum unbekannt",
   "remaining": "{{room}} übrig",
   "over": "{{room}} zu viel",
   "limitLine": "{{used}} von {{amount}} genutzt, bis {{to}}",
@@ -17,8 +17,8 @@
   "notCounted": "Interne Umbuchungen und Erstattungen zählen nicht.",
   "unvalued_one": "{{count}} Bewegung ließ sich nicht bewerten.",
   "unvalued_other": "{{count}} Bewegungen ließen sich nicht bewerten.",
-  "incomplete": "Der Verlauf deckt dieses Steuerjahr nicht für jedes Konto ab. Importiere oder synchronisiere den fehlenden Verlauf, bevor du dich auf den verbleibenden Spielraum verlässt.",
-  "emptyBody": "Verknüpfe Konten, die sich einen jährlichen Freibetrag teilen.",
+  "incomplete": "Der Verlauf der Konten deckt nicht das ganze Steuerjahr ab. Importiere oder synchronisiere den Rest, um den verbleibenden Spielraum zu sehen.",
+  "emptyBody": "Verknüpfe Konten, die sich eine jährliche Einzahlungsgrenze teilen.",
   "dialog": {
     "edit": "Einzahlungsgrenze bearbeiten",
     "add": "Einzahlungsgrenze hinzufügen",
@@ -40,6 +40,6 @@
     "yearStartMonth": "Steuerjahr beginnt im",
     "yearStartDay": "Am Tag"
   },
-  "limitLineKnown": "{{used}} bekannt von {{amount}}, bis {{to}}",
+  "limitLineKnown": "{{used}} von {{amount}} bekannt, bis {{to}}",
   "readWhat": "deine Einzahlungsgrenzen"
 }

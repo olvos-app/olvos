@@ -1,6 +1,6 @@
 {
   "title": "Aktivität",
-  "subtitle": "Jeder Kauf, Verkauf, jede Dividende, Einzahlung und Gebühr über deine Anlagequellen.",
+  "subtitle": "Alle Käufe, Verkäufe, Dividenden, Einzahlungen und Gebühren aus deinen Anlagequellen.",
   "filters": "Art der Aktivität",
   "all": "Alle",
   "trades": "Käufe & Verkäufe",
@@ -71,10 +71,10 @@
       "beneficiary_code": "Neuen Freigabecode für „{{name}}“ erstellt",
       "release_requested": "Ein Freigabecode für „{{name}}“ hat die Wartezeit gestartet",
       "release_read": "„{{name}}“ hat die Übersicht gelesen",
-      "release_refused": "Ein falscher Freigabecode wurde versucht",
+      "release_refused": "Ein falscher Freigabecode wurde eingegeben",
       "release_stopped": "Wartezeit einer begünstigten Person gestoppt",
       "sessionRevoked": "Ein Gerät abgemeldet",
-      "inviteFailed": "Jemand hat einen abgelaufenen oder schon benutzten Einladungslink versucht",
+      "inviteFailed": "Jemand wollte einen Einladungslink nutzen, der abgelaufen oder schon benutzt war",
       "release_inactive": "Lange hat sich niemand angemeldet, daher hat die Wartezeit für „{{name}}“ begonnen"
     },
     "byPerson": "{{text}}, {{person}}",

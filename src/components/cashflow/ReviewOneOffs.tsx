@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 
 import { usePreferences } from '../../app/preferences';
 import { decideOneOff, getOneOffs, type OneOff, type OneOffDecision } from '../../lib/api';
+import { categoryName } from '../../lib/categoryName';
 import { shortDate } from '../../lib/model';
 import { LoadState } from '../ui/LoadState';
 import { Button } from '../ui/primitives/button';
@@ -67,7 +68,7 @@ export function ReviewOneOffs({ onClose }: { onClose: (changed: boolean) => void
               <small>
                 {t('oneoffs.where', { description: row.description, account: row.account, date: shortDate(row.date) })}
               </small>
-              <small>{t('oneoffs.countedAs', { category: row.category })}</small>
+              <small>{t('oneoffs.countedAs', { category: categoryName(row.category) })}</small>
             </div>
             <div className="match-actions">
               {row.decision ? (

@@ -14,6 +14,7 @@ import { TransactionDetails } from '../../../components/cashflow/TransactionDeta
 import { Held } from '../../../components/ui/Held';
 import { useLastRows } from '../../../components/ui/Steady';
 import { type Transaction } from '../../../lib/api';
+import { categoryName } from '../../../lib/categoryName';
 import { colorFor, shortDate } from '../../../lib/model';
 import { type WidgetDefinition } from './index';
 import { Head, PAGE, ROWS, rowsOption, type WidgetProps } from './shared';
@@ -73,7 +74,7 @@ function PaymentsWidget({ options }: WidgetProps) {
                   {tx.category ? (
                     <span className="payment-category">
                       <i aria-hidden="true" style={{ background: colorFor(tx.category) }} />
-                      <span>{tx.category}</span>
+                      <span>{categoryName(tx.category)}</span>
                     </span>
                   ) : (
                     <span />

@@ -18,7 +18,7 @@
     "retryWorkspace": "Arbeitsbereich erneut laden",
     "skipToContent": "Zum Inhalt springen",
     "sidebar": "Seitenleiste",
-    "home": "Olvos Startseite",
+    "home": "Olvos-Startseite",
     "expandSidebar": "Seitenleiste ausklappen",
     "collapseSidebar": "Seitenleiste einklappen",
     "searchAnywhere": "Suchen und überallhin springen",
@@ -48,6 +48,10 @@
     "showAmountsShortcut": "Beträge zeigen (Umschalt H)",
     "hideAmountsShortcut": "Beträge verbergen (Umschalt H)",
     "sampleTitle": "Du siehst dir Beispieldaten an.",
+    "demoTitle": "Das ist die Live-Demo mit Beispieldaten. Nichts, was du tust, wird gespeichert. Gib also bitte keine echten Daten ein.",
+    "demoGet": "Olvos installieren",
+    "demoBack": "Zurück zur Website",
+    "demoWithout": "In der Live-Demo fehlt das. Um es mit deinen eigenen Daten zu nutzen, installiere Olvos.",
     "startOwn": "Mit eigenen Daten beginnen",
     "dismiss": "Ausblenden",
     "retryHistory": "Verlauf erneut laden",
@@ -58,7 +62,7 @@
     "currency": "Berichtswährung",
     "pageView": "Seitenansicht",
     "loading": "Wird geladen",
-    "retryNamed": "{{label}} erneut laden",
+    "retryNamed": "Erneut laden: {{label}}",
     "loadingNamed": "Wird geladen: {{label}}",
     "focusExit": "Fokusmodus verlassen",
     "morePagesWaiting_one": "Weitere Seiten, {{count}} wartet auf einen Blick",
@@ -66,7 +70,10 @@
     "waitingGroup": "Wartet auf einen Blick",
     "inbox": "Posteingang",
     "alerts": "Hinweise",
-    "assistant": "Assistent"
+    "assistant": "Assistent",
+    "moreRanges": "Mehr Auswahl: {{what}}",
+    "moreActions": "Weitere Aktionen",
+    "pages": "Seiten"
   },
   "undo": {
     "button": "Rückgängig",
@@ -98,7 +105,7 @@
     "searchTransactions": "Umsätze nach „{{query}}“ durchsuchen",
     "searchTransactionsHint": "Beschreibung oder Kategorie, im Cashflow",
     "askAssistant": "Den Assistenten fragen: „{{query}}“",
-    "askAssistantHint": "Fragt ihn neben dieser Seite, damit du weiter siehst, was da ist",
+    "askAssistantHint": "Fragt neben dieser Seite, sie bleibt also sichtbar",
     "speak": "Per Sprache suchen",
     "stopListening": "Zuhören beenden",
     "listening": "Hört zu… nenne eine Seite, ein Konto, eine Position oder eine Frage.",
@@ -129,23 +136,23 @@
     "categories": "Kategorien",
     "categoryHint": "Zeigt ihre Zahlungen im Cashflow",
     "bills": "Wiederkehrende Zahlungen",
-    "billHint": "Öffnet die Details in Cashflow",
+    "billHint": "Öffnet die Details im Cashflow",
     "budgets": "Budgets",
     "reports": "Berichte",
     "reportHint": "Bericht unter Cashflow",
     "report": {
       "table": "Eigener Bericht",
       "flow": "Geldfluss",
-      "months": "Vermögen nach Monat",
+      "months": "Nettovermögen nach Monat",
       "year": "Jahresrückblick",
       "tax": "Steuerjahr"
     },
     "pageWords": {
-      "overview": "vermögen übersicht",
-      "investments": "portfolio depot fonds rendite",
-      "markets": "kurse watchlist aktien",
-      "cash-flow": "ausgaben einnahmen umsätze zahlungen budget",
-      "assets": "konten immobilie schulden kredite vermögen",
+      "overview": "nettovermögen vermögen startseite zusammenfassung übersicht",
+      "investments": "portfolio depot positionen aktien fonds rendite",
+      "markets": "kurse preise watchlist aktien",
+      "cash-flow": "ausgaben einnahmen umsätze zahlungen rechnungen budget",
+      "assets": "konten immobilie schulden kredite nettovermögen vermögen",
       "planning": "ziele plan rente prognose",
       "tools": "rechner",
       "sources": "verbindungen banken broker import",
@@ -171,7 +178,7 @@
     },
     "previous": "Vorheriger Zeitraum",
     "next": "Nächster Zeitraum",
-    "payFrom": "Vom Tag, an dem {{name}} eingeht, bis zum Tag vor dem nächsten",
+    "payFrom": "Vom Tag, an dem {{name}} eingeht, bis zum Tag vor dem nächsten Eingang",
     "trigger": "{{period}}, Berichtszeitraum",
     "dates": "Berichtszeitraum",
     "title": "Berichtszeitraum",
@@ -193,7 +200,7 @@
     "custom": "Eigene",
     "title": "Diese Seite anpassen",
     "button": "Anpassen",
-    "intro": "Wähle eine Ansicht oder lege fest, was in welcher Reihenfolge erscheint.",
+    "intro": "Wähle eine Ansicht oder lege fest, was angezeigt wird.",
     "sections": "Bereiche",
     "drag": "Zum Sortieren ziehen",
     "moveUp": "{{name}} nach oben",
@@ -207,7 +214,7 @@
   "data": {
     "insightsFailed": "Der Depotverlauf konnte nicht geladen werden. Die aktuellen Kontostände sind weiterhin verfügbar.",
     "undoRegion": "Letzte Kontoänderung rückgängig machen",
-    "undoSaved": "Kontoänderung gespeichert. Rückgängig ist fünf Minuten lang möglich.",
+    "undoSaved": "Kontoänderung gespeichert. Du kannst sie fünf Minuten lang rückgängig machen.",
     "undoButton": "Kontoänderung rückgängig machen",
     "dismissLabel": "Rückgängig für das Konto ausblenden",
     "dismiss": "Ausblenden",
@@ -238,10 +245,11 @@
     "valueOf": "Wert von 1 {{currency}} in EUR",
     "rateDate": "Datum des Wechselkurses",
     "fxMissing": "Wechselkurs nicht verfügbar",
-    "fxUnavailableIn": "Wechselkurse nicht verfügbar. Beträge, die in {{currency}} umgerechnet werden müssen, sind unbekannt, bis sie zurück sind."
+    "fxUnavailableIn": "Wechselkurse nicht verfügbar. Beträge, die in {{currency}} umgerechnet werden müssen, sind unbekannt, bis es wieder Kurse gibt."
   },
   "advanced": {
-    "switch": "Zu Erweitert wechseln"
+    "switch": "Zu Erweitert wechseln",
+    "more": "Mehr in Erweitert"
   },
   "select": {
     "search": "{{label}} durchsuchen",
@@ -277,9 +285,9 @@
     "offline": "Du bist offline. Olvos macht weiter, sobald du wieder online bist.",
     "unreachable": "Der Server antwortet nicht. Prüfe, ob Olvos läuft, und versuche es dann erneut.",
     "stopped": "Die Antwort brach ab, bevor sie fertig war.",
-    "notLoaded": "{{what}} konnte nicht geladen werden.",
-    "unreadable": "Was hier gespeichert ist, konnte nicht gelesen werden. Es bleibt, wie es ist, und nichts wird darüber gespeichert. Mit einem früheren Backup unter Einstellungen, Daten & Backups bekommst du es zurück.",
-    "unreadableApart": "Was hier gespeichert ist, konnte nicht gelesen werden. Es bleibt, wie es ist, und nichts wird darüber gespeichert. Wer den Server betreibt, kann es wiederherstellen, wie im Betriebshandbuch beschrieben.",
+    "notLoaded": "Nicht geladen: {{what}}.",
+    "unreadable": "Was hier gespeichert ist, konnte nicht gelesen werden. Es bleibt, wie es ist, und wird nicht überschrieben. Um es zurückzubekommen, stelle unter Einstellungen, Daten & Sicherungen eine frühere Sicherung wieder her.",
+    "unreadableApart": "Was hier gespeichert ist, konnte nicht gelesen werden. Es bleibt, wie es ist, und wird nicht überschrieben. Wer den Server betreibt, kann es wiederherstellen, wie im Betriebshandbuch beschrieben.",
     "tryAgain": "Noch einmal versuchen",
     "serverUnreachable": "Olvos ist nicht erreichbar. Prüf deine Verbindung und versuch es dann noch einmal.",
     "notCopied": "Kopieren nicht möglich. Markiere stattdessen den Text."
@@ -346,9 +354,9 @@
     "balances": "Salden",
     "transactions": "Umsätze",
     "positions": "Positionen",
-    "trades": "Abgeschlossene Trades",
+    "trades": "Trade-Verlauf",
     "activity": "Aktivität",
-    "history": "Wertentwicklung"
+    "history": "Wertverlauf"
   },
   "pending": {
     "plus": "plus {{amount}} vorgemerkt",
@@ -381,5 +389,33 @@
     "over": "{{max}} oder weniger verwenden.",
     "other": "Diesen Wert prüfen."
   },
-  "minus": "Minus"
+  "minus": "Minus",
+  "categories": {
+    "Groceries": "Lebensmittel",
+    "Food & drink": "Essen & Trinken",
+    "Transport": "Verkehr",
+    "Fuel": "Tanken",
+    "Housing": "Wohnen",
+    "Utilities": "Nebenkosten",
+    "Shopping": "Einkäufe",
+    "Health": "Gesundheit",
+    "Personal care": "Körperpflege",
+    "Travel": "Reisen",
+    "Subscriptions": "Abos",
+    "Entertainment": "Unterhaltung",
+    "Education": "Bildung",
+    "Insurance": "Versicherung",
+    "Fees & charges": "Gebühren",
+    "Taxes": "Steuern",
+    "Cash withdrawal": "Bargeldabhebung",
+    "Gifts & donations": "Geschenke & Spenden",
+    "Payments to people": "Zahlungen an Personen",
+    "Salary": "Gehalt",
+    "Money from people": "Geld von Personen",
+    "Other income": "Sonstige Einnahmen",
+    "Card repayment": "Kartenrückzahlung",
+    "Internal transfer": "Eigene Umbuchung",
+    "Investing": "Geldanlage",
+    "Uncategorized": "Ohne Kategorie"
+  }
 }

@@ -23,7 +23,7 @@
   "sampleHoldings": "Beispielpositionen",
   "errorRetry": "Fehler und erneuter Versuch",
   "requestFailed": "Die Beispielanfrage ist fehlgeschlagen. Deine gespeicherten Werte sind weiterhin verfügbar.",
-  "recovered": "Die Beispielanfrage hat sich erholt.",
+  "recovered": "Die Beispielanfrage hat jetzt geklappt.",
   "tables": "Tabellen",
   "tablesNote": "Sortieren, ausgerichtete Werte, feste Überschriften und Dichte folgen dem gemeinsamen Muster.",
   "sampleHolding": "Beispielposition",

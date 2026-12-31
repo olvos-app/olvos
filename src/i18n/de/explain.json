@@ -1,13 +1,13 @@
 {
   "netWorth": {
-    "title": "Woraus dein Vermögen besteht",
-    "open": "Woraus dein Vermögen besteht"
+    "title": "Woraus dein Nettovermögen besteht",
+    "open": "Woraus dein Nettovermögen besteht"
   },
   "flow": {
     "in": "Woraus die Eingänge bestehen",
     "out": "Woraus die Ausgänge bestehen",
-    "kept": "Woraus das Behaltene besteht",
-    "open": "Woraus {{label}} besteht"
+    "kept": "Woraus sich „Behalten“ ergibt",
+    "open": "Woraus sich „{{label}}“ ergibt"
   },
   "summary": {
     "accounts_one": "{{count}} Konto",
@@ -52,7 +52,22 @@
     "unconverted_one": "{{count}} ohne Kurs, nicht gezählt",
     "unconverted_other": "{{count}} ohne Kurs, nicht gezählt",
     "usual": "üblich {{amount}}",
-    "none": "nichts in diesem Zeitraum"
+    "none": "nichts in diesem Zeitraum",
+    "sourceUndated": "Von der Quelle",
+    "handUndated": "Von Hand eingetragen",
+    "cashPartial": "nicht alle Geldbewegungen bekannt",
+    "convertedPlain": "in {{currency}}, umgerechnet",
+    "cost": "Zum Kaufpreis, {{date}}",
+    "typed": "Eingegebener Preis, {{date}}",
+    "quoted": "Marktpreis, {{date}}",
+    "costUndated": "Zum Kaufpreis",
+    "typedUndated": "Eingegebener Preis",
+    "quotedUndated": "Marktpreis",
+    "stale": {
+      "typed": "ein eingegebener Preis, seit {{date}} nicht aktualisiert",
+      "quoted": "ein Marktpreis, seit {{date}} nicht aktualisiert",
+      "refresh": "seit {{date}} nicht neu abgerufen"
+    }
   },
   "transfers_one": "{{count}} Umbuchung zwischen deinen Konten: weder Eingang noch Ausgang",
   "transfers_other": "{{count}} Umbuchungen zwischen deinen Konten: weder Eingang noch Ausgang",
@@ -87,6 +102,7 @@
     "more_one": "und {{count}} weitere",
     "more_other": "und {{count}} weitere"
   },
+  "sameDate": "Alle Werte vom {{date}}.",
   "footnote": "Summen nutzen den zuletzt gespeicherten Wert jedes Kontos.",
   "footnoteRates": "Summen nutzen den zuletzt gespeicherten Wert jedes Kontos, zu Wechselkursen vom {{date}}."
 }

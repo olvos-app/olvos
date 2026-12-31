@@ -10,6 +10,7 @@ import { useData } from '../../app/data';
 import { usePreferences } from '../../app/preferences';
 import { useRead } from '../../app/useRead';
 import { getHouseholdView, getYearReview, onHouseholdView, type YearReview } from '../../lib/api';
+import { categoryName } from '../../lib/categoryName';
 import { monthLong, monthShort, monthYear } from '../../lib/dates';
 import { shortDate } from '../../lib/model';
 import { toneOf } from '../../lib/numbers.mjs';
@@ -80,14 +81,14 @@ export function YearReport() {
     );
   }
   if (!data) return <Empty title={t('year.none')}>{t('year.noneText')}</Empty>;
-  const list = (title: string, rows: YearReview['categories']) =>
+  const list = (title: string, rows: YearReview['categories'], shown = (name: string) => name) =>
     rows.length > 0 && (
       <div>
         <h3>{title}</h3>
         <ul className="fee-list">
           {rows.map(r => (
             <li key={r.name}>
-              <span>{r.name}</span>
+              <span>{shown(r.name)}</span>
               <strong className="num">{format(r.value)}</strong>
             </li>
           ))}
@@ -147,7 +148,7 @@ export function YearReport() {
         </div>
       )}
       <div className="fee-grid year-grid">
-        {list(t('year.where'), data.categories)}
+        {list(t('year.where'), data.categories, categoryName)}
         {list(t('year.paidTo'), data.merchants)}
       </div>
       {data.biggestMonth && (
