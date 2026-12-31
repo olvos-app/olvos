@@ -86,6 +86,8 @@ Rules that keep numbers right:
 
 - **Amounts are decimal strings**. Use `toAmount(value, currency)`; never do float math on money.
 - **Debts are positive amounts owed** (a card at −240.00 is `kind: 'Debt', amount: '240.00'`).
+- **An overdrawn cash account** has `amount: '0.00'` and `overdraft: '50.00'`, what it owes. Olvos keeps that as a debt
+  beside the account. `balanceOf` in `server/connectors/lib/bank.mjs` returns both.
 - **`place` is only what the provider says**: `{ country?: 'DE', city?, lat?, lon? }` (a country code or a point is
   needed; `cleanPlace` in `shared/cashflow/place.mjs` makes it). It feeds the spending map. Never derive it from the description.
 - **Transactions are signed**: money out is negative. Olvos turns them into income, spending or, for

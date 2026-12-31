@@ -6,7 +6,7 @@
 import { randomUUID } from 'node:crypto';
 
 import {
-  balanceAmount,
+  balanceOf,
   collectRows,
   cutShort,
   daysAgo,
@@ -146,7 +146,7 @@ export default defineConnector({
             kind,
             currency,
             // Documented: what is owed is positive, and a negative figure is the lender's debt to the holder.
-            amount: balanceAmount(kind, a.balances.current ?? a.balances.available, currency, name, warnings, {
+            ...balanceOf(kind, a.balances.current ?? a.balances.available, currency, name, warnings, {
               owed: 'positive',
             }),
             asOf: ctx.now().toISOString(),

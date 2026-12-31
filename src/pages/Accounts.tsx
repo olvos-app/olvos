@@ -368,7 +368,8 @@ export function Accounts() {
   // listed.
   const today = localDate();
   const debtAccounts = accounts.filter(
-    account => account.kind === 'Debt' && (!isCard(account) || loanProjection(account, today)),
+    account =>
+      account.kind === 'Debt' && ((!isCard(account) && account.type !== 'overdraft') || loanProjection(account, today)),
   );
   const scheduled = debtAccounts.filter(account => loanProjection(account, today));
   const unscheduled = debtAccounts.filter(account => !loanProjection(account, today));

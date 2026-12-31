@@ -28,8 +28,8 @@ says so rather than guessing.
   switch to another.
 - **Assets valued by hand** step between the values you record, with nothing estimated in between.
 - **Currencies** are limited to those with daily reference rates, plus those you give a manual exchange rate.
-- **An overdrawn bank account** counts as zero, so net worth and the cash forecast leave the overdraft out. A sync you
-  start says how much it is; add it as a debt to count it.
+- **An overdraft** counts as a debt only on accounts from a connected bank. On an imported statement, an overdrawn closing
+  balance is unknown; on an account kept by hand, add the overdraft as a debt.
 
 ## History
 

@@ -177,6 +177,7 @@
     "title": "Review before saving",
     "intro": "This is what {{label}} returned. Check the values against the provider, then choose what to add. Nothing is saved until you confirm.",
     "owed": "Card or loan, amount owed",
+    "overdraft": "Overdrawn by {{amount}}. That counts as a debt beside this account.",
     "count": "{{count}} transactions in this import. Check the balance against your provider.",
     "addAs": "Add as",
     "destination": "Destination for {{name}}",

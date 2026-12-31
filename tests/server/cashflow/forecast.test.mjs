@@ -1103,3 +1103,24 @@ test('money ahead with no exchange rate leaves the forecast and the runway unkno
     assert.deepEqual([forecast.partial, runway.lacks.spending], [false, false], 'never part of usual spending');
   }
 });
+
+test('an overdrawn account starts the forecast below zero, and its overdraft is no card to repay', () => {
+  const overdrawn = account({ amount: '0.00' });
+  const overdraft = account({
+    id: 'o',
+    name: 'Bank overdraft',
+    kind: 'Debt',
+    type: 'overdraft',
+    overdraftOf: 'a',
+    amount: '200.00',
+  });
+  const savings = account({ id: 's', name: 'Savings', amount: '500.00' });
+  const transactions = months.map(m => row(`${m}-08`, 'SHOP', '304.40'));
+  const meta = { accounts: [overdrawn, overdraft, savings] };
+  const given = { meta, transactions, recurring: empty, currency: 'EUR', today };
+  const r = cashForecast(given);
+  assert.equal(r.start, 300);
+  assert.equal(r.accounts.find(a => a.id === 'a').start, -200);
+  assert.ok(!JSON.stringify(r).includes('overdraft'), 'not a card, and not a debt without a repayment plan');
+  assert.equal(cashRunway(given).cash, 300);
+});
