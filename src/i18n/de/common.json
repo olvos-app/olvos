@@ -389,5 +389,33 @@
     "over": "{{max}} oder weniger verwenden.",
     "other": "Diesen Wert prüfen."
   },
-  "minus": "Minus"
+  "minus": "Minus",
+  "categories": {
+    "Groceries": "Lebensmittel",
+    "Food & drink": "Essen & Trinken",
+    "Transport": "Verkehr",
+    "Fuel": "Tanken",
+    "Housing": "Wohnen",
+    "Utilities": "Nebenkosten",
+    "Shopping": "Einkäufe",
+    "Health": "Gesundheit",
+    "Personal care": "Körperpflege",
+    "Travel": "Reisen",
+    "Subscriptions": "Abos",
+    "Entertainment": "Unterhaltung",
+    "Education": "Bildung",
+    "Insurance": "Versicherung",
+    "Fees & charges": "Gebühren",
+    "Taxes": "Steuern",
+    "Cash withdrawal": "Bargeldabhebung",
+    "Gifts & donations": "Geschenke & Spenden",
+    "Payments to people": "Zahlungen an Personen",
+    "Salary": "Gehalt",
+    "Money from people": "Geld von Personen",
+    "Other income": "Sonstige Einnahmen",
+    "Card repayment": "Kartenrückzahlung",
+    "Internal transfer": "Eigene Umbuchung",
+    "Investing": "Geldanlage",
+    "Uncategorized": "Ohne Kategorie"
+  }
 }

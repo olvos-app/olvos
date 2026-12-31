@@ -17,6 +17,7 @@ import { type Refused, useData, useRows } from '../../app/data';
 import { useHouseholdPeople } from '../../app/household';
 import { usePreferences } from '../../app/preferences';
 import { api } from '../../lib/api';
+import { categoryOptions } from '../../lib/categoryName';
 import { currencyOptions } from '../../lib/currencies';
 import { amountText, decimalText, editableText } from '../../lib/numbers.mjs';
 import type { Account } from '../../types';
@@ -500,10 +501,9 @@ export function AccountDialog({
                   defaultValue={account?.unnamedCategory ?? 'none'}
                   options={[
                     { value: 'none', label: t('dialog.unnamedNone') },
-                    ...SPENDING_CATEGORIES.filter(c => c !== 'Uncategorized' && !TRANSFER_CATEGORIES.has(c)).map(c => ({
-                      value: c,
-                      label: c,
-                    })),
+                    ...categoryOptions(
+                      SPENDING_CATEGORIES.filter(c => c !== 'Uncategorized' && !TRANSFER_CATEGORIES.has(c)),
+                    ),
                   ]}
                 />
               )}

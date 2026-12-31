@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { checkTranslations, compareCatalogue } from '../../scripts/translations.mjs';
+import { CATEGORIES } from '../../shared/cashflow/categories.mjs';
 
 const english = {
   title: 'Goals',
@@ -64,5 +65,13 @@ test('every translation here passes, and a language offered in Settings is compl
   assert.ok(offered.includes('en'));
   for (const code of offered.filter(c => c !== 'en')) {
     assert.ok(results.find(r => r.language === code)?.complete, `${code} is offered but not complete`);
+  }
+});
+
+test('every language names every built-in category', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '../..', 'src', 'i18n');
+  for (const { language } of [{ language: 'en' }, ...checkTranslations(root)]) {
+    const { categories } = JSON.parse(readFileSync(join(root, language, 'common.json'), 'utf8'));
+    assert.deepEqual(Object.keys(categories), CATEGORIES, language);
   }
 });

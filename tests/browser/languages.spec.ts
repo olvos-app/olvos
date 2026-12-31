@@ -30,6 +30,16 @@ test('a previewed language shows at once, and Settings switches back to English'
   await expect(page.getByRole('combobox', { name: 'Language' })).toContainText('English');
 });
 
+test('built-in categories read in the chosen language and still filter their payments', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('olvos-language', 'de'));
+  await page.goto('/#/cash-flow?category=Utilities');
+  await expect(page.getByRole('button', { name: /Nebenkosten/ }).filter({ hasText: '×' })).toBeVisible();
+  const rows = page.locator('.cash-transactions tbody tr');
+  await expect(rows.first()).toContainText('Nebenkosten');
+  await expect(rows.filter({ hasNotText: 'Nebenkosten' })).toHaveCount(0);
+  await expect(page.getByText('Utilities', { exact: true }).locator('visible=true')).toHaveCount(0);
+});
+
 for (const { code, name } of LANGUAGES.filter(language => language.code !== 'en')) {
   test(`every page fits a phone in ${name}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
