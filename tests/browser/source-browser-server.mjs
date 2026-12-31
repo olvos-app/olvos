@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Olvos Authors
 // SPDX-License-Identifier: AGPL-3.0-only
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -30,7 +30,9 @@ globalThis.fetch = async (input, init) => {
   console.error(`Test server: refused a request to ${hostname}, which no stand-in answers.`);
   throw refused();
 };
-const directory = mkdtempSync(join(tmpdir(), 'olvos-browser-source-'));
+// In memory where Linux offers it: each test erases everything, which waits on a disk still busy with a CI job's installs.
+const base = existsSync('/dev/shm') ? '/dev/shm' : tmpdir();
+const directory = mkdtempSync(join(base, 'olvos-browser-source-'));
 const store = createStore(directory);
 // Test process only: no environment switch or fake-provider route exists in the application.
 const fx = createFX(store, { fetchImpl: syntheticFetch });
