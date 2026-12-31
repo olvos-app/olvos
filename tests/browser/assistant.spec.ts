@@ -72,6 +72,19 @@ test('set up a local model, ask a question, keep the conversation', async ({ pag
   await expect(answer.locator('.answer-chart figcaption')).toHaveText('Where it sits');
   await expect(answer.locator('.answer-chart')).toContainText('Travel card');
   await expect(answer).toContainText(/looked at: Net worth/i, { timeout: 15_000 });
+  // What it read, from Olvos itself, with the page that shows it.
+  await answer.getByRole('button', { name: 'Check figures', exact: true }).click();
+  const check = page.getByRole('dialog', { name: 'Check figures', exact: true });
+  await expect(check.getByRole('heading', { name: 'Net worth', exact: true })).toBeVisible();
+  await expect(check.locator('dd').first()).toHaveText(/€[\d,]+/);
+  expect(await fitsWidth(page)).toBeTruthy();
+  await page.keyboard.press('Escape');
+  await expect(check).toHaveCount(0);
+  await answer.getByRole('button', { name: 'Check figures', exact: true }).click();
+  await check.getByRole('button', { name: 'Open Net worth in Olvos', exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/overview$/);
+  await openAssistant(page);
   await expect(page.getByText(/Sent only to Ollama \(on your machine\)/)).toBeVisible();
   await reloadAssistant(page);
   await (await conversations(page)).getByRole('button', { name: /^What is my net worth\?/ }).click();

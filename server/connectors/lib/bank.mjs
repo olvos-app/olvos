@@ -17,28 +17,22 @@ export function kindOf(type) {
 }
 
 /**
- * Balance → Olvos amount: a debt is a positive amount owed, negative cash is clamped with a warning, and null (no
- * balance given) is unknown. `owed` is the sign the provider documents for money owed on a debt: a balance of the other
+ * Balance → the account's `amount`: a debt is a positive amount owed, and null (no balance given) is unknown. Cash below
+ * zero holds nothing, with what is owed as its `overdraft`: Olvos keeps that as a debt beside the account. `owed` is the sign the provider documents for money owed on a debt: a balance of the other
  * sign is in credit, so nothing is owed. 'either' takes any figure as owed, for a provider that doesn't say.
  * @param {{ owed?: 'positive' | 'negative' | 'either' }} [options]
  */
-export function balanceAmount(kind, value, currency, name, warnings, { owed = 'either' } = {}) {
-  if (value === null || value === undefined || value === '') return null;
+export function balanceOf(kind, value, currency, name, warnings, { owed = 'either' } = {}) {
+  if (value === null || value === undefined || value === '') return { amount: null };
   const signed = toAmount(String(value), currency);
   const negative = signed.startsWith('-');
   if (kind === 'Debt') {
     const credit = Number(signed) !== 0 && owed !== 'either' && negative !== (owed === 'negative');
-    if (!credit) return absAmount(signed);
+    if (!credit) return { amount: absAmount(signed) };
     warnings.push(`${name} is ${absAmount(signed)} ${currency} in credit, so nothing is counted as owed.`);
-    return toAmount('0', currency);
+    return { amount: toAmount('0', currency) };
   }
-  if (negative) {
-    warnings.push(
-      `${name} is overdrawn by ${absAmount(signed)} ${currency}; add the overdraft as a debt if you want it in net worth.`,
-    );
-    return toAmount('0', currency);
-  }
-  return signed;
+  return negative ? { amount: toAmount('0', currency), overdraft: absAmount(signed) } : { amount: signed };
 }
 
 /** The accounts whose balance was given; each other one is named and left out, so its saved value stays. */

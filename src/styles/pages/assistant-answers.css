@@ -118,9 +118,9 @@
   gap: var(--space-2);
 }
 
-/* The answer's quiet line takes the room left beside its buttons, and wraps within it. */
+/* The answer's quiet line has a row of its own: a long one would squeeze the buttons, or be squeezed by them. */
 .assistant-byline {
-  flex: 1 1 8rem;
+  flex: 1 1 100%;
   min-width: 0;
 }
 
@@ -372,4 +372,50 @@ button.assistant-another {
   40% {
     opacity: 1;
   }
+}
+
+/* Check figures: one block per read, its figures as name and amount. */
+.receipt {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+.receipt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.receipt h3,
+.receipt dl,
+.receipt dd,
+.receipt-when {
+  margin: 0;
+}
+.receipt-when,
+.receipt details {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.receipt dl {
+  display: grid;
+  gap: var(--space-1);
+}
+.receipt dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.receipt dt {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-2);
+}
+.receipt dd {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.receipt ul {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
 }

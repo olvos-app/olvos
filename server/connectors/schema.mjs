@@ -65,6 +65,17 @@ export function validateSnapshot(read) {
     if (!amountValid(a.amount, a.currency)) {
       fail('account amount must be a non-negative decimal string (debts: amount owed)');
     }
+    if (
+      a.overdraft !== undefined &&
+      !(
+        a.kind === 'Cash' &&
+        Number(a.amount) === 0 &&
+        amountValid(a.overdraft, a.currency) &&
+        minor(a.overdraft, currencies[a.currency]) > 0n
+      )
+    ) {
+      fail('account overdraft must be the positive amount owed on a cash account whose amount is zero');
+    }
     if (!iso(a.asOf)) fail('account asOf must be an ISO date');
     if (a.balanceBasis !== undefined && !BALANCE_BASES.includes(a.balanceBasis)) {
       fail(`account balanceBasis must be one of ${BALANCE_BASES.join(', ')}`);

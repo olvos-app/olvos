@@ -3,6 +3,7 @@
 // Cash forecast inputs from stored data: spendable balance, regular income, bills and usual other spending. Only
 // income that repeats counts, because a forecast that assumes a windfall is worse than none.
 import { countedTransactions, counts, locked } from '../../shared/accounts/accountstatus.mjs';
+import { netOfOverdrafts } from '../../shared/accounts/overdraft.mjs';
 import { projectCash } from '../../shared/cashflow/forecast.mjs';
 import { reportMinor } from '../../shared/core/currency.mjs';
 import { balanceMinor, currencies, metrics, owned, ownedTransactions } from '../../shared/core/domain.mjs';
@@ -60,7 +61,8 @@ const NO_RATE = /^Exchange rates are unavailable/;
 function withRates(meta, transactions, { currency, rates, today }) {
   const since = `${earlierMonths(today).at(-1)}-01`; // as far back as usual spending is learned from
   const left = [];
-  const accounts = meta.accounts.filter(account => {
+  // An overdrawn account starts below zero, so the next money in pays it back.
+  const accounts = netOfOverdrafts(meta.accounts).filter(account => {
     try {
       reportMinor('1', account, { currency, rates });
       return true;

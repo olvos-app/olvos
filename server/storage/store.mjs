@@ -9,6 +9,7 @@ import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
+import { overdraftsFollow } from '../../shared/accounts/overdraft.mjs';
 import { demoWorkspace } from '../../shared/app/seed.mjs';
 import { validateWorkspace } from '../../shared/core/domain.mjs';
 import { accountsFor, visibleIds } from '../../shared/core/ownership.mjs';
@@ -555,7 +556,10 @@ export function createStore(directory, { migrations = MIGRATIONS, log } = {}) {
     saveAccounts(w, { remove = [] } = {}) {
       const merged = mergeSeen(w.accounts, new Set(remove));
       // The owners hold the shares: a share beside them only reflects someone's view.
-      const accounts = Array.isArray(merged) ? merged.map(a => (a?.owners ? withoutViewShare(a) : a)) : merged;
+      const mine = Array.isArray(merged) ? merged.map(a => (a?.owners ? withoutViewShare(a) : a)) : merged;
+      // An overdraft goes with its account, and is owned, hidden and closed as it is.
+      const gone = id => remove.includes(id) && !mine.some(a => a?.id === id);
+      const accounts = Array.isArray(mine) ? overdraftsFollow(mine.filter(a => !gone(a?.overdraftOf))) : mine;
       // Whether this is the sample never changes by saving accounts.
       const next = { version: 1, demo: meta().demo, accounts, transactions: [] };
       validateWorkspace(next);

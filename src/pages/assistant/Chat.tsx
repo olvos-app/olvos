@@ -13,6 +13,7 @@ import {
   CornerDownRight,
   Eye,
   EyeOff,
+  ListChecks,
   Mic,
   Pencil,
   PieChart,
@@ -48,6 +49,7 @@ import {
   type AiProviders,
   askAssistantStream,
   type AssistantMessage,
+  type AssistantReceipt,
   getAiModels,
   getAssistantThread,
   getGoals,
@@ -58,6 +60,7 @@ import { DRAFTS_CLEARED } from '../../lib/drafts';
 import { continued } from '../../lib/model';
 import { agreeToVoice, canListen, canSpeak, speakable, useListening, useSpeaking, voiceAgreed } from '../../lib/speech';
 import { Answer, useFigureWords } from './Answer';
+import { CheckFigures } from './CheckFigures';
 import { Proposals } from './Proposals';
 import { type Have, suggestionKeys } from './suggestions';
 
@@ -584,6 +587,7 @@ export function AssistantChat({
                   .join(', ')}
               </small>
             )}
+            {m.receipts && m.receipts.length > 0 && <CheckButton receipts={m.receipts} />}
             {m.stopped && <small className="assistant-stopped">{t('stopped')}</small>}
             {m.text && <CopyButton text={m.text} />}
             {m.text && canSpeak() && (
@@ -1016,6 +1020,20 @@ function AskAnother({ providers, onPick }: { providers: AiProvider[]; onPick: (i
         ))}
       </select>
     </label>
+  );
+}
+
+/** Opens what an answer read, to check its figures against. */
+function CheckButton({ receipts }: { receipts: AssistantReceipt[] }) {
+  const { t } = useTranslation('assistant');
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button size="sm" variant="ghost" onClick={() => setOpen(true)}>
+        <ListChecks size={14} aria-hidden /> {t('check.title')}
+      </Button>
+      {open && <CheckFigures receipts={receipts} onClose={() => setOpen(false)} />}
+    </>
   );
 }
 

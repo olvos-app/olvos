@@ -17,6 +17,7 @@ import { readText } from '../lib/http.mjs';
 import { holds, isObject, kept, orNone } from '../lib/kept.mjs';
 import { onOwnNetwork } from '../lib/nearby.mjs';
 import { createReadTools } from './readtools.mjs';
+import { receiptOf, receiptsKept } from './receipts.mjs';
 
 export const ASSISTANT_KEY = kept('assistant-v1', 'assistant', v => isObject(v) && orNone(v.providers, isObject));
 export const THREADS_KEY = kept('assistant-threads-v1', 'assistant', holds('threads', 'id'));
@@ -766,7 +767,7 @@ export function createAssistant(
 
   const toolList = () => [...tools.list.map(briefly), ...PROPOSAL_TOOLS];
   /** Run a read tool (in the person's currency unless the model asks for another), or record a suggestion in `proposals` (shown to the person; nothing changes). */
-  async function runTool(name, input, { proposals, currency }) {
+  async function runTool(name, input, { proposals, receipts, currency }) {
     if (BLOCKS.has(name)) return { content: NOT_A_TOOL, error: true };
     if (PROPOSALS.has(name)) {
       try {
@@ -781,7 +782,11 @@ export function createAssistant(
     try {
       // Smaller models send an empty value for what they mean to leave out.
       const asked = Object.entries(input ?? {}).filter(([, value]) => value !== null && value !== '');
-      const result = await tools.call(name, { currency, ...Object.fromEntries(asked) });
+      const sent = { currency, ...Object.fromEntries(asked) };
+      const result = await tools.call(name, sent);
+      receipts?.push(
+        receiptOf(name, sent, result, { readAt: now().toISOString(), accounts: store.accounts().accounts }),
+      );
       return { content: fitted(result), error: false };
     } catch (error) {
       return { content: error?.message || 'The tool failed.', error: true };
@@ -827,7 +832,7 @@ export function createAssistant(
 
   // `emit` receives progress as it happens: { type: 'tool', name } when a tool runs, { type: 'text', delta } as words
   // arrive. The final reply is still returned whole (answerSoFar).
-  async function askAnthropic({ model, key }, context, { emit, proposals, blocks, currency, signal }) {
+  async function askAnthropic({ model, key }, context, { emit, proposals, receipts, blocks, currency, signal }) {
     const client = anthropic({ apiKey: key, timeout: TIMEOUT, maxRetries: 2 });
     const used = [];
     const answer = answerSoFar(emit, blocks);
@@ -909,7 +914,7 @@ export function createAssistant(
         answer.called(call.name);
         const { content, error } = answer.holds(call)
           ? { content: WITH_ANSWER }
-          : await runTool(call.name, call.input, { proposals, currency });
+          : await runTool(call.name, call.input, { proposals, receipts, currency });
         results.push({ type: 'tool_result', tool_use_id: call.id, content, ...(error ? { is_error: true } : {}) });
       }
       answer.resume();
@@ -968,7 +973,7 @@ export function createAssistant(
     return message;
   }
 
-  async function askOpenAI({ model, key, base }, context, { emit, proposals, blocks, currency, signal }) {
+  async function askOpenAI({ model, key, base }, context, { emit, proposals, receipts, blocks, currency, signal }) {
     const used = [];
     const messages = [...context];
     const definitions = toolList().map(t => ({
@@ -1042,7 +1047,7 @@ export function createAssistant(
         answer.called(call.name);
         const { content } = answer.holds(call)
           ? { content: WITH_ANSWER }
-          : await runTool(call.name, call.input, { proposals, currency });
+          : await runTool(call.name, call.input, { proposals, receipts, currency });
         messages.push({ role: 'tool', tool_call_id: call.id, content });
       }
       answer.resume();
@@ -1257,6 +1262,7 @@ export function createAssistant(
       ].join('\n');
       const turn = [...context, { role: 'user', content: `${today}\n\n${q}` }];
       const proposals = [];
+      const receipts = [];
       const blocks = [];
       // The conversation's id goes first, so a new one stopped before its answer can still be opened.
       emit({ type: 'thread', threadId: conversation.id });
@@ -1277,7 +1283,7 @@ export function createAssistant(
       const ownMachine = settings.base ? onOwnNetwork(new URL(settings.base).hostname) : false;
       const deadline = AbortSignal.timeout(questionTimeout ?? (ownMachine ? OWN_MACHINE_TIMEOUT : QUESTION_TIMEOUT));
       const stop = signal ? AbortSignal.any([signal, deadline]) : deadline;
-      const how = { emit: progress, proposals, blocks, currency, signal: stop };
+      const how = { emit: progress, proposals, receipts, blocks, currency, signal: stop };
       try {
         result =
           p.kind === 'anthropic' ? await askAnthropic(settings, turn, how) : await askOpenAI(settings, turn, how);
@@ -1303,6 +1309,8 @@ export function createAssistant(
           text: answer.text || (result ? 'No answer.' : ''),
           // Suggestions are not reads: they show as cards with Apply and Dismiss, not in "Looked at".
           tools: [...new Set((result?.used ?? used).filter(name => name && !PROPOSALS.has(name) && !BLOCKS.has(name)))],
+          // What those reads said, to check a figure against (receipts.mjs).
+          ...(receipts.length ? { receipts: receiptsKept(receipts) } : {}),
           at,
           provider: id,
           model: settings.model,

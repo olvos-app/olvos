@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Assistant: “Check figures” under an answer shows what it read, for which dates, what was left out, and the page that
+  shows the same figures.
+
+### Changed
+
+- An overdrawn bank account's overdraft now counts as a debt beside it, so net worth, the cash forecast and how long
+  your cash lasts include it. It goes to zero when the account is back in credit. If you had added that debt by hand,
+  remove yours.
+
 ## [0.1.2] - 2026-12-31
 
 ### Added

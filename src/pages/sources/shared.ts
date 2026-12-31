@@ -79,6 +79,8 @@ export type SourceAccount = {
   kind: string;
   currency: string;
   amount: string;
+  /** What a cash account below zero owes; its amount is then zero. */
+  overdraft?: string;
   asOf: string;
 };
 

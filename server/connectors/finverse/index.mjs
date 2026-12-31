@@ -3,7 +3,7 @@
 // Finverse: banks and cards across Asia (Hong Kong, Singapore, the Philippines, Vietnam, Indonesia,
 // Malaysia and more). You use your own Finverse app credentials and sign in through Finverse Link.
 // Docs: https://docs.finverse.com
-import { balanceAmount, collectRows, cutShort, isoDay, kindOf, listed, pagesFor, withBalance } from '../lib/bank.mjs';
+import { balanceOf, collectRows, cutShort, isoDay, kindOf, listed, pagesFor, withBalance } from '../lib/bank.mjs';
 import { memo } from '../lib/memo.mjs';
 import { ConnectorError, createHttp, defineConnector } from '../sdk.mjs';
 
@@ -124,7 +124,7 @@ export default defineConnector({
             institution: a.institution_name || 'Finverse',
             kind,
             currency,
-            amount: balanceAmount(kind, a.balance?.value, currency, name, warnings),
+            ...balanceOf(kind, a.balance?.value, currency, name, warnings),
             asOf: ctx.now().toISOString(),
           };
         })
