@@ -3,6 +3,7 @@
 // Reading a source: a preview of its accounts, its investment details, and when a failed read is tried again.
 import { randomUUID } from 'node:crypto';
 
+import { isOverdraftId } from '../../shared/accounts/overdraft.mjs';
 import { DAY } from '../../shared/core/period.mjs';
 import { currentViewer } from '../access/viewer.mjs';
 import { validateSnapshot } from '../connectors/schema.mjs';
@@ -166,7 +167,11 @@ export function createSourceReading(core) {
           store.sources.putPreview(result);
           store.sources.put({
             ...connection,
-            archiveIds,
+            archiveIds: {
+              ...archiveIds,
+              // An overdraft's history is kept with its account's, though the source never lists it as an account.
+              ...Object.fromEntries(Object.entries(connection.archiveIds ?? {}).filter(([id]) => isOverdraftId(id))),
+            },
             archiveId: snapshot.accounts.length === 1 ? archiveIds[snapshot.accounts[0].externalId] : undefined,
             identityVerified: true,
             status: 'ready',

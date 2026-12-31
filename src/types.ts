@@ -13,7 +13,7 @@ export type Account = {
   fxDate: string;
   fxProvider?: string;
   /** What its source says it is, when it says: a bank tells a card from a loan (both are owed). */
-  type?: 'checking' | 'savings' | 'credit_card' | 'brokerage' | 'crypto' | 'loan';
+  type?: 'checking' | 'savings' | 'credit_card' | 'brokerage' | 'crypto' | 'loan' | 'overdraft';
   costBasisMethod?: 'fifo' | 'lifo' | 'hifo' | 'average';
   loan?: {
     annualRate?: number;
@@ -38,6 +38,8 @@ export type Account = {
   repaymentDay?: number;
   /** A card's credit limit in its currency: credit that could be used, never money held. */
   creditLimit?: string;
+  /** On an overdraft: the account it is on, which it is owned, hidden and closed with. */
+  overdraftOf?: string;
   /** The category this account gives its spending that arrives from the bank with no merchant at all. */
   unnamedCategory?: string;
   /** Your percentage when you own part of this; totals count only that. In a household the server sets it from

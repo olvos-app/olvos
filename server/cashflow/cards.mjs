@@ -102,7 +102,10 @@ function eachOnce(payments, scale) {
 export function cardRepayments({ meta, transactions, currency, rates = null, today, until }) {
   const scale = 10 ** currencies[currency];
   // Only cards that count today: a hidden or closed card has no repayments ahead.
-  const cards = meta.accounts.filter(a => a.kind === 'Debt' && !a.loan && !locked(a, today) && counts(a, today));
+  // Nor is an overdraft one: whatever arrives on its account pays it back.
+  const cards = meta.accounts.filter(
+    a => a.kind === 'Debt' && !a.loan && a.type !== 'overdraft' && !locked(a, today) && counts(a, today),
+  );
   if (!cards.length) return { cards: [], unknown: [] };
   const value = (amount, account) => Number(reportMinor(amount, account, { currency, rates })) / scale;
   const byId = new Map(meta.accounts.map(a => [a.id, a]));

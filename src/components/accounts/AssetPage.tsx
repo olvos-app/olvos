@@ -153,7 +153,7 @@ export function AssetPage({
         <LoanCard account={account} accounts={model.allAccounts} onEdit={() => onEdit(account)} />
       )}
       {/* A loan's estimates start from its terms: the way to add them is on its own page too. */}
-      {debt && !account.loan && (
+      {debt && !account.loan && account.type !== 'overdraft' && (
         <Card
           title={t('page.noTerms')}
           action={

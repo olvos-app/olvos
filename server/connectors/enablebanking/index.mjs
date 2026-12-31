@@ -695,11 +695,10 @@ export default defineConnector({
         const currency = balance.balance_amount.currency;
         const signed = toAmount(balance.balance_amount.amount, currency);
         let amount = absAmount(signed);
+        let overdraft;
         if (a.kind === 'Cash' && signed.startsWith('-')) {
           amount = toAmount('0', currency);
-          warnings.push(
-            `${a.name} is overdrawn by ${absAmount(signed)} ${currency}; record the overdraft as a debt if you want it in net worth.`,
-          );
+          overdraft = absAmount(signed);
         }
         if (a.kind === 'Debt' && !signed.startsWith('-') && Number(signed) > 0) {
           warnings.push(
@@ -716,6 +715,7 @@ export default defineConnector({
           ...(a.type ? { type: a.type } : {}),
           currency,
           amount,
+          ...(overdraft ? { overdraft } : {}),
           // Saved with each month's net worth: a month whose basis changed has no growth to report.
           balanceBasis: balanceBasis(balance.balance_type),
           balanceEvidence: (reported || [])
