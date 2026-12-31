@@ -17,6 +17,9 @@ export function bridgePart(kind) {
   return kind === 'Debt' ? 'debts' : 'other';
 }
 
+/** The part an account’s change is explained in: an overdraft moves with the payments of the account it is on. */
+export const changePart = account => (account.overdraftOf ? 'cash' : bridgePart(account.kind));
+
 /**
  * Which way a transfer moved money for the account it is on: +1 in, -1 out, null when nothing says. A row turned into
  * a transfer keeps the direction it had; a source's signed original says it too; money moved to investments leaves,

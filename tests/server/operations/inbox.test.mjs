@@ -392,3 +392,50 @@ test('an answer is kept while something couldn’t be checked, and goes once its
     { transactions: [row('one')], fx: { latest: () => rates.latest() } },
   );
 });
+
+test('an overdraft asks about a debt kept by hand in its currency, once, and only while something is owed', () => {
+  const line = { ...account, id: 'o', kind: 'Debt', type: 'overdraft', overdraftOf: 'a', amount: '50.00' };
+  const byHand = { ...account, id: 'h', name: 'My overdraft', kind: 'Debt', amount: '50.00' };
+  const asked = async accounts => {
+    let found;
+    await withInbox(
+      async ({ inbox }) => {
+        const find = async () => (await inbox.list()).items.find(i => i.key === 'overdraftTwice');
+        found = await find();
+        if (!found) return;
+        await inbox.respond({ id: found.id, mode: 'dismiss' });
+        assert.equal(await find(), undefined, 'a dismissed one stays away');
+      },
+      { accounts },
+    );
+    return found;
+  };
+  return (async () => {
+    const item = await asked([{ ...account, amount: '0.00' }, line, byHand]);
+    assert.deepEqual([item.params, item.figures, item.wait], [{ name: 'Synthetic bank' }, ['netWorth'], false]);
+    assert.equal(await asked([{ ...account, amount: '0.00' }, line]), undefined);
+    assert.equal(await asked([account, { ...line, amount: '0.00' }, byHand]), undefined);
+    assert.equal(await asked([{ ...account, amount: '0.00' }, line, { ...byHand, currency: 'USD' }]), undefined);
+    assert.equal(await asked([{ ...account, amount: '0.00' }, line, { ...byHand, loan: {} }]), undefined, 'a loan');
+  })();
+});
+
+test('a dismissed overdraft question stays dismissed when the account goes below zero again', () => {
+  const line = { ...account, id: 'o', kind: 'Debt', type: 'overdraft', overdraftOf: 'a', amount: '50.00' };
+  const byHand = { ...account, id: 'h', name: 'Owed to a friend', kind: 'Debt', amount: '50.00' };
+  return withInbox(
+    async ({ store, inbox }) => {
+      const find = async () => (await inbox.list()).items.find(i => i.key === 'overdraftTwice');
+      const owe = amount => {
+        const w = store.accounts();
+        store.saveAccounts({ ...w, accounts: w.accounts.map(a => (a.id === 'o' ? { ...a, amount } : a)) });
+      };
+      await inbox.respond({ id: (await find()).id, mode: 'dismiss' });
+      owe('0.00');
+      assert.equal(await find(), undefined);
+      owe('20.00');
+      assert.equal(await find(), undefined);
+    },
+    { accounts: [{ ...account, amount: '0.00' }, line, byHand] },
+  );
+});

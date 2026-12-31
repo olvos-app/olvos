@@ -18,7 +18,7 @@ export function useInboxText() {
   const { hidden } = usePreferences();
   const title = (item: InboxItem) =>
     item.group === 'data'
-      ? health(`issues.${item.key}.title` as never)
+      ? health(`issues.${item.key}.title` as never, { ...item.params })
       : t(
           `items.${item.key === 'agreementProposed' && !item.params.name ? 'agreementProposedNoName' : item.key}` as never,
           {

@@ -39,10 +39,12 @@ export type AssistantReceipt = {
   from?: string;
   to?: string;
   month?: string;
-  /** The words or category the transactions were searched for. */
+  /** The words or category the transactions were searched for, as the model chose them. */
   search?: string;
   figures: { key: string; value: string | null; unit: string }[];
   rows: { name: string; value: string | null; unit: string; currency?: string }[];
+  /** What the rows' amounts are, when their names don't say. */
+  rowsAre?: 'remaining';
   more?: number;
   estimate?: boolean;
   ratesAsOf?: string;

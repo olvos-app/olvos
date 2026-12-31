@@ -252,12 +252,19 @@ export function createSources(
             throw refuse('This was changed elsewhere meanwhile. Nothing was saved.', 'changed');
           }
           const connection = get(connectionId);
-          const external = Object.entries(connection.accountMappings || {}).find(([, id]) => id === account.id)?.[0];
+          // Every name the source has given it: a renewed approval names an account anew and keeps the old name too.
+          const names = Object.entries(connection.accountMappings || {})
+            .filter(([, id]) => id === account.id)
+            .map(([name]) => name);
+          const declined = new Set([...names, account.source.externalAccountId]);
           const w = store.accounts();
           const workspace = store.saveAccounts(w, { remove: [account.id] });
           store.sources.put({
             ...connection,
-            accountMappings: { ...connection.accountMappings, [external ?? account.source.externalAccountId]: SKIP },
+            accountMappings: {
+              ...connection.accountMappings,
+              ...Object.fromEntries([...declined].map(name => [name, SKIP])),
+            },
           });
           return { workspace, removed: true };
         }),

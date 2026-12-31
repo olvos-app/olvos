@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Olvos Authors
 // SPDX-License-Identifier: AGPL-3.0-only
 // What an answer read, kept beside it so a person can check a figure: for each read, its dates, currency, main figures
-// and what was left out. Written from the tool's own result, never from the model's words, and never the rows behind it.
+// and what was left out. Written from the tool's own result, never the rows behind it; only `search` is the model's own words.
 
 const MAX_RECEIPTS = 12;
 const MAX_ROWS = 6;
@@ -9,7 +9,7 @@ const MAX_LEFT_OUT = 6;
 
 /**
  * Per read: `figures`, as [name, where in the result, unit (money when none is given)], and `rows`, its list in short
- * as [list, name field, amount field, unit], `own` when each row's amount is in its own currency. The app has words for each name (assistant.json, check.figures).
+ * as [list, name field, amount field, unit], `rowsAre` what those amounts are when the names don't say, `own` when each row's amount is in its own currency. The app has words for each name (assistant.json, check.figures).
  */
 const SHOWN = {
   net_worth: { figures: [['netWorth', 'amount']] },
@@ -32,7 +32,7 @@ const SHOWN = {
       ['bought', 'thisMonth.bought'],
     ],
   },
-  contribution_limits: { rows: ['limits', 'name', 'remaining'], own: true },
+  contribution_limits: { rows: ['limits', 'name', 'remaining'], rowsAre: 'remaining', own: true },
   market_signals: { figures: [['followed', 'followed', 'count']] },
   spending_events: { figures: [['events', 'events.length', 'count']] },
   cash_flow: {
@@ -47,7 +47,7 @@ const SHOWN = {
       ['spent', 'total'],
       ['usual', 'usual'],
     ],
-    rows: ['categories', 'category', 'difference'],
+    rows: ['categories', 'category', 'amount'],
   },
   recurring_payments: { figures: [['monthly', 'monthly']], rows: ['items', 'name', 'monthly'] },
   cash_forecast: {
@@ -90,11 +90,11 @@ const text = value => (value === null ? null : String(value));
 const named = (note, accounts) =>
   [...accounts]
     .sort((a, b) => b.id.length - a.id.length)
-    .reduce((words, { id, name }) => words.replaceAll(`for account ${id}`, `for ${name}`), note);
+    .reduce((words, { id, name }) => words.replaceAll(`account ${id}`, () => name), note);
 
 /** The receipt of one read: `input` as it was asked, `result` as the tool answered, `accounts` to name what is missing. */
 export function receiptOf(name, input, result, { readAt, accounts = [] }) {
-  const { figures = [], rows, own, estimate } = SHOWN[name] ?? {};
+  const { figures = [], rows, rowsAre, own, estimate } = SHOWN[name] ?? {};
   const [, label, amount, unit = 'money'] = rows ?? [];
   // The largest first, so a list cut short keeps what matters most.
   const size = row => Math.abs(Number(row[amount] ?? 0));
@@ -114,10 +114,12 @@ export function receiptOf(name, input, result, { readAt, accounts = [] }) {
     figures: figures.map(([key, path, kind = 'money']) => ({ key, value: text(at(result, path)), unit: kind })),
     rows: list.slice(0, MAX_ROWS).map(row => ({
       name: String(row[label] ?? ''),
-      value: text(row[amount] ?? null),
+      // What is owed is given as a positive amount; beside what is held it is below zero.
+      value: row.kind === 'Debt' && Number(row[amount]) > 0 ? `-${row[amount]}` : text(row[amount] ?? null),
       unit,
       ...(own && row.currency ? { currency: row.currency } : {}),
     })),
+    ...(rowsAre && list.length ? { rowsAre } : {}),
     ...(list.length > MAX_ROWS ? { more: list.length - MAX_ROWS } : {}),
     ...(estimate ? { estimate } : {}),
     ...(result.ratesAsOf ? { ratesAsOf: result.ratesAsOf } : {}),

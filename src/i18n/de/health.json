@@ -55,6 +55,10 @@
     "seeAccounts": "Konten ansehen"
   },
   "issues": {
+    "overdraftTwice": {
+      "title": "Die Überziehung von {{name}} zählt jetzt als Schulden",
+      "detail": "Hast du diese Schulden auch selbst eingetragen, entferne deinen Eintrag, sonst zählen sie doppelt."
+    },
     "unavailable": {
       "title": "Prüfung nicht abgeschlossen",
       "detail": "Diese Prüfung konnte mit den gespeicherten Daten nicht laufen. Öffne ihre Übersicht, um nachzusehen.",

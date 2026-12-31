@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Olvos Authors
 // SPDX-License-Identifier: AGPL-3.0-only
 // What an answer read, to check a figure against: each read's dates, main figures and what was left out, with the page
-// that shows the same thing now. The server writes these from its own results; nothing here comes from the model.
+// that shows the same thing now. The server writes these from its own results; only what was searched for is the model's.
 import '../../i18n/text/assistant';
 
 import { ArrowRight } from 'lucide-react';
@@ -71,7 +71,11 @@ function Receipt({ receipt }: { receipt: AssistantReceipt }) {
   };
   const { from, to, month, tool } = receipt;
   const when = month ?? (from && to ? t('check.period', { from: shortDate(from), to: shortDate(to) }) : '');
-  const about = [when, receipt.search ?? '', receipt.estimate ? t('check.estimate') : '']
+  const about = [
+    when,
+    receipt.search ? t('check.search', { text: receipt.search }) : '',
+    receipt.estimate ? t('check.estimate') : '',
+  ]
     .filter(Boolean)
     .map((part, i) => (i ? continued(part) : part))
     .join(', ');
@@ -105,6 +109,7 @@ function Receipt({ receipt }: { receipt: AssistantReceipt }) {
         )}
       </div>
       {about && <p className="receipt-when">{about}</p>}
+      {receipt.rowsAre && <p className="receipt-when">{t(`check.rowsAre.${receipt.rowsAre}`)}</p>}
       {lines.length > 0 && (
         <dl>
           {lines.map((line, i) => (

@@ -15,7 +15,7 @@ All notable changes to this project are documented here. The format follows
 
 - An overdrawn bank account's overdraft now counts as a debt beside it, so net worth, the cash forecast and how long
   your cash lasts include it. It goes to zero when the account is back in credit. If you had added that debt by hand,
-  remove yours.
+  remove yours: Olvos asks about it in the inbox.
 
 ## [0.1.2] - 2026-12-31
 

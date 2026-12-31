@@ -25,6 +25,10 @@
     "about": "Was diese Antwort am {{date}} in Olvos gelesen hat. Die Worte der Antwort selbst prüft es nicht.",
     "period": "{{from}} bis {{to}}",
     "estimate": "Schätzung, kein Kontostand",
+    "search": "Gesucht nach „{{text}}“",
+    "rowsAre": {
+      "remaining": "Noch einzahlbar"
+    },
     "unknown": "Unbekannt",
     "months_one": "{{count}} Monat",
     "months_other": "{{count}} Monate",
