@@ -148,7 +148,8 @@ Olvos opens in **Simple**, with each page's essentials. Switch to **Advanced** i
 - Bring your own AI provider, or a model on your own machine. It reads through read-only tools and can't change
   anything.
 - Ask why your net worth moved, what you spend more on than usual, how long your cash lasts, or what drove your returns.
-  Every figure comes from Olvos's own calculations, and what isn't known is said.
+  Every figure comes from Olvos's own calculations, and what isn't known is said, and
+  “Check figures” shows what an answer read.
 
 </details>
 
