@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Assistant: “Check figures” under an answer shows what it read, for which dates, what was left out, and the page that
+  shows the same figures.
+
 ### Changed
 
 - An overdrawn bank account's overdraft now counts as a debt beside it, so net worth, the cash forecast and how long

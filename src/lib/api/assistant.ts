@@ -31,10 +31,29 @@ export type AssistantProposal = { id: string; status: 'pending' | 'applied' | 'd
     /** `goalId`: once applied, the goal it became. */
     | { kind: 'goal'; name: string; target: string; currency: string; date: string | null; goalId?: string }
   );
+/** One read behind an answer, as the server's own result had it (server/assistant/receipts.mjs). */
+export type AssistantReceipt = {
+  tool: string;
+  readAt: string;
+  currency: string;
+  from?: string;
+  to?: string;
+  month?: string;
+  /** The words or category the transactions were searched for. */
+  search?: string;
+  figures: { key: string; value: string | null; unit: string }[];
+  rows: { name: string; value: string | null; unit: string; currency?: string }[];
+  more?: number;
+  estimate?: boolean;
+  ratesAsOf?: string;
+  leftOut: string[];
+  moreLeftOut?: number;
+};
 export type AssistantMessage = {
   role: 'user' | 'assistant';
   text: string;
   tools?: string[];
+  receipts?: AssistantReceipt[];
   at: string;
   /** The provider and model that wrote an answer; `again` marks another answer to the same question. */
   provider?: string;
