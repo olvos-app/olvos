@@ -674,6 +674,7 @@ test('a running bill with no exchange rate is counted as left out, once, and one
     });
   const none = read({ edits: {}, manual: [] });
   assert.deepEqual([none.items.length, none.monthly, none.unconverted], [0, 0, 1]);
+  assert.deepEqual(none.unratedNext, ['2026-11-03'], 'and when it is next due is still known');
   assert.equal(read({ edits: {}, manual: [] }, 'USD').unconverted, 0);
   const id = read({ edits: {}, manual: [] }, 'USD').items[0].id;
   assert.equal(read({ edits: { [id]: { status: 'wrong' } }, manual: [] }).unconverted, 0);

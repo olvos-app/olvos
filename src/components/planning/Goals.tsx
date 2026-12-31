@@ -79,10 +79,12 @@ export function GoalRow({ goal, actions, inflation }: { goal: Goal; actions?: Re
       {goal.monthlyNeeded !== null && (
         <small className="muted">
           {goal.stretch
-            ? t(goal.neededAhead ? 'stretchAhead' : 'stretch', {
-                amount: money(goal.monthlyNeeded),
-                kept: money(goal.monthlyKept ?? 0),
-              })
+            ? goal.monthlyKept === null
+              ? t('stretchAny', { amount: money(goal.monthlyNeeded) })
+              : t(goal.neededAhead ? 'stretchAhead' : 'stretch', {
+                  amount: money(goal.monthlyNeeded),
+                  kept: money(goal.monthlyKept),
+                })
             : t('monthlyNeeded', { amount: money(goal.monthlyNeeded) })}
         </small>
       )}

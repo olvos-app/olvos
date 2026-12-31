@@ -364,11 +364,15 @@ export function applyEdits(
   for (const m of added) {
     const read = to => fromManual(m, { currency: to, rates, today, paid: paid.get(m.id), accounts });
     const item = read(currency);
-    if (item) manualItems.set(m.id, item);
-    else if (read(m.currency).active) unrated.push(m.id);
+    if (item) {
+      manualItems.set(m.id, item);
+    } else {
+      const own = read(m.currency);
+      if (own.active) unrated.push(own);
+    }
   }
   // A bill found and added by hand is one bill, and one marked as no bill is none.
-  const paysUnrated = new Set(unrated.flatMap(id => [...(paid.get(id)?.values() ?? [])].map(p => p.t.id)));
+  const paysUnrated = new Set(unrated.flatMap(({ id }) => [...(paid.get(id)?.values() ?? [])].map(p => p.t.id)));
   const alsoUnrated = (detected.unrated ?? []).filter(
     found => edits[found.id]?.status !== 'wrong' && !found.ids.some(id => paysUnrated.has(id)),
   );
@@ -436,6 +440,14 @@ export function applyEdits(
     hidden,
     /** Running bills left out of all of this: nothing converts them to the reporting currency. */
     unconverted: unrated.length + alsoUnrated.length,
+    /** When each of those is next due, for what only looks some weeks ahead. */
+    unratedNext: [
+      ...unrated.map(item => item.next),
+      ...alsoUnrated.map(found => {
+        const day = edits[found.id]?.day;
+        return day ? movedTo(found, day, cadenceById(found.cadence)) : found.next;
+      }),
+    ],
     upcoming: upcomingBills(items, today),
     ready: billsToReady(items, today),
     otherCurrencies: inOtherCurrencies(items, currency),

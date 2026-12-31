@@ -72,6 +72,15 @@ test('the CSV is a plain table', () => {
   );
 });
 
+test('an amount that isn’t known is an empty cell, never a zero', () => {
+  const net = {
+    over: 'month',
+    columns: ['2026-08'],
+    rows: [{ name: 'No tag', total: null, cells: { '2026-08': null } }],
+  };
+  assert.equal(reportCsv(net, { by: 'Tag', total: 'Total' }, 'EUR'), 'Tag,2026-08,Total\nNo tag,,');
+});
+
 test('a cell that would run as a formula is kept as text; a negative number stays a number', () => {
   assert.equal(csvSafe('+1 PAY'), "'+1 PAY");
   assert.equal(csvSafe('-3.00'), '-3.00');

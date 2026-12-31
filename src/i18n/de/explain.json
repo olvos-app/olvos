@@ -80,6 +80,10 @@
     },
     "lowest": "Tiefpunkt, {{date}}",
     "items": "Bis {{date}}",
+    "titleKnown": "Wie das Geld zum tiefsten bekannten Punkt kommt",
+    "lowestKnown": "Tiefster bekannter Punkt",
+    "itemsKnown": "Bis dahin bekannt",
+    "knownOnly": "Etwas, das noch kommt, ist nicht bekannt: Das Geld könnte tiefer sinken.",
     "more_one": "und {{count}} weitere",
     "more_other": "und {{count}} weitere"
   },

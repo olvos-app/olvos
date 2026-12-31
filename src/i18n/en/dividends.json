@@ -17,6 +17,7 @@
   "paidIn": "Paid in {{month}}",
   "biggestPayers": "Biggest payers",
   "nothingPaid": "Nothing was paid that month.",
+  "monthUnrated": "A payment that month has no exchange rate, so it’s left out.",
   "last12": "Last 12 months",
   "next12": "Next 12 months",
   "about": "About {{amount}}",

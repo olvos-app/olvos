@@ -125,7 +125,11 @@ export function CashForecast() {
           label={t(data.firstNegative ? 'shortFrom' : data.partial ? 'lowestKnown' : 'lowest')}
           value={data.firstNegative ? shortDate(data.firstNegative.date) : format(data.lowest.balance)}
           // Pressing it opens how cash gets there: what comes in and goes out by that day.
-          explain={data.toLowest ? { label: te('forecast.open'), onOpen: () => setExplaining(true) } : undefined}
+          explain={
+            data.toLowest
+              ? { label: te(data.partial ? 'forecast.titleKnown' : 'forecast.open'), onOpen: () => setExplaining(true) }
+              : undefined
+          }
           hint={
             data.partial ? (
               t('knownOnly')

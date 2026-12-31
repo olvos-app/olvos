@@ -162,9 +162,9 @@ export type SavedReport = ReportChoice & { id: string; name: string };
 export type ReportResult = ReportChoice & {
   currency: string;
   columns: string[];
-  rows: { name: string; total: number; cells: Record<string, number> }[];
+  /** Money in less money out is null, here as in the totals, where a payment was left out for want of an exchange rate. */
+  rows: { name: string; total: number | null; cells: Record<string, number | null> }[];
   more: number;
-  /** Totals of money in less money out are null where a payment was left out for want of an exchange rate. */
   total: number | null;
   columnTotals: Record<string, number | null>;
   /** Pending money in the period, beside `total`; null when a row has no exchange rate. */

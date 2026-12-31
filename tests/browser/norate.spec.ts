@@ -68,6 +68,12 @@ test('an account with no exchange rate is left out of the runway and named, and 
   const forecast = page.locator('section', { has: page.getByRole('heading', { name: 'Cash forecast' }) });
   await expect(forecast).toContainText('Krona account');
   await expect(forecast.locator('.stat', { hasText: 'Monthly pace' })).toContainText('—');
+  // How cash gets there names no day either: the parts lead to the lowest point of what is known.
+  await forecast.getByRole('button', { name: /lowest point of what is known$/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'How cash gets to the lowest point of what is known' });
+  await expect(dialog.locator('.explain-row.total')).toContainText(/^Lowest point of what is known/);
+  await expect(dialog).toContainText('Something ahead isn’t known');
+  await page.keyboard.press('Escape');
   // Reports leave it out too, and say so, rather than show nothing.
   await page.goto('/#/cash-flow/reports');
   await choose(page, 'Report view', 'Net worth');
@@ -147,6 +153,16 @@ test('a goal and the debt tool never pass off an account without a rate as nothi
   await expect(row).not.toContainText('$0.00');
   await expect(row).not.toContainText('On track');
   await expect(row).not.toContainText('a month to get there');
+  // Short whatever the goals above it need, with no exact amount kept to compare: never "more than the $0 you keep".
+  await page.route('**/api/goals', async route => {
+    const answer = await (await route.fetch()).json();
+    const short = { status: 'behind', monthlyNeeded: 600, stretch: true, monthlyKept: null, neededAhead: null };
+    await route.fulfill({ json: { ...answer, goals: answer.goals.map((g: object) => ({ ...g, ...short })) } });
+  });
+  await page.reload();
+  await expect(row).toContainText('a month to get there, more than you can keep for it');
+  await expect(row).not.toContainText('$0');
+  await page.unroute('**/api/goals');
   await page.goto('/#/planning/loan');
   await expect(page.getByText(/^Left out, no balance or exchange rate yet: .*Krona loan/)).toBeVisible();
 });

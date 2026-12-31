@@ -17,6 +17,7 @@
   "paidIn": "Gezahlt im {{month}}",
   "biggestPayers": "Größte Zahler",
   "nothingPaid": "In diesem Monat wurde nichts gezahlt.",
+  "monthUnrated": "Eine Zahlung in diesem Monat hat keinen Wechselkurs und fehlt deshalb.",
   "last12": "Letzte 12 Monate",
   "next12": "Nächste 12 Monate",
   "about": "Etwa {{amount}}",

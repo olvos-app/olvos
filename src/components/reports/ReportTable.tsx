@@ -109,7 +109,8 @@ export function TableReport() {
     ).catch(() => {}); // the phone app has already said why
   }
   const multi = !!data && data.over !== 'total';
-  const max = Math.max(1, ...(data?.rows ?? []).map(r => Math.abs(r.total)));
+  const max = Math.max(1, ...(data?.rows ?? []).map(r => Math.abs(r.total ?? 0)));
+  const known = (value: number | null) => (value === null ? '—' : format(value));
   return (
     <Card
       title={t('table.title')}
@@ -134,7 +135,7 @@ export function TableReport() {
       {data && data.rows.length > 0 && (
         <div className="report-answer" role="group" aria-label={t(`show.${choice.show}`)}>
           <span>{t(`show.${choice.show}`)}</span>
-          <strong className="num">{data.total === null ? '—' : format(data.total)}</strong>
+          <strong className="num">{known(data.total)}</strong>
           <small>
             {t('table.thisPeriod')}
             {/* Read again or not read: the total is the previous calculation, said beside it. */}
@@ -250,7 +251,7 @@ export function TableReport() {
                           {/* By category the bar wears its category's colour, as the dot does; other groupings share one. */}
                           <span
                             style={{
-                              width: barWidth(r.total, max),
+                              width: barWidth(r.total ?? 0, max),
                               background: data.by === 'category' ? colorFor(r.name) : 'var(--data)',
                             }}
                           />
@@ -260,11 +261,11 @@ export function TableReport() {
                     {multi &&
                       data.columns.map(c => (
                         <td key={c} className="right num">
-                          {r.cells[c] ? format(r.cells[c]) : '–'}
+                          {r.cells[c] === null ? '—' : r.cells[c] ? format(r.cells[c]) : '–'}
                         </td>
                       ))}
                     <td className="right num">
-                      <strong>{format(r.total)}</strong>
+                      <strong>{known(r.total)}</strong>
                     </td>
                   </tr>
                 ))}
@@ -275,10 +276,10 @@ export function TableReport() {
                   {multi &&
                     data.columns.map(c => (
                       <th key={c} className="right num">
-                        {data.columnTotals[c] === null ? '—' : format(data.columnTotals[c] ?? 0)}
+                        {known(c in data.columnTotals ? data.columnTotals[c] : 0)}
                       </th>
                     ))}
-                  <th className="right num">{data.total === null ? '—' : format(data.total)}</th>
+                  <th className="right num">{known(data.total)}</th>
                 </tr>
               </tfoot>
             </table>

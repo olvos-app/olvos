@@ -50,7 +50,17 @@ function entries(transactions, accounts, { currency, rates, ratesOn }, pending =
       values = reportParts(t, account, dated, parts).map(part => Number(part.value) / scale);
     } catch {
       if (!pending) {
-        result.push({ date: t.date, type: spending ? 'spending' : 'income', value: null, left: true });
+        result.push({
+          date: t.date,
+          type: spending ? 'spending' : 'income',
+          value: null,
+          left: true,
+          // One payment, so one entry, under every name it would have stood under.
+          category: parts.map(part => part.category),
+          merchant: merchants.get(t.id) ?? t.description,
+          account: account.name,
+          tags: tagsOf(t).length ? tagsOf(t) : ['No tag'],
+        });
         continue;
       }
       values = parts.map(() => null);
@@ -95,7 +105,7 @@ const bucket = (date, over) => {
 };
 const signed = (entry, show) =>
   show === 'net' ? (entry.type === 'income' ? entry.value : -entry.value) : entry.type === show ? entry.value : null;
-const namesOf = (entry, by) => (by === 'tag' ? entry.tags : [entry[by]]);
+const namesOf = (entry, by) => (by === 'tag' ? entry.tags : [entry[by]].flat());
 
 /** Rows by `by`, columns by `over`, with totals. A payment with two tags is in both rows, but once in the total. */
 export function buildReport(
@@ -112,6 +122,10 @@ export function buildReport(
   const { known: inPeriod, unconverted } = split(every);
   const columns = new Set();
   const rows = new Map();
+  const rowOf = name => {
+    if (!rows.has(name)) rows.set(name, { name, total: 0, cells: {} });
+    return rows.get(name);
+  };
   const columnTotals = new Map();
   let total = 0;
   for (const entry of inPeriod) {
@@ -122,10 +136,9 @@ export function buildReport(
     total += value;
     columnTotals.set(column, (columnTotals.get(column) ?? 0) + value);
     for (const name of namesOf(entry, by)) {
-      const row = rows.get(name) ?? { name, total: 0, cells: {} };
+      const row = rowOf(name);
       row.total += value;
       row.cells[column] = (row.cells[column] ?? 0) + value;
-      rows.set(name, row);
     }
   }
   // Pending money in the period, beside the total and never in it.
@@ -136,10 +149,21 @@ export function buildReport(
       : waiting.income === null || waiting.spending === null
         ? null
         : waiting.income - waiting.spending;
-  // Money in less money out isn't known where a payment was left out for want of a rate.
-  const lacking = new Set(show === 'net' ? every.filter(e => e.left).map(e => bucket(e.date, over)) : []);
-  for (const column of lacking) columnTotals.set(column, null);
+  // Money in less money out isn't known where a payment was left out for want of a rate: not in its row, nor its
+  // column. The rows keep the order of what is known.
+  const lacking = show === 'net' ? every.filter(e => e.left) : [];
+  for (const entry of lacking) for (const name of namesOf(entry, by)) rowOf(name);
   const sorted = [...rows.values()].sort((a, b) => Math.abs(b.total) - Math.abs(a.total));
+  for (const entry of lacking) {
+    const column = bucket(entry.date, over);
+    columns.add(column);
+    columnTotals.set(column, null);
+    for (const name of namesOf(entry, by)) {
+      const row = rowOf(name);
+      row.total = null;
+      row.cells[column] = null;
+    }
+  }
   return {
     show,
     by,
@@ -148,7 +172,7 @@ export function buildReport(
     columns: [...columns].sort(),
     rows: sorted.slice(0, MAX_ROWS),
     more: Math.max(0, sorted.length - MAX_ROWS),
-    total: lacking.size ? null : total,
+    total: lacking.length ? null : total,
     pending,
     unconverted,
     columnTotals: Object.fromEntries(columnTotals),

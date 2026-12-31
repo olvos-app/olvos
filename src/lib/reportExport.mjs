@@ -8,8 +8,8 @@ import { plainDecimal } from './numbers.mjs';
 /**
  * @typedef {{ show: string, by: string, over: string, from: string, to: string, currency: string,
  *   view: 'household' | 'me' }} ReportRequest
- * @typedef {{ over: string, columns: string[], rows: { name: string, total: number,
- *   cells: Record<string, number> }[] }} ReportRows
+ * @typedef {{ over: string, columns: string[], rows: { name: string, total: number | null,
+ *   cells: Record<string, number | null> }[] }} ReportRows
  * @typedef {{ by: string, total: string }} ReportLabels
  */
 
@@ -44,7 +44,7 @@ export function reportFileName(/** @type {ReportRequest} */ request) {
 }
 
 /**
- * The CSV: a plain table, one row per group.
+ * The CSV: a plain table, one row per group. An amount that isn't known is an empty cell, never a zero.
  * @param {ReportRows} result
  * @param {ReportLabels} labels
  * @param {string} currency the amounts' decimals follow it
@@ -52,11 +52,12 @@ export function reportFileName(/** @type {ReportRequest} */ request) {
 export function reportCsv(result, labels, currency) {
   const places = currencies[currency] ?? 2;
   const multi = result.over !== 'total';
+  const cell = (/** @type {number | null} */ value) => (value === null ? '' : plainDecimal(value, places));
   const head = [labels.by, ...(multi ? result.columns : []), labels.total];
   const body = result.rows.map(r => [
     r.name,
-    ...(multi ? result.columns.map(c => plainDecimal(r.cells[c] ?? 0, places)) : []),
-    plainDecimal(r.total, places),
+    ...(multi ? result.columns.map(c => cell(r.cells[c] === undefined ? 0 : r.cells[c])) : []),
+    cell(r.total),
   ]);
   return [head, ...body].map(row => row.map(text => csvCell(csvSafe(text))).join(',')).join('\n');
 }

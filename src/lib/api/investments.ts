@@ -442,8 +442,8 @@ export type DividendsResult = {
   received: number;
   taxes: number;
   holdings: DividendPayer[];
-  /** The last twelve months, each with its five biggest payers. */
-  past: { month: string; amount: number; payers: DividendPayer[] }[];
+  /** The last twelve months, each with its five biggest payers; `incomplete` when a payment had no exchange rate. */
+  past: { month: string; amount: number; incomplete?: boolean; payers: DividendPayer[] }[];
   next: { month: string; amount: number }[];
   estimate: number | null;
   yield: number | null;

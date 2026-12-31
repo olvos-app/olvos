@@ -22,6 +22,7 @@
   "stretchAhead": "{{amount}} im Monat bis zum Ziel, mehr als die {{kept}}, die dir nach den Zielen darüber bleiben",
   "aheadUnknown": "Was die Ziele darüber noch brauchen, ist nicht bekannt, also auch nicht, ob dieses passt",
   "stretch": "{{amount}} im Monat bis zum Ziel, mehr als die {{kept}}, die dir bleiben",
+  "stretchAny": "{{amount}} im Monat bis zum Ziel, mehr als dir dafür bleiben kann",
   "inflated": "Etwa {{amount}} bis dahin mit Inflation",
   "incomplete": "Unvollständig: ein Konto fehlt oder hat keinen Wechselkurs",
   "sharedWith": "Teilt sich ein Konto mit {{names}}; Ziele weiter oben werden zuerst gefüllt",

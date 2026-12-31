@@ -95,6 +95,10 @@
     },
     "lowest": "Lowest point, {{date}}",
     "items": "By {{date}}",
+    "titleKnown": "How cash gets to the lowest point of what is known",
+    "lowestKnown": "Lowest point of what is known",
+    "itemsKnown": "Known until then",
+    "knownOnly": "Something ahead isn’t known, so cash could go lower.",
     "more_one": "and {{count}} more",
     "more_other": "and {{count}} more"
   },

@@ -6,6 +6,7 @@ import { test } from 'node:test';
 
 import { cardRepayments, dueDates, learnRepayments, nextDueDate } from '../../../server/cashflow/cards.mjs';
 import { cashForecast, cashRunway, payDays } from '../../../server/cashflow/forecast.mjs';
+import { applyEdits } from '../../../server/cashflow/recurring.mjs';
 import { projectCash } from '../../../shared/cashflow/forecast.mjs';
 import { validateWorkspace } from '../../../shared/core/domain.mjs';
 
@@ -1079,9 +1080,15 @@ test('money ahead with no exchange rate leaves the forecast and the runway unkno
 
   const transfer = (from, to, date) => ({ id: 't', from, to, date, amount: '500.00', note: '' });
   const abroad = { ...row('2026-09-20', 'SHOP', '900.00'), accountId: 'x' };
+  // Usual spending is learned from six months, so a payment missing from any of them counts.
+  const older = { ...abroad, date: '2026-05-10' };
+  const bill = start => ({ id: 'm', name: 'Permit', category: 'Other', cadence: 'yearly', amount: '90.00', start });
+  const billed = start =>
+    applyEdits({ items: [] }, { manual: [{ ...bill(start), currency: 'USD' }] }, { currency: 'GBP', rates, today });
   for (const [more, spending] of [
-    [{ recurring: { ...empty, unconverted: 1 } }, true],
+    [{ recurring: billed('2026-10-20') }, true],
     [{ transactions: [...transactions, abroad] }, true],
+    [{ transactions: [...transactions, older] }, true],
     [{ planned: [transfer('x', 'a', '2026-10-12')] }, false],
   ]) {
     const { forecast, runway } = ask(more);
@@ -1090,4 +1097,9 @@ test('money ahead with no exchange rate leaves the forecast and the runway unkno
     assert.equal(runway.lacks.spending, spending);
   }
   assert.equal(ask({ planned: [transfer('x', 'a', '2027-03-01')] }).forecast.partial, false, 'past these weeks');
+  assert.equal(ask({ recurring: billed('2027-03-01') }).forecast.partial, false, 'a bill due past these weeks');
+  for (const aside of [{ date: '2025-12-10' }, { reviewed: 'oneoff' }]) {
+    const { forecast, runway } = ask({ transactions: [...transactions, { ...older, ...aside }] });
+    assert.deepEqual([forecast.partial, runway.lacks.spending], [false, false], 'never part of usual spending');
+  }
 });

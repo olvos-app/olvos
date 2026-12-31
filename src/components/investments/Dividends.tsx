@@ -159,7 +159,9 @@ export function Dividends({ accountId, holdings = [] }: { accountId?: string; ho
                 {(picked || payers.length > 0) && (
                   <div className="income-payers">
                     <h3>{picked ? t('paidIn', { month: monthYear(picked.month) }) : t('biggestPayers')}</h3>
-                    {picked && !payers.length && <p className="muted">{t('nothingPaid')}</p>}
+                    {picked && (picked.incomplete || !payers.length) && (
+                      <p className="muted">{t(picked.incomplete ? 'monthUnrated' : 'nothingPaid')}</p>
+                    )}
                     <ul className="fee-list">
                       {payers.slice(0, TOP_PAYERS).map(h => (
                         // Drawn on one scale like the costliest holdings under Fees, in the colour of income above.

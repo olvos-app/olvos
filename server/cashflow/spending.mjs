@@ -90,11 +90,14 @@ export function recurringPayments(
         const active = counts(account, today) && daysBetween(last.date, today) <= cadence.days + 7;
         const amounts = dated.map(t => Number(t.amount));
         const previous = [...amounts].reverse().find(a => a !== amounts.at(-1));
+        const next = cadence.months
+          ? addMonthsClamped(last.date, cadence.months)
+          : addDays(last.date, Math.round(cadence.gap));
         let report;
         try {
           report = Number(reportMinor(last.amount, account, { currency, rates })) / scale;
         } catch {
-          if (active) unrated.push({ id, ids: dated.map(t => t.id) });
+          if (active) unrated.push({ id, ids: dated.map(t => t.id), cadence: cadence.id, last: last.date, next });
           continue;
         }
         const categories = Map.groupBy(dated, t => t.category);
@@ -109,9 +112,7 @@ export function recurringPayments(
           count: dated.length,
           first: dated[0].date,
           last: last.date,
-          next: cadence.months
-            ? addMonthsClamped(last.date, cadence.months)
-            : addDays(last.date, Math.round(cadence.gap)),
+          next,
           amount: last.amount,
           currency: account.currency,
           // In the reporting currency: this payment, and what it costs per month on average.

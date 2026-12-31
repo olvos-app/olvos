@@ -155,6 +155,17 @@ test('a payment with no exchange rate is left out of every report and counted, n
   assert.deepEqual(flow.right.at(-1), { name: 'Not known', other: true, value: 1125 });
   const net = buildReport(list, [account, krona], { ...period, ...options, show: 'net', over: 'month' });
   assert.deepEqual([net.total, net.columnTotals['2026-03']], [null, null]);
+  // The rows it would stand in are as unknown as the total; the others keep their figure.
+  const byTag = buildReport(list, [account, krona], { ...period, ...options, show: 'net', by: 'tag', over: 'month' });
+  assert.deepEqual(byTag.rows, [{ name: 'No tag', total: null, cells: { '2026-03': null } }]);
+  const byAccount = buildReport(list, [account, krona], { ...period, ...options, show: 'net', by: 'account' });
+  assert.deepEqual(
+    byAccount.rows.map(r => [r.name, r.total]),
+    [
+      [account.name, 1125],
+      ['Krona', null],
+    ],
+  );
   // Nor is a year set against one with a payment left out.
   const after = [...list, t('2027-03-02', 'ACME PAY', '1000.00', 'Income', 'Salary')];
   const next = yearInReview(after, [account, krona], { year: 2027, ...options, today: '2028-01-01' });

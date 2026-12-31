@@ -52,14 +52,13 @@ export function usualSpending(transactions, meta, { currency, rates, today }) {
   return known.length ? known.reduce((sum, m) => sum + m.spending, 0) / known.length : null;
 }
 
-const RECENT_DAYS = 92; // spending or income this recent is part of what the next months hold
 const NO_RATE = /^Exchange rates are unavailable/;
 /**
  * Accounts whose currency no exchange rate converts are left out whole, their balance and their payments, and named:
  * counting their spending against the others' cash would shorten the runway with money it doesn't count.
  */
 function withRates(meta, transactions, { currency, rates, today }) {
-  const since = addDays(today, -RECENT_DAYS);
+  const since = `${earlierMonths(today).at(-1)}-01`; // as far back as usual spending is learned from
   const left = [];
   const accounts = meta.accounts.filter(account => {
     try {
@@ -77,8 +76,9 @@ function withRates(meta, transactions, { currency, rates, today }) {
     meta: { ...meta, accounts },
     transactions: transactions.filter(t => kept.has(t.accountId)),
     left,
-    // Whether what comes or goes lately is among it: money in or out of these months, of any of `kinds`.
-    lacksFlow: kinds => transactions.some(t => gone.has(t.accountId) && kinds.includes(t.kind) && t.date >= since),
+    // Whether money that comes or goes as usual is among it: any of `kinds` in these months, one-offs aside.
+    lacksFlow: kinds =>
+      withoutOneOffs(transactions).some(t => gone.has(t.accountId) && kinds.includes(t.kind) && t.date >= since),
   };
 }
 
@@ -254,10 +254,10 @@ export function cashForecast({
   const lacks = {
     now: lacking.some(a => !locked(a, today)),
     later: lacking.some(a => locked(a, today) && typeof a.availableOn === 'string' && a.availableOn <= until),
-    // Money in or out that no exchange rate converts: a regular payment, recent spending or income, or a transfer
-    // planned into or out of cash in these weeks.
+    // Money in or out that no exchange rate converts: a regular payment due in these weeks, the months usual spending
+    // and income are learned from, or a transfer planned into or out of cash in these weeks.
     flows:
-      recurring.unconverted > 0 ||
+      (recurring.unratedNext ?? []).some(date => date <= until) ||
       lacksFlow(['Expense', 'Income']) ||
       transfers.some(t => isUnpriced(t) && [t.from?.id, t.to?.id].some(id => accountOf.get(id)?.kind === 'Cash')),
   };

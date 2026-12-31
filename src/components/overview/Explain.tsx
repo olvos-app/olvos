@@ -305,10 +305,13 @@ export function ForecastLowExplain({ forecast, onClose }: { forecast: CashForeca
   const max = Math.max(1, forecast.start, ...rows.map(r => Math.abs(r.value)));
   const signed = (n: number) => format(n, undefined, { sign: true });
   const date = shortDate(forecast.lowest.date);
+  // With something not known, these parts lead to the lowest point of the rest, on no day that can be named.
+  const { partial } = forecast;
+  const items = partial ? t('forecast.itemsKnown') : t('forecast.items', { date });
   return (
-    <Dialog title={t('forecast.title')} onClose={onClose}>
+    <Dialog title={partial ? t('forecast.titleKnown') : t('forecast.title')} onClose={onClose}>
       <div className="why explain-figure">
-        <div className="explain" role="list" aria-label={t('forecast.title')}>
+        <div className="explain" role="list" aria-label={partial ? t('forecast.titleKnown') : t('forecast.title')}>
           <div role="listitem">
             <Row name={t('forecast.start')} meta={null} value={forecast.start} max={max} format={n => format(n)} />
           </div>
@@ -318,14 +321,15 @@ export function ForecastLowExplain({ forecast, onClose }: { forecast: CashForeca
             </div>
           ))}
           <div className="explain-row total">
-            <span>{t('forecast.lowest', { date })}</span>
+            <span>{partial ? t('forecast.lowestKnown') : t('forecast.lowest', { date })}</span>
             <span />
             <strong>{format(forecast.lowest.balance)}</strong>
           </div>
         </div>
+        {partial && <p className="muted">{t('forecast.knownOnly')}</p>}
         {reach.items.length > 0 && (
-          <section className="explain-left" aria-label={t('forecast.items', { date })}>
-            <h3>{t('forecast.items', { date })}</h3>
+          <section className="explain-left" aria-label={items}>
+            <h3>{items}</h3>
             <ul>
               {reach.items.slice(0, LISTED).map((item, i) => (
                 <li key={`${item.date}-${item.name}-${i}`} className="explain-item">

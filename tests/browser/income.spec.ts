@@ -37,6 +37,23 @@ test('picking a month on the income chart names who paid in it', async ({ page }
   await expect(income.getByRole('heading', { name: 'Biggest payers', exact: true })).toBeVisible();
 });
 
+test('a month with a payment no exchange rate converts never says nothing was paid', async ({ page }) => {
+  await page.route('**/api/dividends', async route => {
+    const answer = await (await route.fetch()).json();
+    const past = answer.past.map((m: { payers: unknown[] }) => (m.payers.length ? m : { ...m, incomplete: true }));
+    await route.fulfill({ json: { ...answer, past } });
+  });
+  await page.goto('/#/investments');
+  await chooseView(page, 'Everything');
+  const income = page.locator('section', { has: page.getByRole('heading', { name: 'Dividends', exact: true }) });
+  const bars = income.getByRole('group', { name: 'Monthly values', exact: true }).getByRole('button');
+  await expect(bars.first()).toBeVisible();
+  const labels = await bars.evaluateAll(els => els.map(el => el.querySelector('.sr-only')?.textContent ?? ''));
+  await bars.nth(labels.findIndex(l => /dividends €0\.00$/.test(l))).click();
+  await expect(income.getByText('A payment that month has no exchange rate, so it’s left out.')).toBeVisible();
+  await expect(income.getByText('Nothing was paid that month.')).toHaveCount(0);
+});
+
 test('Income is one band on a wide card: figures and payers beside the year, drawn only as columns or a table', async ({
   page,
 }) => {
