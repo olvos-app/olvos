@@ -9,10 +9,10 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - A [live demo](https://olvos.app/demo/): the app with sample data, running only in the visitor’s browser.
-- Assistant: it can now explain, not only list. Eleven more things it reads: cash flow by month, spending against usual,
-  recurring payments, the cash forecast, what moved your net worth, investment returns, income, costs and portfolio mix, how
-  much your funds overlap, and whether you follow your monthly plan. It also sees what each holding cost and gained, and what a goal needs a month.
-  The REST API and MCP have them too.
+- Assistant: it can now explain, not only list. Eleven more things it reads: cash flow by month, spending against
+  usual, recurring payments, the cash forecast, what moved your net worth, investment returns, income, costs and
+  portfolio mix, how much your funds overlap, and whether you follow your monthly plan. It also sees what each holding
+  cost and gained, and what a goal needs a month. The REST API and MCP have them too.
 
 ### Changed
 
@@ -26,7 +26,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
-- Assistant: a fund earning the overnight rate counts as cash, as on Investments, not as an unknown country or sector.
+- Sharing pack: with names left out, a pack in a currency with no exchange rate saved still named the accounts in a
+  notice. They are numbered there too now.
 - Net worth: money put into investments in another currency counts at the exchange rate of the day it went in, so what the
   rate did afterwards shows as made or lost, not as money added.
 - Assistant: answers use the currency you read your figures in. They were in euros unless you asked otherwise.

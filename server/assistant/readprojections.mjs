@@ -84,7 +84,9 @@ export function createReadProjections(store, { analytics, recurring, budgets, go
           })),
       };
       if (partial) {
-        unknown.push(`Monthly net worth is unknown: no exchange rate for ${history.noRate.join(', ')}.`);
+        // By id, like every account here: a sharing pack puts its own label there, so a name left out stays out.
+        const without = history.noRateIds.map(id => `account ${id}`).join(', ');
+        unknown.push(`Monthly net worth is unknown: no exchange rate for ${without}.`);
       }
       if (!months.length) {
         unknown.push('No net-worth history for this period.');

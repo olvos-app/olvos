@@ -93,7 +93,7 @@ export function createSnapshots(store, seriesOf) {
       const scale = 10 ** currencies[currency];
       // An account in a currency with no exchange rate that day is left out and named, never guessed; the others
       // still make a month. `rateless` collects them for this answer.
-      const rateless = new Set();
+      const rateless = new Map();
       const worth = (rows, date) => {
         const dated = ratesOn ? { ...rates, ...ratesOn(date) } : rates;
         let netWorth = 0;
@@ -106,7 +106,7 @@ export function createSnapshots(store, seriesOf) {
           } catch (error) {
             if (!/^Exchange rates are unavailable/.test(error.message)) throw error;
             without.add(account.id);
-            rateless.add(account.name);
+            rateless.set(account.id, account.name);
             continue;
           }
           netWorth += account.kind === 'Debt' ? -value : value;
@@ -201,7 +201,12 @@ export function createSnapshots(store, seriesOf) {
       const unknown = meta.accounts
         .filter(a => a.source && a.status !== 'hidden' && !series[a.id]?.length)
         .map(a => a.name);
-      return { currency, rows: monthlyRows(months), unknown, ...(rateless.size ? { noRate: [...rateless] } : {}) };
+      return {
+        currency,
+        rows: monthlyRows(months),
+        unknown,
+        ...(rateless.size ? { noRate: [...rateless.values()], noRateIds: [...rateless.keys()] } : {}),
+      };
     },
   };
 }

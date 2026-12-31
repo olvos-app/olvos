@@ -125,7 +125,7 @@ export function createSharingPack(store, tools = createReadTools(store)) {
       }
       // The read tools name accounts by id in what they couldn't work out; the pack uses its own labels.
       const named = line =>
-        line.replace(/account ([\w-]+)/g, (whole, id) => {
+        line.replace(/account ([\w-]+(?::[\w-]+)*)/g, (whole, id) => {
           const found = label.get(id);
           if (!found) return 'an account';
           return found.name ? `account “${found.name}”` : `${found.kind} account ${found.n}`;

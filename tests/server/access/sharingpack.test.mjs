@@ -79,3 +79,22 @@ test('what is unknown is said, with the pack’s own account labels', () => {
     assert.ok(hidden.unknown.some(line => /Cash account \d/.test(line)));
   }, seed);
 });
+
+test('names left out stay out of every notice, also in a currency with no exchange rate saved', () => {
+  const seed = demoWorkspace();
+  seed.accounts.forEach((account, i) => {
+    account.name = `Private name ${i}`;
+  });
+  return withPack(async (pack, store) => {
+    const { accounts } = store.accounts();
+    store.cache.put('snapshots', [{ date: today, month: today.slice(0, 7), accounts }]);
+    const base = { parts: all, from: yearAgo, to: today, currency: 'GBP' };
+    const hidden = pack.build({ ...base, hideNames: true });
+    assert.ok(hidden.unknown.some(line => /Monthly net worth is unknown.*Cash account \d/.test(line)));
+    assert.ok(!JSON.stringify(hidden).includes('Private name'));
+    const only = pack.build({ ...base, parts: ['netWorth'], hideNames: true });
+    assert.ok(only.unknown.some(line => /no exchange rate for an account/.test(line)));
+    assert.ok(!JSON.stringify(only).includes('Private name'));
+    assert.ok(pack.build(base).unknown.some(line => line.includes(`account “${accounts[0].name}”`)));
+  }, seed);
+});
