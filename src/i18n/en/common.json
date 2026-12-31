@@ -389,5 +389,33 @@
     "over": "Use {{max}} or less.",
     "other": "Check this value."
   },
-  "minus": "Minus"
+  "minus": "Minus",
+  "categories": {
+    "Groceries": "Groceries",
+    "Food & drink": "Food & drink",
+    "Transport": "Transport",
+    "Fuel": "Fuel",
+    "Housing": "Housing",
+    "Utilities": "Utilities",
+    "Shopping": "Shopping",
+    "Health": "Health",
+    "Personal care": "Personal care",
+    "Travel": "Travel",
+    "Subscriptions": "Subscriptions",
+    "Entertainment": "Entertainment",
+    "Education": "Education",
+    "Insurance": "Insurance",
+    "Fees & charges": "Fees & charges",
+    "Taxes": "Taxes",
+    "Cash withdrawal": "Cash withdrawal",
+    "Gifts & donations": "Gifts & donations",
+    "Payments to people": "Payments to people",
+    "Salary": "Salary",
+    "Money from people": "Money from people",
+    "Other income": "Other income",
+    "Card repayment": "Card repayment",
+    "Internal transfer": "Internal transfer",
+    "Investing": "Investing",
+    "Uncategorized": "Uncategorized"
+  }
 }

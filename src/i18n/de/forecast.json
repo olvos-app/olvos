@@ -1,7 +1,7 @@
 {
   "days": "{{count}} Tage",
   "title": "Prognose für dein Geld",
-  "subtitle": "Dein Geld auf Konten in den nächsten {{days}} Tagen, aus regelmäßigem Einkommen, Rechnungen und üblichen Ausgaben.",
+  "subtitle": "Dein Geld auf Konten in den nächsten {{days}} Tagen, aus regelmäßigen Einnahmen, Rechnungen und üblichen Ausgaben.",
   "length": "Länge der Prognose",
   "lowestKnown": "Tiefster bekannter Punkt",
   "knownOnly": "Einiges ist nicht bekannt: Er könnte früher kommen oder tiefer liegen.",
@@ -14,17 +14,17 @@
   "projected": "Erwarteter Stand",
   "by": "Bis {{date}}",
   "pace": "Monatliches Tempo",
-  "paceNote": "Regelmäßiges Einkommen minus regelmäßige Ausgaben",
+  "paceNote": "Regelmäßige Einnahmen minus regelmäßige Ausgaben",
   "warning": "Dein Kontostand könnte um den {{date}} unter null fallen. Zahle vorher Geld ein oder verschiebe eine Zahlung.",
   "series": "Erwartetes Geld",
-  "incomeChip": "+{{amount}} Einkommen",
+  "incomeChip": "+{{amount}} Einnahmen",
   "billsChip": "−{{amount}} Rechnungen",
   "otherChip": "−{{amount}} sonstige Ausgaben",
   "startsFrom": "Ausgehend von {{amount}}",
-  "assumes": "Rechnet mit {{income}} regelmäßigem Einkommen, {{bills}} Rechnungen und {{other}} sonstigen Ausgaben im Monat, ausgehend von {{start}}. Einmaliges Einkommen zählt nicht.",
+  "assumes": "Rechnet mit {{income}} regelmäßigen Einnahmen, {{bills}} Rechnungen und {{other}} sonstigen Ausgaben im Monat, ausgehend von {{start}}. Einmalige Einnahmen zählen nicht.",
   "outOfDate": "Veraltet: {{list}}.",
   "leftOut": "Ohne Wechselkurs und daher nicht enthalten: {{list}}.",
-  "incomeCounted": "Berücksichtigtes regelmäßiges Einkommen",
+  "incomeCounted": "Berücksichtigte regelmäßige Einnahmen",
   "aMonth": "{{name}}, {{amount}} im Monat",
   "notRegular": "Nicht regelmäßig",
   "notCounted": "{{name}}, nicht berücksichtigt",
@@ -45,8 +45,8 @@
   "cashDivided": "{{cash}} Geld ÷ {{monthly}} im Monat",
   "withInvestments": "Wenn auch Investments verkauft würden: {{runway}}",
   "runwayTitle": "Finanzielle Reichweite",
-  "runwaySubtitle": "Wie lange dein Geld ohne Einkommen reichen würde.",
-  "readWhat": "Die Bargeldprognose",
+  "runwaySubtitle": "Wie lange dein Geld ohne Einnahmen reichen würde.",
+  "readWhat": "die Prognose für dein Geld",
   "aboveZero": "Bleibt bei null oder darüber",
   "freed": "Am Tag gezählt, an dem es frei wird: {{list}}.",
   "byAccount": {
@@ -60,7 +60,7 @@
     "apart": "Auf mehrere Konten verteilt: {{list}}.",
     "parts": {
       "everyday": "{{amount}} Alltagsausgaben",
-      "cards": "{{amount}} Kartenabrechnungen",
+      "cards": "{{amount}} Kartenrückzahlungen",
       "bills": "{{amount}} weitere Rechnungen",
       "income": "{{amount}} weitere Einnahmen",
       "loans": "{{amount}} Kreditraten"
@@ -105,9 +105,9 @@
     "otherAccount": "ein anderes Konto",
     "sameAccount": "Wähle zwei verschiedene Konten.",
     "locked": "nicht gezählt: Das Konto, von dem sie abgeht, ist dann noch gesperrt",
-    "removeNote": "Die Vorschau zählt diese Umbuchung nicht mehr."
+    "removeNote": "Die Prognose zählt diese Umbuchung nicht mehr."
   },
-  "nothingYet": "Eine Vorhersage braucht einen Kontostand und regelmäßige Einnahmen, Rechnungen oder übliche Ausgaben. Eine geplante Umbuchung genügt für den Anfang.",
+  "nothingYet": "Eine Prognose braucht einen Kontostand und regelmäßige Einnahmen, Rechnungen oder übliche Ausgaben. Eine geplante Umbuchung genügt für den Anfang.",
   "leftUnknown": "Nicht enthalten, Kontostand unbekannt: {{list}}.",
   "loansCounted": "Gezählte Kreditraten",
   "loanFromLearned": "{{name}}, aus früheren Raten gelernt.",
@@ -117,10 +117,10 @@
   "runwayLoansUnknown": "Die Raten für {{list}} lassen sich nicht messen und sind nicht enthalten: Dein Geld reicht vielleicht kürzer.",
   "loanPayerSet": "Bezahlt von {{account}}, wie beim Kredit festgelegt.",
   "usable": {
-    "title": "Bis zum nächsten Einkommen",
+    "title": "Bis zum nächsten Geldeingang",
     "until": "Bis {{date}}, {{name}}",
-    "untilEnd": "Bis {{date}}, kein festes Einkommen davor",
-    "info": "Geld, das du vor dem nächsten festen Einkommen erreichst oder das bis dahin frei wird, abzüglich deiner Reserve, fälliger Rechnungen und Rückzahlungen, geplanter Umbuchungen und üblicher Alltagsausgaben bis dahin. Schwankendes Einkommen zählt nicht.",
+    "untilEnd": "Bis {{date}}, davor keine festen Einnahmen",
+    "info": "Geld, das du vor deinen nächsten festen Einnahmen erreichst oder das bis dahin frei wird, abzüglich deiner Reserve, fälliger Rechnungen und Rückzahlungen, geplanter Umbuchungen und üblicher Alltagsausgaben bis dahin. Schwankende Einnahmen zählen nicht.",
     "free": "{{amount}} frei",
     "short": "{{amount}} zu wenig",
     "parts": {
@@ -147,6 +147,6 @@
   "reserveLine": "Was du behältst",
   "runwayReadWhat": "deine finanzielle Reichweite",
   "runwayCash": "Nur das Guthaben reicht",
-  "runwayWith": "Mit verkauften Anlagen",
+  "runwayWith": "Mit verkauften Investments",
   "runwayNeeds": "Braucht einen Kontostand und einen Monat mit Ausgaben, um die Reichweite zu berechnen."
 }

@@ -10,8 +10,8 @@
   "historyInView": "Verlauf im Ausschnitt",
   "cashActivity": "Geldbewegungen",
   "fromSource": "Aus seiner Quelle",
-  "manual": "Manuelle Bewertung",
-  "someAtCost": "Teils zum Einstand",
+  "manual": "Von Hand eingetragen",
+  "someAtCost": "Teils zum Kaufpreis",
   "checking": "Wird geprüft…",
   "couldNotLoad": "Konnte nicht geladen werden",
   "noneYet": "Noch keine",
@@ -26,8 +26,13 @@
   "unknownBalances_other": "{{count}} Kontostände unbekannt",
   "notKnown": "Nicht in den Summen: {{names}}. Ihr Kontostand ist unbekannt, bis ein Auszug ihn nennt.",
   "balanceUnknown": "Kontostand unbekannt",
+  "evidence": {
+    "cost": "Zum Kaufpreis",
+    "typed": "Eingetragener Preis",
+    "quoted": "Marktpreis"
+  },
   "oldValues_one": "{{count}} länger nicht aktualisiert",
-  "costValues_one": "{{count}} zum Kaufpreis",
   "oldValues_other": "{{count}} länger nicht aktualisiert",
+  "costValues_one": "{{count}} zum Kaufpreis",
   "costValues_other": "{{count}} zum Kaufpreis"
 }

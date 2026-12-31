@@ -9,6 +9,7 @@ import { useData } from '../../app/data';
 import { usePreferences } from '../../app/preferences';
 import { useRead } from '../../app/useRead';
 import { getSpendingMonths, peek, type SpendingMonths } from '../../lib/api';
+import { categoryName } from '../../lib/categoryName';
 import { monthLong } from '../../lib/dates';
 import { colorFor } from '../../lib/model';
 import { Sparkline } from '../charts/Sparkline';
@@ -54,14 +55,14 @@ export function CategoryTrends({ accountId, onCategory }: { accountId?: string; 
             <>
               <span className="category-name">
                 <i style={{ background: color }} />
-                {row.name}
+                {categoryName(row.name)}
               </span>
               <Sparkline
                 values={row.values}
                 color={color}
                 baseline={row.usual}
                 label={t('trends.sparkline', {
-                  name: row.name,
+                  name: categoryName(row.name),
                   count: data.months.length,
                   values: row.values.map(v => (v === null ? t('trends.unknown') : format(v))).join(', '),
                 })}
@@ -92,7 +93,7 @@ export function CategoryTrends({ accountId, onCategory }: { accountId?: string; 
                 <button
                   className="trend-row"
                   onClick={() => onCategory(row.name)}
-                  title={t('trends.show', { name: row.name })}
+                  title={t('trends.show', { name: categoryName(row.name) })}
                 >
                   {content}
                 </button>

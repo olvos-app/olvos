@@ -29,7 +29,7 @@
       "action": "Quellen ansehen"
     },
     "sourceFailed": {
-      "title": "{{name}} konnte nicht synchronisieren",
+      "title": "{{name}} konnte nicht synchronisiert werden",
       "detail": "Gespeicherte Daten bleiben unverändert. Prüfe die Quelle und versuche es erneut.",
       "action": "Quellen ansehen"
     },
@@ -87,7 +87,7 @@
       "action": "Signale ansehen"
     }
   },
-  "record": "Die letzten {{cases}} Male, als das geschah, stand der Kurs drei Monate später in {{higher}} Fällen höher.",
+  "record": "Bei den letzten {{cases}} Malen stand der Kurs drei Monate später in {{higher}} Fällen höher.",
   "recordFew": "Zu wenige frühere Fälle, um zu sagen, was folgte.",
   "signalNote": "Was der Kurs tat, keine Prognose und keine Finanzberatung.",
   "kinds": {

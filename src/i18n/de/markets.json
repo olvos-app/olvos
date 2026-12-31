@@ -1,4 +1,5 @@
 {
+  "demo": "Preise und Daten der Demo sind erfunden, keine echten Kurse.",
   "ranges": {
     "1d": "1T",
     "5d": "5T",
@@ -29,7 +30,7 @@
   },
   "news": {
     "title": "In den Nachrichten",
-    "subtitle": "Aktuelle Schlagzeilen vom Kursdienst und von Nachrichtenanbietern, die du eingeschaltet hast. Links öffnen die Seite des Herausgebers.",
+    "subtitle": "Aktuelle Schlagzeilen vom Preisdienst und von Nachrichtenanbietern, die du eingeschaltet hast. Links öffnen die Seite des Herausgebers.",
     "tone": {
       "positive": "Positiv",
       "mixed": "Gemischt",
@@ -49,21 +50,21 @@
       "mixed": "Gemischter Ton (von deinem Assistenten gelesen)",
       "negative": "Negativer Ton (von deinem Assistenten gelesen)"
     },
-    "toneNoteAssistant": "Die Tonlage ist eine Bewertung für diesen Titel in jeder Meldung: die des Nachrichtenanbieters oder, wo vermerkt, die Lesart deines Assistenten. Ein Modell kann eine Schlagzeile falsch lesen. Keine Prognose und keine Finanzberatung.",
+    "toneNoteAssistant": "Die Tonlage ist die Bewertung des Nachrichtenanbieters für diesen Titel in jeder Meldung oder, wo vermerkt, die Lesart der Schlagzeile durch deinen Assistenten, die falsch sein kann. Keine Prognose und keine Finanzberatung.",
     "more_one": "{{count}} weitere Schlagzeile",
     "more_other": "{{count}} weitere Schlagzeilen"
   },
   "similar": {
     "title": "Andere sehen sich auch an",
-    "subtitle": "Notierungen, die der Preisdienst mit dieser verbindet, mit der heutigen Bewegung."
+    "subtitle": "Titel, die der Preisdienst mit diesem verbindet, mit der heutigen Bewegung."
   },
   "held": {
     "title": "Deine Positionen heute",
     "subtitle": "Wie sich deine Positionen seit dem vorherigen Schluss bewegt haben",
-    "covered_one": "{{count}} von {{total}} Positionen mit einem Preis heute",
-    "covered_other": "{{count}} von {{total}} Positionen mit einem Preis heute",
-    "coveredLargest_one": "{{count}} deiner {{shown}} größten Positionen mit einem Preis heute (insgesamt {{total}})",
-    "coveredLargest_other": "{{count}} deiner {{shown}} größten Positionen mit einem Preis heute (insgesamt {{total}})",
+    "covered_one": "{{count}} von {{total}} Positionen mit heutigem Kurs",
+    "covered_other": "{{count}} von {{total}} Positionen mit heutigem Kurs",
+    "coveredLargest_one": "{{count}} deiner {{shown}} größten Positionen mit heutigem Kurs (insgesamt {{total}})",
+    "coveredLargest_other": "{{count}} deiner {{shown}} größten Positionen mit heutigem Kurs (insgesamt {{total}})",
     "unavailable": "Gerade keine Preise für deine Positionen",
     "noPrices": "Keine deiner Positionen hat heute einen Preis vom öffentlichen Preisdienst.",
     "offline": "Der Preisdienst antwortet nicht. Versuch es später noch einmal.",
@@ -72,12 +73,12 @@
     "list": "Liste",
     "mapLabel": "Positionen nach Wert bemessen, nach heutiger Bewegung eingefärbt",
     "estimate": "Heute, etwa",
-    "saved": "Wert beim letzten Abgleich",
+    "saved": "Wert bei der letzten Synchronisierung",
     "savedOn": "Wert vom {{date}}",
     "mismatch": "passt nicht zum heutigen Kurs",
     "from_one": "aus {{count}} Position",
     "from_other": "aus {{count}} Positionen",
-    "estimateNote": "Aus der Menge, die du hältst, und dem Kurs ihrer Notierung gegenüber dem vorherigen Schluss.",
+    "estimateNote": "Aus der Menge, die du hältst, und dem Kurs des Titels gegenüber dem vorherigen Schluss.",
     "showAll": "Alle {{count}} zeigen",
     "showFewer": "Weniger zeigen",
     "checking": "Heutige Kurse werden geprüft"
@@ -91,7 +92,7 @@
     "fewer": "Weniger zeigen",
     "kind": {
       "results": "Ergebnisse",
-      "exDividend": "Ex-Dividenden-Tag",
+      "exDividend": "Ex-Tag",
       "dividend": "Dividende gezahlt"
     }
   },
@@ -139,7 +140,7 @@
   "forget": "{{symbol}} vergessen",
   "prices": "Preise",
   "unwatch": "Von der Beobachtungsliste entfernen",
-  "watchHint": "Diese Notierung auf der Seite Märkte im Blick behalten",
+  "watchHint": "Diesen Titel auf der Seite Märkte im Blick behalten",
   "watching": "Beobachtet",
   "watch": "Beobachten",
   "addHolding": "Zu meinen Positionen hinzufügen",
@@ -150,7 +151,7 @@
   "changeAlone": "Veränderung",
   "sinceCloseBefore": "{{percent}} % seit dem Schluss vor dem {{date}}",
   "loadingRange": "{{range}} wird geladen…",
-  "rangeWhat": "Der Preisverlauf {{range}}",
+  "rangeWhat": "der Preisverlauf {{range}}",
   "since": "{{percent}} % seit {{date}}",
   "today": "heute",
   "yearRange": "Jahresspanne",
@@ -173,8 +174,8 @@
   "halfHourly": "Halbstündliche",
   "between": "Zwischen {{low}} und {{high}}, bei {{percent}} % der Spanne",
   "watchlist": "Beobachtungsliste",
-  "watchlistNote_one": "{{count}} Notierung, die du im Blick behältst: der letzte Preis und die Bewegung seit dem vorherigen Schluss.",
-  "watchlistNote_other": "{{count}} Notierungen, die du im Blick behältst: der letzte Preis und die Bewegung seit dem vorherigen Schluss.",
+  "watchlistNote_one": "{{count}} Titel, den du beobachtest",
+  "watchlistNote_other": "{{count}} Titel, die du beobachtest",
   "noPrice": "Kein Preis",
   "search": {
     "label": "Wertpapier finden",
@@ -185,10 +186,10 @@
   },
   "dividends": {
     "title": "Gezahlte Dividenden",
-    "note": "Je Einheit, in {{currency}}, über den Zeitraum des Diagramms: Wähle Max für die ganze Historie. Wie vom Preisdienst gemeldet; nicht jede Notierung meldet sie.",
+    "note": "Je Anteil, in {{currency}}, über den Zeitraum des Diagramms: Wähle Max für die ganze Historie. Wie vom Preisdienst gemeldet; nicht jeder Titel meldet sie.",
     "year": "Jahr",
     "payments": "Zahlungen",
-    "perUnit": "Je Einheit",
+    "perUnit": "Je Anteil",
     "latest": "Zuletzt {{amount}} am {{date}}"
   },
   "feed": {
@@ -202,17 +203,17 @@
       "positive": "{{name}}: eher positiv",
       "negative": "{{name}}: eher negativ"
     },
-    "note": "Schlagzeilen vom Kursdienst und von den Nachrichtenanbietern, die du eingeschaltet hast; bei jedem Öffnen dieser Seite werden einige Titel gelesen. Die Tonlage ist eine Bewertung von Schlagzeilen, keine Prognose."
+    "note": "Schlagzeilen vom Preisdienst und von den Nachrichtenanbietern, die du eingeschaltet hast; bei jedem Öffnen dieser Seite werden einige Titel gelesen. Die Tonlage ist eine Bewertung von Schlagzeilen, keine Prognose."
   },
   "signals": {
     "title": "Signale",
     "subtitle": "Aus {{count}} Tagesschlusskursen bis {{date}}",
     "steps": {
-      "strongSell": "Stark verkaufen",
+      "strongSell": "Starker Verkauf",
       "sell": "Verkaufen",
       "neutral": "Neutral",
       "buy": "Kaufen",
-      "strongBuy": "Stark kaufen"
+      "strongBuy": "Starker Kauf"
     },
     "vote": {
       "buy": "Kaufen",
@@ -221,9 +222,9 @@
     },
     "analysts": {
       "title": "Analysten",
-      "info": "Was die Analysten sagen, die diesen Titel beobachten, so wie der Kursdienst es meldet: wie viele ihn diesen Monat als starken Kauf, Kauf, Halten, Verkauf oder starken Verkauf einstufen, und ihr durchschnittliches Kursziel. Die Meinung anderer, unverändert weitergegeben.",
-      "dial": "Analysten: {{reading}}, von {{count}} Analysten.",
-      "bar": "{{strongBuy}} stark kaufen, {{buy}} kaufen, {{hold}} halten, {{sell}} verkaufen, {{strongSell}} stark verkaufen",
+      "info": "Was die Analysten sagen, die diesen Titel beobachten, so wie der Preisdienst es meldet: wie viele ihn diesen Monat als starken Kauf, Kauf, Halten, Verkauf oder starken Verkauf einstufen, und ihr durchschnittliches Kursziel. Die Meinung anderer, unverändert weitergegeben.",
+      "dial": "Analysten: {{reading}}, aus {{count}} Einschätzungen.",
+      "bar": "{{strongBuy}} starker Kauf, {{buy}} kaufen, {{hold}} halten, {{sell}} verkaufen, {{strongSell}} starker Verkauf",
       "hold": "Halten",
       "from_one": "{{count}} Analyst",
       "from_other": "{{count}} Analysten",
@@ -246,7 +247,7 @@
       "month": "einen Monat",
       "quarter": "drei Monate"
     },
-    "record": "{{span}} später höher in {{higher}} von {{cases}} früheren Fällen, im Schnitt {{average}}",
+    "record": "In {{higher}} von {{cases}} früheren Fällen {{span}} später höher, im Schnitt {{average}}",
     "tooFew_one": "Nur {{count}} früherer Fall mit Kursen für {{span}} danach: zu wenig für eine Aussage",
     "tooFew_other": "Nur {{count}} frühere Fälle mit Kursen für {{span}} danach: zu wenig für eine Aussage",
     "trend200": {
@@ -348,16 +349,16 @@
     "unread_other": "{{count}} weitere Titel sind noch nicht berechnet. Bei jedem Öffnen dieser Seite werden einige erledigt.",
     "note": "Wo jeder letzte Schlusskurs gegenüber seinem 200- und 50-Tage-Durchschnitt und seinem Jahr steht, nur aus abgeschlossenen Handelstagen; öffne einen Titel für jeden Indikator und seine Bilanz. Wo der Kurs steht, nicht was kommt.",
     "rangeMeter": "Der letzte Schlusskurs liegt bei {{position}} % des Wegs vom tiefsten zum höchsten Schlusskurs des Jahres",
-    "showAll": "Alle {{count}} anzeigen",
-    "showFewer": "Weniger anzeigen",
+    "showAll": "Alle {{count}} zeigen",
+    "showFewer": "Weniger zeigen",
     "readWhat": "die Signale zu dem, was du verfolgst"
   },
   "notAdvice": "Keine Finanzberatung.",
   "watchlistWhat": "deine Beobachtungsliste",
-  "fromPreviousClose": "seit dem letzten Schluss",
+  "fromPreviousClose": "seit dem vorherigen Schluss",
   "details": {
-    "failed": "Finanzdaten und Nachrichten konnten nicht gelesen werden.",
-    "none": "Für dieses Wertpapier gibt es noch keine Finanzdaten oder Nachrichten.",
+    "failed": "Finanzzahlen und Nachrichten konnten nicht gelesen werden.",
+    "none": "Für diesen Titel gibt es noch keine Finanzzahlen oder Nachrichten.",
     "sections": "Abschnitte",
     "facts": "Kennzahlen",
     "more": "Finanzen und Nachrichten"

@@ -23,6 +23,7 @@ import {
   readReceipt,
   type ReceiptStatus,
 } from '../../lib/api';
+import { categoryOptions } from '../../lib/categoryName';
 import { Button } from '../ui/primitives/button';
 import { SampleRefusal } from '../ui/SampleRefusal';
 import { SelectField } from '../ui/SelectField';
@@ -308,10 +309,7 @@ export function AddPayment({ onClose, defaultAccount }: { onClose: () => void; d
                 label={t('add.category')}
                 value={category}
                 onChange={setCategory}
-                options={[
-                  { value: SORT, label: t('add.sortByRules') },
-                  ...SPENDING_CATEGORIES.map(c => ({ value: c, label: c })),
-                ]}
+                options={[{ value: SORT, label: t('add.sortByRules') }, ...categoryOptions(SPENDING_CATEGORIES)]}
               />
             </div>
             <label className="form-field">

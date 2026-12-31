@@ -83,6 +83,7 @@ import {
   saveFile,
   type Transaction,
 } from '../lib/api';
+import { categoryName } from '../lib/categoryName';
 import { monthShort, monthYear } from '../lib/dates';
 import { accountValue, colorFor, continued, handKept, shortDate } from '../lib/model';
 import { toneOf } from '../lib/numbers.mjs';
@@ -439,8 +440,12 @@ function CashFlowPage() {
         )}
         {category && (
           <div className="filter-chips">
-            <button className="chip" onClick={() => setCategory(null)} aria-label={t('clearCategory', { category })}>
-              {t('categoryFilter', { category })} ×
+            <button
+              className="chip"
+              onClick={() => setCategory(null)}
+              aria-label={t('clearCategory', { category: categoryName(category) })}
+            >
+              {t('categoryFilter', { category: categoryName(category) })} ×
             </button>
           </div>
         )}
@@ -570,7 +575,11 @@ function CashFlowPage() {
           {/* An empty workspace has its own page, so no rows here means a filter hid them. */}
           {transactions && !transactions.total && (
             <Empty
-              title={query.trim() || category ? t('noMatch', { query: query.trim() || category }) : t('noTransactions')}
+              title={
+                query.trim() || category
+                  ? t('noMatch', { query: query.trim() || categoryName(category ?? '') })
+                  : t('noTransactions')
+              }
               actions={
                 query.trim() || category ? (
                   <Button
@@ -642,8 +651,16 @@ function CashFlowPage() {
             vertical
             centerLabel={t('spent')}
             format={n => format(n, undefined, { compact: true })}
-            slices={summary.categories.map(c => ({ label: c.name, value: c.value, color: colorFor(c.name) }))}
-            onSelect={name => (category === name ? setCategory(null) : showCategory(name))}
+            slices={summary.categories.map(c => ({
+              label: categoryName(c.name),
+              value: c.value,
+              color: colorFor(c.name),
+            }))}
+            onSelect={label => {
+              const name = summary.categories.find(c => categoryName(c.name) === label)?.name ?? label;
+              if (category === name) setCategory(null);
+              else showCategory(name);
+            }}
           />
         )}
         {summary && !summary.categories.length && <p className="muted">{t('noSpending')}</p>}

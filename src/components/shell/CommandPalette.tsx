@@ -44,6 +44,7 @@ import { accountPage } from '../../lib/accountPage';
 import { getAiProviders } from '../../lib/api/assistant';
 import { getRecurring } from '../../lib/api/cashflow';
 import { assistantSession, useAssistantSession } from '../../lib/assistantSession';
+import { categoryName } from '../../lib/categoryName';
 import { currencyName, currencyOrder } from '../../lib/currencies';
 import { dialogStep } from '../../lib/dialogsteps';
 import { combinedHoldings } from '../../lib/investments';
@@ -176,7 +177,7 @@ export function CommandPalette({
       out.push({
         id: `category:${name}`,
         group: tc('palette.categories'),
-        label: name,
+        label: categoryName(name),
         hint: tc('palette.categoryHint'),
         icon: Tag,
         run: () => navigate('cash-flow', '', { category: name }),

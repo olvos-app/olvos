@@ -19,8 +19,8 @@ verification and polish rather than breadth.
 
 ## Next
 
-- **Translations.** German first, offered once a native speaker has read it, then more languages once the interface
-  settles.
+- **Translations.** The world's most spoken languages, and Greek. Each starts as Beta until a native speaker has read it
+  through: reading one is a very welcome contribution.
 
 ## Later
 

@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 
 import { usePreferences } from '../../app/preferences';
 import type { MoneyFlow as Flow } from '../../lib/api';
+import { categoryName } from '../../lib/categoryName';
 import { colorFor, shareText } from '../../lib/model';
 
 const BAR = 12;
@@ -83,13 +84,13 @@ export function MoneyFlow({ data }: { data: Flow }) {
     });
   };
   const description = [
-    ...data.left.map(b => t('flow.inLine', { name: b.name, amount: format(b.value) })),
-    ...data.right.map(b => t('flow.outLine', { name: b.name, amount: format(b.value) })),
+    ...data.left.map(b => t('flow.inLine', { name: categoryName(b.name), amount: format(b.value) })),
+    ...data.right.map(b => t('flow.outLine', { name: categoryName(b.name), amount: format(b.value) })),
   ].join(', ');
   const label = (b: Block, x: number, anchor: 'start' | 'end') => (
     <text key={b.name} x={x} y={b.y + b.height / 2} textAnchor={anchor} className="flow-label">
       <tspan x={x} dy="-2">
-        {b.name}
+        {categoryName(b.name)}
       </tspan>
       <tspan x={x} dy="15" className="flow-value">
         {/* A phone has room for the amount, shortened; a wide card adds its share of the whole. */}
