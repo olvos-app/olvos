@@ -239,7 +239,11 @@ test('a quote that arrives late never replaces a price typed, nor stands as the 
   await open.click();
   const add = page.getByRole('dialog', { name: 'Add a holding' });
   const price = add.getByRole('textbox', { name: 'Price per unit' });
-  await price.fill('99');
+  // WebKit can lose a fill made as the dialog opens: the quote is let go only once the price is there.
+  await expect(async () => {
+    await price.fill('99');
+    await expect(price).toHaveValue('99', { timeout: 500 });
+  }).toPass();
   release();
   await expect(add.getByText(/^Latest price/)).toBeVisible();
   await expect(price).toHaveValue('99');
