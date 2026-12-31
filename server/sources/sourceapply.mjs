@@ -158,7 +158,11 @@ export function createSourceApply(core) {
   function overdraftLine(w, mappings, account, source) {
     const externalId = overdraftId(source.externalId);
     const line = w.accounts.find(a => a.overdraftOf === account.id);
-    if (!line && (!source.overdraft || mappings[externalId] === SKIP)) return null;
+    // Removed under any name the source has given this account: a renewed approval names it anew.
+    const removed = Object.entries(mappings).some(
+      ([name, id]) => id === account.id && mappings[overdraftId(name)] === SKIP,
+    );
+    if (!line && (!source.overdraft || removed || mappings[externalId] === SKIP)) return null;
     const { currency, institution, logo, asOf, fx: rate, fxDate, fxProvider } = account;
     return {
       ...line,

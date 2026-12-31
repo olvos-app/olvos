@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Olvos Authors
 // SPDX-License-Identifier: AGPL-3.0-only
 // Feeds "Why net worth changed": the chart's two days account by account, and the server's movements, into the bridge.
-import { bridgePart, endpointChange, netWorthBridge, toMinorUnits } from '../../shared/accounts/networthbridge.mjs';
+import { changePart, endpointChange, netWorthBridge, toMinorUnits } from '../../shared/accounts/networthbridge.mjs';
 import { history } from '../../shared/accounts/valuations.mjs';
 import { currencies, minor } from '../../shared/core/domain.mjs';
 import type { Workspace } from '../types';
@@ -31,7 +31,7 @@ export function whyBridge(
       const kind: 'series' | 'valued' | 'held' = series?.length ? 'series' : a.valuations?.length ? 'valued' : 'held';
       return {
         id: a.id,
-        part: bridgePart(a.kind),
+        part: changePart(a),
         start: toMinor(first.accounts?.[a.id] ?? 0),
         end: toMinor(last.accounts?.[a.id] ?? 0),
         history: kind,

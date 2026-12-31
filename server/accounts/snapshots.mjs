@@ -3,7 +3,7 @@
 // Monthly records of what everything was worth, kept as taken so later source changes can't rewrite the past. Earlier
 // months are rebuilt from history only where every account is known, and marked as such.
 import { countedOn, counts } from '../../shared/accounts/accountstatus.mjs';
-import { bridgePart } from '../../shared/accounts/networthbridge.mjs';
+import { changePart } from '../../shared/accounts/networthbridge.mjs';
 import { monthlyRows } from '../../shared/accounts/snapshots.mjs';
 import { history, knownValueOn } from '../../shared/accounts/valuations.mjs';
 import { reportMinor } from '../../shared/core/currency.mjs';
@@ -30,7 +30,7 @@ export function createSnapshots(store, seriesOf) {
       month: today.slice(0, 7),
       date: today,
       accounts: accounts.map(
-        ({ id, name, kind, currency, amount, fx, share, owners, balanceBasis, balanceUnknown }) => ({
+        ({ id, name, kind, currency, amount, fx, share, owners, overdraftOf, balanceBasis, balanceUnknown }) => ({
           id,
           name,
           kind,
@@ -39,6 +39,7 @@ export function createSnapshots(store, seriesOf) {
           fx,
           ...(share ? { share } : {}),
           ...(owners ? { owners } : {}),
+          ...(overdraftOf ? { overdraftOf } : {}),
           // What the balance counted (booked, or available with holds): growth across a change is unknown.
           ...(balanceBasis ? { balanceBasis } : {}),
           // No balance known yet: out of the month's net worth, and growth into the month it becomes known is unknown.
@@ -121,7 +122,7 @@ export function createSnapshots(store, seriesOf) {
           }
           const signed = account.kind === 'Debt' ? -value : value;
           netWorth += signed;
-          const part = bridgePart(account.kind);
+          const part = changePart(account);
           parts[part] = (parts[part] ?? 0) + signed;
         }
         return { netWorth, parts, without };

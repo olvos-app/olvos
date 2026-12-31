@@ -5,7 +5,7 @@
 // context readtools.mjs works out.
 import { counts } from '../../shared/accounts/accountstatus.mjs';
 import { scaleChange } from '../../shared/accounts/combined.mjs';
-import { bridgePart } from '../../shared/accounts/networthbridge.mjs';
+import { bridgePart, changePart } from '../../shared/accounts/networthbridge.mjs';
 import { convertMinor, reportMinor } from '../../shared/core/currency.mjs';
 import { currencies, metrics } from '../../shared/core/domain.mjs';
 import { addDays, monthEnd, shiftMonth } from '../../shared/core/period.mjs';
@@ -301,7 +301,7 @@ export function createInsightProjections(
       };
       const insights = analytics.insights({ from, to: last, ratesOn: dated }).accounts;
       for (const account of accounts) {
-        const part = bridgePart(account.kind);
+        const part = changePart(account);
         const entry = moved[account.id];
         if (part === 'other') continue;
         for (const [cause, value] of Object.entries(entry?.causes ?? {})) sums[cause] += Number(value);
@@ -345,7 +345,7 @@ export function createInsightProjections(
       const [start, end] = [on(before), on(last)];
       const changed = part => (start && end ? decimal((end.parts[part] ?? 0) - (start.parts[part] ?? 0)) : null);
       const recorded = sums.moneyIn + sums.moneyOut + sums.moved;
-      const cash = accounts.filter(account => bridgePart(account.kind) === 'cash');
+      const cash = accounts.filter(account => changePart(account) === 'cash');
       const foreign = cash.some(account => account.currency !== currency);
       // Converting or sharing out rounds each payment, so only then may the two differ by a little.
       const slack = foreign || cash.some(account => (account.share ?? 100) !== 100) ? scale : 0;

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Portfolio analytics on the server, so the browser gets summaries rather than every trade.
 import { counts, locked } from '../../shared/accounts/accountstatus.mjs';
+import { netOfOverdrafts } from '../../shared/accounts/overdraft.mjs';
 import { demoDetails } from '../../shared/app/seed.mjs';
 import { fitted } from '../../shared/core/currency.mjs';
 import { balanceMinor, currencies } from '../../shared/core/domain.mjs';
@@ -41,7 +42,7 @@ import {
   unvaluedPositions,
   valueSeries,
 } from '../accounts/accountinsights.mjs';
-import { cashAccountSeries } from '../accounts/cashhistory.mjs';
+import { cashAccountSeries, splitOverdraft } from '../accounts/cashhistory.mjs';
 import { usualSpending } from '../cashflow/forecast.mjs';
 import { fail } from '../lib/errors.mjs';
 import { normalTicker } from '../markets/logos.mjs';
@@ -534,25 +535,34 @@ export function createAnalytics(store, { today = () => localDate() } = {}) {
       // Synced cash accounts (banks): every sync is a verified balance, and days between or before syncs roll back
       // through the bank's own ledger where its coverage proves it complete. Kept apart from investment insights.
       const cash = {};
-      for (const a of store
-        .accounts()
-        .accounts.filter(
-          a => a.kind === 'Cash' && a.source?.connectionId && !a.source.connectionId.startsWith('demo:'),
-        )) {
+      const all = store.accounts().accounts;
+      for (const a of all.filter(
+        a => a.kind === 'Cash' && a.source?.connectionId && !a.source.connectionId.startsWith('demo:'),
+      )) {
         const archiveId = hash([a.source.providerId, a.source.externalAccountId]);
         if (!store.history.get(archiveId)) continue;
         const composed = store.history.compose(archiveId);
+        const overdraft = all.find(o => o.overdraftOf === a.id && o.source);
+        const overdraftId = overdraft && hash([overdraft.source.providerId, overdraft.source.externalAccountId]);
         const series = cashAccountSeries({
           valuations: composed.valuations,
+          overdrafts:
+            overdraftId && store.history.get(overdraftId) ? store.history.compose(overdraftId).valuations : [],
           ledger: composed.ledger,
           coverage: composed.transactionCoverage,
           currency: a.currency,
           from,
           to,
         });
-        if (series.length) {
-          cash[a.id] = { currency: a.currency, series, derived: series.filter(p => p.derived).length };
-        }
+        if (!series.length) continue;
+        const entry = points => ({
+          currency: a.currency,
+          series: points,
+          derived: points.filter(p => p.derived).length,
+        });
+        const { held, owed } = overdraft ? splitOverdraft(series) : { held: series, owed: null };
+        cash[a.id] = entry(held);
+        if (owed) cash[overdraft.id] = entry(owed);
       }
       return { from, to, accounts: result, cash };
     },
@@ -667,7 +677,7 @@ export function createAnalytics(store, { today = () => localDate() } = {}) {
       const usual = usualSpending(transactions, meta, { currency, rates, today: to });
       const scale = 10 ** precisionOf(currency);
       const unknownCash = [];
-      const cashHeld = meta.accounts
+      const cashHeld = netOfOverdrafts(meta.accounts)
         .filter(row => row.kind === 'Cash' && !locked(row, to) && counts(row))
         .reduce((sum, account) => {
           try {

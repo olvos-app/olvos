@@ -25,6 +25,10 @@
     "about": "What this answer read in Olvos on {{date}}. It doesn’t check the answer’s own words.",
     "period": "{{from}} to {{to}}",
     "estimate": "Estimate, not a bank balance",
+    "search": "Searched for “{{text}}”",
+    "rowsAre": {
+      "remaining": "Left to pay in"
+    },
     "unknown": "Unknown",
     "months_one": "{{count}} month",
     "months_other": "{{count}} months",

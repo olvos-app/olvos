@@ -3,6 +3,7 @@
 // One finite list of open questions, gathered from the reviews that already exist, with each person's dismiss and snooze.
 import { createHash } from 'node:crypto';
 
+import { counts } from '../../shared/accounts/accountstatus.mjs';
 import { hashFor } from '../../shared/app/routes.mjs';
 import { dateValid } from '../../shared/core/domain.mjs';
 import { addDays, daysBetween, localDate } from '../../shared/core/period.mjs';
@@ -171,6 +172,24 @@ export function createInbox(
         params: { name: item.description, left: item.left, currency: item.currency },
         figures: [],
         route: hashFor('cash-flow', '', { section: 'owed' }),
+        wait: false,
+      });
+    }
+
+    // An overdraft its bank reports, and a debt kept by hand that may be the same one: only the person can tell.
+    for (const line of accounts.filter(a => a.overdraftOf && counts(a) && Number(a.amount) > 0)) {
+      const byHand = accounts.filter(
+        a => a.kind === 'Debt' && !a.source && !a.overdraftOf && a.currency === line.currency && counts(a),
+      );
+      const on = accounts.find(a => a.id === line.overdraftOf);
+      if (!on || !byHand.length) continue;
+      items.push({
+        id: digest('overdraftTwice', [line.id, ...byHand.map(a => a.id)]),
+        group: 'data',
+        key: 'overdraftTwice',
+        params: { name: on.name },
+        figures: ['netWorth'],
+        route: hashFor('assets'),
         wait: false,
       });
     }

@@ -41,7 +41,7 @@ test('what was left out names the account, not its id; a missing figure stays un
     {
       currency: 'EUR',
       amount: null,
-      unknown: ['Balance unavailable for account a1.', 'Balance unavailable for account a.'],
+      unknown: ['No exchange rate for account a1, account a.', 'Not included: account a has no history.'],
     },
     {
       readAt,
@@ -51,7 +51,7 @@ test('what was left out names the account, not its id; a missing figure stays un
       ],
     },
   );
-  assert.deepEqual(receipt.leftOut, ['Balance unavailable for Card.', 'Balance unavailable for Savings.']);
+  assert.deepEqual(receipt.leftOut, ['No exchange rate for Card, Savings.', 'Not included: Savings has no history.']);
   assert.equal(receipt.figures[0].value, null);
 });
 
@@ -62,4 +62,22 @@ test('long lists are cut and say so; a goal keeps its own currency; the same rea
   const spending = from =>
     receiptOf('spending', {}, { currency: 'EUR', from, to: '2026-12-31', categories: [] }, { readAt });
   assert.equal(receiptsKept([spending('2026-12-01'), spending('2026-12-01'), spending('2026-11-01')]).length, 2);
+});
+
+test('an amount is shown as what it is: a debt below zero, a category as spent, a limit as what is left', () => {
+  const read = (tool, result) => receiptOf(tool, {}, { currency: 'EUR', ...result }, { readAt });
+  const accounts = [
+    { name: 'Everyday', kind: 'Cash', reportingValue: '10.00' },
+    { name: 'Card', kind: 'Debt', reportingValue: '40.00' },
+    { name: 'Loan', kind: 'Debt', reportingValue: null },
+  ];
+  assert.deepEqual(
+    read('accounts', { accounts }).rows.map(r => r.value),
+    ['-40.00', '10.00', null],
+  );
+  const categories = [{ category: 'Groceries', amount: '300.00', usual: '310.00', difference: '-10.00' }];
+  assert.equal(read('spending_changes', { categories }).rows[0].value, '300.00');
+  const limits = [{ name: 'Pension', remaining: '500.00', currency: 'EUR' }];
+  assert.equal(read('contribution_limits', { limits }).rowsAre, 'remaining');
+  assert.equal(read('contribution_limits', { limits: [] }).rowsAre, undefined);
 });

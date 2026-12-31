@@ -6,8 +6,11 @@ import { test } from 'node:test';
 
 import { validateSnapshot } from '../../../server/connectors/schema.mjs';
 import { defineConnector } from '../../../server/connectors/sdk.mjs';
+import { createFigures } from '../../../server/figures.mjs';
 import { createSources } from '../../../server/sources/sources.mjs';
+import { changePart, netWorthBridge } from '../../../shared/accounts/networthbridge.mjs';
 import { netOfOverdrafts, overdraftsFollow } from '../../../shared/accounts/overdraft.mjs';
+import { demoWorkspace } from '../../../shared/app/seed.mjs';
 import { metrics } from '../../../shared/core/domain.mjs';
 import { emptyWorkspace } from '../../fixtures/providers.mjs';
 import { withStore } from '../../lib/store.mjs';
@@ -20,13 +23,15 @@ const bank = fn =>
     store.save(emptyWorkspace());
     let clock = new Date('2026-10-01T12:00:00Z');
     let balance;
+    let name = 'main';
+    let ledger = [];
     const connector = defineConnector({
       id: 'test-bank',
       version: 1,
       name: 'Test bank',
       category: 'bank',
       description: 'Synthetic',
-      provides: ['balances'],
+      provides: ['balances', 'transactions'],
       auth: { type: 'api-keys', fields: [{ name: 'apiKey', label: 'Key' }] },
       read: async () => ({
         version: 1,
@@ -34,7 +39,7 @@ const bank = fn =>
         warnings: [],
         accounts: [
           {
-            externalId: 'main',
+            externalId: name,
             name: 'Everyday',
             institution: 'Test bank',
             kind: 'Cash',
@@ -43,6 +48,30 @@ const bank = fn =>
             ...balance,
           },
         ],
+        ...(ledger.length
+          ? {
+              transactions: ledger.map(([date, amount]) => ({
+                externalId: `${date}${amount}`,
+                accountExternalId: name,
+                date,
+                description: 'Synthetic',
+                amount,
+                currency: 'EUR',
+                dateBasis: 'booking',
+                pending: false,
+              })),
+              transactionCoverage: [
+                {
+                  accountExternalId: name,
+                  from: '2026-09-01',
+                  to: clock.toISOString().slice(0, 10),
+                  status: 'complete',
+                  dateBasis: 'booking',
+                  pendingCount: 0,
+                },
+              ],
+            }
+          : {}),
       }),
     });
     const sources = createSources(store, { connectors: new Map([['test-bank', connector]]), now: () => clock, fx });
@@ -60,12 +89,14 @@ const bank = fn =>
         connectionId: id,
         previewId: read.preview.id,
         fxMode: 'auto',
-        mappings: [{ externalAccountId: 'main', accountId: 'new' }],
+        mappings: [{ externalAccountId: name, accountId: store.accounts().accounts[0]?.id ?? 'new' }],
       });
     };
     const kept = () => store.accounts().accounts.map(a => [a.name, a.kind, a.amount]);
     const line = () => store.accounts().accounts.find(a => a.overdraftOf);
-    await fn({ store, sources, sync, kept, line, id });
+    const rename = next => (name = next);
+    const booked = rows => (ledger = rows);
+    await fn({ store, sources, sync, kept, line, id, rename, booked });
   });
 
 test('an overdraft appears as a debt without a review, follows each sync, and is zero once repaid', () =>
@@ -185,4 +216,80 @@ test('looking ahead, an overdrawn account is one amount below zero', () => {
   );
   assert.deepEqual(netOfOverdrafts([debt]), [debt], 'without its account it stays a debt');
   assert.deepEqual(overdraftsFollow([debt, card]), [debt, card]);
+});
+
+test('an overdraft has a value every day its account has, so net worth over time keeps its past', () =>
+  bank(async ({ store, sync, line, booked }) => {
+    const spent = [
+      ['2026-09-10', '900.00'],
+      ['2026-10-02', '-150.00'],
+    ];
+    booked(spent.slice(0, 1));
+    await sync('01', '100.00');
+    booked(spent);
+    await sync('03', '0.00', '50.00');
+    booked([...spent, ['2026-10-05', '250.00']]);
+    await sync('06', '200.00');
+    const { cash } = createFigures(store).analytics.insights({ from: '2026-09-30', to: '2026-10-06' });
+    const account = store.accounts().accounts.find(a => a.kind === 'Cash');
+    const days = id => cash[id].series.map(p => p.total);
+    assert.deepEqual(days(account.id), ['100.00', '100.00', '0.00', '0.00', '0.00', '200.00', '200.00']);
+    assert.deepEqual(days(line().id), ['0.00', '0.00', '50.00', '50.00', '50.00', '0.00', '0.00']);
+  }));
+
+test('an overdraft someone removed stays removed when the bank names the account anew', () =>
+  bank(async ({ store, sources, sync, kept, line, rename }) => {
+    const forget = () => sources.forgetAccount({ accountId: line().id, rows: store.transactions.revision(line().id) });
+    await sync('01', '0.00', '50.00');
+    await forget();
+    rename('renewed');
+    await sync('02', '0.00', '50.00');
+    assert.deepEqual(kept(), [['Everyday', 'Cash', '0.00']], 'removed, then renewed');
+  }).then(() =>
+    bank(async ({ store, sources, sync, kept, line, rename }) => {
+      await sync('01', '0.00', '50.00');
+      rename('renewed');
+      await sync('02', '0.00', '50.00');
+      await sources.forgetAccount({ accountId: line().id, rows: store.transactions.revision(line().id) });
+      await sync('03', '0.00', '50.00');
+      assert.deepEqual(kept(), [['Everyday', 'Cash', '0.00']], 'renewed, then removed');
+    }),
+  ));
+
+test('the emergency fund counts an overdraft against the cash held, as the cash forecast does', () =>
+  withStore(async store => {
+    const w = demoWorkspace();
+    const main = w.accounts.find(a => a.kind === 'Cash');
+    const months = accounts => {
+      store.save({ ...w, accounts });
+      const { checks } = createFigures(store).analytics.risk({
+        currency: 'EUR',
+        rates: { EUR: 1, USD: 1.1, GBP: 0.85 },
+      });
+      return Number(/Cash covers ([\d.]+) months/.exec(checks.map(c => c.title).join())[1]);
+    };
+    const without = months(w.accounts);
+    const owed = { ...main, id: 'o', kind: 'Debt', type: 'overdraft', overdraftOf: main.id, amount: '1000.00' };
+    const empty = w.accounts.map(a => (a === main ? { ...main, amount: '0.00' } : a));
+    assert.ok(months([...empty, owed]) < months(empty), 'what is owed comes off');
+    assert.ok(months(empty) < without);
+  }));
+
+test('why net worth moved puts an overdraft with the payments that caused it', () => {
+  const cash = { id: 'a', kind: 'Cash' };
+  const line = { id: 'o', kind: 'Debt', overdraftOf: 'a' };
+  const bridge = netWorthBridge({
+    start: '2026-10-01',
+    end: '2026-10-02',
+    accounts: [
+      { ...cash, part: changePart(cash), start: 10000n, end: 0n, history: 'series', from: '2026-09-01' },
+      { ...line, part: changePart(line), start: 0n, end: -5000n, history: 'series', from: '2026-09-01' },
+    ],
+    movements: { a: { causes: { moneyIn: 0n, moneyOut: -15000n, moved: 0n } } },
+  });
+  assert.equal(bridge.unexplained, 0n);
+  assert.deepEqual(
+    bridge.parts.map(p => [p.key, p.change]),
+    [['cash', -15000n]],
+  );
 });

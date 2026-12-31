@@ -57,6 +57,10 @@
     "showFewer": "Show fewer"
   },
   "issues": {
+    "overdraftTwice": {
+      "title": "{{name}}’s overdraft now counts as a debt",
+      "detail": "If you also added that debt by hand, remove yours, or it counts twice."
+    },
     "unavailable": {
       "title": "Check not completed",
       "detail": "This check could not run on the saved data. Open its review to look into it.",
