@@ -52,6 +52,9 @@ hand into one place, and shows what you own, what you owe, what you spend, and *
   brokers and exchanges, wallets by public address, statement files, and assets you value by hand.
 - **Never trapped.** Export everything in a [documented format](docs/data-export.md) whenever you like.
 
+**The name** comes from the ancient Greek _ὄλβος_, prosperity, and is said _OL-vos_. There is
+[a story behind the word](docs/about.md#the-name).
+
 ## Quick start
 
 With Docker:
@@ -204,6 +207,7 @@ The same pages, with search, are at **[olvos.app](https://olvos.app/)**.
 | [Threat model](docs/threat-model.md)         | What's protected, from whom, and how                    |
 | [Outside services](docs/outside-services.md) | Every service Olvos can contact, and how to turn it off |
 | [Notice](docs/legal.md)                      | Not advice, accuracy, data and warranty                 |
+| [About](docs/about.md)                       | The name, what Olvos holds to and who makes it          |
 
 | For people building Olvos                      |                                                          |
 | ---------------------------------------------- | -------------------------------------------------------- |

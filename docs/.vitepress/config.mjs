@@ -215,6 +215,7 @@ export default defineConfig({
           page('Sources', 'sources'),
           page('Phone app', 'phone-app'),
           page('Known limits', 'known-limits'),
+          page('About', 'about'),
         ],
       },
       {
