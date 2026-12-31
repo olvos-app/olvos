@@ -44,6 +44,13 @@ test('the baseline: cash path, usual month and runway cash, or nothing without a
   assert.equal(b.runwayCash, 900);
   assert.equal(baselineOf({ forecast: null, runway, today, currency: 'EUR' }), null);
   assert.equal(baselineOf({ forecast, runway: null, today, currency: 'EUR' }).spending, 1300);
+  // Cash that isn't known: no runway from it, and no day it runs short.
+  const lacks = { now: true, later: false, cash: true };
+  const part = baselineOf({ forecast: { ...forecast, lacks }, runway: { ...runway, lacks }, today, currency: 'EUR' });
+  assert.deepEqual([part.runwayCash, part.partial], [null, true]);
+  const loss = { spending: '100000.00' };
+  assert.notEqual(optionEffects(b, loss).firstNegative, null);
+  assert.deepEqual([optionEffects(part, loss).firstNegative, optionEffects(part, loss).belowReserve], [null, false]);
 });
 
 test('an option’s effects: monthly changes by the day, one-offs from their day, kept, runway and a year', () => {

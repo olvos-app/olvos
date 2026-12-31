@@ -240,27 +240,31 @@ export function createInsightProjections(
       if (!forecast) {
         unknown.push('Not enough is recorded to forecast cash: it needs a cash balance and past payments.');
       }
-      const { toLowest, usable, assumes } = forecast ?? {};
+      const { toLowest, usable, assumes, lacks } = forecast ?? {};
+      const partial = lacks?.now || lacks?.later; // cash it can't count: where the known part goes isn't an answer
       const { cash: cashless, investments: unvalued } = runway?.lacks ?? {};
       return {
         days: FORECAST_DAYS,
-        cashToday: decimal(forecast?.start),
-        lowest: at(forecast?.lowest),
-        end: at(forecast?.end),
+        cashToday: lacks?.now ? null : decimal(forecast?.start),
+        lowest: partial ? null : at(forecast?.lowest),
+        end: partial ? null : at(forecast?.end),
         firstBelowZero: at(forecast?.firstNegative),
-        wantsToKeep: decimal(forecast?.reserve),
-        untilLowest: forecast && {
-          income: decimal(toLowest.parts.income),
-          bills: decimal(toLowest.parts.bills),
-          cardRepayments: decimal(toLowest.parts.cards),
-          loanRepayments: decimal(toLowest.parts.loans),
-          plannedTransfers: decimal(toLowest.parts.moves),
-          everydaySpending: decimal(toLowest.everyday),
-          largest: toLowest.items
-            .toSorted((a, b) => Math.abs(b.amount) - Math.abs(a.amount))
-            .slice(0, TOP)
-            .map(item => ({ date: item.date, name: item.name, amount: decimal(item.amount) })),
-        },
+        wantsToKeep: lacks?.now ? null : decimal(forecast?.reserve),
+        untilLowest:
+          forecast && !partial
+            ? {
+                income: decimal(toLowest.parts.income),
+                bills: decimal(toLowest.parts.bills),
+                cardRepayments: decimal(toLowest.parts.cards),
+                loanRepayments: decimal(toLowest.parts.loans),
+                plannedTransfers: decimal(toLowest.parts.moves),
+                everydaySpending: decimal(toLowest.everyday),
+                largest: toLowest.items
+                  .toSorted((a, b) => Math.abs(b.amount) - Math.abs(a.amount))
+                  .slice(0, TOP)
+                  .map(item => ({ date: item.date, name: item.name, amount: decimal(item.amount) })),
+              }
+            : null,
         monthlyAssumed: forecast && {
           income: decimal(assumes.income),
           bills: decimal(assumes.bills),

@@ -378,6 +378,14 @@ test('the forecast says what its runway leaves out, and a balance not updated fo
     const { runway: blind } = createReadTools(store).call('cash_forecast', {});
     assert.deepEqual([blind.months, blind.monthsWithInvestments, blind.cash], [null, null, null]);
     assert.equal(blind.monthlySpending, '100.00');
+    // Nor is it a forecast: with one account known and one not, only what doesn't rest on the total is said.
+    saved(store, [account('own'), account('unread', { amount: '0.00', balanceUnknown: true })], paid);
+    const part = createReadTools(store).call('cash_forecast', {});
+    for (const key of ['cashToday', 'lowest', 'end', 'firstBelowZero', 'wantsToKeep', 'untilLowest', 'freeToSpend']) {
+      assert.equal(part[key], null, key);
+    }
+    assert.notEqual(part.monthlyAssumed.everydaySpending, null);
+    assert.ok(part.unknown.some(line => /Balance not known, so left out: Synthetic unread/.test(line)));
   }));
 
 test('nothing to forecast is said, not an error', () =>

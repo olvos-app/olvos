@@ -118,7 +118,7 @@
   },
   "runway": {
     "title": "Cash runway",
-    "needs": "Needs a month of spending",
+    "needs": "Needs a cash balance and a month of spending",
     "readWhat": "your cash runway"
   },
   "outlook": {

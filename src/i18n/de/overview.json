@@ -118,7 +118,7 @@
   },
   "runway": {
     "title": "Finanzielle Reichweite",
-    "needs": "Braucht einen Monat an Ausgaben",
+    "needs": "Braucht einen Kontostand und einen Monat an Ausgaben",
     "readWhat": "deine Bargeldreichweite"
   },
   "outlook": {

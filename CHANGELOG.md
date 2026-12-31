@@ -32,6 +32,8 @@ All notable changes to this project are documented here. The format follows
   the last time Overview was opened. An account with no exchange rate leaves only its own months unknown, not all of them.
 - Assistant, API and sharing pack: a month with a balance that isn't known has no total. The balance counted as zero, which
   could read as a loss.
+- Cash forecast, cash runway and decisions: an account whose balance isn't known counted as empty, so they could warn of a
+  day your cash runs out, or say it lasts 0 months. They no longer say what they can't know.
 - Sharing pack: with names left out, a pack in a currency with no exchange rate saved still named the accounts in a
   notice. They are numbered there too now.
 - Net worth: money put into investments in another currency counts at the exchange rate of the day it went in, so what the

@@ -193,9 +193,11 @@ export function cashForecast({
   let reserve = 0;
   const unknown = [];
   const unrated = new Set();
+  const valued = new Set();
   for (const account of cash) {
     try {
       start += Number(balanceMinor(account, { currency, rates })) / scale;
+      valued.add(account.id);
       reserve += kept(account);
     } catch (error) {
       // No balance known yet, or no exchange rate for this account's currency: left out, and named.
@@ -224,15 +226,24 @@ export function cashForecast({
     if (typeof account.availableOn !== 'string' || account.availableOn > until) continue;
     try {
       const amount = Number(balanceMinor(account, { currency, rates })) / scale;
+      valued.add(account.id);
       if (amount > 0) freed.push({ name: account.name, date: account.availableOn, amount });
       if (amount > 0 || moving.some(t => t.to?.id === account.id || t.from?.id === account.id)) arriving.push(account);
     } catch (error) {
       (error.balanceUnknown ? unknown : left).push(account.name);
     }
   }
-  // Nothing reachable now and nothing arriving: no cash to forecast. Cash that only arrives later starts from zero.
+  // Cash the total lacks (no balance known, or no rate): reachable now, or arriving in these weeks. With any, what is
+  // held is only what is known, so no day it runs short and nothing free to spend can be said.
+  const lacking = everything.accounts.filter(a => a.kind === 'Cash' && counts(a, today) && !valued.has(a.id));
+  const lacks = {
+    now: lacking.some(a => !locked(a, today)),
+    later: lacking.some(a => locked(a, today) && typeof a.availableOn === 'string' && a.availableOn <= until),
+  };
+  const partial = lacks.now || lacks.later;
+  // No known cash now and nothing arriving: no cash to forecast. Cash that only arrives later starts from zero.
   // A planned transfer keeps the forecast, even an empty one, so the plan can be seen and taken back.
-  if (!cash.length && !arriving.length && !transfers.length) return null;
+  if (!cash.some(a => valued.has(a.id)) && !arriving.length && !transfers.length) return null;
 
   const income = regularIncome(transactions, meta.accounts, { corrections, currency, rates, today });
   const incomeBills = upcomingBills(income.items, today, days).items;
@@ -390,7 +401,7 @@ export function cashForecast({
     points,
     lowest: points.reduce((low, p) => (p.balance < low.balance ? p : low), points[0]),
     end: points.at(-1),
-    firstNegative: points.find(p => p.balance < 0) ?? null,
+    firstNegative: partial ? null : (points.find(p => p.balance < 0) ?? null),
   };
   // How cash gets from today to its lowest point: each part's events up to that day, everyday spending for the days
   // before it, and the named ones in date order. They add up to the lowest point from where cash starts.
@@ -432,17 +443,20 @@ export function cashForecast({
     stale,
     left,
     unknown,
+    lacks,
     ...whole,
     toLowest,
     // What the accounts are meant to keep between them, and the first day all cash together would be less.
     ...(reserve > 0
       ? {
           reserve,
-          belowReserve: under(
-            whole.points.map(p => ({ ...p, balance: cents(p.balance) })),
-            cents(reserve),
-            p => ({ date: p.date, balance: p.balance / scale }),
-          ),
+          belowReserve: partial
+            ? null
+            : under(
+                whole.points.map(p => ({ ...p, balance: cents(p.balance) })),
+                cents(reserve),
+                p => ({ date: p.date, balance: p.balance / scale }),
+              ),
         }
       : {}),
     assumes: { income: income.monthly, bills: recurring.monthly, other: otherMonthly },
@@ -471,7 +485,7 @@ export function cashForecast({
     apart,
     // Planned transfers from today on; `counted` when inside these weeks, valued, and able to leave their account.
     transfers,
-    usable,
+    usable: partial ? null : usable,
   };
 }
 

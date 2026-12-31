@@ -3,7 +3,7 @@
 // The forecast says what is free until the next steady income, with what is spoken for in one bar.
 import { expect, test } from './clock';
 import { chooseView } from './controls';
-import { fitsWidth } from './setup';
+import { EMPTY, fitsWidth, loadWorkspace } from './setup';
 
 for (const width of [390, 1280]) {
   test(`cash until the next steady income (${width} px)`, async ({ page }) => {
@@ -65,4 +65,59 @@ test('the forecast leads with the day cash runs short, else its lowest point, wi
   await page.reload();
   await expect(card).toContainText('Keeping €1.00');
   await expect(card.locator('.band-chart')).not.toContainText('What you keep');
+});
+
+test('cash that isn’t known is no forecast: no day it runs short, nothing free to spend, no “0 months”', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const account = (id: string, more = {}) => ({
+    id,
+    name: `Synthetic ${id}`,
+    institution: 'Synthetic bank',
+    kind: 'Cash',
+    currency: 'EUR',
+    amount: '0.00',
+    asOf: '2026-10-01',
+    fx: '1',
+    fxDate: '2026-10-01',
+    ...more,
+  });
+  const transactions = ['2026-08', '2026-09'].flatMap(month =>
+    ['04', '18'].map(day => ({
+      id: `${month}-${day}`,
+      accountId: 'known',
+      date: `${month}-${day}`,
+      description: 'SAMPLE GROCER',
+      amount: '1500.00',
+      kind: 'Expense',
+      category: 'Groceries',
+    })),
+  );
+  const unread = account('unread', { balanceUnknown: true });
+  const show = async (accounts: object[], rows: object[]) => {
+    await loadWorkspace(page, { ...EMPTY, accounts, transactions: rows });
+    await page.goto('/#/cash-flow');
+    await page.reload();
+    await chooseView(page, 'Coming up');
+  };
+  const card = page.locator('section', { has: page.getByRole('heading', { name: 'Cash forecast' }) });
+
+  await show([account('known', { amount: '500.00' })], transactions);
+  await expect(card.getByRole('alert')).toContainText('could go below zero');
+
+  await show([account('known', { amount: '500.00' }), unread], transactions);
+  await expect(card).toContainText('Left out, balance unknown: Synthetic unread.');
+  await expect(card.locator('.stat-answer')).toContainText('Lowest point');
+  await expect(card.getByRole('alert')).toHaveCount(0);
+  await expect(card.locator('.usable')).toHaveCount(0);
+
+  await show(
+    [unread],
+    transactions.map(row => ({ ...row, accountId: 'unread' })),
+  );
+  await expect(page.getByText('Needs a cash balance and a month of spending')).toBeVisible();
+  await expect(card.locator('.stat-answer')).toHaveCount(0);
+  await expect(page.getByText('0 months', { exact: true })).toHaveCount(0);
+  expect(await fitsWidth(page)).toBeTruthy();
 });

@@ -24,7 +24,9 @@ export function baselineOf({ forecast, runway, today, currency }) {
     income: round(forecast.assumes.income),
     spending: round(spending),
     // Cash measured by the runway (it can differ from the forecast's start: it counts only cash reachable today).
-    runwayCash: runway ? round(runway.cash) : null,
+    runwayCash: runway && !runway.lacks?.cash ? round(runway.cash) : null,
+    // Some cash couldn't be counted, so the path is only of what is known: no day it runs short can be said.
+    ...(forecast.lacks?.now || forecast.lacks?.later ? { partial: true } : {}),
   };
 }
 
@@ -53,8 +55,8 @@ export function optionEffects(baseline, option = {}) {
   return {
     path,
     lowest: { date: addDays(baseline.asOf, lowestDay), balance: path[lowestDay] },
-    firstNegative: negative === -1 ? null : addDays(baseline.asOf, negative),
-    belowReserve: baseline.reserve > 0 && path[lowestDay] < baseline.reserve,
+    firstNegative: negative === -1 || baseline.partial ? null : addDays(baseline.asOf, negative),
+    belowReserve: !baseline.partial && baseline.reserve > 0 && path[lowestDay] < baseline.reserve,
     kept: Math.round((baseline.income - baseline.spending + monthly) * 100) / 100,
     // With no income at all, as the runway measures it: unknown without its cash, endless without spending.
     runway:

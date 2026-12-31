@@ -288,7 +288,9 @@ export function cashflowEndpoints({
         const today = nearToday(input.today);
         const transactions = store.transactions.all();
         const items = recurring.current({ transactions, accounts: meta.accounts, currency, rates, today });
-        return cashRunway({ meta, transactions, recurring: items, currency, rates, today });
+        const runway = cashRunway({ meta, transactions, recurring: items, currency, rates, today });
+        // No cash is known, only that some isn't: that is no answer, never "0 months".
+        return runway?.lacks.cash && runway.cash <= 0 ? null : runway;
       },
       '/api/recurring/edit': input => recurring.edit(input),
       '/api/recurring/add': input => recurring.add(input),

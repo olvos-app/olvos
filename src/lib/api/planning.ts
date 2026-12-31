@@ -252,6 +252,8 @@ export type DecisionBaseline = {
   income: number;
   spending: number;
   runwayCash: number | null;
+  /** Some cash couldn't be counted, so no day it runs short can be said. */
+  partial?: boolean;
 };
 export type Decision = {
   id: string;

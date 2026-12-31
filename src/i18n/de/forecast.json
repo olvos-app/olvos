@@ -102,7 +102,7 @@
     "locked": "nicht gezählt: Das Konto, von dem sie abgeht, ist dann noch gesperrt",
     "removeNote": "Die Vorschau zählt diese Umbuchung nicht mehr."
   },
-  "nothingYet": "Noch keine regelmäßigen Einnahmen, Rechnungen oder üblichen Ausgaben gesehen, also gibt es nichts vorherzusagen. Eine geplante Umbuchung genügt für den Anfang.",
+  "nothingYet": "Eine Vorhersage braucht einen Kontostand und regelmäßige Einnahmen, Rechnungen oder übliche Ausgaben. Eine geplante Umbuchung genügt für den Anfang.",
   "leftUnknown": "Nicht enthalten, Kontostand unbekannt: {{list}}.",
   "loansCounted": "Gezählte Kreditraten",
   "loanFromLearned": "{{name}}, aus früheren Raten gelernt.",
@@ -143,5 +143,5 @@
   "runwayReadWhat": "deine finanzielle Reichweite",
   "runwayCash": "Nur das Guthaben reicht",
   "runwayWith": "Mit verkauften Anlagen",
-  "runwayNeeds": "Braucht einen Monat mit Ausgaben, um die Reichweite zu berechnen."
+  "runwayNeeds": "Braucht einen Kontostand und einen Monat mit Ausgaben, um die Reichweite zu berechnen."
 }

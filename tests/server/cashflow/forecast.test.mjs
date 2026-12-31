@@ -1031,3 +1031,30 @@ test('a repayment the card shows a day after the bank is one payment', async () 
   });
   assert.deepEqual([cards[0].pays, cards[0].due[0].amount], ['balance', 900]);
 });
+
+test('cash that isn’t known is never forecast as zero: no day it runs short, nothing free to spend', () => {
+  const transactions = months.map(m => row(`${m}-08`, 'SHOP', '3044.00'));
+  const other = extra => account({ id: 'b', name: 'Other', ...extra });
+  const ask = (accounts, more = {}) =>
+    cashForecast({ meta: { accounts }, transactions, recurring: empty, currency: 'EUR', today, ...more });
+  const known = ask([account()]);
+  assert.ok(known.firstNegative && known.usable);
+  assert.deepEqual(known.lacks, { now: false, later: false });
+  assert.equal(ask([account({ amount: '0.00' })]).firstNegative.date, '2026-10-11', 'a real zero is a balance');
+
+  assert.equal(ask([account({ amount: '0.00', balanceUnknown: true })]), null, 'nothing known: no forecast');
+  const unread = other({ amount: '0.00', balanceUnknown: true });
+  const unrated = other({ currency: 'USD', fx: '1' });
+  const opening = { ...unread, availableOn: '2026-10-20' };
+  for (const [accounts, more, lacks] of [
+    [[account({ reserve: '500.00' }), unread], {}, { now: true, later: false }],
+    [[account({ currency: 'GBP' }), unrated], { currency: 'GBP' }, { now: true, later: false }],
+    [[account(), opening], {}, { now: false, later: true }],
+  ]) {
+    const part = ask(accounts, more);
+    assert.deepEqual(part.lacks, lacks);
+    assert.equal(part.start, 1000, 'what is known is still told');
+    assert.deepEqual([part.firstNegative, part.belowReserve ?? null, part.usable], [null, null, null]);
+    assert.deepEqual([...part.unknown, ...part.left], ['Other']);
+  }
+});

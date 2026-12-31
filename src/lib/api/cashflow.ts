@@ -642,7 +642,7 @@ export type CashForecast = {
     /** Its account is still locked on that day and doesn't open in these weeks. */
     locked?: boolean;
   }[];
-  /** Until the next steady income (or the forecast's end): held, spoken for and left. */
+  /** Until the next steady income (or the forecast's end): held, spoken for and left. Null when some cash is unknown. */
   usable?: {
     until: string;
     days: number;
@@ -660,7 +660,7 @@ export type CashForecast = {
     locked: { name: string; amount: number | null; date?: string; year?: number }[];
     /** Credit left on cards with a limit, at the viewer's share: borrowed, never counted as free. */
     credit?: { name: string; available: number | null }[];
-  };
+  } | null;
 };
 /** Plan a transfer between accounts (forecast only); the amount is in the leaving account's currency. */
 export const planTransfer = (input: { from: string; to: string; date: string; amount: string; note: string }) =>
