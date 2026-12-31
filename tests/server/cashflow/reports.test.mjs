@@ -150,6 +150,15 @@ test('a payment with no exchange rate is left out of every report and counted, n
   assert.equal(buildReport(list, [account, krona], { from: '2026-04-01', ...options }).unconverted, 0);
   const year = yearInReview(list, [account, krona], { year: 2026, ...options, today: '2026-06-01' });
   assert.deepEqual([year.spending, year.unconverted], [125, 2]);
+  // What was kept is a difference of the two, so it is unknown, in the year, the flow and money in less money out.
+  assert.deepEqual([year.kept, year.savingsRate], [null, null]);
+  assert.deepEqual(flow.right.at(-1), { name: 'Not known', other: true, value: 1125 });
+  const net = buildReport(list, [account, krona], { ...period, ...options, show: 'net', over: 'month' });
+  assert.deepEqual([net.total, net.columnTotals['2026-03']], [null, null]);
+  // Nor is a year set against one with a payment left out.
+  const after = [...list, t('2027-03-02', 'ACME PAY', '1000.00', 'Income', 'Salary')];
+  const next = yearInReview(after, [account, krona], { year: 2027, ...options, today: '2028-01-01' });
+  assert.deepEqual([next.kept, next.previous], [1250, null]);
   // Only payments without a rate: the year is still there, with what was left out said.
   const onlyKrona = yearInReview(list.slice(2), [account, krona], { year: 2026, ...options, today: '2026-06-01' });
   assert.deepEqual([onlyKrona.year, onlyKrona.spending, onlyKrona.unconverted], ['2026', 0, 2]);

@@ -658,7 +658,8 @@ export function createAnalytics(store, { today = () => localDate() } = {}) {
         on: to,
       });
       const time = included.length ? timeWeighted(values, flows) : null;
-      const { list, total, invested, unvalued, byCurrency, byAccount } = heldToday({ accountId, currency, rates });
+      const held = heldToday({ accountId, currency, rates });
+      const { list, total, invested, unvalued, noRate, noHoldings, byCurrency, byAccount } = held;
       // Emergency fund: cash accounts against usual monthly spending; unknown without spending history. It is the
       // household's, so one account's page tells the same figure as the combined one.
       const meta = store.accounts();
@@ -691,9 +692,11 @@ export function createAnalytics(store, { today = () => localDate() } = {}) {
         volatility: time ? volatility(time.series) : null,
         checks: portfolioChecks({
           holdings: list,
-          // What isn't in a valued holding is cash only when every holding has a value.
-          cash: unvalued ? null : total - invested,
+          // What isn't in a valued holding is cash only when every holding is known and has a value.
+          cash: unvalued || noHoldings.length ? null : total - invested,
           unvalued,
+          noHoldings,
+          noRate,
           total,
           byCurrency,
           byAccount,
@@ -738,6 +741,8 @@ export function createAnalytics(store, { today = () => localDate() } = {}) {
       // A payment only says its ticker; no outside lookup is made for it.
       const identities = new Map();
       const notEstimated = [];
+      const unrated = []; // accounts with a payout of the last year that no exchange rate converts
+      const missingMonths = new Set();
       let received = 0;
       let taxes = 0;
       let value = 0;
@@ -770,6 +775,10 @@ export function createAnalytics(store, { today = () => localDate() } = {}) {
           },
         });
         unconverted += result.unconverted;
+        for (const date of result.missing) missingMonths.add(date.slice(0, 7));
+        // A payout of the last year without a rate: a year repeated without it, or a yield on it, would be too small.
+        const lacksPayout = counts(a, now) && result.missing.some(date => date >= addDays(now, -400));
+        if (lacksPayout) unrated.push(a.name);
         if (!result.rows.length) continue;
         any = true;
         // In minor units of the reporting currency, already at the share owned.
@@ -803,7 +812,7 @@ export function createAnalytics(store, { today = () => localDate() } = {}) {
               .map(n => String(n).toUpperCase()),
           );
         // A closed account pays nothing more: its past counts, but no estimate looks ahead from it.
-        if (!counts(a, now)) continue;
+        if (!counts(a, now) || lacksPayout) continue;
         const estimate = estimateYear(result.rows, { known: completeCashPeriod(details), today: now, held });
         if (!estimate) {
           notEstimated.push(a.name);
@@ -835,6 +844,8 @@ export function createAnalytics(store, { today = () => localDate() } = {}) {
           .slice(0, 5),
         past: [...past].map(([month, amount]) => ({
           month,
+          // A payout that month had no exchange rate: the amount is only the rest.
+          ...(missingMonths.has(month) ? { incomplete: true } : {}),
           amount: amount / scale,
           payers: [...payers.get(month)]
             .map(([name, amount]) => ({
@@ -850,6 +861,7 @@ export function createAnalytics(store, { today = () => localDate() } = {}) {
         yield: next.size && valueKnown && value > 0 ? (estimate / value) * 100 : null,
         yieldOnCost: next.size && costKnown && cost > 0 && paidLastYear > 0 ? (paidLastYear / cost) * 100 : null,
         notEstimated,
+        unrated,
         // Paid in a currency with no exchange rate: left out, and said so.
         unconverted,
       };

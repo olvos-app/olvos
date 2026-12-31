@@ -34,6 +34,11 @@ All notable changes to this project are documented here. The format follows
   could read as a loss.
 - Cash forecast, cash runway and decisions: an account whose balance isn't known counted as empty, so they could warn of a
   day your cash runs out, or say it lasts 0 months. They no longer say what they can't know.
+- An amount with no exchange rate, or an account whose balance or holdings aren't known, no longer passes for a whole
+  figure: what is left of a budget, what a year kept, the cash forecast and runway, a decision's effects, the dividend
+  estimate and yield, and the portfolio checks say what isn't known. A portfolio without its holdings read as all cash.
+- Goals: a goal that can't be fully read no longer marks the goals below it as behind, and a goal made while its account
+  can't be read is no longer judged as if it had started from zero.
 - Sharing pack: with names left out, a pack in a currency with no exchange rate saved still named the accounts in a
   notice. They are numbered there too now.
 - Net worth: money put into investments in another currency counts at the exchange rate of the day it went in, so what the

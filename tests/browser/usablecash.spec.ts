@@ -108,7 +108,10 @@ test('cash that isn’t known is no forecast: no day it runs short, nothing free
 
   await show([account('known', { amount: '500.00' }), unread], transactions);
   await expect(card).toContainText('Left out, balance unknown: Synthetic unread.');
-  await expect(card.locator('.stat-answer')).toContainText('Lowest point');
+  await expect(card.locator('.stat-answer')).toContainText('Lowest point of what is known');
+  await expect(card.locator('.stat-answer')).not.toContainText('Expected on');
+  await expect(card.getByText('Below zero', { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/^At least \d/).first()).toBeVisible();
   await expect(card.getByRole('alert')).toHaveCount(0);
   await expect(card.locator('.usable')).toHaveCount(0);
 

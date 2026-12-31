@@ -40,9 +40,11 @@ export function budgetSummary(t: TFunction<'budgets'>, data: BudgetStatus, forma
   const over = data.items.filter(i => i.state === 'over').length;
   const left = data.limit - data.spent;
   return [
-    left >= 0
-      ? t('leftOf', { month, left: format(left), limit: format(data.limit) })
-      : t('overBy', { month, over: format(-left), limit: format(data.limit) }),
+    data.items.some(i => i.lacking)
+      ? t('leftUnknownSummary', { month, spent: format(data.spent), limit: format(data.limit) })
+      : left >= 0
+        ? t('leftOf', { month, left: format(left), limit: format(data.limit) })
+        : t('overBy', { month, over: format(-left), limit: format(data.limit) }),
     over ? t('overBudget', { count: over }) : '',
   ]
     .filter(Boolean)
@@ -65,7 +67,10 @@ export function BudgetRow({ item, elapsed, onClick }: { item: BudgetItem; elapse
       </span>
       {/* Over or nearly there is a state worth a pill; on track is just the amount left. */}
       {item.left === null ? (
-        <span className="usual-change muted">{t('carryUnknown')}</span>
+        <span className={`usual-change ${item.state === 'over' ? 'status error' : 'muted'}`}>
+          {item.state === 'over' && <i />}
+          {t(item.state === 'over' ? 'overKnown' : item.carry === null ? 'carryUnknown' : 'leftUnknown')}
+        </span>
       ) : item.state === 'ok' ? (
         <span className="usual-change num">{t('left', { amount: format(item.left) })}</span>
       ) : (

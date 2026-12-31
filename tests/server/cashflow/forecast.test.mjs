@@ -1039,7 +1039,7 @@ test('cash that isn’t known is never forecast as zero: no day it runs short, n
     cashForecast({ meta: { accounts }, transactions, recurring: empty, currency: 'EUR', today, ...more });
   const known = ask([account()]);
   assert.ok(known.firstNegative && known.usable);
-  assert.deepEqual(known.lacks, { now: false, later: false });
+  assert.deepEqual(known.lacks, { now: false, later: false, flows: false });
   assert.equal(ask([account({ amount: '0.00' })]).firstNegative.date, '2026-10-11', 'a real zero is a balance');
 
   assert.equal(ask([account({ amount: '0.00', balanceUnknown: true })]), null, 'nothing known: no forecast');
@@ -1047,9 +1047,9 @@ test('cash that isn’t known is never forecast as zero: no day it runs short, n
   const unrated = other({ currency: 'USD', fx: '1' });
   const opening = { ...unread, availableOn: '2026-10-20' };
   for (const [accounts, more, lacks] of [
-    [[account({ reserve: '500.00' }), unread], {}, { now: true, later: false }],
-    [[account({ currency: 'GBP' }), unrated], { currency: 'GBP' }, { now: true, later: false }],
-    [[account(), opening], {}, { now: false, later: true }],
+    [[account({ reserve: '500.00' }), unread], {}, { now: true, later: false, flows: false }],
+    [[account({ currency: 'GBP' }), unrated], { currency: 'GBP' }, { now: true, later: false, flows: false }],
+    [[account(), opening], {}, { now: false, later: true, flows: false }],
   ]) {
     const part = ask(accounts, more);
     assert.deepEqual(part.lacks, lacks);
@@ -1057,4 +1057,37 @@ test('cash that isn’t known is never forecast as zero: no day it runs short, n
     assert.deepEqual([part.firstNegative, part.belowReserve ?? null, part.usable], [null, null, null]);
     assert.deepEqual([...part.unknown, ...part.left], ['Other']);
   }
+});
+
+test('money ahead with no exchange rate leaves the forecast and the runway unknown, only where it touches cash', () => {
+  const rates = { EUR: '1', GBP: '0.8' };
+  const transactions = months.map(m => row(`${m}-08`, 'SHOP', '3044.00'));
+  const broker = account({ id: 'x', name: 'Broker', kind: 'Investments', currency: 'USD' });
+  const second = account({ id: 'b', name: 'Second' });
+  const input = { meta: { accounts: [account(), second, broker] }, transactions, recurring: empty, currency: 'GBP' };
+  const ask = more => {
+    const all = { ...input, rates, today, ...more };
+    return { forecast: cashForecast(all), runway: cashRunway(all) };
+  };
+  const known = ask({});
+  assert.deepEqual(
+    [known.forecast.partial, known.runway.lacks.spending],
+    [false, false],
+    'a broker alone changes nothing',
+  );
+  assert.ok(known.forecast.firstNegative && known.forecast.usable);
+
+  const transfer = (from, to, date) => ({ id: 't', from, to, date, amount: '500.00', note: '' });
+  const abroad = { ...row('2026-09-20', 'SHOP', '900.00'), accountId: 'x' };
+  for (const [more, spending] of [
+    [{ recurring: { ...empty, unconverted: 1 } }, true],
+    [{ transactions: [...transactions, abroad] }, true],
+    [{ planned: [transfer('x', 'a', '2026-10-12')] }, false],
+  ]) {
+    const { forecast, runway } = ask(more);
+    assert.equal(forecast.lacks.flows, true);
+    assert.deepEqual([forecast.partial, forecast.firstNegative, forecast.usable], [true, null, null]);
+    assert.equal(runway.lacks.spending, spending);
+  }
+  assert.equal(ask({ planned: [transfer('x', 'a', '2027-03-01')] }).forecast.partial, false, 'past these weeks');
 });

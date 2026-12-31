@@ -134,7 +134,7 @@ export function TableReport() {
       {data && data.rows.length > 0 && (
         <div className="report-answer" role="group" aria-label={t(`show.${choice.show}`)}>
           <span>{t(`show.${choice.show}`)}</span>
-          <strong className="num">{format(data.total)}</strong>
+          <strong className="num">{data.total === null ? '—' : format(data.total)}</strong>
           <small>
             {t('table.thisPeriod')}
             {/* Read again or not read: the total is the previous calculation, said beside it. */}
@@ -275,10 +275,10 @@ export function TableReport() {
                   {multi &&
                     data.columns.map(c => (
                       <th key={c} className="right num">
-                        {format(data.columnTotals[c] ?? 0)}
+                        {data.columnTotals[c] === null ? '—' : format(data.columnTotals[c] ?? 0)}
                       </th>
                     ))}
-                  <th className="right num">{format(data.total)}</th>
+                  <th className="right num">{data.total === null ? '—' : format(data.total)}</th>
                 </tr>
               </tfoot>
             </table>

@@ -431,13 +431,17 @@ function DecisionEditor({
                 <dl className="decision-effects">
                   <div>
                     <dt>{t('decisions.lowest')}</dt>
-                    <dd className={`num ${e.lowest.balance < 0 ? 'negative' : ''}`}>
-                      {format(e.lowest.balance)} <small>{shortDate(e.lowest.date)}</small>
+                    <dd className={`num ${!e.partial && e.lowest.balance < 0 ? 'negative' : ''}`}>
+                      {/* Of what is known only, so neither its day nor going below zero is said. */}
+                      {format(e.lowest.balance)}{' '}
+                      <small>{e.partial ? t('decisions.knownOnly') : shortDate(e.lowest.date)}</small>
                     </dd>
                   </div>
                   <div>
                     <dt>{t('decisions.kept')}</dt>
-                    <dd className={`num ${e.kept < 0 ? 'negative' : ''}`}>{format(e.kept)}</dd>
+                    <dd className={`num ${e.kept !== null && e.kept < 0 ? 'negative' : ''}`}>
+                      {e.kept === null ? t('decisions.unknown') : format(e.kept)}
+                    </dd>
                   </div>
                   <div>
                     <dt>{t('decisions.runway')}</dt>

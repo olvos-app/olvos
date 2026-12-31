@@ -201,3 +201,30 @@ test('budgets no rate converts are said to exist, in their own currency, never r
   assert.equal(budgetStatus([], [], { currency: 'EUR', limits: {} }, options).unrated, null);
   assert.equal(budgetStatus([], [], limits, { ...options, rates: { EUR: 1, USD: 1.1 } }).unrated, null);
 });
+
+test('a payment with no exchange rate leaves what is left of its budget unknown; the other budgets keep theirs', () => {
+  const krona = { id: 'isk', currency: 'ISK' };
+  const list = [
+    t('2026-10-05', 'Groceries', '100.00'),
+    t('2026-10-06', 'Groceries', '9000', { accountId: 'isk' }),
+    t('2026-10-07', 'Travel', '50.00'),
+    t('2026-10-08', 'Shopping', '600.00'),
+    t('2026-10-09', 'Shopping', '9000', { accountId: 'isk' }),
+  ];
+  const limits = { Groceries: '500.00', Travel: '400.00', Shopping: '500.00' };
+  const s = budgetStatus(
+    list,
+    [EUR, krona],
+    { currency: 'EUR', limits },
+    {
+      month: '2026-10',
+      currency: 'EUR',
+      rates: RATES,
+      today: '2026-10-15',
+    },
+  );
+  const of = name => s.items.find(i => i.category === name);
+  assert.deepEqual([of('Groceries').left, of('Groceries').lacking, of('Groceries').spent], [null, true, 100]);
+  assert.deepEqual([of('Travel').left, of('Travel').lacking], [350, undefined]);
+  assert.deepEqual([of('Shopping').left, of('Shopping').state], [null, 'over'], 'already over by what is known');
+});

@@ -24,6 +24,7 @@
   "onCost": "Yield on cost",
   "percent": "{{value}}%",
   "onCostHint": "Last 12 months paid by what you still own, against what you paid for it",
+  "noEstimateRate": "No estimate for {{names}}: a payment in the last year has no exchange rate.",
   "noEstimate": "No estimate yet for {{names}}: it needs a full year of history. Importing older statements gets it there sooner.",
   "unconverted_one": "{{count}} payment is in a currency with no exchange rate, so left out.",
   "unconverted_other": "{{count}} payments are in a currency with no exchange rate, so left out.",

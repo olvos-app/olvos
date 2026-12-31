@@ -427,6 +427,7 @@
     "unknown": "Unknown",
     "same": "No change",
     "unreadable": "An amount here isn’t a number.",
+    "knownOnly": "of what is known",
     "belowZero": "Cash would go below zero on {{date}}.",
     "unknowns": "What is still unknown",
     "unknownsInfo": "One per line. Kept beside the figures, so a guess is never taken for a fact.",

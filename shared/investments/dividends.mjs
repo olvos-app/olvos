@@ -69,10 +69,11 @@ export function accountDividends(details, { currency, from, to, convert = null, 
   const activities = details.activities ?? [];
   const payerOf = dividendPayer(details);
   const isDividendTax = dividendTax(activities);
-  const rows = activities
+  const paid = activities
     .filter(a => a.kind === 'Dividend')
-    .map(a => ({ date: day(a.date), amount: inAccount(a), name: payerOf(a) }))
-    .filter(r => r.amount !== null && Number.isFinite(r.amount));
+    .map(a => ({ date: day(a.date), amount: inAccount(a), name: payerOf(a) }));
+  const isKnown = r => r.amount !== null && Number.isFinite(r.amount);
+  const rows = paid.filter(isKnown);
   const inPeriod = date => date >= from && date <= to;
   const received = rows.filter(r => inPeriod(r.date));
   const taxes = activities
@@ -91,6 +92,8 @@ export function accountDividends(details, { currency, from, to, convert = null, 
     holdings: [...holdings].map(([name, amount]) => ({ name, amount })),
     months,
     unconverted,
+    // The days of the dividends left out for want of a rate.
+    missing: paid.filter(r => !isKnown(r)).map(r => r.date),
   };
 }
 

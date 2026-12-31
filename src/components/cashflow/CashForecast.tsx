@@ -122,26 +122,30 @@ export function CashForecast() {
       <div className="stats answer">
         <Stat
           className="stat-answer"
-          label={t(data.firstNegative ? 'shortFrom' : 'lowest')}
+          label={t(data.firstNegative ? 'shortFrom' : data.partial ? 'lowestKnown' : 'lowest')}
           value={data.firstNegative ? shortDate(data.firstNegative.date) : format(data.lowest.balance)}
           // Pressing it opens how cash gets there: what comes in and goes out by that day.
           explain={data.toLowest ? { label: te('forecast.open'), onOpen: () => setExplaining(true) } : undefined}
           hint={
-            <>
-              {/* Below zero is a fact; anything above it is said as such, not graded against a made-up threshold. */}
-              <span className="risk-badge">
-                {data.lowest.balance < 0
-                  ? t('belowZero')
-                  : thin
-                    ? t('belowReserve')
-                    : data.reserve
-                      ? t('aboveReserve')
-                      : t('aboveZero')}
-              </span>{' '}
-              {data.firstNegative
-                ? t('lowestAt', { amount: format(data.lowest.balance), date: shortDate(data.lowest.date) })
-                : t('expectedOn', { date: shortDate(data.lowest.date) })}
-            </>
+            data.partial ? (
+              t('knownOnly')
+            ) : (
+              <>
+                {/* Below zero is a fact; anything above it is said as such, not graded against a made-up threshold. */}
+                <span className="risk-badge">
+                  {data.lowest.balance < 0
+                    ? t('belowZero')
+                    : thin
+                      ? t('belowReserve')
+                      : data.reserve
+                        ? t('aboveReserve')
+                        : t('aboveZero')}
+                </span>{' '}
+                {data.firstNegative
+                  ? t('lowestAt', { amount: format(data.lowest.balance), date: shortDate(data.lowest.date) })
+                  : t('expectedOn', { date: shortDate(data.lowest.date) })}
+              </>
+            )
           }
         />
         <Stat
@@ -149,7 +153,11 @@ export function CashForecast() {
           value={format(data.end.balance)}
           hint={t('by', { date: shortDate(data.end.date) })}
         />
-        <Stat label={t('pace')} value={format(monthlyNet, undefined, { sign: true })} hint={t('paceNote')} />
+        <Stat
+          label={t('pace')}
+          value={data.lacks?.flows ? '—' : format(monthlyNet, undefined, { sign: true })}
+          hint={t('paceNote')}
+        />
       </div>
       {explaining && <ForecastLowExplain forecast={data} onClose={() => setExplaining(false)} />}
 
@@ -201,13 +209,18 @@ export function CashForecast() {
 
       {data.usable && <UsableCash usable={data.usable} />}
 
-      {(data.stale.length > 0 || data.left.length > 0 || !!data.unknown?.length || !!data.freed?.length) && (
+      {(data.stale.length > 0 ||
+        data.left.length > 0 ||
+        data.lacks?.flows ||
+        !!data.unknown?.length ||
+        !!data.freed?.length) && (
         <p className="form-hint">
           {sentencesText([
             data.stale.length > 0 &&
               t('outOfDate', { list: data.stale.map(a => `${a.name} (${shortDate(a.asOf)})`).join(', ') }),
             data.left.length > 0 && t('leftOut', { list: data.left.join(', ') }),
             !!data.unknown?.length && t('leftUnknown', { list: data.unknown.join(', ') }),
+            data.lacks?.flows && t('flowsLeft'),
             !!data.freed?.length &&
               t('freed', {
                 list: data.freed.map(f => `${f.name} (${format(f.amount)}, ${shortDate(f.date)})`).join(', '),
@@ -400,14 +413,26 @@ function runwayText(t: TFunction<'forecast'>, months: number) {
   return t('months', { count: rounded });
 }
 
-/** The runway on a scale to a year, with the marks people compare against. */
-function RunwayGauge({ months }: { months: number }) {
+/** How long money lasts, as far as it is known: at least that long without some cash, unknown without some spending. */
+function runwaySaid(t: TFunction<'forecast'>, data: CashRunway, months: number, least?: boolean) {
+  if (data.lacks?.spending) return t('runwayUnknown');
+  return least ? t('atLeast', { runway: runwayText(t, months) }) : runwayText(t, months);
+}
+
+/** The runway on a scale to a year, with the marks people compare against; at least that long isn't graded low. */
+function RunwayGauge({ data }: { data: CashRunway }) {
   const { t } = useTranslation('forecast');
+  const { months } = data;
+  if (data.lacks?.spending) return null;
   return (
     <>
-      <span className="runway-gauge" role="img" aria-label={t('gauge', { runway: runwayText(t, months) })}>
+      <span
+        className="runway-gauge"
+        role="img"
+        aria-label={t('gauge', { runway: runwaySaid(t, data, months, data.lacks?.cash) })}
+      >
         <i
-          className={months < 3 ? 'low' : months < 6 ? 'mid' : 'good'}
+          className={months >= 6 ? 'good' : data.lacks?.cash ? 'least' : months < 3 ? 'low' : 'mid'}
           style={{ width: `${Math.min(100, (months / 12) * 100)}%` }}
         />
         {[3, 6].map(mark => (
@@ -440,6 +465,7 @@ function RunwayBasis({ data }: { data: CashRunway }) {
       t('runwayLoansUnknown', { list: data.loansUnknown.map(loan => loan.name).join(', ') }),
     !!data.left?.length && t('leftOut', { list: data.left.join(', ') }),
     !!data.unknown?.length && t('leftUnknown', { list: data.unknown.join(', ') }),
+    data.lacks?.spending && t('flowsLeft'),
   ]);
   return said ? <p className="form-hint">{said}</p> : null;
 }
@@ -450,13 +476,17 @@ export function RunwayDetails({ data }: { data: CashRunway }) {
   return (
     <>
       <div className="runway">
-        <strong className="num">{runwayText(t, data.months)}</strong>
-        <RunwayGauge months={data.months} />
+        <strong className="num">{runwaySaid(t, data, data.months, data.lacks?.cash)}</strong>
+        <RunwayGauge data={data} />
       </div>
       {/* Cash alone first; selling investments is a separate, broader case on its own line. */}
       <p className="form-hint">{t('cashDivided', { cash: format(data.cash), monthly: format(data.monthly) })}</p>
-      {data.investments > 0 && (
-        <p className="runway-also">{t('withInvestments', { runway: runwayText(t, data.withInvestments) })}</p>
+      {data.investments > 0 && !data.lacks?.spending && (
+        <p className="runway-also">
+          {t('withInvestments', {
+            runway: runwaySaid(t, data, data.withInvestments, data.lacks?.cash || data.lacks?.investments),
+          })}
+        </p>
       )}
       <RunwayBasis data={data} />
     </>
@@ -482,14 +512,21 @@ export function RunwayCard() {
         <Stat
           className="stat-answer"
           label={t('runwayCash')}
-          value={runwayText(t, data.months)}
+          value={runwaySaid(t, data, data.months, data.lacks?.cash)}
           hint={t('cashDivided', { cash: format(data.cash), monthly: format(data.monthly) })}
         />
-        {data.investments > 0 && <Stat label={t('runwayWith')} value={runwayText(t, data.withInvestments)} />}
+        {data.investments > 0 && !data.lacks?.spending && (
+          <Stat
+            label={t('runwayWith')}
+            value={runwaySaid(t, data, data.withInvestments, data.lacks?.cash || data.lacks?.investments)}
+          />
+        )}
       </div>
-      <div className="runway">
-        <RunwayGauge months={data.months} />
-      </div>
+      {!data.lacks?.spending && (
+        <div className="runway">
+          <RunwayGauge data={data} />
+        </div>
+      )}
       <RunwayBasis data={data} />
     </Card>
   );

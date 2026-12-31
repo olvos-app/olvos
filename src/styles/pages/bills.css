@@ -466,6 +466,9 @@
 .runway-gauge i.mid {
   background: var(--warning);
 }
+.runway-gauge i.least {
+  background: var(--data);
+}
 .runway-gauge i.good {
   background: var(--positive);
 }

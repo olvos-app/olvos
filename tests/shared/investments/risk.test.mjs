@@ -197,3 +197,26 @@ test('a holding without a value leaves idle cash and "no company dominates" unkn
   });
   assert.equal(by(over, 'concentration').look, true);
 });
+
+test('an account whose holdings aren’t known isn’t cash, and one with no exchange rate leaves every share unknown', () => {
+  const by = (list, id) => list.find(c => c.id === id);
+  const base = {
+    holdings: [],
+    total: 1000,
+    byCurrency: { USD: 1000 },
+    reporting: 'EUR',
+    byAccount: { A: 700, B: 300 },
+  };
+  const bare = portfolioChecks({ ...base, cash: null, noHoldings: ['Broker A'] });
+  for (const id of ['cash', 'concentration']) {
+    assert.deepEqual([by(bare, id).unknown, by(bare, id).look], [true, false], id);
+    assert.match(by(bare, id).detail, /Broker A/);
+  }
+  assert.equal(by(bare, 'account').look, true, 'what the accounts are worth is known');
+  const held = { ...base, holdings: [{ name: 'EXA', value: 900, assetClass: 'Stock' }], cash: 100 };
+  const unrated = portfolioChecks({ ...held, noRate: ['Krona broker'] });
+  for (const id of ['cash', 'concentration', 'currency', 'account']) {
+    assert.deepEqual([by(unrated, id).unknown, by(unrated, id).look], [true, false], id);
+    assert.match(by(unrated, id).detail, /Krona broker/);
+  }
+});

@@ -214,6 +214,8 @@ export function budgetStatus(
       carryMinor === null
         ? null
         : inCurrency(limitAmount(minor(base, currencies[saved.currency]) + carryMinor, saved.currency));
+    // A payment or refund here has no exchange rate: what is spent is only what is known, so what is left isn't.
+    const lacking = Boolean(usedOwn?.some(entry => entry.more || entry.less));
     const state =
       value === null || carryMinor === null
         ? 'unknown'
@@ -231,7 +233,8 @@ export function budgetStatus(
       carry,
       limit: value,
       spent: used,
-      left: value === null ? null : value - used,
+      left: value === null || lacking ? null : value - used,
+      ...(lacking ? { lacking } : {}),
       share: value && value > 0 ? used / value : state === 'over' ? 1 : 0,
       state,
       pending,

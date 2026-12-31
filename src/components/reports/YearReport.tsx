@@ -105,8 +105,8 @@ export function YearReport() {
           // What the year kept is its answer, on the filled panel; money in and out follow as tiles.
           className="stat-answer"
           label={t('year.kept')}
-          value={format(data.kept, undefined, { sign: true })}
-          tone={toneOf(data.kept)}
+          value={data.kept === null ? '—' : format(data.kept, undefined, { sign: true })}
+          tone={data.kept === null ? undefined : toneOf(data.kept)}
           hint={
             data.savingsRate === null ? undefined : t('year.rate', { rate: shareNumber(Math.round(data.savingsRate)) })
           }

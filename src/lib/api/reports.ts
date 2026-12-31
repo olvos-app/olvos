@@ -164,8 +164,9 @@ export type ReportResult = ReportChoice & {
   columns: string[];
   rows: { name: string; total: number; cells: Record<string, number> }[];
   more: number;
-  total: number;
-  columnTotals: Record<string, number>;
+  /** Totals of money in less money out are null where a payment was left out for want of an exchange rate. */
+  total: number | null;
+  columnTotals: Record<string, number | null>;
   /** Pending money in the period, beside `total`; null when a row has no exchange rate. */
   pending?: number | null;
   /** Payments in the period left out because no exchange rate converts them. */
@@ -183,7 +184,8 @@ export type MoneyFlow = {
   /** Payments in the period left out because no exchange rate converts them. */
   unconverted?: number;
 };
-type YearSummary = { income: number; spending: number; kept: number; savingsRate: number | null };
+/** `kept` and its share are null when a payment was left out for want of an exchange rate. */
+type YearSummary = { income: number; spending: number; kept: number | null; savingsRate: number | null };
 export type YearReview = YearSummary & {
   year: string;
   years: string[];

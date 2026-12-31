@@ -41,7 +41,8 @@ function checkBaseline(b) {
     b.path.length > 400 ||
     !b.path.every(finite) ||
     ![b.cash, b.reserve, b.income, b.spending].every(finite) ||
-    !(b.runwayCash === null || finite(b.runwayCash))
+    !(b.runwayCash === null || finite(b.runwayCash)) ||
+    ![b.partial, b.unpaced].every(flag => flag === undefined || flag === true)
   ) {
     throw fail('Invalid decisions.');
   }

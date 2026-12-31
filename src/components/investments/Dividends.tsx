@@ -202,6 +202,9 @@ export function Dividends({ accountId, holdings = [] }: { accountId?: string; ho
       {view !== 'announced' && data && data.notEstimated.length > 0 && (
         <p className="form-hint">{t('noEstimate', { names: data.notEstimated.join(', ') })}</p>
       )}
+      {view !== 'announced' && !!data?.unrated?.length && (
+        <p className="form-hint">{t('noEstimateRate', { names: data.unrated.join(', ') })}</p>
+      )}
       {view !== 'announced' && data && data.unconverted > 0 && (
         <p className="form-hint">{t('unconverted', { count: data.unconverted })}</p>
       )}

@@ -103,7 +103,11 @@ export function goalAmounts(list, accounts, rates = null, { ordered: given = fal
 const amountNow = (goal, accounts, rates) => goalAmounts([goal], accounts, rates).get(goal.id);
 
 /** A goal with its progress: share done, what's left, the steady path, status and the monthly amount needed. */
-export function goalStatus(goal, accounts, { rates = null, now = today(), monthlyKept = null, has = null } = {}) {
+export function goalStatus(
+  goal,
+  accounts,
+  { rates = null, now = today(), monthlyKept = null, keptAtMost = monthlyKept, has = null } = {},
+) {
   const target = Number(goal.target);
   // `has`: this goal's amount when it shares accounts with other goals (see goalAmounts).
   const { amount, complete, sharedWith } = has ?? amountNow(goal, accounts, rates);
@@ -117,17 +121,23 @@ export function goalStatus(goal, accounts, { rates = null, now = today(), monthl
     // Part of what it holds isn't known: neither on track nor behind can be told, nor what is still needed.
     status = 'unknown';
   } else if (goal.date) {
+    // Without a known start there is no path to be on: what is kept each month decides, below.
     const span = daysBetween(goal.startedOn, goal.date);
     const done = span > 0 ? Math.min(1, Math.max(0, daysBetween(goal.startedOn, now) / span)) : 1;
-    expected = goal.startAmount + (target - goal.startAmount) * done;
-    status = remaining < 0 ? 'missed' : amount >= expected * TOLERANCE ? 'on-track' : 'behind';
+    expected = goal.startAmount === null ? null : goal.startAmount + (target - goal.startAmount) * done;
+    if (remaining < 0) status = 'missed';
+    else if (expected === null) status = keptAtMost === null ? 'unknown' : 'on-track';
+    else status = amount >= expected * TOLERANCE ? 'on-track' : 'behind';
   }
   // The most it can still need a month: exactly that when all it holds is known.
   const monthlyMost = left > 0 && remaining !== null && remaining > 0 ? left / Math.max(1, remaining / 30.44) : null;
   const monthlyNeeded = complete ? monthlyMost : null;
   // The path alone can't see an impossible deadline: needing more than you keep each month is behind, however new.
-  const stretch = monthlyNeeded !== null && monthlyKept !== null && monthlyNeeded > monthlyKept;
+  const stretch = monthlyNeeded !== null && keptAtMost !== null && monthlyNeeded > keptAtMost;
   if (stretch && status === 'on-track') status = 'behind';
+  // `monthlyKept` leaves room for all a goal above, not fully known, could need: short only then is not known.
+  const aheadUnknown = monthlyNeeded !== null && !stretch && monthlyKept !== null && monthlyNeeded > monthlyKept;
+  if (aheadUnknown && status === 'on-track') status = 'unknown';
   return {
     ...goal,
     amount,
@@ -140,7 +150,8 @@ export function goalStatus(goal, accounts, { rates = null, now = today(), monthl
     monthlyNeeded,
     monthlyMost,
     stretch,
-    monthlyKept,
+    aheadUnknown,
+    monthlyKept: keptAtMost === monthlyKept ? monthlyKept : null,
   };
 }
 
@@ -223,15 +234,24 @@ export function createGoals(store) {
         goals: list.map(g => {
           const kept = averageKept(transactions, accounts, { currency: g.currency, rates });
           const ahead = neededBefore(claims, g.currency, rates);
+          const sure = neededBefore(
+            claims.filter(claim => claim.known),
+            g.currency,
+            rates,
+          );
+          const keptAfter = needed => (kept === null || needed === null ? null : Math.max(0, kept - needed));
           const { monthlyMost, ...status } = goalStatus(g, accounts, {
             rates,
             has: amounts.get(g.id),
-            monthlyKept: kept === null || ahead === null ? null : Math.max(0, kept - ahead),
+            monthlyKept: keptAfter(ahead),
+            keptAtMost: keptAfter(ahead === null ? null : sure),
           });
           // A goal not fully known still has its claim on the saving, at its most: the ones below never look easier
           // for what couldn't be read.
-          if (!g.planned && monthlyMost !== null) claims.push({ currency: g.currency, amount: monthlyMost });
-          return { ...status, neededAhead: ahead };
+          if (!g.planned && monthlyMost !== null) {
+            claims.push({ currency: g.currency, amount: monthlyMost, known: status.complete });
+          }
+          return { ...status, neededAhead: ahead === sure ? ahead : null };
         }),
       };
     },
@@ -323,11 +343,9 @@ export function createGoals(store) {
       // A new goal starts its path from what it would have today, after the goals it shares accounts with.
       const id = randomUUID();
       const placed = existing ? null : insertByDate(list, { ...goal, id, startedOn: today() });
-      const start = existing ?? {
-        id,
-        startedOn: today(),
-        startAmount: goalAmounts(placed, accounts, rates, { ordered: true }).get(id).amount,
-      };
+      const has = existing ? null : goalAmounts(placed, accounts, rates, { ordered: true }).get(id);
+      // Not all of it known: no start, never a start of zero.
+      const start = existing ?? { id, startedOn: today(), startAmount: has.complete ? has.amount : null };
       const next = { ...start, ...goal };
       write(existing ? list.map(g => (g.id === next.id ? next : g)) : placed.map(g => (g.id === id ? next : g)));
       return next;

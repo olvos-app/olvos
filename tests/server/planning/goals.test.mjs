@@ -260,7 +260,7 @@ test('what is kept each month pays the higher goals first', async () => {
     assert.ok(Math.abs(second.neededAhead - first.monthlyNeeded) < 0.001, 'the first goal’s monthly need comes first');
     assert.ok(second.monthlyKept < 500, 'what is left after the first goal');
     assert.equal(second.stretch, false, 'about €300 a month fits in what is left');
-    // The first goal in part unknown keeps its claim: the second never looks easier for what couldn't be read.
+    // The first goal in part unknown could need all or nothing: the second is neither short nor fine for it.
     store.save({
       ...emptyWorkspace(),
       accounts: [account('cash', '0.00'), account('unread', '0.00', { balanceUnknown: true })],
@@ -269,8 +269,11 @@ test('what is kept each month pays the higher goals first', async () => {
     goals.save({ ...first, accountIds: ['unread'] });
     const [unknown, below] = goals.list({ rates: { EUR: '1' } }).goals;
     assert.deepEqual([unknown.status, unknown.monthlyNeeded], ['unknown', null]);
-    assert.ok(below.neededAhead > 500, String(below.neededAhead));
-    assert.ok(below.monthlyKept < 500, String(below.monthlyKept));
+    assert.deepEqual([below.neededAhead, below.monthlyKept, below.stretch], [null, null, false]);
+    assert.deepEqual([below.status, below.aheadUnknown], ['on-track', false], 'it fits even if the first needs it all');
+    goals.save({ ...second, target: String(Number(second.target) * 2) });
+    const larger = goals.list({ rates: { EUR: '1' } }).goals[1];
+    assert.deepEqual([larger.status, larger.aheadUnknown, larger.stretch], ['unknown', true, false]);
     assert.equal('monthlyMost' in unknown, false);
   });
 });
@@ -452,4 +455,26 @@ test('a goal with an account that has no figure is not known: never on track, be
   // The same goal with every account known is judged.
   assert.equal(goalStatus({ ...goal, accountIds: ['dollars'] }, [dollars('300.00')], at).complete, true);
   assert.notEqual(goalStatus({ ...goal, accountIds: ['dollars'] }, [dollars('300.00')], at).status, 'unknown');
+});
+
+test('a goal created while its account can’t be read has no start, so a later balance isn’t judged from zero', async () => {
+  await withStore(store => {
+    const unread = account('cash', '0.00', { balanceUnknown: true });
+    store.save({ ...emptyWorkspace(), accounts: [unread] });
+    const goals = createGoals(store);
+    const saved = goals.save({
+      name: 'Trip',
+      target: '10000',
+      currency: 'EUR',
+      date: '2030-01-01',
+      accountIds: ['cash'],
+    });
+    assert.equal(saved.startAmount, null);
+    const now = { ...saved, startedOn: '2026-01-01', date: '2026-12-31' };
+    const at = { now: '2026-07-02', monthlyKept: null };
+    const later = goalStatus(now, [account('cash', '9000.00')], at);
+    assert.deepEqual([later.status, later.expectedShare, later.amount], ['unknown', null, 9000]);
+    assert.equal(goalStatus(now, [account('cash', '9000.00')], { ...at, monthlyKept: 500 }).status, 'on-track');
+    assert.equal(goalStatus(now, [account('cash', '9000.00')], { ...at, monthlyKept: 10 }).status, 'behind');
+  });
 });

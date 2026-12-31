@@ -62,9 +62,12 @@ test('an account with no exchange rate is left out of the runway and named, and 
   await chooseView(page, 'Coming up');
   const runway = page.locator('section', { has: page.getByRole('heading', { name: 'Cash runway' }) });
   await expect(runway).toContainText('Left out, no exchange rate: Krona account.');
-  await expect(runway.getByRole('img', { name: /of usual spending, on a scale to a year/ })).toBeVisible();
+  // It is spent from too, so how long the rest lasts isn't known: no months, no gauge.
+  await expect(runway.locator('.stat-answer')).toContainText('Not known');
+  await expect(runway.getByRole('img', { name: /on a scale to a year/ })).toHaveCount(0);
   const forecast = page.locator('section', { has: page.getByRole('heading', { name: 'Cash forecast' }) });
   await expect(forecast).toContainText('Krona account');
+  await expect(forecast.locator('.stat', { hasText: 'Monthly pace' })).toContainText('—');
   // Reports leave it out too, and say so, rather than show nothing.
   await page.goto('/#/cash-flow/reports');
   await choose(page, 'Report view', 'Net worth');

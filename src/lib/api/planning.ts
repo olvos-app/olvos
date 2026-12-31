@@ -33,6 +33,8 @@ export type Goal = GoalInput & {
   monthlyKept: number | null;
   /** What the goals above this one need per month, in this goal's currency; null without an exchange rate for one. */
   neededAhead?: number | null;
+  /** A goal above isn't fully known, and could need so much that this one no longer fits. */
+  aheadUnknown?: boolean;
 };
 export const getGoals = () => api<{ goals: Goal[] }>('goals', {});
 export const saveGoal = (goal: GoalInput) => api<Goal>('goals/save', goal);
@@ -254,6 +256,8 @@ export type DecisionBaseline = {
   runwayCash: number | null;
   /** Some cash couldn't be counted, so no day it runs short can be said. */
   partial?: boolean;
+  /** Some of what comes or goes couldn't be counted, so what is kept a month isn't known. */
+  unpaced?: boolean;
 };
 export type Decision = {
   id: string;

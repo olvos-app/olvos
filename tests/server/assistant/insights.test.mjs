@@ -696,3 +696,27 @@ test('the monthly plan and goals: what is due and what a goal needs a month; non
     assert.equal(goal.by, by);
     assert.ok(Math.abs(Number(goal.monthlyNeeded) - 100) < 1, goal.monthlyNeeded);
   }));
+
+test('bills, dividends and portfolio checks with no exchange rate are unknown, never a sum without them', () =>
+  withStore(store => {
+    const demo = demoWorkspace();
+    store.save(demo);
+    store.cache.put('fx-latest', { date: today, rates: { EUR: '1' } });
+    const { recurring, analytics } = createFigures(store);
+    recurring.add({ name: 'Synthetic rent', amount: '900', currency: 'USD', cadence: 'monthly', start: today });
+    const tools = createReadTools(store);
+    const bills = tools.call('recurring_payments', {});
+    assert.deepEqual([bills.monthly, bills.yearly], [null, null]);
+    assert.ok(bills.unknown.some(line => /recurring payments/.test(line)));
+
+    const income = tools.call('investment_income', {});
+    const read = analytics.dividends({ from: addDays(today, -364), to: today, currency: 'EUR', rates: { EUR: '1' } });
+    assert.ok(read.unconverted > 0 && read.unrated.length, 'the sample has dividends in dollars');
+    assert.ok(income.unknown.some(line => line.includes(read.unrated[0]) && /no exchange rate/.test(line)));
+    const gaps = read.past.filter(m => m.incomplete).map(m => m.month);
+    assert.ok(gaps.length > 0);
+    assert.deepEqual(
+      income.lastTwelveMonths.filter(m => m.amount === null).map(m => m.month),
+      gaps,
+    );
+  }));

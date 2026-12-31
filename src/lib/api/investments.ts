@@ -450,6 +450,8 @@ export type DividendsResult = {
   /** The last year paid by holdings still owned, as a percentage of what was paid for them; null unless verified. */
   yieldOnCost: number | null;
   notEstimated: string[];
+  /** Accounts without an estimate because a payment of the last year has no exchange rate. */
+  unrated?: string[];
   /** Payments in a currency with no exchange rate, left out. */
   unconverted: number;
 };

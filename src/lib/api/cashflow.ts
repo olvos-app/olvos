@@ -297,6 +297,8 @@ export type BudgetItem = {
   spent: number;
   left: number | null;
   share: number;
+  /** A payment or refund here has no exchange rate: `spent` is only what is known, and `left` is null. */
+  lacking?: boolean;
   state: 'ok' | 'near' | 'over' | 'unknown';
   /** Pending spending this month, beside `spent`; null when it has no exchange rate. */
   pending: number | null;
@@ -552,6 +554,9 @@ export type CashForecast = {
   left: string[];
   /** Cash accounts left out because no statement has said their balance. */
   unknown?: string[];
+  /** Something it can't count, so the path is only of what is known; `flows`: money that comes or goes, not a balance. */
+  partial?: boolean;
+  lacks?: { now: boolean; later: boolean; flows: boolean };
   points: { date: string; balance: number }[];
   lowest: { date: string; balance: number };
   /** How cash gets to its lowest point: each part's events by that day and everyday spending, adding up to it from
@@ -684,6 +689,8 @@ export type CashRunway = {
   unknown?: string[];
   /** Accounts left out, balance and payments, because no exchange rate converts their currency. */
   left?: string[];
+  /** What isn't all in: without some cash the months are a minimum, without some spending they aren't known. */
+  lacks?: { cash: boolean; investments: boolean; spending: boolean };
 };
 /** The days the main pay arrived and when the next is expected; null without a pay that can be relied on. */
 export type PayDays = { name: string; cadence: string; dates: string[]; next: string };

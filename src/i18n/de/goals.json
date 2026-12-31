@@ -20,6 +20,7 @@
   "ofTargetBy": "von {{target}}, bis {{date}}",
   "monthlyNeeded": "{{amount}} im Monat bis zum Ziel",
   "stretchAhead": "{{amount}} im Monat bis zum Ziel, mehr als die {{kept}}, die dir nach den Zielen darüber bleiben",
+  "aheadUnknown": "Was die Ziele darüber noch brauchen, ist nicht bekannt, also auch nicht, ob dieses passt",
   "stretch": "{{amount}} im Monat bis zum Ziel, mehr als die {{kept}}, die dir bleiben",
   "inflated": "Etwa {{amount}} bis dahin mit Inflation",
   "incomplete": "Unvollständig: ein Konto fehlt oder hat keinen Wechselkurs",

@@ -420,6 +420,7 @@
     "unknown": "Unbekannt",
     "same": "Keine Änderung",
     "unreadable": "Ein Betrag hier ist keine Zahl.",
+    "knownOnly": "soweit bekannt",
     "belowZero": "Das Geld fiele am {{date}} unter null.",
     "unknowns": "Was noch unbekannt ist",
     "unknownsInfo": "Eins pro Zeile. Neben den Zahlen festgehalten, damit eine Vermutung nie als Tatsache gilt.",

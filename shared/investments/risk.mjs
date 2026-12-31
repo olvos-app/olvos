@@ -84,6 +84,8 @@ export function portfolioChecks({
   holdings,
   cash = 0,
   unvalued = 0,
+  noHoldings = [],
+  noRate = [],
   total,
   byCurrency = {},
   reporting,
@@ -95,6 +97,9 @@ export function portfolioChecks({
   if (!(total > 0)) return [];
   const checks = [];
   const share = v => (v / total) * 100;
+  // An account no exchange rate converts isn't in the total, so no share of it can be told.
+  const unshared = title =>
+    noRate.length ? { look: false, unknown: true, title, detail: `No exchange rate for ${noRate.join(', ')}.` } : null;
   const push = (id, make) => {
     const rule = { ...RULES[id], ...rules[id] };
     const base = { id, threshold: rule.threshold, unit: rule.unit, min: rule.min, max: rule.max, label: rule.label };
@@ -105,6 +110,8 @@ export function portfolioChecks({
     if (made) checks.push({ ...base, ...made });
   };
   push('concentration', threshold => {
+    const untold = unshared('Not known whether one company dominates');
+    if (untold) return untold;
     const single = holdings
       .filter(h => !['ETF', 'Fund', 'Copy'].includes(h.assetClass))
       .sort((a, b) => b.value - a.value);
@@ -127,6 +134,14 @@ export function portfolioChecks({
         detail: `${unvalued} ${unvalued === 1 ? 'holding has' : 'holdings have'} no value today.`,
       };
     }
+    if (noHoldings.length) {
+      return {
+        look: false,
+        unknown: true,
+        title: 'Not known whether one company dominates',
+        detail: `What ${noHoldings.join(', ')} holds isn’t known.`,
+      };
+    }
     return {
       look: false,
       title: 'No single company dominates',
@@ -135,12 +150,16 @@ export function portfolioChecks({
     };
   });
   push('cash', threshold => {
+    const untold = unshared('Idle cash not known');
+    if (untold) return untold;
     if (cash === null) {
       return {
         look: false,
         unknown: true,
         title: 'Idle cash not known',
-        detail: `${unvalued} ${unvalued === 1 ? 'holding has' : 'holdings have'} no value today, so what is left isn't known to be cash.`,
+        detail: unvalued
+          ? `${unvalued} ${unvalued === 1 ? 'holding has' : 'holdings have'} no value today, so what is left isn't known to be cash.`
+          : `What ${noHoldings.join(', ')} holds isn’t known, so it may not be cash.`,
       };
     }
     const idle = share(Math.max(0, cash));
@@ -159,6 +178,8 @@ export function portfolioChecks({
         };
   });
   push('currency', threshold => {
+    const untold = unshared('Not known whether one currency dominates');
+    if (untold) return untold;
     const [main, amount] = Object.entries(byCurrency).sort((a, b) => b[1] - a[1])[0] ?? [];
     if (!main || main === reporting) return null;
     return share(amount) > threshold
@@ -176,6 +197,8 @@ export function portfolioChecks({
         };
   });
   push('account', threshold => {
+    const untold = unshared('Not known whether one account dominates');
+    if (untold) return untold;
     const entries = Object.entries(byAccount).sort((a, b) => b[1] - a[1]);
     if (entries.length < 2) return null;
     const [name, amount] = entries[0];

@@ -86,6 +86,7 @@ export function GoalRow({ goal, actions, inflation }: { goal: Goal; actions?: Re
             : t('monthlyNeeded', { amount: money(goal.monthlyNeeded) })}
         </small>
       )}
+      {goal.aheadUnknown && <small className="muted">{t('aheadUnknown')}</small>}
       {inflated && <small className="muted">{t('inflated', { amount: format(inflated, goal.currency) })}</small>}
       {!goal.complete && <small className="goal-incomplete">{t('incomplete')}</small>}
       {!!goal.sharedWith?.length && (

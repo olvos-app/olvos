@@ -20,6 +20,7 @@
   "ofTargetBy": "of {{target}}, by {{date}}",
   "monthlyNeeded": "{{amount}} a month to get there",
   "stretchAhead": "{{amount}} a month to get there, more than the {{kept}} you keep after the goals above it",
+  "aheadUnknown": "What the goals above it still need isn’t known, so neither is whether this one fits",
   "stretch": "{{amount}} a month to get there, more than the {{kept}} you keep",
   "inflated": "About {{amount}} by then with inflation",
   "incomplete": "Incomplete: an account is missing or has no exchange rate",

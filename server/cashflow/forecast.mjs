@@ -52,12 +52,14 @@ export function usualSpending(transactions, meta, { currency, rates, today }) {
   return known.length ? known.reduce((sum, m) => sum + m.spending, 0) / known.length : null;
 }
 
+const RECENT_DAYS = 92; // spending or income this recent is part of what the next months hold
 const NO_RATE = /^Exchange rates are unavailable/;
 /**
  * Accounts whose currency no exchange rate converts are left out whole, their balance and their payments, and named:
  * counting their spending against the others' cash would shorten the runway with money it doesn't count.
  */
-function withRates(meta, transactions, { currency, rates }) {
+function withRates(meta, transactions, { currency, rates, today }) {
+  const since = addDays(today, -RECENT_DAYS);
   const left = [];
   const accounts = meta.accounts.filter(account => {
     try {
@@ -70,7 +72,14 @@ function withRates(meta, transactions, { currency, rates }) {
     }
   });
   const kept = new Set(accounts.map(a => a.id));
-  return { meta: { ...meta, accounts }, transactions: transactions.filter(t => kept.has(t.accountId)), left };
+  const gone = new Set(meta.accounts.filter(a => !kept.has(a.id) && counts(a)).map(a => a.id));
+  return {
+    meta: { ...meta, accounts },
+    transactions: transactions.filter(t => kept.has(t.accountId)),
+    left,
+    // Whether what comes or goes lately is among it: money in or out of these months, of any of `kinds`.
+    lacksFlow: kinds => transactions.some(t => gone.has(t.accountId) && kinds.includes(t.kind) && t.date >= since),
+  };
 }
 
 /** Income that repeats, with a person's corrections ("not regular", a confirmed one). */
@@ -91,7 +100,7 @@ function regularIncome(transactions, accounts, { corrections, currency, rates, t
  * on (steady, or confirmed by the person). Null without one, so no pay period is offered on a guess.
  */
 export function payDays({ meta: everything, transactions: every, corrections = null, currency, rates = null, today }) {
-  const { meta, transactions: all } = withRates(everything, every, { currency, rates });
+  const { meta, transactions: all } = withRates(everything, every, { currency, rates, today });
   const transactions = ownedTransactions(all, meta.accounts);
   const income = regularIncome(transactions, meta.accounts, { corrections, currency, rates, today });
   const main = income.items
@@ -109,7 +118,7 @@ export function payDays({ meta: everything, transactions: every, corrections = n
  */
 export function cashRunway({ meta: everything, transactions: every, recurring, currency, rates = null, today }) {
   const scale = 10 ** currencies[currency];
-  const { meta, transactions: all, left } = withRates(everything, every, { currency, rates });
+  const { meta, transactions: all, left, lacksFlow } = withRates(everything, every, { currency, rates, today });
   const transactions = ownedTransactions(all, meta.accounts);
   // A balance no statement has said is left out and named, so the months say what they don't include.
   const unknown = [];
@@ -158,7 +167,12 @@ export function cashRunway({ meta: everything, transactions: every, recurring, c
     unknown,
     left,
     // Whether each sum lacks an account: by account, since two can share a name.
-    lacks: { cash: short(['Cash']), investments: short(['Investments', 'Crypto']) },
+    lacks: {
+      cash: short(['Cash']),
+      investments: short(['Investments', 'Crypto']),
+      // Spending or a regular payment no exchange rate converts: the months may be fewer.
+      spending: recurring.unconverted > 0 || lacksFlow(['Expense']),
+    },
   };
 }
 
@@ -180,7 +194,7 @@ export function cashForecast({
   days = 30,
 }) {
   const scale = 10 ** currencies[currency];
-  const { meta, transactions: all, left } = withRates(everything, every, { currency, rates });
+  const { meta, transactions: all, left, lacksFlow } = withRates(everything, every, { currency, rates, today });
   const transactions = ownedTransactions(all, meta.accounts);
   const staleBefore = addDays(today, -STALE_DAYS);
   let start = 0;
@@ -215,6 +229,7 @@ export function cashForecast({
     const stuck = Boolean(source) && locked(source, t.date) && !opens(source);
     return { ...t, counted: t.value !== null && t.date <= until && !stuck, ...(stuck ? { locked: true } : {}) };
   });
+  const isUnpriced = t => t.value === null && t.date <= until && !t.locked;
   // On an account owned in part only that part moves: `out` and `in` carry each side's.
   const moving = transfers.filter(t => t.counted);
   // Locked cash with an exact day inside the forecast arrives then, at today's balance (plus any planned transfer
@@ -239,8 +254,14 @@ export function cashForecast({
   const lacks = {
     now: lacking.some(a => !locked(a, today)),
     later: lacking.some(a => locked(a, today) && typeof a.availableOn === 'string' && a.availableOn <= until),
+    // Money in or out that no exchange rate converts: a regular payment, recent spending or income, or a transfer
+    // planned into or out of cash in these weeks.
+    flows:
+      recurring.unconverted > 0 ||
+      lacksFlow(['Expense', 'Income']) ||
+      transfers.some(t => isUnpriced(t) && [t.from?.id, t.to?.id].some(id => accountOf.get(id)?.kind === 'Cash')),
   };
-  const partial = lacks.now || lacks.later;
+  const partial = lacks.now || lacks.later || lacks.flows;
   // No known cash now and nothing arriving: no cash to forecast. Cash that only arrives later starts from zero.
   // A planned transfer keeps the forecast, even an empty one, so the plan can be seen and taken back.
   if (!cash.some(a => valued.has(a.id)) && !arriving.length && !transfers.length) return null;
@@ -342,6 +363,7 @@ export function cashForecast({
     // Repayments of the cards known to be paid from here.
     const repaying = repayments.cards.filter(c => c.payer?.id === account.id).flatMap(c => c.due);
     const loansHere = loanPaid.loans.filter(l => l.payer?.id === account.id).flatMap(l => l.due);
+    const awaits = transfers.some(t => isUnpriced(t) && t.to?.id === account.id);
     const movedIn = moving.filter(t => t.to?.id === account.id);
     const movedOut = moving.filter(t => t.from?.id === account.id);
     // Whole minor units all the way: sums of fractions can land a hair under zero when bills use a balance up
@@ -376,9 +398,10 @@ export function cashForecast({
       lowest: back(line.lowest),
       end: line.end.balance / scale,
       // The first day its own bills would take it below zero, with how far.
-      short: line.firstNegative && back(line.firstNegative),
+      // Not known when a transfer into it has no exchange rate: that money may cover it.
+      short: line.firstNegative && !awaits ? back(line.firstNegative) : null,
       // The amount to keep here, and the first day the account would hold less.
-      ...(keep > 0 ? { reserve: keep, under: under(line.points, units(keep), back) } : {}),
+      ...(keep > 0 ? { reserve: keep, under: awaits ? null : under(line.points, units(keep), back) } : {}),
       balances: line.points.map(point => point.balance / scale),
     });
   }
@@ -444,6 +467,7 @@ export function cashForecast({
     left,
     unknown,
     lacks,
+    partial,
     ...whole,
     toLowest,
     // What the accounts are meant to keep between them, and the first day all cash together would be less.

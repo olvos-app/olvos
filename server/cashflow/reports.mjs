@@ -106,11 +106,10 @@ export function buildReport(
   for (const [key, value] of Object.entries({ show, by, over })) {
     if (!REPORT_OPTIONS[key].includes(value)) throw fail('Choose what the report shows.');
   }
-  const { known: inPeriod, unconverted } = split(
-    entries(transactions, accounts, { currency, rates, ratesOn }).filter(
-      e => (!from || e.date >= from) && (!to || e.date <= to),
-    ),
+  const every = entries(transactions, accounts, { currency, rates, ratesOn }).filter(
+    e => (!from || e.date >= from) && (!to || e.date <= to),
   );
+  const { known: inPeriod, unconverted } = split(every);
   const columns = new Set();
   const rows = new Map();
   const columnTotals = new Map();
@@ -137,6 +136,9 @@ export function buildReport(
       : waiting.income === null || waiting.spending === null
         ? null
         : waiting.income - waiting.spending;
+  // Money in less money out isn't known where a payment was left out for want of a rate.
+  const lacking = new Set(show === 'net' ? every.filter(e => e.left).map(e => bucket(e.date, over)) : []);
+  for (const column of lacking) columnTotals.set(column, null);
   const sorted = [...rows.values()].sort((a, b) => Math.abs(b.total) - Math.abs(a.total));
   return {
     show,
@@ -146,7 +148,7 @@ export function buildReport(
     columns: [...columns].sort(),
     rows: sorted.slice(0, MAX_ROWS),
     more: Math.max(0, sorted.length - MAX_ROWS),
-    total,
+    total: lacking.size ? null : total,
     pending,
     unconverted,
     columnTotals: Object.fromEntries(columnTotals),
@@ -183,22 +185,25 @@ export function moneyFlow(transactions, accounts, { from, to, currency = 'EUR', 
   const right = sides(sums.spending, FLOW_SIDES.out);
   if (refunds > 0) left.push({ name: 'Refunds', value: refunds });
   if (returned > 0) right.push({ name: 'Income paid back', value: returned });
-  if (income > spending) right.push({ name: 'Kept', value: income - spending, kept: true });
-  if (spending > income) left.push({ name: 'From savings', value: spending - income, kept: true });
+  // With a payment left out, the difference is neither kept nor from savings: the sides still add up, by a part named so.
+  const rest = name => (unconverted ? { name: 'Not known', other: true } : { name, kept: true });
+  if (income > spending) right.push({ ...rest('Kept'), value: income - spending });
+  if (spending > income) left.push({ ...rest('From savings'), value: spending - income });
   const pending = pendingSums(transactions, accounts, { from, to, currency, rates, ratesOn });
   const total = Math.max(income, spending) + refunds + returned;
   return { currency, income, spending, total, left, right, pending, unconverted };
 }
 
-const summary = list => {
+/** Money in and out of `list`; what was kept, and its share, only when nothing was left out for want of a rate. */
+const summary = (list, whole = true) => {
   const sum = type => list.filter(e => e.type === type).reduce((s, e) => s + e.value, 0);
   const income = sum('income');
   const spending = sum('spending');
   return {
     income,
     spending,
-    kept: income - spending,
-    savingsRate: income > 0 ? ((income - spending) / income) * 100 : null,
+    kept: whole ? income - spending : null,
+    savingsRate: whole && income > 0 ? ((income - spending) / income) * 100 : null,
   };
 };
 const top = (list, key) => {
@@ -223,14 +228,17 @@ export function yearInReview(
   const chosen = years.includes(String(year)) ? String(year) : years[0];
   if (!chosen) return null;
   const { known: all } = split(every);
-  const unconverted = every.filter(e => e.left && e.date.startsWith(chosen)).length;
   const during = y => all.filter(e => e.date.startsWith(y));
   const list = during(chosen);
   const spent = list.filter(e => e.type === 'spending');
   const running = chosen === today.slice(0, 4);
   const lastYear = String(Number(chosen) - 1);
   // A running year is compared with the same days of the last one, or it would always look small.
-  const before = during(lastYear).filter(e => !running || e.date <= `${lastYear}${today.slice(4)}`);
+  const comparable = e => e.date.startsWith(lastYear) && (!running || e.date <= `${lastYear}${today.slice(4)}`);
+  const before = all.filter(comparable);
+  const unconverted = every.filter(e => e.left && e.date.startsWith(chosen)).length;
+  // A payment left out of either year would read as a change between them.
+  const compared = before.length > 0 && !unconverted && !every.some(e => e.left && comparable(e));
   const months = new Map();
   for (const e of spent) months.set(e.date.slice(0, 7), (months.get(e.date.slice(0, 7)) ?? 0) + e.value);
   const biggestMonth = [...months].sort((a, b) => b[1] - a[1])[0];
@@ -241,7 +249,7 @@ export function yearInReview(
     currency,
     running,
     unconverted,
-    ...summary(list),
+    ...summary(list, !unconverted),
     pending: pendingSums(transactions, accounts, {
       from: `${chosen}-01-01`,
       to: `${chosen}-12-31`,
@@ -249,7 +257,7 @@ export function yearInReview(
       rates,
       ratesOn,
     }),
-    previous: before.length ? summary(before) : null,
+    previous: compared ? summary(before) : null,
     months: [...new Set(list.map(e => e.date.slice(0, 7)))].sort().map(month => {
       const part = list.filter(e => e.date.startsWith(month));
       const { income, spending } = summary(part);

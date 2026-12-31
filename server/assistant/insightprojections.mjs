@@ -188,8 +188,8 @@ export function createInsightProjections(
     },
     recurring_payments({ currency, today, rates, unknown, decimal }) {
       const found = recurringNow({ currency, rates, today });
-      nameUnconverted(unknown, 'recurring payments', found.unrated?.length);
-      const complete = !found.unrated?.length;
+      nameUnconverted(unknown, 'recurring payments', found.unconverted);
+      const complete = !found.unconverted;
       const active = found.items.filter(item => item.active);
       return {
         monthly: complete ? decimal(found.monthly) : null,
@@ -241,8 +241,13 @@ export function createInsightProjections(
         unknown.push('Not enough is recorded to forecast cash: it needs a cash balance and past payments.');
       }
       const { toLowest, usable, assumes, lacks } = forecast ?? {};
-      const partial = lacks?.now || lacks?.later; // cash it can't count: where the known part goes isn't an answer
-      const { cash: cashless, investments: unvalued } = runway?.lacks ?? {};
+      const partial = forecast?.partial; // something it can't count: where the known part goes isn't an answer
+      const { cash: cashless, investments: unvalued, spending: unpriced } = runway?.lacks ?? {};
+      if (lacks?.flows || unpriced) {
+        unknown.push(
+          'Some spending, income or a payment ahead has no exchange rate, so what cash does next is unknown.',
+        );
+      }
       return {
         days: FORECAST_DAYS,
         cashToday: lacks?.now ? null : decimal(forecast?.start),
@@ -266,15 +271,15 @@ export function createInsightProjections(
               }
             : null,
         monthlyAssumed: forecast && {
-          income: decimal(assumes.income),
-          bills: decimal(assumes.bills),
-          everydaySpending: decimal(assumes.other),
+          income: lacks.flows ? null : decimal(assumes.income),
+          bills: lacks.flows ? null : decimal(assumes.bills),
+          everydaySpending: lacks.flows ? null : decimal(assumes.other),
         },
         freeToSpend: usable ? { until: usable.until, amount: decimal(usable.free) } : null,
         runway: runway && {
-          months: cashless ? null : percent(runway.months),
-          monthsWithInvestments: cashless || unvalued ? null : percent(runway.withInvestments),
-          monthlySpending: decimal(runway.monthly),
+          months: cashless || unpriced ? null : percent(runway.months),
+          monthsWithInvestments: cashless || unvalued || unpriced ? null : percent(runway.withInvestments),
+          monthlySpending: unpriced ? null : decimal(runway.monthly),
           cash: cashless ? null : decimal(runway.cash),
         },
         estimated: true,
@@ -418,6 +423,7 @@ export function createInsightProjections(
       const income = analytics.dividends({ from, to, currency, rates });
       nameUnconverted(unknown, 'payments', income.unconverted);
       for (const name of income.notEstimated) unknown.push(`No estimate for ${name}: less than a full year is known.`);
+      for (const name of income.unrated) unknown.push(`No estimate for ${name}: a payment has no exchange rate.`);
       const known = !income.unconverted;
       return {
         from,
@@ -428,7 +434,10 @@ export function createInsightProjections(
           name: row.identity?.name ?? row.name,
           amount: decimal(row.amount),
         })),
-        lastTwelveMonths: income.past.map(row => ({ month: row.month, amount: decimal(row.amount) })),
+        lastTwelveMonths: income.past.map(row => ({
+          month: row.month,
+          amount: row.incomplete ? null : decimal(row.amount),
+        })),
         nextTwelveMonths: decimal(income.estimate),
         yieldPercent: percent(income.yield),
         yieldOnCostPercent: percent(income.yieldOnCost),
