@@ -177,6 +177,7 @@
     "title": "Daten der Quelle prüfen",
     "intro": "Das hat {{label}} geliefert. Vergleiche die Werte mit dem Anbieter und wähle dann, was du hinzufügst. Nichts wird gespeichert, bevor du bestätigst.",
     "owed": "Karte oder Kredit, offener Betrag",
+    "overdraft": "Um {{amount}} überzogen. Das zählt als Schuld neben diesem Konto.",
     "count": "{{count}} Umsätze in diesem Import. Vergleiche den Saldo mit deinem Anbieter.",
     "addAs": "Hinzufügen als",
     "destination": "Ziel für {{name}}",

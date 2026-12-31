@@ -6,6 +6,7 @@ import { createContext, createElement, type ReactNode, useContext, useEffect, us
 
 import { countedOn } from '../../shared/accounts/accountstatus.mjs';
 import { BRIDGE_PARTS, bridgePart } from '../../shared/accounts/networthbridge.mjs';
+import { repaid } from '../../shared/accounts/overdraft.mjs';
 import { DAY, localDate, periodRange, SERIES_POINTS } from '../../shared/core/period.mjs';
 import { getInsights, type Insights, peek } from '../lib/api';
 import { combineChanges, netWorthSeries, ownedChange, totals } from '../lib/model';
@@ -23,7 +24,7 @@ function useComputedModel() {
     const empty: Workspace = { version: 1, demo: false, accounts: [], transactionCount: 0 };
     const all = workspace || empty;
     // What counts today: hidden and archived accounts stay in `allAccounts` only (history keeps archived ones).
-    const w: Workspace = { ...all, accounts: countedOn(all.accounts) };
+    const w: Workspace = { ...all, accounts: countedOn(all.accounts).filter((a: Account) => !repaid(a)) };
     const byAccount = insights?.accounts || {};
     // Crypto is reported separately in allocation but analysed with investments.
     const investments = w.accounts.filter(a => a.kind === 'Investments' || a.kind === 'Crypto');

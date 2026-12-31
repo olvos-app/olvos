@@ -50,7 +50,7 @@ export const currencies = {
 export const UNRATED = new Set(['COP', 'GHS', 'KES', 'NGN', 'VND']);
 export const kinds = ['Cash', 'Investments', 'Crypto', 'Property', 'Metals', 'Other', 'Debt'];
 /** What a source says an account is, when it says (a bank tells a card from a loan; both are Debt). */
-export const ACCOUNT_TYPES = ['checking', 'savings', 'credit_card', 'brokerage', 'crypto', 'loan'];
+export const ACCOUNT_TYPES = ['checking', 'savings', 'credit_card', 'brokerage', 'crypto', 'loan', 'overdraft'];
 /** What a synced balance counts: booked movements only, or also what's held (available), or something else. */
 export const BALANCE_BASES = ['booked', 'available', 'other'];
 export const transactionKinds = ['Income', 'Expense', 'Transfer', 'Contribution'];
@@ -150,6 +150,13 @@ export function validateWorkspace(w) {
     // The account a card is repaid from. Only its shape is checked: an account removed later simply stops counting.
     if (a.paidFrom !== undefined && !(a.kind === 'Debt' && text(a.paidFrom) && a.paidFrom !== a.id)) {
       throw Error('Choose the account this card is repaid from.');
+    }
+    // The account an overdraft is on (shared/accounts/overdraft.mjs). Only its shape is checked, as for a card's payer.
+    if (
+      a.overdraftOf !== undefined &&
+      !(a.kind === 'Debt' && a.type === 'overdraft' && text(a.overdraftOf) && a.overdraftOf !== a.id)
+    ) {
+      throw Error('An overdraft is a debt on another account.');
     }
     // A card whose bank sends its purchases as money arriving on it: only ever set, on a card or loan.
     if (a.purchasesAsCredits !== undefined && !(a.kind === 'Debt' && a.purchasesAsCredits === true)) {

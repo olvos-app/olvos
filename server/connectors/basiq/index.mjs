@@ -4,7 +4,7 @@
 // in Basiq's hosted consent page.
 // Docs: https://api.basiq.io/docs/consent-ui
 import { countryCode } from '../../../shared/cashflow/place.mjs';
-import { balanceAmount, collectRows, cutShort, kindOf, listed, pagesFor, startDay, withBalance } from '../lib/bank.mjs';
+import { balanceOf, collectRows, cutShort, kindOf, listed, pagesFor, startDay, withBalance } from '../lib/bank.mjs';
 import { memo } from '../lib/memo.mjs';
 import { ConnectorError, createHttp, defineConnector } from '../sdk.mjs';
 
@@ -109,7 +109,7 @@ export default defineConnector({
           kind,
           currency: a.currency || 'AUD',
           // Documented for a credit card alone: zero, or minus what was spent.
-          amount: balanceAmount(kind, a.balance, a.currency || 'AUD', name, warnings, {
+          ...balanceOf(kind, a.balance, a.currency || 'AUD', name, warnings, {
             owed: /credit/i.test(a.class?.type) ? 'negative' : 'either',
           }),
           asOf: ctx.now().toISOString(),

@@ -3,7 +3,8 @@
 // Saving what a source was read as: accounts, their value history and transactions, in one step.
 import { randomUUID } from 'node:crypto';
 
-import { dateValid, minor, RATE_DIGITS, validateWorkspace } from '../../shared/core/domain.mjs';
+import { overdraftId } from '../../shared/accounts/overdraft.mjs';
+import { currencies, dateValid, minor, RATE_DIGITS, validateWorkspace } from '../../shared/core/domain.mjs';
 import { fail } from '../lib/errors.mjs';
 import { ledgerDigest, ledgerRow } from '../storage/evidence.mjs';
 import { cardName, direction, kindFor, startingCategory, unnamed } from './cardrows.mjs';
@@ -150,6 +151,34 @@ export function createSourceApply(core) {
     };
   }
 
+  /**
+   * The debt beside an account its source says is overdrawn: made the first time, then kept at what is owed, zero once
+   * the account is back in credit. Null while there is nothing to keep, or when the person removed it.
+   */
+  function overdraftLine(w, mappings, account, source) {
+    const externalId = overdraftId(source.externalId);
+    const line = w.accounts.find(a => a.overdraftOf === account.id);
+    if (!line && (!source.overdraft || mappings[externalId] === SKIP)) return null;
+    const { currency, institution, logo, asOf, fx: rate, fxDate, fxProvider } = account;
+    return {
+      ...line,
+      id: line?.id ?? randomUUID(),
+      name: line?.name ?? `${account.name.slice(0, 100)} overdraft`,
+      institution,
+      kind: 'Debt',
+      type: 'overdraft',
+      overdraftOf: account.id,
+      currency,
+      amount: source.overdraft ?? (0).toFixed(currencies[currency]),
+      asOf,
+      fx: rate,
+      fxDate,
+      ...(fxProvider ? { fxProvider } : {}),
+      ...(logo ? { logo } : {}),
+      source: { ...account.source, externalAccountId: externalId },
+    };
+  }
+
   const coverageOf = (snapshot, externalId) =>
     snapshot.transactionCoverage?.find(c => c.accountExternalId === externalId);
   /**
@@ -180,6 +209,24 @@ export function createSourceApply(core) {
     }
     if (unrated && !rates.size) throw unrated;
     return rates;
+  }
+
+  /** Saves an account's value in its history, and says which history that is. */
+  function keepValuation(connection, source, account) {
+    const valuation = {
+      id: JSON.stringify([connection.providerId, source.externalId, source.asOf]),
+      connectionId: connection.id,
+      accountId: account.id,
+      amount: source.amount,
+      currency: source.currency,
+      asOf: source.asOf,
+      importedAt: timestamp(),
+      ...(source.balanceEvidence ? { balanceEvidence: source.balanceEvidence } : {}),
+    };
+    store.sources.putValuation(valuation);
+    const archive = store.history.ensure(connection.providerId, source.externalId, connection.label);
+    store.history.put(archive, 'valuation', valuation, { type: 'api' });
+    return archive;
   }
 
   async function apply(input) {
@@ -241,6 +288,8 @@ export function createSourceApply(core) {
           );
         }
         const mappingsOut = { ...connection.accountMappings, ...Object.fromEntries(declined.map(id => [id, SKIP])) };
+        const overdraftArchives = {};
+        const notes = [];
         let added = 0;
         for (const m of todo) {
           const account = applyAccount(
@@ -262,26 +311,25 @@ export function createSourceApply(core) {
           // The account is saved before its transactions: a signed-in person may only add transactions to accounts
           // they can see, and a new account isn't one of those until it exists. (All inside the one transaction.)
           store.saveAccounts(w);
-          const valuation = {
-            id: JSON.stringify([connection.providerId, m.source.externalId, m.source.asOf]),
-            connectionId: connection.id,
-            accountId: account.id,
-            amount: m.source.amount,
-            currency: m.source.currency,
-            asOf: m.source.asOf,
-            importedAt: timestamp(),
-            ...(m.source.balanceEvidence ? { balanceEvidence: m.source.balanceEvidence } : {}),
-          };
-          store.sources.putValuation(valuation);
-          store.history.put(
-            store.history.ensure(connection.providerId, m.source.externalId, connection.label),
-            'valuation',
-            valuation,
-            {
-              type: 'api',
-            },
-          );
-          const archive = store.history.ensure(connection.providerId, m.source.externalId, connection.label);
+          const archive = keepValuation(connection, m.source, account);
+          const line = overdraftLine(w, mappingsOut, account, m.source);
+          if (line) {
+            const isNew = !w.accounts.some(a => a.id === line.id);
+            w = { ...w, accounts: [...w.accounts.filter(a => a.id !== line.id), line] };
+            store.saveAccounts(w);
+            const externalId = line.source.externalAccountId;
+            mappingsOut[externalId] = line.id;
+            overdraftArchives[externalId] = keepValuation(
+              connection,
+              { externalId, amount: line.amount, currency: line.currency, asOf: m.source.asOf },
+              line,
+            );
+            if (isNew) {
+              notes.push(
+                `${account.name} is overdrawn by ${line.amount} ${line.currency}, which now counts as a debt beside it. If you added that debt by hand, remove yours.`,
+              );
+            }
+          }
           const originalRows = (snapshot.transactions || []).filter(
             t => t.accountExternalId === m.source.externalId && !t.pending,
           );
@@ -334,6 +382,7 @@ export function createSourceApply(core) {
           ...get(connection.id),
           status: 'ready',
           accountMappings: mappingsOut,
+          archiveIds: { ...get(connection.id).archiveIds, ...overdraftArchives },
           lastAppliedAt: timestamp(),
           lastError: null,
           needsReview: false,
@@ -369,7 +418,7 @@ export function createSourceApply(core) {
           timestamp(),
           `Updated ${todo.length} account${todo.length === 1 ? '' : 's'}${added ? `; ${added} new transaction${added === 1 ? '' : 's'}` : ''}.`,
         );
-        return { workspace, alreadyApplied: false, added, warnings: unrated };
+        return { workspace, alreadyApplied: false, added, warnings: [...unrated, ...notes] };
       }),
     );
   }

@@ -5,8 +5,12 @@
 // mortgage, cash) on its page in Accounts & assets.
 import type { Account } from '../types';
 
-export function accountPage(account: Pick<Account, 'id' | 'kind' | 'source'>): [page: string, sub: string] {
+export function accountPage(
+  account: Pick<Account, 'id' | 'kind' | 'source' | 'overdraftOf'>,
+): [page: string, sub: string] {
   if (account.kind === 'Investments' || account.kind === 'Crypto') return ['investments', account.id];
+  // An overdraft has no payments of its own: they are on the account it is on.
+  if (account.overdraftOf && account.source) return ['cash-flow', account.overdraftOf];
   if ((account.kind === 'Cash' || account.kind === 'Debt') && account.source) return ['cash-flow', account.id];
   return ['assets', account.id];
 }

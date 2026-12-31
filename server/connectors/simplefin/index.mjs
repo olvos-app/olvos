@@ -3,7 +3,7 @@
 // SimpleFIN Bridge: thousands of US and Canadian banks and cards for a small yearly fee, built for
 // self-hosted apps. A one-time setup token is exchanged for a private access URL on first sync.
 // Protocol: https://www.simplefin.org/protocol.html
-import { balanceAmount, collectRows, daysAgo, kindOf, withBalance } from '../lib/bank.mjs';
+import { balanceOf, collectRows, daysAgo, kindOf, withBalance } from '../lib/bank.mjs';
 import { memo } from '../lib/memo.mjs';
 import { ConnectorError, createHttp, defineConnector } from '../sdk.mjs';
 
@@ -96,7 +96,7 @@ export default defineConnector({
           institution: a.org?.name || 'SimpleFIN',
           kind,
           currency: a.currency,
-          amount: balanceAmount(kind, a.balance, a.currency, name, warnings, { owed: 'negative' }),
+          ...balanceOf(kind, a.balance, a.currency, name, warnings, { owed: 'negative' }),
           asOf: new Date(Number(a['balance-date']) * 1000 || ctx.now().getTime()).toISOString(),
         };
         if (!withBalance([account], warnings).length) continue;

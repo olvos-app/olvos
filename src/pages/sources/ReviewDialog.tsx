@@ -95,7 +95,9 @@ export function ReviewDialog({
       )}
       <div className="source-review-list">
         {accounts.map(a => {
-          const candidates = workspace.accounts.filter(x => x.kind === a.kind && x.currency === a.currency);
+          const candidates = workspace.accounts.filter(
+            x => x.kind === a.kind && x.currency === a.currency && !x.overdraftOf,
+          );
           return (
             <section className="source-review-account" key={a.externalId} aria-label={a.name}>
               <div className="source-review-heading">
@@ -117,6 +119,11 @@ export function ReviewDialog({
                 </div>
               </div>
               <p className="form-hint">{t('review.count', { count: counts[a.externalId] || 0 })}</p>
+              {a.overdraft && (
+                <p className="form-hint">
+                  {t('review.overdraft', { amount: format(Number(a.overdraft), a.currency) })}
+                </p>
+              )}
               <label>
                 {t('review.addAs')}
                 <SelectField

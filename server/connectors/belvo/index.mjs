@@ -3,7 +3,7 @@
 // Belvo: banks in Mexico, Brazil (Open Finance) and Colombia. You use your own Belvo keys and connect
 // your bank in Belvo's hosted widget.
 // Docs: https://developers.belvo.com/docs/hosted-widget-ofda
-import { balanceAmount, collectRows, cutShort, kindOf, listed, pagesFor, startDay, withBalance } from '../lib/bank.mjs';
+import { balanceOf, collectRows, cutShort, kindOf, listed, pagesFor, startDay, withBalance } from '../lib/bank.mjs';
 import { memo } from '../lib/memo.mjs';
 import { ConnectorError, createHttp, defineConnector } from '../sdk.mjs';
 
@@ -113,7 +113,7 @@ export default defineConnector({
           read.rows.map(a => {
             const kind = kindOf(a.category);
             const name = `${a.name}${a.number ? ` ••${String(a.number).slice(-4)}` : ''}`;
-            const amount = balanceAmount(kind, a.balance?.current ?? a.balance?.available, a.currency, name, warnings, {
+            const balance = balanceOf(kind, a.balance?.current ?? a.balance?.available, a.currency, name, warnings, {
               // Documented for a card: what was spent, so a negative figure is in credit.
               owed: a.category === 'CREDIT_CARD' ? 'positive' : 'either',
             });
@@ -123,7 +123,7 @@ export default defineConnector({
               institution: a.institution?.name || 'Belvo',
               kind,
               currency: a.currency,
-              amount,
+              ...balance,
               asOf: ctx.now().toISOString(),
             };
           }),
