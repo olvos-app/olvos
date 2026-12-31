@@ -130,7 +130,7 @@ test('with nothing regular to forecast yet, a first transfer can still be planne
   await page.goto('/#/cash-flow');
   await chooseView(page, 'Coming up');
   const card = page.locator('section', { has: page.getByRole('heading', { name: 'Cash forecast' }) });
-  await expect(card).toContainText('there is nothing to forecast. A planned transfer is enough to start.');
+  await expect(card).toContainText('A forecast needs a cash balance and some regular income, bills or usual spending.');
   await card.getByRole('button', { name: 'Plan a transfer', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Plan a transfer' });
   await expect(dialog.getByRole('combobox', { name: 'From', exact: true })).toContainText('Everyday');

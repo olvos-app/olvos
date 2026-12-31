@@ -8,6 +8,9 @@ for (const width of [390, 1280]) {
   test(`a question weighed against today's figures, chosen and kept (${width} px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/#/planning/decisions');
+    // WebKit can lose a fill made while the page is still reading what it shows.
+    await expect(page.getByText('No decisions yet.')).toBeVisible();
+    await page.waitForLoadState('networkidle');
     await page.getByLabel('Question').fill('Take three months off?');
     await page.getByRole('button', { name: 'Weigh it' }).click();
     const decision = page.getByRole('region', { name: 'Take three months off?' });
