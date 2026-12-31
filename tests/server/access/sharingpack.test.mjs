@@ -98,3 +98,22 @@ test('names left out stay out of every notice, also in a currency with no exchan
     assert.ok(pack.build(base).unknown.some(line => line.includes(`account “${accounts[0].name}”`)));
   }, seed);
 });
+
+test('an account id of any shape stays out of a pack with names left out, listed or not, removed since or not', () => {
+  const ids = ['acct/PrivateName', 'acct/PrivateName.two', 'acct', 'PrivateName σπίτι (1)'];
+  const seed = demoWorkspace();
+  const cash = seed.accounts.find(a => a.kind === 'Cash');
+  seed.accounts = ids.map(id => ({ ...cash, id, name: 'PrivateName' }));
+  seed.transactions = [];
+  return withPack(async (pack, store) => {
+    const removed = { ...store.accounts().accounts[0], id: 'gone/PrivateName é' };
+    store.cache.put('snapshots', [
+      { date: today, month: today.slice(0, 7), accounts: [...store.accounts().accounts, removed] },
+    ]);
+    for (const parts of [all, ['netWorth']]) {
+      const hidden = pack.build({ parts, from: yearAgo, to: today, currency: 'GBP', hideNames: true });
+      assert.ok(hidden.unknown.some(line => /no exchange rate for/.test(line)));
+      assert.doesNotMatch(JSON.stringify(hidden), /PrivateName|acct|gone|σπίτι/);
+    }
+  }, seed);
+});

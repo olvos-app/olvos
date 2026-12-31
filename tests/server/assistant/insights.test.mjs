@@ -173,6 +173,72 @@ test('net worth changes: a transfer with no direction hides only what was moved'
     ]);
   }));
 
+test('net worth today is today’s balances, not the snapshot saved earlier in the month, and reading saves nothing', () =>
+  withStore(async store => {
+    saved(store, [account('own', { amount: '1300.00' })], []);
+    const kept = [
+      { month: month(1), date: addDays(`${thisMonth}-01`, -1), accounts: [account('own', { amount: '1000.00' })] },
+      { month: thisMonth, date: `${thisMonth}-01`, accounts: [account('own', { amount: '1100.00' })] },
+    ];
+    store.cache.put('snapshots', kept);
+    const tools = createReadTools(store);
+    const now = tools.call('net_worth', { from: `${month(1)}-01` });
+    assert.deepEqual(
+      [now.amount, now.months.at(-1).amount, now.months.at(-1).change],
+      ['1300.00', '1300.00', '300.00'],
+    );
+    const why = tools.call('net_worth_changes', { from: `${thisMonth}-01`, to: today });
+    assert.deepEqual(why.netWorth, { start: '1000.00', end: '1300.00', change: '300.00' });
+    assert.deepEqual(store.cache.get('snapshots'), kept);
+    assert.equal(createFigures(store).snapshots.months({ today }).rows.at(-1).netWorth, 1300, 'as the Overview has it');
+  }));
+
+test('net worth: a month with no rate for an account is unknown, and only that one and the change after it', () =>
+  withStore(async store => {
+    saved(store, [account('own')], []);
+    const end = back => addDays(`${month(back - 1)}-01`, -1);
+    const dollars = account('dollars', { currency: 'USD', fx: '2' });
+    store.cache.put('snapshots', [
+      { month: month(3), date: end(3), accounts: [account('own'), dollars] },
+      { month: month(2), date: end(2), accounts: [account('own')] },
+      { month: month(1), date: end(1), accounts: [account('own')] },
+    ]);
+    store.cache.put('fx-latest', { date: today, rates: { EUR: '1', GBP: '1' } });
+    const tools = createReadTools(store);
+    const ask = back => tools.call('net_worth', { from: `${month(back)}-01`, to: end(1), currency: 'GBP' });
+    assert.deepEqual(
+      ask(3).months.map(row => [row.amount, row.change]),
+      [
+        [null, null],
+        ['1000.00', null],
+        ['1000.00', '0.00'],
+      ],
+    );
+    assert.ok(ask(3).unknown.some(line => /unknown for some months: no exchange rate for account dollars/.test(line)));
+    assert.ok(ask(2).unknown.some(line => /change in .* is unknown: the month before/.test(line)));
+    assert.deepEqual([ask(1).months[0].amount, ask(1).months[0].change], ['1000.00', '0.00']);
+    assert.ok(!ask(1).unknown.some(line => /exchange rate for account/.test(line)));
+  }));
+
+test('net worth changes: cash that doesn’t add up is said to the cent, and a moved exchange rate is named as a reason', () =>
+  withStore(async store => {
+    const from = `${month(1)}-01`;
+    const to = addDays(`${thisMonth}-01`, -1);
+    const why = (before, after, more = {}) => {
+      saved(store, [account('own', { ...more, amount: after })], []);
+      const at = (date, amount) => ({ month: date.slice(0, 7), date, accounts: [account('own', { ...more, amount })] });
+      store.cache.put('snapshots', [at(addDays(from, -1), before), at(to, after)]);
+      const answer = createReadTools(store).call('net_worth_changes', { from, to });
+      return [answer.cash.balancesChanged, answer.unknown.find(line => /Cash balances changed/.test(line))];
+    };
+    const [half, said] = why('1000.00', '1000.50');
+    assert.equal(half, '0.50');
+    assert.match(said, /changed by 0\.50, but recorded payments come to 0\.00: a balance may not be up to date/);
+    assert.deepEqual(why('1000.00', '1000.00'), ['0.00', undefined]);
+    const [, dollars] = why('1000.00', '2000.00', { currency: 'USD', fx: '0.5' });
+    assert.match(dollars, /exchange rates may have moved, a balance may not be up to date/);
+  }));
+
 test('net worth changes: what investments made holds the exchange rate’s part, at the share owned', () =>
   withStore(async store => {
     const from = `${month(1)}-01`;

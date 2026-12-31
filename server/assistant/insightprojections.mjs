@@ -331,15 +331,21 @@ export function createInsightProjections(
       }
       const said = (part, value) => (broken.has(part) ? null : decimal(value));
       // What the balances did, where a month's end stands on each side: causes alone would pass for the change.
-      const { rows } = snapshots.months({ currency, rates, ratesOn: dated, today, record: false, byPart: true });
+      const { rows } = snapshots.months({ currency, rates, ratesOn: dated, today, record: false, detail: true });
       const on = day => rows.find(row => row.whole && (row.running ? today : row.date) === day);
       const [start, end] = [on(before), on(last)];
       const changed = part => (start && end ? decimal((end.parts[part] ?? 0) - (start.parts[part] ?? 0)) : null);
       const recorded = sums.moneyIn + sums.moneyOut + sums.moved;
-      if (start && end && !broken.has('cash') && Math.abs(changed('cash') - recorded) >= 1) {
+      const cash = accounts.filter(account => bridgePart(account.kind) === 'cash');
+      const foreign = cash.some(account => account.currency !== currency);
+      // Converting or sharing out rounds each payment, so only then may the two differ by a little.
+      const slack = foreign || cash.some(account => (account.share ?? 100) !== 100) ? scale : 0;
+      const inMinor = value => Math.round(value * scale);
+      const apartBy = Math.abs(inMinor(changed('cash')) - inMinor(recorded));
+      if (start && end && !broken.has('cash') && apartBy > slack) {
         const apart = broken.has('moved') ? ', apart from transfers with no direction' : '';
         unknown.push(
-          `Cash balances changed by ${changed('cash')}, but recorded payments come to ${decimal(recorded)}${apart}: a balance may not be up to date, or payments are missing. Only what the balances did is in net worth.`,
+          `Cash balances changed by ${changed('cash')}, but recorded payments come to ${decimal(recorded)}${apart}: ${foreign ? 'exchange rates may have moved, ' : ''}a balance may not be up to date, or payments may be missing. Only what the balances did is in net worth.`,
         );
       }
       return {

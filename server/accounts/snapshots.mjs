@@ -22,13 +22,12 @@ export function createSnapshots(store, seriesOf) {
 
   // A snapshot is the household's, whoever's request takes it: every account, with who owns it. Each reader then sees
   // only their accounts in it, at their share (shared/core/ownership.mjs).
-  function capture(today = localDate()) {
+  function standing(today) {
     const { accounts: all, demo } = store.allAccounts();
     const accounts = countedOn(all, today); // as it stands today: hidden and closed accounts aren't in it
-    if (demo || !accounts.length) return;
-    const month = today.slice(0, 7);
-    const entry = {
-      month,
+    if (demo || !accounts.length) return null;
+    return {
+      month: today.slice(0, 7),
       date: today,
       accounts: accounts.map(
         ({ id, name, kind, currency, amount, fx, share, owners, balanceBasis, balanceUnknown }) => ({
@@ -47,11 +46,16 @@ export function createSnapshots(store, seriesOf) {
         }),
       ),
     };
-    putQuietly(
-      store,
-      KEY,
-      [...saved().filter(s => s.month !== month), entry].sort((a, b) => a.month.localeCompare(b.month)).slice(-MAX),
-    );
+  }
+  /** Every month's snapshot, the running month's taken now rather than when it was last saved. */
+  const withToday = entry =>
+    entry
+      ? [...saved().filter(s => s.month !== entry.month), entry].sort((a, b) => a.month.localeCompare(b.month))
+      : saved();
+  function capture(today = localDate()) {
+    const entry = standing(today);
+    if (!entry) return;
+    putQuietly(store, KEY, withToday(entry).slice(-MAX));
   }
 
   /** What each account was worth at a month's end, or null when a connected one isn't known yet. */
@@ -85,8 +89,12 @@ export function createSnapshots(store, seriesOf) {
 
   return {
     capture,
-    months({ currency = 'EUR', rates = null, ratesOn, today = localDate(), record = true, byPart = false }) {
-      if (record) capture(today); // a read-only caller (the assistant's tools) leaves saving today's snapshot to the app
+    /**
+     * `record: false` answers the same without saving today's snapshot (the assistant's tools only read). `detail` adds
+     * to each month what its parts came to, whether every account is in it, and which were left out for want of a rate.
+     */
+    months({ currency = 'EUR', rates = null, ratesOn, today = localDate(), record = true, detail = false }) {
+      if (record) capture(today);
       const meta = store.accounts();
       const transactions = store.transactions.all();
       if (!meta.accounts.length) return { currency, rows: [], unknown: [] };
@@ -118,7 +126,8 @@ export function createSnapshots(store, seriesOf) {
         }
         return { netWorth, parts, without };
       };
-      const kept = new Map(saved().map(s => [s.month, s]));
+      const snapshots = record ? saved() : withToday(standing(today));
+      const kept = new Map(snapshots.map(s => [s.month, s]));
       const firstPayment = new Map(); // each account's first payment
       const lastInMonth = new Map(); // each month's last payment day
       for (const t of transactions) {
@@ -136,7 +145,7 @@ export function createSnapshots(store, seriesOf) {
         ...transactions.map(t => t.date),
         ...meta.accounts.flatMap(a => a.valuations?.map(v => v.date) ?? []),
       ];
-      let month = ([...dates, ...saved().map(s => `${s.month}-01`)].sort()[0] ?? today).slice(0, 7);
+      let month = ([...dates, ...snapshots.map(s => `${s.month}-01`)].sort()[0] ?? today).slice(0, 7);
       const last = today.slice(0, 7);
       const months = [];
       let bases = null; // each account's balance basis in the month before
@@ -196,7 +205,9 @@ export function createSnapshots(store, seriesOf) {
           month,
           date: snapshot?.date ?? monthEnd(month),
           netWorth,
-          ...(byPart ? { parts, whole: !without.size && !rows.some(row => row.balanceUnknown) } : {}),
+          ...(detail
+            ? { parts, whole: !without.size && !rows.some(row => row.balanceUnknown), missing: [...without] }
+            : {}),
           comparable,
           saved: tracked ? income - spending : null,
           rebuilt: !snapshot,
@@ -211,7 +222,7 @@ export function createSnapshots(store, seriesOf) {
         currency,
         rows: monthlyRows(months),
         unknown,
-        ...(rateless.size ? { noRate: [...rateless.values()], noRateIds: [...rateless.keys()] } : {}),
+        ...(rateless.size ? { noRate: [...rateless.values()] } : {}),
       };
     },
   };

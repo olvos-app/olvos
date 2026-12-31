@@ -55,21 +55,24 @@ export function createReadProjections(store, { analytics, recurring, budgets, go
         );
       // Each month at its own day's rate, as the Overview has it.
       const dated = ratesOn(today);
-      const history = snapshots.months({ currency, rates, ratesOn: dated, today, record: false });
-      // Months that leave an account out for want of a rate are partial: no amounts, and the reason said.
-      const partial = Boolean(history.noRate?.length);
-      const months = history.rows
-        .map(row => ({ ...row, date: row.running ? today : row.date })) // the running month is as of today
-        .filter(row => row.date >= (input.from ?? '0000-01-01') && row.date <= to)
-        .map(row => ({
-          month: row.month,
-          date: row.date,
-          amount: partial ? null : decimal(row.netWorth),
-          change: partial ? null : decimal(row.change),
-          saved: decimal(row.saved),
-          rebuilt: row.rebuilt,
-          running: row.running,
-        }));
+      const history = snapshots.months({ currency, rates, ratesOn: dated, today, record: false, detail: true });
+      const shown = history.rows
+        .map((row, i) => ({
+          ...row,
+          date: row.running ? today : row.date, // the running month is as of today
+          missingBefore: history.rows[i - 1]?.missing ?? [],
+        }))
+        .filter(row => row.date >= (input.from ?? '0000-01-01') && row.date <= to);
+      // A month that leaves an account out for want of a rate has no amount, and the month after it no change.
+      const months = shown.map(row => ({
+        month: row.month,
+        date: row.date,
+        amount: row.missing.length ? null : decimal(row.netWorth),
+        change: row.missing.length || row.missingBefore.length ? null : decimal(row.change),
+        saved: decimal(row.saved),
+        rebuilt: row.rebuilt,
+        running: row.running,
+      }));
       const data = {
         asOf: today,
         amount: worth(accounts),
@@ -89,10 +92,17 @@ export function createReadProjections(store, { analytics, recurring, budgets, go
       };
       const first = [months[0]?.date, data.history[0]?.date].filter(Boolean).sort()[0];
       if (first) ratesOn(first); // says when the oldest day shown has no rate of its own
-      if (partial) {
-        // By id, like every account here: a sharing pack puts its own label there, so a name left out stays out.
-        const without = history.noRateIds.map(id => `account ${id}`).join(', ');
-        unknown.push(`Monthly net worth is unknown: no exchange rate for ${without}.`);
+      // By id, like every account here: a sharing pack puts its own label there, so a name left out stays out.
+      const without = ids => [...new Set(ids)].map(id => `account ${id}`).join(', ');
+      const partial = shown.filter(row => row.missing.length);
+      if (partial.length) {
+        const some = partial.length < shown.length ? ' for some months' : '';
+        const ids = without(partial.flatMap(row => row.missing));
+        unknown.push(`Monthly net worth is unknown${some}: no exchange rate for ${ids}.`);
+      }
+      if (shown[0]?.missingBefore.length) {
+        const ids = without(shown[0].missingBefore);
+        unknown.push(`The change in ${shown[0].month} is unknown: the month before has no exchange rate for ${ids}.`);
       }
       if (!months.length) {
         unknown.push('No net-worth history for this period.');

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Spending categories and automatic categorisation. Precedence: user rules, the source's category, the card merchant
 // code (MCC, ISO 18245), well-known merchant names, then "Uncategorized".
+import { escapeRegExp } from '../core/text.mjs';
 
 export const CATEGORIES = [
   'Groceries',
@@ -462,9 +463,9 @@ const normaliseText = text =>
     .replace(/ς/g, 'σ')
     .replace(/[^\p{L}\p{N}&+]+/gu, ' ')
     .replace(/\s+/g, ' ');
-const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Whole-word matcher, so "shell" doesn't match "seashell". */
-const word = text => new RegExp(`(?<![\\p{L}\\p{N}])${escape(normaliseText(text).trim())}(?![\\p{L}\\p{N}])`, 'u');
+const word = text =>
+  new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(normaliseText(text).trim())}(?![\\p{L}\\p{N}])`, 'u');
 const MERCHANT_LIST = Object.entries(MERCHANTS).flatMap(([category, names]) =>
   names.map(name => [word(name), category]),
 );

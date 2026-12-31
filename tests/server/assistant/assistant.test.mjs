@@ -330,6 +330,7 @@ test('a result too long to send keeps its totals, its notices and the newest row
   assert.equal(result.months.length, 300, 'the result itself is not touched');
   const incomplete = Array.from({ length: 40 }, (_, i) => ({ account: `Account ${i}`, reason: 'one has no price' }));
   assert.deepEqual(JSON.parse(fitted({ rows, incomplete, unknown: [] }, 4000)).incomplete, incomplete);
+  assert.deepEqual(JSON.parse(fitted({ rows, excluded: incomplete, unknown: [] }, 4000)).excluded, incomplete);
   assert.match(JSON.parse(fitted({ text: 'x'.repeat(5000), unknown: [] }, 3000)).cut, /Too much/);
 });
 

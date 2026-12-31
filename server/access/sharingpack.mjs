@@ -5,6 +5,7 @@
 // said beside it. Olvos sends it nowhere: the browser shows it, then saves exactly what it showed.
 import { currencies, dateValid } from '../../shared/core/domain.mjs';
 import { daysBetween } from '../../shared/core/period.mjs';
+import { escapeRegExp } from '../../shared/core/text.mjs';
 import { createReadTools } from '../assistant/readtools.mjs';
 import { fail } from '../lib/errors.mjs';
 
@@ -123,13 +124,21 @@ export function createSharingPack(store, tools = createReadTools(store)) {
           status: g.status,
         }));
       }
-      // The read tools name accounts by id in what they couldn't work out; the pack uses its own labels.
+      // The read tools name accounts by id in what they couldn't work out; the pack uses its own labels. An id can hold
+      // any text, so the known ones are looked for (removed accounts live on in snapshots), the longest first.
+      const removed = (store.cache.get('snapshots') ?? []).flatMap(snapshot => snapshot.accounts);
+      const ids = [...new Set([...store.allAccounts().accounts, ...removed].map(account => account.id))]
+        .sort((a, b) => b.length - a.length)
+        .map(escapeRegExp);
+      const mention = new RegExp(`account (${ids.join('|')})`, 'g');
       const named = line =>
-        line.replace(/account ([\w-]+(?::[\w-]+)*)/g, (whole, id) => {
-          const found = label.get(id);
-          if (!found) return 'an account';
-          return found.name ? `account “${found.name}”` : `${found.kind} account ${found.n}`;
-        });
+        !ids.length
+          ? line
+          : line.replace(mention, (whole, id) => {
+              const found = label.get(id);
+              if (!found) return 'an account';
+              return found.name ? `account “${found.name}”` : `${found.kind} account ${found.n}`;
+            });
       pack.unknown = [...unknown].map(named);
       return pack;
     },

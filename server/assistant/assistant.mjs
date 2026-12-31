@@ -10,6 +10,7 @@ import { PREFERENCES_KEY } from '../../shared/app/preferences.mjs';
 import { CATEGORIES } from '../../shared/cashflow/categories.mjs';
 import { currencies, dateValid } from '../../shared/core/domain.mjs';
 import { localDate } from '../../shared/core/period.mjs';
+import { escapeRegExp } from '../../shared/core/text.mjs';
 import { currentViewer } from '../access/viewer.mjs';
 import { fail, refuse } from '../lib/errors.mjs';
 import { readText } from '../lib/http.mjs';
@@ -100,8 +101,8 @@ const briefly = tool =>
     : tool;
 const PROPOSALS = new Set(PROPOSAL_TOOLS.map(t => t.name));
 
-// What a result doesn't know is never cut: without it, its figures would read as complete.
-const NEVER_CUT = new Set(['unknown', 'incomplete']);
+// What a result doesn't know or leaves out is never cut: without it, its figures would read as complete.
+const NEVER_CUT = new Set(['unknown', 'incomplete', 'excluded']);
 /** The list that takes the most room in a result, however deep. */
 function longestList(value) {
   if (!value || typeof value !== 'object') return null;
@@ -324,7 +325,6 @@ function unanswered(error) {
   }
   return error;
 }
-const escaped = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /**
  * The key it was sent and the address it was sent to go first, whole word and all, whatever their form; then
  * anything that looks like an address, a key, a request id or a long token.
@@ -332,7 +332,7 @@ const escaped = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const redact = (message, { key = '', base = '' } = {}) => {
   let cleaned = message;
   if (typeof key === 'string' && key) {
-    cleaned = cleaned.replace(new RegExp(`[\\w./+=-]*${escaped(key)}[\\w./+=-]*`, 'g'), '[key]');
+    cleaned = cleaned.replace(new RegExp(`[\\w./+=-]*${escapeRegExp(key)}[\\w./+=-]*`, 'g'), '[key]');
   }
   const host = (() => {
     try {

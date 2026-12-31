@@ -25,3 +25,6 @@ export function decodeEntities(value) {
     return code <= 0x10ffff ? String.fromCodePoint(code) : whole; // no such character: left as it was sent
   });
 }
+
+/** Text to look for as it is inside a regular expression. */
+export const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
