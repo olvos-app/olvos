@@ -260,7 +260,19 @@ export function check() {
 
   // Punctuation: no middle-dot separators in the language files or the page code, and no long dash inside a sentence.
   const languages = files.filter(f => /^src\/i18n\/[a-z-]+\/.*\.json$/.test(f));
-  scanLines(languages, /·|\S\s—\s\S/, RULES.punctuation, problems);
+  // Greek writes its semicolon as a raised dot right after a word; between facts the dot has a space before it.
+  scanLines(
+    languages.filter(f => !f.startsWith('src/i18n/el/')),
+    /·|\S\s—\s\S/,
+    RULES.punctuation,
+    problems,
+  );
+  scanLines(
+    languages.filter(f => f.startsWith('src/i18n/el/')),
+    /(^|[\s"])·|\S\s—\s\S/,
+    RULES.punctuation,
+    problems,
+  );
   scanLines(srcCode, /·/, RULES.punctuation, problems, { skipComments: true });
   scanLines(
     languages.filter(f => f.startsWith('src/i18n/en/')),

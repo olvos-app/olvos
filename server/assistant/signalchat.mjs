@@ -188,9 +188,9 @@ export function createSignalChat(
     }
     told.delete(from);
     asked.set(from, [...times, now()]);
-    // English always works, beside the word in the person's own language.
-    const word = text.replace(/[.!]$/, '').toLocaleLowerCase();
-    if (['new', t('signal.newWord', {}, 'new')].includes(word)) {
+    // English always works, beside the word in the person's own language, with or without its accents.
+    const plain = word => word.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
+    if (['new', plain(t('signal.newWord', {}, 'new'))].includes(plain(text.replace(/[.!]$/, '')))) {
       threads.delete(from);
       await send(from, t('signal.reply.new', {}, 'A new conversation starts with your next question.'));
       return;

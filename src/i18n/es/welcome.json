@@ -1,0 +1,43 @@
+{
+  "steps": {
+    "bank": {
+      "title": "Conecta tu banco",
+      "text": "Los saldos y movimientos llegan solos.",
+      "brief": "Solo lectura, se sincroniza solo."
+    },
+    "invest": {
+      "title": "Conecta tus inversiones",
+      "text": "Posiciones, ganancias e historial de tu bróker.",
+      "brief": "Brókeres y apps, solo lectura."
+    },
+    "manual": {
+      "title": "Añade lo que no está en línea",
+      "text": "Inmuebles, oro, efectivo, préstamos: todo lo que tienes o debes.",
+      "brief": "Efectivo, inmuebles, oro, préstamos."
+    },
+    "file": {
+      "title": "Empieza con un archivo",
+      "brief": "Un extracto bancario o la exportación de una app."
+    }
+  },
+  "bringsIn": "Trae:",
+  "title": "Te damos la bienvenida a Olvos",
+  "lead": "Todo tu dinero en un solo lugar: lo que tienes, lo que debes, lo que gastas y por qué cambia. Privado, en tu propio servidor.",
+  "currency": "Elige tu moneda principal",
+  "currencyNote": "Los totales se muestran en ella. Cada cuenta conserva su moneda, y puedes cambiarla cuando quieras.",
+  "firstAccount": "¿Qué te gustaría entender primero?",
+  "firstAccountNote": "Con una fuente basta para empezar; las demás pueden venir después.",
+  "goals": {
+    "spending": "Adónde va mi dinero",
+    "investments": "Cómo van mis inversiones",
+    "worth": "Lo que tengo y lo que debo"
+  },
+  "foot": "Conexiones de solo lectura, claves cifradas, sin rastreo",
+  "explore": "¿Prefieres echar un vistazo antes? Explora con datos de ejemplo",
+  "checklist": "Primeros pasos",
+  "complete": "Completa el panorama",
+  "progress": "{{done}} de {{total}} hechos. Cuanto más conectes, más puede explicarte Olvos.",
+  "hide": "Ocultar los primeros pasos",
+  "done": "Hecho",
+  "restore": "¿Vienes de otro Olvos? Restaura una copia de seguridad"
+}

@@ -9,4 +9,6 @@
 export const LANGUAGES: readonly { code: string; name: string; beta?: boolean }[] = [
   { code: 'en', name: 'English' },
   { code: 'de', name: 'Deutsch', beta: true },
+  { code: 'el', name: 'Ελληνικά', beta: true },
+  { code: 'es', name: 'Español', beta: true },
 ];

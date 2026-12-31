@@ -1,0 +1,22 @@
+{
+  "noneYet": "Ningún movimiento contiene este texto todavía; los próximos se clasificarán.",
+  "transactions_one": "{{count}} movimiento",
+  "transactions_many": "{{count}} de movimientos",
+  "transactions_other": "{{count}} movimientos",
+  "withoutCategory": "{{count}} sin categoría",
+  "byHand": "{{count}} elegidos a mano se quedan como están",
+  "split": "Dividido ({{count}})",
+  "change": "Categoría: {{category}}. Cambiar",
+  "category": "Categoría",
+  "choose": "Elige una categoría…",
+  "remember": "Clasificar igual los similares, ahora y en adelante",
+  "rememberNow": "Clasificar todos los similares que tienes ahora",
+  "noneYetNow": "Ninguno de tus otros movimientos contiene este texto.",
+  "containing": "Movimientos que contienen",
+  "textToMatch": "Texto que buscar",
+  "tooShort": "Usa al menos 3 caracteres.",
+  "examples": "Ejemplos",
+  "cancel": "Cancelar",
+  "saving": "Guardando…",
+  "save": "Guardar"
+}

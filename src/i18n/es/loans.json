@@ -1,0 +1,54 @@
+{
+  "card": {
+    "title": "{{name}}, estimación del préstamo",
+    "linked": "Vinculado a {{name}}",
+    "edit": "Editar condiciones",
+    "editLabel": "Editar las condiciones de {{name}}",
+    "notes": {
+      "rate": "Supone un interés anual fijo, repartido por igual entre las cuotas, con los intereses redondeados en cada una. Sin comisiones, seguros, cambios de tipo ni amortizaciones anticipadas.",
+      "dates": "Las cuotas empiezan un periodo después del préstamo. Las mensuales caen el mismo día, o el último de un mes más corto. La última cuota cae en la fecha final, con un periodo completo de intereses, dure lo que dure.",
+      "schedule": "Los intereses pendientes y la fecha de fin siguen el calendario original, no tu saldo real. Pueden diferir si hubo cuotas impagadas o extra, comisiones, o si el valor registrado es antiguo."
+    },
+    "noSchedule": "Aún no hay calendario de pagos. Añade el capital inicial, el interés anual, la fecha de inicio y el plazo o la fecha final en Condiciones del préstamo.",
+    "remaining": "Saldo pendiente",
+    "recorded": "Registrado el {{date}}",
+    "remainingInfo": "Tu saldo real registrado; esta estimación nunca lo sustituye.",
+    "payoff": "Fin estimado",
+    "payoffInfo": "La última cuota del calendario original, suponiendo que se pagan todas.",
+    "interestLeft": "Intereses pendientes",
+    "interestLeftInfo": "Intereses de las cuotas previstas a partir de hoy, sin recalcular con tu saldo registrado.",
+    "chartHidden": "El gráfico del préstamo está oculto mientras los importes estén ocultos.",
+    "chartLabel": "Saldo previsto de {{name}}",
+    "expectedBalance": "Saldo previsto",
+    "expectedToday": "Previsto hoy",
+    "expectedTodayInfo": "Saldo después de todas las cuotas vencidas hasta hoy. Desconocido antes de que empiece el préstamo.",
+    "difference": "Real menos previsto",
+    "differenceInfo": "En positivo, debes más de lo previsto; en negativo, menos. Compara el último saldo registrado con el calendario de hoy, aunque el registro sea más antiguo.",
+    "next": "Próxima cuota estimada, {{date}}: {{payment}}, capital {{principal}}, intereses {{interest}}"
+  },
+  "terms": {
+    "legend": "Condiciones del préstamo",
+    "optional": "(opcional)",
+    "estimate": "Estimar un calendario de pagos",
+    "fixed": "Estimación solo a tipo fijo. Si faltan condiciones, el calendario queda como desconocido. Esto nunca cambia tu saldo registrado.",
+    "principal": "Capital inicial",
+    "rate": "Interés anual (%)",
+    "start": "Fecha de inicio del préstamo",
+    "frequency": "Frecuencia de pago",
+    "frequencies": {
+      "monthly": "Mensual",
+      "weekly": "Semanal",
+      "fortnightly": "Cada dos semanas",
+      "quarterly": "Trimestral",
+      "annually": "Anual"
+    },
+    "duration": "Duración del préstamo",
+    "inMonths": "Plazo en meses",
+    "endDate": "Fecha final",
+    "months": "Plazo (meses)",
+    "end": "Fecha final del préstamo",
+    "asset": "Bien vinculado",
+    "noAsset": "Sin bien vinculado",
+    "currency": "El capital usa la moneda de esta cuenta. No se incluyen comisiones, seguros, cambios de tipo ni pagos extra."
+  }
+}

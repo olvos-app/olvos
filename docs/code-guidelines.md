@@ -84,7 +84,7 @@ shared/ is imported by both sides and has no side effects.
 ## Interface text
 
 Words people read live in language files, not in components, so Olvos can be translated: one JSON file per area and
-language under `src/i18n/<language>/` (English is `en`; German is in progress). Components use
+language under `src/i18n/<language>/` (English is `en`). Components use
 `const { t } = useTranslation('<area>')` and `t('key', { name })`; keys are typed, so a misspelt key fails the
 typecheck. Numbers, dates and currencies are formatted with `Intl` in the reader's locale, never in the text.
 

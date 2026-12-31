@@ -129,7 +129,13 @@ test('only the numbers allowed get answers, as plain text, in one conversation e
       await chat.poll();
       assert.match(b.sent.at(-1).message, /neues Gespräch/);
     }
-    assert.equal(asked.length, 3, 'neither was sent as a question');
+    store.cache.put('preferences-v1', { values: { 'olvos-language': 'el' } });
+    for (const word of ['Νέα', 'νεα']) {
+      b.waiting.push(text(ME, word));
+      await chat.poll();
+      assert.match(b.sent.at(-1).message, /συζήτηση|συνομιλία/);
+    }
+    assert.equal(asked.length, 3, 'none was sent as a question');
     // Nothing about the numbers is kept: only on/off and when it last answered.
     assert.deepEqual(Object.keys(store.cache.get(SIGNAL_CHAT_KEY)).sort(), ['enabled', 'lastAnswer', 'lastError']);
   }));

@@ -1,0 +1,34 @@
+{
+  "types": {
+    "spread": "Diferenciales",
+    "commission": "Comisiones de compraventa",
+    "other": "Otras comisiones"
+  },
+  "title": "Comisiones",
+  "thisPeriod": "{{amount}} en este periodo",
+  "thisPeriodShare": "{{amount}} en este periodo, {{share}} % de tu cartera",
+  "underShare": "menos de 0,01",
+  "none": "No constan comisiones en este periodo",
+  "reflected": "Ya están reflejadas en tus valores y tu rentabilidad, así que no se descuentan otra vez.",
+  "notReported": "Sin datos aquí: {{names}}. Algunas fuentes solo muestran las comisiones de lo que ya vendiste, así que el coste real puede ser mayor.",
+  "mixed": "No se incluyen los cargos nocturnos: llegan junto con los dividendos, así que el coste no se puede separar.",
+  "byType": "Por tipo",
+  "bySource": "Por fuente",
+  "costliest": "Posiciones más caras",
+  "byYear": "Por año",
+  "readWhat": "las comisiones y los costes",
+  "unconverted_one": "{{count}} comisión está en una moneda sin tipo de cambio, así que no se incluye.",
+  "unconverted_many": "{{count}} comisiones están en una moneda sin tipo de cambio, así que no se incluyen.",
+  "unconverted_other": "{{count}} comisiones están en una moneda sin tipo de cambio, así que no se incluyen.",
+  "gap": {
+    "title": "Comparar dos comisiones anuales",
+    "start": "Importe inicial ({{currency}})",
+    "chargeA": "Comisión A (% al año)",
+    "chargeB": "Comisión B (% al año)",
+    "growth": "Crecimiento previo (% al año, opcional)",
+    "difference": "{{amount}} de diferencia en {{years}} años",
+    "end": "Con el {{charge}} %",
+    "invalid": "Escribe un importe de cero o más con los decimales de {{currency}}, comisiones desde 0 hasta menos del 100 % y un crecimiento por encima del −100 % y hasta el 100 %, con un máximo de cuatro decimales. Los resultados muy grandes no se muestran.",
+    "assumes": "Un supuesto, no una previsión ni un consejo: cada año el importe crece lo que indiques y después se descuenta la comisión. No se añade ni se retira dinero, y no se guarda nada ni se lee de tus registros."
+  }
+}
