@@ -75,7 +75,7 @@ for (const [setup, env, file, address] of CASES) {
     const m = machine(t);
     const first = m.run({ OLVOS_SETUP: setup, ...env });
     assert.equal(first.status, 0, first.stderr);
-    assert.match(first.stdout, new RegExp(`Open ${address.replaceAll('.', '\\.')}(?![\\w.:/])`));
+    assert.ok(first.stdout.includes(`Open ${address}\u001b`), first.stdout);
     assert.equal(m.compose(), readFileSync(join(root, file), 'utf8'));
     assert.match(m.calls(), /compose up -d --remove-orphans/);
     const { OLVOS_PASSWORD: password = '' } = m.settings();
@@ -111,7 +111,7 @@ test('without a Tailscale sign-in the installer shows the link, then says to run
   );
   const run = m.run({ OLVOS_SETUP: 'tailscale' });
   assert.equal(run.status, 1);
-  assert.match(run.stdout, /https:\/\/login\.tailscale\.com\/a\/made-up/);
+  assert.ok(run.stdout.includes('account is enough): https://login.tailscale.com/a/made-up'), run.stdout);
   assert.match(run.stderr, /Run this again/);
 });
 
