@@ -51,8 +51,9 @@ test('every page opens on Everything, and the holdings have their logos', async 
   const holdings = main.getByRole('table').filter({ hasText: 'Vanguard S&P 500 ETF' }).first();
   const row = holdings.getByRole('row').filter({ hasText: 'AAPL' });
   await row.scrollIntoViewIfNeeded();
-  const drawn = row.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth);
-  expect(await drawn).toBeGreaterThan(0);
+  // A logo is fetched as its row comes into view, so it is drawn a moment after the scroll.
+  const drawn = () => row.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth);
+  await expect.poll(drawn).toBeGreaterThan(0);
 });
 
 test('past exchange rates come with the demo, and Markets has made-up prices that say so', async ({ page }) => {
@@ -92,10 +93,13 @@ test('what is typed is gone when the page is left', async ({ page }) => {
   await expect(amount).toBeAttached();
   // A phone keeps the assumptions folded under the answer.
   if (!(await amount.isVisible())) await page.locator('main .plan-inputs > summary').first().click();
-  await amount.fill('123456');
-  await amount.blur();
+  // WebKit can lose a fill made while the page's own figures arrive; key presses are not lost.
+  await expect(async () => {
+    await amount.fill('123456');
+    await amount.blur();
+    expect(await page.evaluate(() => localStorage.getItem('olvos-planning'))).toContain('123456');
+  }).toPass();
   await expect(page.locator('main')).toContainText('€');
-  expect(await page.evaluate(() => localStorage.getItem('olvos-planning'))).toContain('123456');
   // A plain file of the same website, which sees what the browser itself kept.
   await page.goto('./favicon.svg');
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
