@@ -1,0 +1,22 @@
+{
+  "noneYet": "Nenhuma transação contém este texto ainda; as futuras serão categorizadas.",
+  "transactions_one": "{{count}} transação",
+  "transactions_many": "{{count}} de transações",
+  "transactions_other": "{{count}} transações",
+  "withoutCategory": "{{count}} sem categoria",
+  "byHand": "{{count}} escolhidas à mão ficam como estão",
+  "split": "Dividida ({{count}})",
+  "change": "Categoria: {{category}}. Alterar",
+  "category": "Categoria",
+  "choose": "Escolha uma categoria…",
+  "remember": "Categorizar as parecidas do mesmo jeito, agora e depois",
+  "rememberNow": "Categorizar todas as parecidas que você tem agora",
+  "noneYetNow": "Nenhuma outra transação sua contém este texto.",
+  "containing": "Transações que contêm",
+  "textToMatch": "Texto a procurar",
+  "tooShort": "Use pelo menos 3 caracteres.",
+  "examples": "Exemplos",
+  "cancel": "Cancelar",
+  "saving": "Salvando…",
+  "save": "Salvar"
+}

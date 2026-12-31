@@ -15,6 +15,7 @@ import type { Similar } from '../../components/cashflow/CategoryEditor';
 import { Button } from '../../components/ui/primitives/button';
 import { api, type AssistantProposal, markAssistantProposal, undoAssistantProposal } from '../../lib/api';
 import { assistantSession } from '../../lib/assistantSession';
+import { categoryName } from '../../lib/categoryName';
 import { shortDate } from '../../lib/model';
 
 /** Why the server refused to apply or undo a suggestion (server: refuse()), each said in proposals.refused. */
@@ -160,7 +161,7 @@ export function Proposals({
   };
   const describe = (p: AssistantProposal) =>
     p.kind === 'rule'
-      ? t('proposals.rule', { match: p.match, category: p.category })
+      ? t('proposals.rule', { match: p.match, category: categoryName(p.category) })
       : p.date
         ? t('proposals.goal', { name: p.name, amount: format(Number(p.target), p.currency), date: shortDate(p.date) })
         : t('proposals.goalNoDate', { name: p.name, amount: format(Number(p.target), p.currency) });

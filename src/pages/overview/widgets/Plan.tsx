@@ -32,7 +32,7 @@ function PlanWidget({ options }: WidgetProps) {
         subtitle={
           plan && rows.length
             ? together
-              ? t('plan.investOn', { amount: format(plan.invest), when: when.charAt(0).toLowerCase() + when.slice(1) })
+              ? t('plan.investOn', { amount: format(plan.invest), when })
               : t('plan.invest', { amount: format(plan.invest) })
             : undefined
         }

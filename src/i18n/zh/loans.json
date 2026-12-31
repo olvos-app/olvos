@@ -1,0 +1,54 @@
+{
+  "card": {
+    "title": "{{name}}，贷款估算",
+    "linked": "已关联{{name}}",
+    "edit": "编辑条款",
+    "editLabel": "编辑{{name}}的条款",
+    "notes": {
+      "rate": "假设年利率固定，平均分摊到每期还款，利息逐期四舍五入。不含手续费、保险、利率变动或额外还款。",
+      "dates": "第一期还款在贷款开始后的一个周期。按月还款保持同一天，当月天数不足时为最后一天。最后一期落在结束日期，不论该期长短都按整期计息。",
+      "schedule": "剩余利息和还清日期按最初的还款计划计算，而不是你的实际余额。漏还、多还、有手续费或余额记录较旧时，两者可能不同。"
+    },
+    "noSchedule": "还没有还款计划。请在“贷款条款”中填写原始本金、年利率、开始日期，以及期限或结束日期。",
+    "remaining": "剩余欠款",
+    "recorded": "记录于{{date}}",
+    "remainingInfo": "你实际记录的欠款余额，不会被这项估算取代。",
+    "payoff": "预计还清",
+    "payoffInfo": "最初还款计划的最后一期，假设每期都按时还款。",
+    "interestLeft": "剩余利息",
+    "interestLeftInfo": "今天之后各期计划还款的利息，不会根据你记录的余额重新计算。",
+    "chartHidden": "隐藏金额时不显示贷款图表。",
+    "chartLabel": "{{name}}的预计余额",
+    "expectedBalance": "预计余额",
+    "expectedToday": "今天的预计余额",
+    "expectedTodayInfo": "还完截至今天所有到期还款后的余额。贷款开始前为未知。",
+    "difference": "实际减预计",
+    "differenceInfo": "正数表示欠得比预计多，负数表示更少。这里用最近记录的余额与今天的还款计划对比，即使记录较旧也是如此。",
+    "next": "下期预计还款{{date}}：{{payment}}，本金{{principal}}，利息{{interest}}"
+  },
+  "terms": {
+    "legend": "贷款条款",
+    "optional": "（可选）",
+    "estimate": "估算还款计划",
+    "fixed": "仅按固定利率估算。条款不全时，还款计划为未知。这不会改变你记录的余额。",
+    "principal": "原始本金",
+    "rate": "年利率（%）",
+    "start": "贷款开始日期",
+    "frequency": "还款频率",
+    "frequencies": {
+      "monthly": "每月",
+      "weekly": "每周",
+      "fortnightly": "每两周",
+      "quarterly": "每季度",
+      "annually": "每年"
+    },
+    "duration": "贷款期限",
+    "inMonths": "按月数",
+    "endDate": "结束日期",
+    "months": "期限（月）",
+    "end": "贷款结束日期",
+    "asset": "关联资产",
+    "noAsset": "无关联资产",
+    "currency": "本金使用该账户的货币。不含手续费、保险、利率变动和额外还款。"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "bell": "提醒",
+  "bellCount": "提醒（{{count}}）",
+  "title": "提醒",
+  "tryAgain": "重试",
+  "checking": "正在检查提醒…",
+  "nothing": "没有需要你处理的事",
+  "caughtUp": "都看完了。",
+  "dismissLabel": "忽略“{{title}}”",
+  "dismiss": "忽略",
+  "snoozeLabel": "将“{{title}}”推迟一天",
+  "tomorrow": "明天",
+  "settings": "提醒设置",
+  "unnamed": {
+    "source": "某个数据来源",
+    "bill": "某笔账单",
+    "contribution": "某项供款额度"
+  },
+  "items": {
+    "budget": {
+      "title": "{{name}}超出预算",
+      "detail": "支出已超过每月上限，上限包含已知的结转金额。",
+      "figures": "支出：{{spent}} {{currency}}；上限：{{limit}} {{currency}}。",
+      "action": "查看预算"
+    },
+    "sourceExpired": {
+      "title": "{{name}}需要重新连接",
+      "detail": "重新授权后即可继续更新。",
+      "action": "查看数据来源"
+    },
+    "sourceFailed": {
+      "title": "{{name}}同步失败",
+      "detail": "已保存的数据没有变化。请检查数据来源后重试。",
+      "action": "查看数据来源"
+    },
+    "bill": {
+      "title": "{{name}}即将到期",
+      "detail": "一笔已确认的定期付款将在你设置的提醒天数内到期。",
+      "figures": "{{date}}到期：{{amount}} {{currency}}。",
+      "action": "查看账单"
+    },
+    "priceUp": {
+      "title": "{{name}}价格大幅变动",
+      "detail": "调整后的每日价格上涨至少8%。",
+      "action": "查看持仓"
+    },
+    "priceDown": {
+      "title": "{{name}}价格大幅变动",
+      "detail": "调整后的每日价格下跌至少8%。",
+      "action": "查看持仓"
+    },
+    "contributionUsed": {
+      "title": "{{name}}已用完",
+      "detail": "根据Olvos掌握的历史，全年额度已全部用完。",
+      "figures": "已用：{{used}} {{currency}}；剩余：{{remaining}} {{currency}}。",
+      "action": "查看额度"
+    },
+    "contributionNearly": {
+      "title": "{{name}}快用完了",
+      "detail": "根据Olvos掌握的历史，全年额度已用至少90%。",
+      "figures": "已用：{{used}} {{currency}}；剩余：{{remaining}} {{currency}}。",
+      "action": "查看额度"
+    },
+    "newsNegative": {
+      "title": "关于{{name}}的新闻偏负面",
+      "detail": "本周{{count}}条已评分的标题平均为{{score}}，范围从−1到1。这只是对标题的解读，不是预测，也不是财务建议。",
+      "action": "查看新闻"
+    },
+    "newsPositive": {
+      "title": "关于{{name}}的新闻偏正面",
+      "detail": "本周{{count}}条已评分的标题平均为{{score}}，范围从−1到1。这只是对标题的解读，不是预测，也不是财务建议。",
+      "action": "查看新闻"
+    },
+    "signalAbove": {
+      "title": "{{name}}升破200日均线",
+      "detail": "{{date}}的收盘价升至最近200个收盘价的平均值以上。",
+      "action": "查看信号"
+    },
+    "signalBelow": {
+      "title": "{{name}}跌破200日均线",
+      "detail": "{{date}}的收盘价跌至最近200个收盘价的平均值以下。",
+      "action": "查看信号"
+    },
+    "signalFall": {
+      "title": "{{name}}比一年高点低{{depth}}%",
+      "detail": "{{date}}的收盘价比过去一年的最高收盘价低{{depth}}%或以上。",
+      "action": "查看信号"
+    }
+  },
+  "record": "过去{{cases}}次出现这种情况后，有{{higher}}次在三个月后价格更高。",
+  "recordFew": "过去出现的次数太少，说明不了后来会怎样。",
+  "signalNote": "这只说明价格已经发生的变化，不是预测，也不是财务建议。",
+  "kinds": {
+    "budget": "有一项预算超出上限",
+    "source": "有一个数据来源需要处理",
+    "bill": "有一笔账单即将到期",
+    "price": "有一项持仓价格大幅变动",
+    "contribution": "有一项供款额度需要留意",
+    "news": "某个上市品种的新闻明显偏向一边",
+    "signal": "你关注的某个上市品种越过了一条线"
+  },
+  "open": "打开Olvos查看此提醒。",
+  "test": {
+    "title": "Olvos测试通知",
+    "message": "通知已连接。"
+  }
+}

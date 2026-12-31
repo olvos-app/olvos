@@ -1,0 +1,378 @@
+{
+  "demo": "Les prix et les dates de la démo sont inventés, ce ne sont pas de vrais cours.",
+  "ranges": {
+    "1d": "1J",
+    "5d": "5J",
+    "1m": "1M",
+    "6m": "6M",
+    "ytd": "YTD",
+    "1y": "1A",
+    "5y": "5A",
+    "max": "Max"
+  },
+  "title": "Marchés",
+  "intro": "Toutes les actions, tous les fonds, ETF et cryptos : le prix du jour et son évolution.",
+  "recent": "Recherches récentes",
+  "financials": {
+    "title": "Résultats financiers",
+    "subtitle": "Ce que l’entreprise a publié, en {{currency}}.",
+    "period": "Période",
+    "annual": "Annuel",
+    "quarterly": "Trimestriel",
+    "periodColumn": "Période",
+    "year": "{{year}}",
+    "revenue": "Chiffre d’affaires",
+    "netIncome": "Bénéfice net",
+    "freeCashFlow": "Flux de trésorerie disponible",
+    "margin": "Marge nette",
+    "chart": "Chiffre d’affaires, bénéfice net et flux de trésorerie disponible, {{period}}",
+    "note": "D’après le service de prix, selon la date de fin de chaque période. Chaque entreprise publie selon son propre calendrier."
+  },
+  "news": {
+    "title": "Dans l’actualité",
+    "subtitle": "Titres récents du service de prix et des fournisseurs d’actualités que tu as activés. Les liens ouvrent le site du média.",
+    "tone": {
+      "positive": "Positif",
+      "mixed": "Mitigé",
+      "negative": "Négatif"
+    },
+    "toneSummary_one": "Ton de {{count}} article noté cette semaine : {{score}} sur une échelle de −1 à 1.",
+    "toneSummary_many": "Ton de {{count}} articles notés cette semaine : {{score}} sur une échelle de −1 à 1.",
+    "toneSummary_other": "Ton de {{count}} articles notés cette semaine : {{score}} sur une échelle de −1 à 1.",
+    "headlineTone": {
+      "positive": "Ton positif",
+      "mixed": "Ton mitigé",
+      "negative": "Ton négatif"
+    },
+    "via": "via {{provider}}",
+    "toneNote": "Le ton est la note que le fournisseur d’actualités donne à ce titre coté dans chaque article, pas une prévision. Ceci n’est pas un conseil financier.",
+    "assistantTone": {
+      "positive": "Ton positif (selon ton assistant)",
+      "mixed": "Ton mitigé (selon ton assistant)",
+      "negative": "Ton négatif (selon ton assistant)"
+    },
+    "toneNoteAssistant": "Le ton est la note que le fournisseur d’actualités donne à ce titre coté dans chaque article ou, quand c’est indiqué, la lecture qu’en fait ton assistant, qui peut se tromper. Ce n’est ni une prévision ni un conseil financier.",
+    "more_one": "{{count}} article de plus",
+    "more_many": "{{count}} articles de plus",
+    "more_other": "{{count}} articles de plus"
+  },
+  "similar": {
+    "title": "Souvent consultés aussi",
+    "subtitle": "Titres que le service de prix rapproche de celui-ci, avec leur variation du jour."
+  },
+  "held": {
+    "title": "Tes positions aujourd’hui",
+    "subtitle": "La variation de ce que tu détiens depuis la clôture précédente",
+    "covered_one": "{{count}} position sur {{total}} avec un prix aujourd’hui",
+    "covered_many": "{{count}} positions sur {{total}} avec un prix aujourd’hui",
+    "covered_other": "{{count}} positions sur {{total}} avec un prix aujourd’hui",
+    "coveredLargest_one": "{{count}} de tes {{shown}} plus grosses positions avec un prix aujourd’hui ({{total}} en tout)",
+    "coveredLargest_many": "{{count}} de tes {{shown}} plus grosses positions avec un prix aujourd’hui ({{total}} en tout)",
+    "coveredLargest_other": "{{count}} de tes {{shown}} plus grosses positions avec un prix aujourd’hui ({{total}} en tout)",
+    "unavailable": "Pas de prix pour tes positions en ce moment",
+    "noPrices": "Aucune de tes positions n’a de prix aujourd’hui dans le service de prix public.",
+    "offline": "Le service de prix ne répond pas. Réessaie plus tard.",
+    "view": "Afficher les positions en",
+    "map": "Carte",
+    "list": "Liste",
+    "mapLabel": "Positions dimensionnées selon leur valeur, colorées selon la variation du jour",
+    "estimate": "Aujourd’hui, environ",
+    "saved": "valeur à la dernière synchronisation",
+    "savedOn": "valeur du {{date}}",
+    "mismatch": "le prix du jour ne correspond pas",
+    "from_one": "d’après {{count}} position",
+    "from_many": "d’après {{count}} positions",
+    "from_other": "d’après {{count}} positions",
+    "estimateNote": "D’après la quantité que tu détiens et le prix du titre par rapport à la clôture précédente.",
+    "showAll": "Tout afficher ({{count}})",
+    "showFewer": "Afficher moins",
+    "checking": "Lecture des prix du jour"
+  },
+  "calendar": {
+    "title": "À venir pour ce que tu détiens",
+    "subtitle": "Résultats et dates de dividendes des {{days}} prochains jours, tels qu’annoncés par les entreprises",
+    "none": "Aucun résultat ni dividende annoncé pour tes positions dans les {{days}} prochains jours.",
+    "until": "jusqu’au {{date}}",
+    "all": "Afficher les {{count}} dates",
+    "fewer": "Afficher moins",
+    "kind": {
+      "results": "Résultats",
+      "exDividend": "Détachement du dividende",
+      "dividend": "Versement du dividende"
+    }
+  },
+  "overview": {
+    "title": "Les marchés aujourd’hui",
+    "subtitle": "La variation du jour, d’après un service de prix public.",
+    "asOf": "Données : {{time}}",
+    "unavailable": "Les prix ne sont pas disponibles pour l’instant. La recherche fonctionne toujours avec ce qui est gardé ici.",
+    "groups": "Marchés",
+    "line": "{{name}} aujourd’hui, par rapport à la clôture précédente",
+    "group": {
+      "indices": "Indices",
+      "crypto": "Cryptos",
+      "commodities": "Matières premières",
+      "currencies": "Devises et taux"
+    },
+    "names": {
+      "sp500": "S&P 500",
+      "nasdaq": "Nasdaq Composite",
+      "dow": "Dow Jones",
+      "stoxx50": "Euro Stoxx 50",
+      "dax": "DAX",
+      "ftse": "FTSE 100",
+      "nikkei": "Nikkei 225",
+      "hangSeng": "Hang Seng",
+      "bitcoin": "Bitcoin",
+      "ether": "Ether",
+      "solana": "Solana",
+      "xrp": "XRP",
+      "gold": "Or",
+      "silver": "Argent",
+      "platinum": "Platine",
+      "copper": "Cuivre",
+      "wti": "Pétrole WTI",
+      "brent": "Pétrole Brent",
+      "gas": "Gaz naturel",
+      "eurUsd": "EUR/USD",
+      "gbpUsd": "GBP/USD",
+      "eurGbp": "EUR/GBP",
+      "usdJpy": "USD/JPY",
+      "usdChf": "USD/CHF",
+      "us10y": "Taux américain à 10 ans"
+    }
+  },
+  "forget": "Oublier {{symbol}}",
+  "prices": "les prix",
+  "unwatch": "Retirer de la liste de suivi",
+  "watchHint": "Garde un œil sur ce titre depuis la page Marchés",
+  "watching": "Suivi",
+  "watch": "Suivre",
+  "addHolding": "Ajouter à mes positions",
+  "price": "Prix",
+  "live": "En direct, {{time}}",
+  "savedPrice": "Prix enregistré, {{date}}",
+  "change": "Variation, {{range}}",
+  "changeAlone": "Variation",
+  "sinceCloseBefore": "{{percent}} % depuis la clôture d’avant le {{date}}",
+  "loadingRange": "Chargement ({{range}})…",
+  "rangeWhat": "les prix sur la période {{range}}",
+  "since": "{{percent}} % (départ : {{date}})",
+  "today": "aujourd’hui",
+  "yearRange": "Fourchette sur un an",
+  "youHold": "Tu détiens",
+  "history": "Historique des prix",
+  "compare": {
+    "label": "Comparer avec",
+    "none": "Rien",
+    "world": "MSCI World",
+    "loading": "Chargement de la comparaison…",
+    "failed": "Pas de prix à comparer pour l’instant."
+  },
+  "range": "Période",
+  "noHistory": "Pas d’historique de prix pour cette période.",
+  "priceNote": "{{cadence}}, prix en {{currency}}. Les chandeliers, quand il y en a, utilisent l’ouverture, le plus haut, le plus bas et la clôture publiés.",
+  "weekly": "Par semaine",
+  "monthly": "Par mois",
+  "daily": "Par jour",
+  "fiveMinute": "Toutes les cinq minutes",
+  "halfHourly": "Toutes les demi-heures",
+  "between": "Entre {{low}} et {{high}}, à {{percent}} % de la fourchette",
+  "watchlist": "Liste de suivi",
+  "watchlistNote_one": "{{count}} titre que tu suis",
+  "watchlistNote_many": "{{count}} titres que tu suis",
+  "watchlistNote_other": "{{count}} titres que tu suis",
+  "noPrice": "Pas de prix",
+  "search": {
+    "label": "Trouver un actif",
+    "placeholder": "Nom, symbole ou ISIN",
+    "nothingFound": "Aucun résultat pour « {{query}} ».",
+    "offline": "Rien d’enregistré ne correspond, et le service de prix est désactivé ou injoignable.",
+    "results": "{{label}} : résultats"
+  },
+  "dividends": {
+    "title": "Dividendes versés",
+    "note": "Par unité, en {{currency}}, sur la période du graphique : choisis Max pour tout l’historique. D’après le service de prix ; tous les titres ne les publient pas.",
+    "year": "Année",
+    "payments": "Versements",
+    "perUnit": "Par unité",
+    "latest": "Dernier : {{amount}} le {{date}}"
+  },
+  "feed": {
+    "title": "L’actualité de ce que tu suis",
+    "subtitle_one": "Articles gardés pour le titre que tu détiens ou suis, du plus récent au plus ancien.",
+    "subtitle_many": "Articles gardés pour les {{count}} titres que tu détiens ou suis, du plus récent au plus ancien.",
+    "subtitle_other": "Articles gardés pour les {{count}} titres que tu détiens ou suis, du plus récent au plus ancien.",
+    "reading": "Lecture des derniers articles…",
+    "first": "Première lecture des articles. Cela peut prendre un moment.",
+    "leans": "Titres dont l’actualité de la semaine penche d’un côté",
+    "lean": {
+      "positive": "{{name}} : plutôt positif",
+      "negative": "{{name}} : plutôt négatif"
+    },
+    "note": "Articles du service de prix et des fournisseurs d’actualités que tu as activés ; quelques titres sont lus chaque fois que tu ouvres cette page. Le ton est une note des articles, pas une prévision."
+  },
+  "signals": {
+    "title": "Signaux",
+    "subtitle": "D’après {{count}} clôtures quotidiennes jusqu’au {{date}}",
+    "steps": {
+      "strongSell": "Vente forte",
+      "sell": "Vente",
+      "neutral": "Neutre",
+      "buy": "Achat",
+      "strongBuy": "Achat fort"
+    },
+    "vote": {
+      "buy": "Achat",
+      "sell": "Vente",
+      "neutral": "Neutre"
+    },
+    "analysts": {
+      "title": "Analystes",
+      "info": "Ce que disent les analystes qui suivent ce titre, d’après le service de prix : combien recommandent ce mois-ci un achat fort, un achat, de conserver, une vente ou une vente forte, et leur objectif de cours moyen. Ce sont les avis d’autres personnes, transmis tels quels.",
+      "dial": "Analystes : {{reading}}, d’après {{count}} d’entre eux.",
+      "bar": "{{strongBuy}} achat fort, {{buy}} achat, {{hold}} conserver, {{sell}} vente, {{strongSell}} vente forte",
+      "hold": "Conserver",
+      "from_one": "{{count}} analyste",
+      "from_many": "{{count}} analystes",
+      "from_other": "{{count}} analystes",
+      "asOf": "Publié le {{date}}.",
+      "old": "publié le {{date}} : peut-être plus à jour",
+      "targets": "Objectifs de cours de {{low}} à {{high}}, moyenne {{mean}}",
+      "targetsClose": "Objectifs de cours de {{low}} à {{high}}, moyenne {{mean}}, dernière clôture {{price}}",
+      "meanLegend": "Objectif moyen {{mean}}",
+      "bandLegend": "Objectifs de {{low}} à {{high}}",
+      "nowLegend": "Dernière clôture {{price}}"
+    },
+    "chart": {
+      "title": "L’année écoulée, avec ses moyennes",
+      "close": "Clôture",
+      "average50": "Moyenne sur 50 jours",
+      "average200": "Moyenne sur 200 jours"
+    },
+    "since": "depuis le {{date}}",
+    "span": {
+      "month": "un mois",
+      "quarter": "trois mois"
+    },
+    "record": "Plus haut {{span}} après dans {{higher}} cas passés sur {{cases}}, moyenne {{average}}",
+    "tooFew_one": "Seulement {{count}} cas passé suivi de {{span}} de prix : trop peu pour conclure",
+    "tooFew_many": "Seulement {{count}} cas passés suivis de {{span}} de prix : trop peu pour conclure",
+    "tooFew_other": "Seulement {{count}} cas passés suivis de {{span}} de prix : trop peu pour conclure",
+    "trend200": {
+      "title": "Prix et moyenne sur 200 jours",
+      "above": "au-dessus de sa moyenne sur 200 jours",
+      "below": "en dessous de sa moyenne sur 200 jours",
+      "level": "au niveau de sa moyenne sur 200 jours"
+    },
+    "trend50": {
+      "title": "Prix et moyenne sur 50 jours",
+      "above": "au-dessus de sa moyenne sur 50 jours",
+      "below": "en dessous de sa moyenne sur 50 jours",
+      "level": "au niveau de sa moyenne sur 50 jours"
+    },
+    "trend20": {
+      "title": "Moyenne sur 20 jours"
+    },
+    "cross": {
+      "title": "Moyennes sur 50 et 200 jours",
+      "above": "la moyenne sur 50 jours est au-dessus de celle sur 200 jours",
+      "below": "la moyenne sur 50 jours est en dessous de celle sur 200 jours",
+      "level": "les moyennes sur 50 et 200 jours sont au même niveau"
+    },
+    "strength": {
+      "title": "Élan récent",
+      "strong": "un élan fort : les 14 dernières variations étaient surtout des hausses",
+      "weak": "un élan faible : les 14 dernières variations étaient surtout des baisses",
+      "middle": "hausses et baisses à peu près égales sur les 14 dernières variations",
+      "meter": "{{value}} sur une échelle de 0 (les 14 dernières variations étaient toutes des baisses) à 100 (toutes des hausses), chacune comptée selon son ampleur ; jusqu’à 30, l’élan est faible, à partir de 70, il est fort"
+    },
+    "pace": {
+      "title": "Le dernier mois",
+      "rank": "{{rank}} % de ses variations sur un mois de l’année écoulée étaient plus basses",
+      "meter": "Plus haut que {{rank}} % de ses variations sur un mois de l’année écoulée"
+    },
+    "drawdown": {
+      "title": "Dans la fourchette de l’année",
+      "below": "sous sa plus haute clôture de l’année écoulée ({{date}})",
+      "atHigh": "Au plus haut",
+      "atHighDetail": "sa plus haute clôture de l’année écoulée",
+      "meter": "La dernière clôture, {{close}}, entre la plus basse de l’année, {{low}}, et la plus haute, {{high}}",
+      "fell": "Baisses passées de {{depth}} % depuis le plus haut sur un an :"
+    },
+    "volume": {
+      "title": "Échanges",
+      "times": "{{ratio}}× la normale",
+      "quiet": "moins échangé ces derniers temps que lors d’un mois habituel",
+      "usual": "échangé à peu près autant que lors d’un mois habituel",
+      "busy_up": "bien plus échangé que d’habitude, avec un prix en hausse",
+      "busy_down": "bien plus échangé que d’habitude, avec un prix en baisse",
+      "busy_flat": "bien plus échangé que d’habitude, avec un prix presque stable",
+      "meter": "Les échanges du dernier mois, à {{ratio}} fois ceux d’un mois habituel"
+    },
+    "swings": {
+      "title": "Variations",
+      "calm": "par an, au rythme du dernier mois : plus calme que ses {{usual}} habituels",
+      "usual": "par an, au rythme du dernier mois : proche de ses {{usual}} habituels",
+      "unsettled": "par an, au rythme du dernier mois : plus que ses {{usual}} habituels",
+      "meter": "{{now}} par an au rythme du dernier mois, contre {{usual}} d’habitude"
+    },
+    "note": "Chaque historique est le passé de ce titre, qui ne dit pas ce qui va suivre. L’avis des analystes est le leur, transmis tel quel."
+  },
+  "followed": {
+    "title": "Signaux de ce que tu suis",
+    "reading": "Calcul des derniers signaux…",
+    "first": "Premier calcul des signaux. Cela peut prendre un moment.",
+    "subtitle_one": "Où se situe la dernière clôture, pour {{shown}} titre sur {{count}} que tu détiens ou suis",
+    "subtitle_many": "Où se situe la dernière clôture, pour {{shown}} des {{count}} titres que tu détiens ou suis",
+    "subtitle_other": "Où se situe la dernière clôture, pour {{shown}} des {{count}} titres que tu détiens ou suis",
+    "order": {
+      "label": "Ordre",
+      "changed": "Changements",
+      "up": "Hausses",
+      "down": "Baisses"
+    },
+    "long": "200 jours",
+    "short": "50 jours",
+    "month": "dernier mois",
+    "line": "{{name}} : l’allure des clôtures de l’année écoulée",
+    "side": {
+      "above": "{{distance}} au-dessus",
+      "below": "{{distance}} en dessous",
+      "level": "au même niveau"
+    },
+    "below": "{{below}} sous le plus haut de l’année",
+    "atHigh": "au plus haut de l’année",
+    "asOf": "du {{date}} : pas à jour",
+    "changed": {
+      "long": {
+        "above": "Passé au-dessus de sa moyenne sur 200 jours cette semaine",
+        "below": "Passé sous sa moyenne sur 200 jours cette semaine"
+      },
+      "short": {
+        "above": "Passé au-dessus de sa moyenne sur 50 jours cette semaine",
+        "below": "Passé sous sa moyenne sur 50 jours cette semaine"
+      },
+      "fall": "Tombé {{depth}} % sous son plus haut de l’année cette semaine"
+    },
+    "unread_one": "{{count}} autre titre n’a pas encore été calculé. Quelques-uns le sont chaque fois que tu ouvres cette page.",
+    "unread_many": "{{count}} autres titres n’ont pas encore été calculés. Quelques-uns le sont chaque fois que tu ouvres cette page.",
+    "unread_other": "{{count}} autres titres n’ont pas encore été calculés. Quelques-uns le sont chaque fois que tu ouvres cette page.",
+    "note": "Où se situe chaque dernière clôture par rapport à ses moyennes sur 200 et 50 jours et à son année, uniquement avec des séances terminées ; ouvre un titre pour voir tous les indicateurs et leur historique. Cela dit où en est le prix, pas ce qui va suivre.",
+    "rangeMeter": "La dernière clôture est à {{position}} % du chemin entre la plus basse et la plus haute de l’année",
+    "showAll": "Tout afficher ({{count}})",
+    "showFewer": "Afficher moins",
+    "readWhat": "les signaux de ce que tu suis"
+  },
+  "notAdvice": "Ceci n’est pas un conseil financier.",
+  "watchlistWhat": "ta liste de suivi",
+  "fromPreviousClose": "depuis la clôture précédente",
+  "details": {
+    "failed": "Impossible de lire les résultats et l’actualité.",
+    "none": "Pas encore de résultats ni d’actualité pour ce titre.",
+    "sections": "Sections du titre",
+    "facts": "Infos",
+    "more": "Résultats et actualité"
+  },
+  "dayUnknown": "Jour non précisé"
+}

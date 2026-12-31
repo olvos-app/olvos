@@ -1,0 +1,51 @@
+{
+  "title": "Desde tu última visita",
+  "all": "Qué cambió",
+  "see": "Ver qué ha cambiado",
+  "seen": "Entendido",
+  "money": "Tu dinero",
+  "learned": "Olvos sabe más",
+  "moneyInfo": "Valores con una fecha posterior a los de antes, de las fuentes o tuyos: el dinero en sí se movió.",
+  "learnedInfo": "Cuentas añadidas o quitadas y valores pasados corregidos: cambió lo que Olvos sabe, no tu dinero.",
+  "unknownMove": "Desconocido",
+  "counts": {
+    "recent_one": "{{count}} movimiento nuevo",
+    "recent_many": "{{count}} movimientos nuevos",
+    "recent_other": "{{count}} movimientos nuevos",
+    "history_one": "{{count}} movimiento antiguo añadido",
+    "history_many": "{{count}} movimientos antiguos añadidos",
+    "history_other": "{{count}} movimientos antiguos añadidos",
+    "removedRows_one": "{{count}} movimiento quitado",
+    "removedRows_many": "{{count}} movimientos quitados",
+    "removedRows_other": "{{count}} movimientos quitados",
+    "added_one": "{{count}} cuenta añadida",
+    "added_many": "{{count}} cuentas añadidas",
+    "added_other": "{{count}} cuentas añadidas",
+    "removed_one": "{{count}} cuenta quitada",
+    "removed_many": "{{count}} cuentas quitadas",
+    "removed_other": "{{count}} cuentas quitadas",
+    "updated_one": "{{count}} valor actualizado",
+    "updated_many": "{{count}} valores actualizados",
+    "updated_other": "{{count}} valores actualizados",
+    "corrected_one": "{{count}} valor pasado corregido",
+    "corrected_many": "{{count}} valores pasados corregidos",
+    "corrected_other": "{{count}} valores pasados corregidos"
+  },
+  "causes": {
+    "sync": "Sincronización",
+    "import": "Importación de archivo",
+    "edit": "Edición de cuenta",
+    "undo": "Deshacer"
+  },
+  "kinds": {
+    "added": "Añadida",
+    "removed": "Quitada",
+    "updated": "Actualizada",
+    "corrected": "Corregida",
+    "rows": "Movimientos"
+  },
+  "rows": "{{recent}} nuevos, {{history}} antiguos, {{removed}} quitados",
+  "empty": "Aún no ha cambiado nada",
+  "emptyHint": "Aquí aparecen las sincronizaciones, las importaciones y las ediciones de cuentas, con lo que cambió cada una.",
+  "tryAgain": "Reintentar"
+}

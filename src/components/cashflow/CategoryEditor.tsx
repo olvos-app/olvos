@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useIsMember } from '../../app/auth';
 import { useData } from '../../app/data';
 import { api, type Transaction } from '../../lib/api';
+import { categoryName, categoryOptions } from '../../lib/categoryName';
 import { colorFor } from '../../lib/model';
 import { Button, buttonVariants } from '../ui/primitives/button';
 import { SelectField } from '../ui/SelectField';
@@ -117,10 +118,10 @@ export function CategoryEditor({
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
         className={`chip category-chip${t.category === 'Uncategorized' ? ' uncategorized' : ''}`}
-        aria-label={text('change', { category: t.category })}
+        aria-label={text('change', { category: categoryName(t.category) })}
       >
         <i style={{ background: colorFor(t.category) }} />
-        {t.category}
+        {categoryName(t.category)}
         <Pencil size={11} className="chip-edit" />
       </Popover.Trigger>
       <Popover.Portal>
@@ -131,7 +132,7 @@ export function CategoryEditor({
             value={category !== 'Uncategorized' && categories.includes(category) ? category : ''}
             onChange={setCategory}
             placeholder={text('choose')}
-            options={categories.filter(c => c !== 'Uncategorized').map(c => ({ value: c, label: c }))}
+            options={categoryOptions(categories.filter(c => c !== 'Uncategorized'))}
           />
           <label className="check">
             <input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} />

@@ -1,0 +1,37 @@
+{
+  "labels": {
+    "matched": "Les montants concordent",
+    "difference": "Écart à examiner",
+    "unknown": "Pas encore vérifiable"
+  },
+  "open": "Vérifier les données enregistrées",
+  "failed": "Impossible de vérifier les données enregistrées. Réessaie.",
+  "title": "Vérifier les données enregistrées",
+  "intro": "Vérifie ce qui est déjà enregistré, dans la devise de chaque compte. Rien n’est synchronisé ni modifié.",
+  "loading": "Vérification des données",
+  "checkedOn": "Vérifié le {{date}}, à l’aide des éléments nommés dans chaque vérification. Ce n’est pas un audit du fournisseur.",
+  "noAccounts": "Aucun compte enregistré pour l’instant.",
+  "coverage": "Couverture des opérations : {{status}}",
+  "coverageRange": "{{from}} – {{to}}",
+  "pending": "{{count}} en attente (hors vérifications)",
+  "coverageNote": "C’est ce que la source a envoyé, pas une garantie de la banque.",
+  "check": "{{account}} : {{title}}",
+  "valuationDate": "Date de valorisation : {{date}}",
+  "fields": {
+    "saved": "Montant enregistré",
+    "expected": "Montant comparé",
+    "difference": "Écart (enregistré moins comparé)",
+    "positions": "Total des positions connues",
+    "cash": "Liquidités indiquées par la source",
+    "opening": "Solde comptable de départ",
+    "movements": "Entrées et sorties, telles qu’envoyées par la source"
+  },
+  "again": "Relancer les vérifications",
+  "counted": "Comptes vérifiés : {{accounts}}, vérifications : {{checks}}",
+  "mixed": "{{matched}} concordent, {{unknown}} pas encore vérifiables",
+  "coverageStatus": {
+    "complete": "complète",
+    "partial": "partielle",
+    "missing": "absente"
+  }
+}

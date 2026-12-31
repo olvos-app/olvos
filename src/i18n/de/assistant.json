@@ -109,7 +109,7 @@
   "localHint": "Damit alles auf diesem Rechner bleibt, wähle ein lokales Modell mit Ollama.",
   "features": {
     "read": {
-      "title": "Es liest deine Zahlen und ändert sie nie"
+      "title": "Er liest deine Zahlen und ändert sie nie"
     },
     "private": {
       "title": "Nur an das Modell, das du wählst, mit deinem eigenen Schlüssel"
@@ -180,7 +180,7 @@
     "findModel": "Modell suchen",
     "moreModels_one": "{{count}} weiteres",
     "moreModels_other": "{{count}} weitere",
-    "loadingModels": "Die Modelle des Anbieters werden gelesen …",
+    "loadingModels": "Die Modelle des Anbieters werden gelesen…",
     "listed": {
       "refused": "Der Anbieter hat diesen Schlüssel abgelehnt, daher stehen hier seine üblichen Modelle.",
       "unreachable": "Der Anbieter war gerade nicht erreichbar, daher stehen hier seine üblichen Modelle."
@@ -207,7 +207,7 @@
     "contribution_limits": "Einzahlungsgrenzen",
     "spending_events": "Ausgabenereignisse",
     "market_signals": "Signale und Nachrichtenlage",
-    "cash_flow": "Geldfluss nach Monat",
+    "cash_flow": "Cashflow nach Monat",
     "spending_changes": "Ausgaben im Vergleich zu sonst",
     "recurring_payments": "Wiederkehrende Zahlungen",
     "cash_forecast": "Geldprognose",
@@ -225,7 +225,7 @@
     "openHint": "Den Assistenten zu dem fragen, was du siehst (Umschalt A)",
     "close": "Assistenten schließen",
     "button": "Assistent anzeigen",
-    "buttonHint": "Ein Knopf neben der Suche (oder Umschalt A) öffnet den Assistenten neben der Seite, auf der du bist, mit deinen Unterhaltungen. Auf diesem Gerät.",
+    "buttonHint": "Ein Knopf neben der Suche öffnet den Assistenten neben der Seite, auf der du gerade bist.",
     "wider": "Bereich breiter machen",
     "narrower": "Bereich schmaler machen"
   },
@@ -275,13 +275,13 @@
   "privacyShort": "Geht nur an {{provider}}",
   "sorting": {
     "title": "Ausgaben mit meinem KI-Anbieter sortieren",
-    "hint": "Sendet nach einer Synchronisierung die Namen von Händlern ohne Kategorie an {{provider}}. Nie Beträge, Daten oder Konten.",
+    "hint": "Sendet nach einer Synchronisierung die Namen von Händlern ohne Kategorie an {{provider}}. Nie Beträge, Buchungstage oder Konten.",
     "needsProvider": "Richte zuerst unten einen Anbieter ein. Es wird nichts gesendet, bis du das einschaltest.",
     "learned_one": "{{count}} Händler gelernt.",
     "learned_other": "{{count}} Händler gelernt.",
     "forget": "Vergessen"
   },
-  "transcript": "Unterhaltung",
+  "transcript": "Gespräch",
   "answerReady": "Antwort ist da",
   "chartFailed": "Dieses Diagramm ließ sich aus dem, was das Modell schrieb, nicht zeichnen.",
   "chartPartial": "Einige Werte sind unbekannt und fehlen.",
@@ -322,7 +322,7 @@
   "signal": {
     "title": "Über Signal fragen",
     "hint": "Frag den Assistenten auf deinem Handy in Signal und bekomm die Antworten als Nachrichten, mit Beträgen. Signal verschlüsselt sie Ende zu Ende bis zur Bridge, die du neben Olvos betreibst; dein KI-Anbieter sieht die Fragen wie hier.",
-    "notSetUp": "Richte zuerst eine Signal-Bridge und die Nummern, die fragen dürfen, in der Umgebung des Servers ein.",
+    "notSetUp": "Richte zuerst eine Signal-Bridge auf dem Server ein.",
     "status_one": "Bridge unter {{host}}, {{count}} Nummer darf fragen.",
     "status_other": "Bridge unter {{host}}, {{count}} Nummern dürfen fragen.",
     "lastAnswer": "Zuletzt beantwortet {{when}}.",

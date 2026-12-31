@@ -16,6 +16,7 @@ import {
   saveHoldingNote,
 } from '../../lib/api';
 import { shortDate } from '../../lib/model';
+import { tagsIn } from '../../lib/tags';
 import { LoadState } from '../ui/LoadState';
 import { Button } from '../ui/primitives/button';
 import { Card, Dialog } from '../ui/ui';
@@ -95,13 +96,12 @@ function NoteForm({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
-  const changed =
-    note.trim() !== (saved?.note ?? '') || tags.replace(/\s*,\s*/g, ', ').trim() !== (saved?.tags ?? []).join(', ');
+  const changed = note.trim() !== (saved?.note ?? '') || tagsIn(tags).join(', ') !== (saved?.tags ?? []).join(', ');
   async function save() {
     setSaving(true);
     setError('');
     try {
-      const next = await saveHoldingNote({ ...subject, note, tags: tags.split(',') });
+      const next = await saveHoldingNote({ ...subject, note, tags: tagsIn(tags) });
       version += 1;
       listeners.forEach(listener => listener());
       onSaved(next);

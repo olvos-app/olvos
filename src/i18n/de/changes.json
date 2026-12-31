@@ -9,12 +9,12 @@
   "learnedInfo": "Hinzugefügte oder entfernte Konten und korrigierte frühere Werte: Geändert hat sich, was Olvos weiß, nicht dein Geld.",
   "unknownMove": "Unbekannt",
   "counts": {
-    "recent_one": "{{count}} neue Buchung",
-    "recent_other": "{{count}} neue Buchungen",
-    "history_one": "{{count}} ältere Buchung ergänzt",
-    "history_other": "{{count}} ältere Buchungen ergänzt",
-    "removedRows_one": "{{count}} Buchung entfernt",
-    "removedRows_other": "{{count}} Buchungen entfernt",
+    "recent_one": "{{count}} neuer Umsatz",
+    "recent_other": "{{count}} neue Umsätze",
+    "history_one": "{{count}} älterer Umsatz ergänzt",
+    "history_other": "{{count}} ältere Umsätze ergänzt",
+    "removedRows_one": "{{count}} Umsatz entfernt",
+    "removedRows_other": "{{count}} Umsätze entfernt",
     "added_one": "{{count}} Konto hinzugefügt",
     "added_other": "{{count}} Konten hinzugefügt",
     "removed_one": "{{count}} Konto entfernt",
@@ -35,7 +35,7 @@
     "removed": "Entfernt",
     "updated": "Aktualisiert",
     "corrected": "Korrigiert",
-    "rows": "Buchungen"
+    "rows": "Umsätze"
   },
   "rows": "{{recent}} neu, {{history}} älter, {{removed}} entfernt",
   "empty": "Noch keine Änderungen",

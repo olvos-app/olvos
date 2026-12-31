@@ -1,0 +1,37 @@
+{
+  "title": "自上次访问以来",
+  "all": "变化记录",
+  "see": "查看变化",
+  "seen": "知道了",
+  "money": "你的钱",
+  "learned": "Olvos了解到更多",
+  "moneyInfo": "数据来源或你录入了日期更新的数值：是钱本身有了变化。",
+  "learnedInfo": "添加或移除了账户，或更正了过去的数值：变的是Olvos知道的内容，不是你的钱。",
+  "unknownMove": "未知",
+  "counts": {
+    "recent_other": "{{count}}笔新交易",
+    "history_other": "补充了{{count}}笔较早的交易",
+    "removedRows_other": "移除了{{count}}笔交易",
+    "added_other": "添加了{{count}}个账户",
+    "removed_other": "移除了{{count}}个账户",
+    "updated_other": "更新了{{count}}个数值",
+    "corrected_other": "更正了{{count}}个过去的数值"
+  },
+  "causes": {
+    "sync": "同步",
+    "import": "文件导入",
+    "edit": "账户编辑",
+    "undo": "撤销"
+  },
+  "kinds": {
+    "added": "已添加",
+    "removed": "已移除",
+    "updated": "已更新",
+    "corrected": "已更正",
+    "rows": "交易记录"
+  },
+  "rows": "新增{{recent}}笔，较早{{history}}笔，移除{{removed}}笔",
+  "empty": "还没有任何变化",
+  "emptyHint": "同步、导入和账户编辑会列在这里，并说明改变了什么。",
+  "tryAgain": "重试"
+}

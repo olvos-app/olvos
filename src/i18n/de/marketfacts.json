@@ -120,7 +120,7 @@
     "earnings": "Nächste Zahlen",
     "earningsInfo": "Wann der Anbieter den nächsten Quartalsbericht erwartet; eine Spanne, solange der Tag nicht feststeht.",
     "range": "{{from}} – {{to}}",
-    "exDividend": "Ex-Dividenden-Tag",
+    "exDividend": "Ex-Tag",
     "exDividendInfo": "Aktien, die ab diesem Tag gekauft werden, erhalten die nächste Dividende nicht.",
     "dividendPay": "Dividendenzahlung",
     "dividendPayInfo": "Wann die nächste Dividende gezahlt wird, laut Anbieter."
@@ -159,7 +159,7 @@
   },
   "yearRange": {
     "title": "52-Wochen-Spanne",
-    "label": "Tiefst {{low}} und Höchst {{high}} im letzten Jahr; jetzt {{price}}, {{percent}} % des Wegs nach oben"
+    "label": "Tief {{low}} und Hoch {{high}} im letzten Jahr; jetzt {{price}}, {{percent}} % des Wegs nach oben"
   },
   "otherFigures_one": "Weitere Kennzahlen ({{count}})",
   "otherFigures_other": "Weitere Kennzahlen ({{count}})",

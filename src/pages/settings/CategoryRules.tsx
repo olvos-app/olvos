@@ -15,6 +15,7 @@ import { Button } from '../../components/ui/primitives/button';
 import { SectionHeading } from '../../components/ui/SectionHeading';
 import { SelectField } from '../../components/ui/SelectField';
 import { addCategoryRule, api } from '../../lib/api';
+import { categoryName, categoryOptions } from '../../lib/categoryName';
 import { colorFor } from '../../lib/model';
 import { amountText, editableText } from '../../lib/numbers.mjs';
 
@@ -309,7 +310,7 @@ export function CategoryRules() {
               value={category}
               placeholder={t('rules.choose')}
               onChange={setCategory}
-              options={data.categories.map(c => ({ value: c, label: c }))}
+              options={categoryOptions(data.categories)}
             />
           </div>
           <Button variant="secondary" type="submit" disabled={waits('new') || !match.trim() || !category}>
@@ -329,7 +330,8 @@ export function CategoryRules() {
           <div>
             <strong>“{rule.text}”</strong>
             <p>
-              <i className="category-dot" style={{ background: colorFor(rule.category) }} /> {rule.category}
+              <i className="category-dot" style={{ background: colorFor(rule.category) }} />{' '}
+              {categoryName(rule.category)}
               {summary(rule) && <span className="muted">, {summary(rule)}</span>}
             </p>
             {editing === i && (
@@ -370,7 +372,7 @@ export function CategoryRules() {
                     data.rules.map((r, j) => (j === i ? { ...r, category } : r)),
                   )
                 }
-                options={data.categories.map(c => ({ value: c, label: c }))}
+                options={categoryOptions(data.categories)}
               />
               <ConfirmStep
                 note={t('rules.deleteNote')}

@@ -1,0 +1,68 @@
+{
+  "others": {
+    "oneoffs_one": "{{count}} pago grande",
+    "oneoffs_many": "{{count}} pagos grandes",
+    "oneoffs_other": "{{count}} pagos grandes",
+    "matches_one": "{{count}} posible transferencia o reembolso",
+    "matches_many": "{{count}} posibles transferencias o reembolsos",
+    "matches_other": "{{count}} posibles transferencias o reembolsos",
+    "sort_one": "{{count}} movimiento sin categoría",
+    "sort_many": "{{count}} movimientos sin categoría",
+    "sort_other": "{{count}} movimientos sin categoría"
+  },
+  "title": "Por revisar",
+  "loading": "Movimientos por revisar",
+  "caughtUp": "Todo al día",
+  "caughtUpBody": "Los movimientos nuevos aparecen aquí después de cada sincronización o importación.",
+  "fresh_one": "{{count}} movimiento nuevo. ¿La categoría es correcta? Pulsa C para confirmar el primero.",
+  "fresh_many": "{{count}} movimientos nuevos. ¿La categoría es correcta? Pulsa C para confirmar el primero.",
+  "fresh_other": "{{count}} movimientos nuevos. ¿La categoría es correcta? Pulsa C para confirmar el primero.",
+  "allConfirmed": "Todos los movimientos nuevos están confirmados.",
+  "undo": "Deshacer",
+  "confirmLabel": "Confirmar {{description}}",
+  "looksRight": "Es correcto",
+  "allLookRight": "Todo es correcto",
+  "done": "Listo",
+  "matches": {
+    "transfer": {
+      "title": "Transferencia entre cuentas",
+      "effect": "No contará como ingreso ni como gasto."
+    },
+    "refund": {
+      "title": "Reembolso de una compra",
+      "effect": "Reduce el gasto en lugar de contar como ingreso."
+    },
+    "title": "Revisar coincidencias",
+    "intro": "Esto parece dinero que en realidad no es ingreso ni gasto. Nada cambia hasta que lo confirmes.",
+    "out": "Sale: {{description}}, {{account}}, {{date}}",
+    "in": "Entra: {{description}}, {{account}}, {{date}}",
+    "confirmed": "Confirmado",
+    "undo": "Deshacer",
+    "notMatch": "No coincide",
+    "confirm": "Confirmar",
+    "done": "Listo",
+    "readWhat": "las coincidencias sugeridas",
+    "none": "No hay coincidencias por revisar"
+  },
+  "oneoffs": {
+    "decided": {
+      "moved": "Dinero que moviste: ni ingreso ni gasto",
+      "oneoff": "Puntual: fuera de las medias",
+      "normal": "Normal"
+    },
+    "title": "Pagos grandes",
+    "intro": "Son mucho mayores que tu mes habitual, así que pueden distorsionar tus ingresos, tus gastos y tus medias. ¿Qué eran?",
+    "in": "Entra",
+    "out": "Sale",
+    "where": "{{description}}, {{account}}, {{date}}",
+    "countedAs": "Cuenta como {{category}}",
+    "undo": "Deshacer",
+    "normal": "Normal",
+    "oneoff": "Puntual",
+    "moved": "Dinero que moví",
+    "done": "Listo",
+    "readWhat": "los pagos grandes",
+    "none": "No hay pagos grandes por revisar"
+  },
+  "readWhat": "lo que está pendiente"
+}

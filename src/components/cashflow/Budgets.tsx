@@ -12,6 +12,7 @@ import { useData } from '../../app/data';
 import { usePreferences } from '../../app/preferences';
 import { useRead } from '../../app/useRead';
 import { type BudgetItem, type BudgetStatus, getBudgets, peek, saveBudgets } from '../../lib/api';
+import { categoryName } from '../../lib/categoryName';
 import { monthLong, monthShort } from '../../lib/dates';
 import { colorFor } from '../../lib/model';
 import { amountText } from '../../lib/numbers.mjs';
@@ -59,11 +60,11 @@ export function BudgetRow({ item, elapsed, onClick }: { item: BudgetItem; elapse
       className="usual-row"
       disabled={!onClick}
       onClick={onClick}
-      title={onClick ? t('showTransactions', { category: item.category }) : undefined}
+      title={onClick ? t('showTransactions', { category: categoryName(item.category) }) : undefined}
     >
       <span className="category-name">
         <i style={{ background: colorFor(item.category) }} />
-        {item.category}
+        {categoryName(item.category)}
       </span>
       {/* Over or nearly there is a state worth a pill; on track is just the amount left. */}
       {item.left === null ? (
@@ -344,7 +345,7 @@ function BudgetDialog({
               <div key={category} className="budget-editor-row">
                 <label className="plan-field budget-field">
                   <span>
-                    {category}
+                    {categoryName(category)}
                     {data.suggested[category] ? (
                       <small>{t('usually', { amount: compact(data.suggested[category]) })}</small>
                     ) : null}
@@ -352,7 +353,7 @@ function BudgetDialog({
                   <span className="plan-input">
                     <input
                       inputMode="decimal"
-                      aria-label={t('categoryBudget', { category })}
+                      aria-label={t('categoryBudget', { category: categoryName(category) })}
                       value={limits[category] ?? ''}
                       onChange={e => setLimits({ ...limits, [category]: e.target.value })}
                     />
@@ -360,7 +361,7 @@ function BudgetDialog({
                   </span>
                 </label>
                 <RolloverSwitch
-                  category={category}
+                  category={categoryName(category)}
                   checked={rollovers[category]?.rollover ?? false}
                   onChange={rollover => setRollovers({ ...rollovers, [category]: { rollover } })}
                 />

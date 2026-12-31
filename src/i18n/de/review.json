@@ -8,7 +8,7 @@
     "sort_other": "{{count}} Umsätze ohne Kategorie"
   },
   "title": "Zu prüfen",
-  "loading": "Eingang zum Prüfen",
+  "loading": "Posteingang zum Prüfen",
   "caughtUp": "Alles erledigt",
   "caughtUpBody": "Neue Umsätze erscheinen hier nach jeder Synchronisierung oder jedem Import.",
   "fresh_one": "{{count}} neuer Umsatz. Stimmt die Kategorie? Drücke C, um den obersten zu bestätigen.",
@@ -47,7 +47,7 @@
       "normal": "Normal"
     },
     "title": "Große Zahlungen",
-    "intro": "Diese sind viel größer als dein üblicher Monat und können Einnahmen, Ausgaben und Durchschnitte verzerren. Was waren sie?",
+    "intro": "Diese Zahlungen sind viel größer als dein üblicher Monat und können Einnahmen, Ausgaben und Durchschnitte verzerren. Was waren sie?",
     "in": "Rein",
     "out": "Raus",
     "where": "{{description}}, {{account}}, {{date}}",

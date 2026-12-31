@@ -131,12 +131,6 @@ export type Resources = {
   views: typeof views;
   welcome: typeof welcome;
 };
-/**
- * Languages offered in Settings, each named in itself. A language joins this list once `npm run check:translations`
- * reports it complete; until then its catalogues load only for a preview (`olvos-language` in browser storage).
- */
-export const LANGUAGES: readonly { code: string; name: string }[] = [{ code: 'en', name: 'English' }];
-
 // Every other language's catalogues, as separate chunks fetched only when that language is used.
 const catalogues = import.meta.glob<{ default: Record<string, unknown> }>(['./*/*.json', '!./en/*.json']);
 /** Languages with catalogues here (offered or in preview). */

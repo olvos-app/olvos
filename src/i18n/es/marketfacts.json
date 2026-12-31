@@ -1,0 +1,178 @@
+{
+  "figures": {
+    "marketCap": {
+      "label": "Capitalización",
+      "info": "El valor de mercado de todas las acciones o monedas en circulación."
+    },
+    "trailingPE": {
+      "label": "PER, último año",
+      "info": "Precio dividido entre el beneficio por acción del último año."
+    },
+    "forwardPE": {
+      "label": "PER, estimado",
+      "info": "Precio dividido entre el beneficio por acción estimado para el próximo año."
+    },
+    "priceToSales": {
+      "label": "Precio / ventas",
+      "info": "Valor de mercado dividido entre los ingresos del último año."
+    },
+    "priceToBook": {
+      "label": "Precio / valor contable",
+      "info": "Precio dividido entre el valor contable del patrimonio neto por acción."
+    },
+    "eps": {
+      "label": "Beneficio por acción",
+      "info": "El beneficio del último año que corresponde a cada acción, en la moneda de las cuentas publicadas."
+    },
+    "dividendYield": {
+      "label": "Rentabilidad por dividendo",
+      "info": "Dividendos anuales en relación con el precio de la acción; los pagos futuros no están garantizados."
+    },
+    "payoutRatio": {
+      "label": "Parte repartida",
+      "info": "La parte del beneficio que se paga en dividendos; puede superar el 100 %."
+    },
+    "beta": {
+      "label": "Beta",
+      "info": "Con qué fuerza se ha movido el precio en relación con el índice de referencia del proveedor."
+    },
+    "profitMargin": {
+      "label": "Margen de beneficio",
+      "info": "La parte de los ingresos que queda como beneficio después de los gastos."
+    },
+    "revenueGrowth": {
+      "label": "Crecimiento de ingresos",
+      "info": "El cambio de los ingresos frente al mismo periodo del año anterior."
+    },
+    "yearLow": {
+      "label": "Mínimo de 52 semanas",
+      "info": "El precio más bajo registrado en las últimas 52 semanas."
+    },
+    "yearHigh": {
+      "label": "Máximo de 52 semanas",
+      "info": "El precio más alto registrado en las últimas 52 semanas."
+    },
+    "averageVolume": {
+      "label": "Volumen medio",
+      "info": "La media diaria de unidades negociadas, según el proveedor."
+    },
+    "expenseRatio": {
+      "label": "Gastos anuales",
+      "info": "Lo que cobra el fondo al año como parte de su patrimonio; no es una factura aparte."
+    },
+    "totalAssets": {
+      "label": "Tamaño del fondo",
+      "info": "El valor total de los activos del fondo."
+    },
+    "yield": {
+      "label": "Rentabilidad publicada",
+      "info": "La rentabilidad del fondo según el proveedor, que no dice cómo la calcula."
+    },
+    "circulatingSupply": {
+      "label": "Monedas en circulación",
+      "info": "El número de monedas que hay ahora en circulación."
+    },
+    "maxSupply": {
+      "label": "Máximo de monedas",
+      "info": "El número máximo de monedas que pueden existir, según lo publicado."
+    },
+    "volume24h": {
+      "label": "Volumen en 24 horas",
+      "info": "El valor negociado en las últimas 24 horas, según lo publicado."
+    },
+    "duration": {
+      "label": "Duración",
+      "info": "La sensibilidad publicada a los tipos de interés, en años; cuanto más larga, más se mueve el precio."
+    },
+    "averageMaturity": {
+      "label": "Vencimiento medio",
+      "info": "El tiempo medio publicado hasta que vencen los bonos del fondo, en años."
+    }
+  },
+  "years": "{{value}} años",
+  "profile": {
+    "sector": "Sector",
+    "industry": "Industria",
+    "country": "País",
+    "employees": "Empleados",
+    "category": "Categoría",
+    "inception": "Fecha de creación"
+  },
+  "employeesInfo": "El número de empleados a tiempo completo que publica el proveedor.",
+  "inceptionInfo": "La fecha en que el fondo empezó a funcionar, según el proveedor.",
+  "section": "Datos clave",
+  "title": "Datos clave",
+  "loading": "Cargando los datos públicos…",
+  "none": "No hay datos públicos sobre este activo.",
+  "about": "Sobre la empresa",
+  "less": "Menos",
+  "more": "Más",
+  "website": "Sitio web de la empresa",
+  "topHoldings": "Principales posiciones",
+  "topHoldingsInfo": "Las posiciones más grandes que publica el proveedor, como parte del fondo; no es su cartera completa.",
+  "sectorWeights": "Peso por sector",
+  "sectorWeightsInfo": "La parte del fondo en cada sector, según el proveedor; los sectores que faltan no se suponen.",
+  "quoteAsOf": "cotización del {{date}}",
+  "retrieved": "datos obtenidos el {{date}}",
+  "stale": "datos guardados que pueden estar desactualizados",
+  "offline": "los precios de mercado están desactivados",
+  "dates": {
+    "earnings": "Próximos resultados",
+    "earningsInfo": "Cuándo espera el proveedor los próximos resultados; es un intervalo mientras no haya un día fijado.",
+    "range": "{{from}} – {{to}}",
+    "exDividend": "Fecha exdividendo",
+    "exDividendInfo": "Las acciones compradas desde este día no reciben el próximo dividendo.",
+    "dividendPay": "Pago del dividendo",
+    "dividendPayInfo": "Cuándo se paga el próximo dividendo, según el proveedor."
+  },
+  "earnings": {
+    "title": "Beneficio por trimestre",
+    "info": "El beneficio por acción publicado frente a la estimación de los analistas en cada trimestre, en la moneda de las cuentas publicadas.",
+    "quarter": "Trimestre",
+    "estimate": "Estimación",
+    "actual": "Publicado",
+    "surprise": "Sorpresa",
+    "row": "{{quarter}}: estimado {{estimate}}, publicado {{actual}}",
+    "showTable": "Ver como tabla",
+    "showRows": "Ver como filas"
+  },
+  "analysts": {
+    "title": "Opinión de los analistas",
+    "info": "La encuesta del proveedor entre los analistas que siguen este activo. Es un dato del mercado, no un consejo: Olvos nunca recomienda comprar ni vender.",
+    "count_one": "{{count}} analista",
+    "count_many": "{{count}} analistas",
+    "count_other": "{{count}} analistas",
+    "countView_one": "{{count}} analista: {{view}}",
+    "countView_many": "{{count}} analistas: {{view}}",
+    "countView_other": "{{count}} analistas: {{view}}",
+    "target": "precio objetivo de {{low}} a {{high}}, media {{mean}}",
+    "targetMean": "precio objetivo medio {{mean}}",
+    "views": {
+      "strongBuy": "compra fuerte",
+      "buy": "comprar",
+      "hold": "mantener",
+      "underperform": "peor que el mercado",
+      "sell": "vender"
+    },
+    "bar": "Precios objetivo de {{low}} a {{high}}, media {{mean}}",
+    "barNow": "Precios objetivo de {{low}} a {{high}}, media {{mean}}, precio actual {{price}}",
+    "meanLegend": "Objetivo medio {{mean}}",
+    "nowLegend": "Precio actual {{price}}"
+  },
+  "yearRange": {
+    "title": "Rango de 52 semanas",
+    "label": "Mínimo {{low}} y máximo {{high}} en el último año; ahora {{price}}, al {{percent}} % del recorrido"
+  },
+  "otherFigures_one": "Otras cifras ({{count}})",
+  "otherFigures_many": "Otras cifras ({{count}})",
+  "otherFigures_other": "Otras cifras ({{count}})",
+  "groups": {
+    "valuation": "Valoración",
+    "income": "Ingresos",
+    "business": "Negocio",
+    "fund": "Datos del fondo",
+    "trading": "Negociación"
+  },
+  "otherBasis": "El precio de hoy está en {{price}} y estas cifras en {{facts}}, así que no se marca en ellas.",
+  "readWhat": "los datos públicos"
+}

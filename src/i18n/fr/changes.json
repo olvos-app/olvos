@@ -1,0 +1,51 @@
+{
+  "title": "Depuis ta dernière visite",
+  "all": "Ce qui a changé",
+  "see": "Voir ce qui a changé",
+  "seen": "Compris",
+  "money": "Ton argent",
+  "learned": "Olvos en sait plus",
+  "moneyInfo": "Des valeurs que tes sources ou toi avez datées plus tard qu’avant : c’est l’argent lui-même qui a bougé.",
+  "learnedInfo": "Des comptes ajoutés ou retirés, et des valeurs passées corrigées : c’est ce qu’Olvos sait qui a changé, pas ton argent.",
+  "unknownMove": "Inconnu",
+  "counts": {
+    "recent_one": "{{count}} nouvelle opération",
+    "recent_many": "{{count}} nouvelles opérations",
+    "recent_other": "{{count}} nouvelles opérations",
+    "history_one": "{{count}} opération plus ancienne ajoutée",
+    "history_many": "{{count}} opérations plus anciennes ajoutées",
+    "history_other": "{{count}} opérations plus anciennes ajoutées",
+    "removedRows_one": "{{count}} opération retirée",
+    "removedRows_many": "{{count}} opérations retirées",
+    "removedRows_other": "{{count}} opérations retirées",
+    "added_one": "{{count}} compte ajouté",
+    "added_many": "{{count}} comptes ajoutés",
+    "added_other": "{{count}} comptes ajoutés",
+    "removed_one": "{{count}} compte retiré",
+    "removed_many": "{{count}} comptes retirés",
+    "removed_other": "{{count}} comptes retirés",
+    "updated_one": "{{count}} valeur mise à jour",
+    "updated_many": "{{count}} valeurs mises à jour",
+    "updated_other": "{{count}} valeurs mises à jour",
+    "corrected_one": "{{count}} valeur passée corrigée",
+    "corrected_many": "{{count}} valeurs passées corrigées",
+    "corrected_other": "{{count}} valeurs passées corrigées"
+  },
+  "causes": {
+    "sync": "Synchronisation",
+    "import": "Import de fichier",
+    "edit": "Modification d’un compte",
+    "undo": "Annulation"
+  },
+  "kinds": {
+    "added": "Ajouts",
+    "removed": "Retraits",
+    "updated": "Mises à jour",
+    "corrected": "Corrections",
+    "rows": "Opérations"
+  },
+  "rows": "nouvelles : {{recent}}, plus anciennes : {{history}}, retirées : {{removed}}",
+  "empty": "Rien n’a encore changé",
+  "emptyHint": "Les synchronisations, les imports et les modifications de comptes s’affichent ici, avec ce qu’ils ont changé.",
+  "tryAgain": "Réessayer"
+}

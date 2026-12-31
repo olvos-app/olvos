@@ -14,7 +14,7 @@
   "edit": "Bearbeiten",
   "sample": "Beispielkonto mit synthetischem Verlauf",
   "lastUpdated": "Zuletzt aktualisiert {{when}}",
-  "pricesFrom": "Preise vom {{date}}",
+  "pricesFrom": "Kurse vom {{date}}",
   "atCost": "zum Einstandswert bewertet",
   "lastSynced": "Zuletzt synchronisiert {{when}}",
   "byHand": "Von Hand bewertet",
@@ -30,7 +30,7 @@
   "stats": {
     "value": "Wert",
     "openPnl": "Offener G/V",
-    "openPnlInfo": "Gewinn oder Verlust der Positionen, die du noch hältst, wenn du sie heute verkaufen würdest. Er ändert sich mit den Preisen, bis du die Position schließt.",
+    "openPnlInfo": "Gewinn oder Verlust der Positionen, die du noch hältst, wenn du sie heute verkaufen würdest. Er ändert sich mit den Kursen, bis du die Position schließt.",
     "unknownNoPrices": "Unbekannt: keine Marktpreise, {{holdings}}",
     "unknownNotReported": "Unbekannt: nicht gemeldet, {{holdings}}",
     "withoutPrice": "{{holdings}} ohne Preis",
@@ -73,7 +73,7 @@
     "quantity": "Stückzahl",
     "invested": "Investiert",
     "gain": "Gewinn",
-    "heldFor": "Gehalten",
+    "heldFor": "Haltedauer",
     "result": "Ergebnis",
     "activity": "Aktivität",
     "details": "Details",
@@ -120,6 +120,6 @@
   "editNote": "Deine Notiz zu {{name}} bearbeiten",
   "notValued": "Wert unbekannt",
   "topHoldings": "Größte Positionen",
-  "allHoldings_one": "Alle {{count}} Position",
+  "allHoldings_one": "{{count}} Position",
   "allHoldings_other": "Alle {{count}} Positionen"
 }

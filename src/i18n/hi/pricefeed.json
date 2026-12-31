@@ -1,0 +1,72 @@
+{
+  "readSavedError": "सेव किए कीमत के लिंक नहीं पढ़े जा सके।",
+  "readError": "कीमत का लिंक नहीं पढ़ा जा सका।",
+  "summary": "लिंक से कीमत",
+  "summaryLinked": "लिंक से कीमत, जुड़ा हुआ",
+  "lastPrice": "पिछली कीमत {{price}}, {{date}}",
+  "lastSuccess": "पिछली सफल जाँच {{date}}",
+  "template": "टेम्पलेट से शुरू करें",
+  "templatePlaceholder": "टेम्पलेट से शुरू करें (वैकल्पिक)",
+  "templateTerms": "{{hint}} देख लें कि साइट की शर्तें इसकी इजाज़त देती हैं।",
+  "fillIn": "लिंक भरें",
+  "url": "HTTPS लिंक",
+  "urlLabel": "कीमत फ़ीड का URL",
+  "format": "कीमत फ़ीड का फ़ॉर्मेट",
+  "webPage": "वेब पेज",
+  "selector": "कीमत का सेलेक्टर",
+  "selectorPlaceholder": "#price या .quote .value",
+  "selectorHint": "पेज पर कीमत दिखाने वाले एलिमेंट का CSS सेलेक्टर। 1.234,56 € या $1,234.56 जैसी संख्याएँ पढ़ी जाती हैं।",
+  "dateSelector": "तारीख का सेलेक्टर (वैकल्पिक)",
+  "dateSelectorHint": "एलिमेंट में तारीख YYYY-MM-DD रूप में होनी चाहिए। न हो तो आज की तारीख ली जाती है।",
+  "pricePath": "कीमत का पाथ",
+  "priceColumn": "कीमत का कॉलम",
+  "datePath": "तारीख का पाथ (वैकल्पिक)",
+  "dateColumn": "तारीख का कॉलम",
+  "dateHint": "तारीखें YYYY-MM-DD रूप में होनी चाहिए। तारीख का पाथ न हो तो आज की तारीख ली जाती है।",
+  "headers": "रिक्वेस्ट हेडर (वैकल्पिक)",
+  "headersHint": "उस स्रोत के लिए जिसे API कुंजी चाहिए। मान आपके सर्वर पर सुरक्षित बंद रहते हैं और फिर कभी नहीं दिखाए जाते।",
+  "headerSaved": "{{name}}: सेव है",
+  "headerName": "हेडर {{n}} का नाम",
+  "headerValue": "हेडर {{n}} का मान",
+  "remove": "हटाएँ",
+  "replaceHeaders": "हेडर बदलें",
+  "addHeader": "हेडर जोड़ें",
+  "multiplier": "गुणक",
+  "multiplierLabel": "कीमत का गुणक",
+  "multiplierHint": "कीमत {{currency}} में है। पेंस को पाउंड में बदलने के लिए 0.01 लिखें।",
+  "found": "मिली कीमत {{price}}, {{date}}",
+  "checking": "जाँच हो रही है…",
+  "test": "जाँचें",
+  "save": "लिंक सेव करें",
+  "checkNow": "अभी जाँचें",
+  "stop": "लिंक का इस्तेमाल बंद करें",
+  "savedWithHolding": "लिंक इस होल्डिंग के साथ सेव होगा।",
+  "templates": {
+    "coingecko": {
+      "name": "CoinGecko (क्रिप्टो)",
+      "code": "कॉइन ID",
+      "hint": "जैसा CoinGecko के पते में है, जैसे bitcoin या usd-coin। कुंजी की ज़रूरत नहीं।"
+    },
+    "euronext": {
+      "name": "Euronext (यूरोपीय शेयर और फ़ंड)",
+      "code": "ISIN-बाज़ार",
+      "hint": "ISIN और बाज़ार का कोड, जैसे NL0010273215-XAMS।"
+    },
+    "ft-etf": {
+      "name": "Financial Times (लंदन के ETF)",
+      "code": "टिकर",
+      "hint": "लंदन का टिकर, जैसे VWRL। कीमतें पेंस में आती हैं और पाउंड में बदली जाती हैं।"
+    },
+    "ft-fund": {
+      "name": "Financial Times (फ़ंड)",
+      "code": "ISIN",
+      "hint": "फ़ंड का ISIN, जैसे GB00B3X7QG63। कीमत उसी मुद्रा में है जिसमें फ़ंड आपके पास है।"
+    },
+    "twelvedata": {
+      "name": "Twelve Data (आपकी कुंजी)",
+      "code": "सिंबल",
+      "hint": "सिंबल जैसा Twelve Data में है, जैसे AAPL या VWCE:XETR।"
+    }
+  },
+  "stopNote": "इसके सेव हेडर फिर नहीं दिखाए जा सकते। बाद में लिंक इस्तेमाल करने के लिए उन्हें दोबारा लिखना होगा।"
+}

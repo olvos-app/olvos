@@ -1,0 +1,34 @@
+{
+  "types": {
+    "spread": "Écarts de cours (spreads)",
+    "commission": "Commissions",
+    "other": "Autres frais"
+  },
+  "title": "Frais",
+  "thisPeriod": "{{amount}} sur cette période",
+  "thisPeriodShare": "{{amount}} sur cette période, {{share}} % de ton portefeuille",
+  "underShare": "moins de 0,01",
+  "none": "Aucuns frais indiqués sur cette période",
+  "reflected": "Déjà compris dans tes valeurs et performances : ils ne sont donc pas déduits une seconde fois.",
+  "notReported": "Non indiqués ici : {{names}}. Certaines sources ne donnent les frais que pour les positions vendues ; le coût réel peut donc être plus élevé.",
+  "mixed": "Les frais de nuit ne sont pas compris : ils sont donnés avec les dividendes, et leur coût ne peut pas être isolé.",
+  "byType": "Par type",
+  "bySource": "Par source",
+  "costliest": "Positions les plus coûteuses",
+  "byYear": "Par an",
+  "readWhat": "les frais et les coûts",
+  "unconverted_one": "{{count}} ligne de frais est dans une devise sans taux de change, elle n’est donc pas comptée.",
+  "unconverted_many": "{{count}} lignes de frais sont dans une devise sans taux de change, elles ne sont donc pas comptées.",
+  "unconverted_other": "{{count}} lignes de frais sont dans une devise sans taux de change, elles ne sont donc pas comptées.",
+  "gap": {
+    "title": "Comparer deux frais annuels",
+    "start": "Montant de départ ({{currency}})",
+    "chargeA": "Frais A (% par an)",
+    "chargeB": "Frais B (% par an)",
+    "growth": "Croissance avant frais (% par an, facultatif)",
+    "difference": "{{amount}} d’écart après {{years}} ans",
+    "end": "À {{charge}} %",
+    "invalid": "Saisis un montant de zéro ou plus, avec les décimales de {{currency}}, des frais de 0 à moins de 100 %, et une croissance au-dessus de −100 % et jusqu’à 100 %, avec quatre décimales au plus. Les très grands résultats ne s’affichent pas.",
+    "assumes": "Une simulation, pas une prévision ni un conseil : chaque année, le montant augmente de la croissance saisie, puis les frais sont déduits. Aucun argent n’est ajouté ou retiré, et rien n’est enregistré ni lu dans tes données."
+  }
+}

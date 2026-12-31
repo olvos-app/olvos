@@ -11,6 +11,7 @@ import { useCashflowState } from '../../../app/useCashflow';
 import { Donut } from '../../../components/charts/charts';
 import { Held } from '../../../components/ui/Held';
 import { useLastRows } from '../../../components/ui/Steady';
+import { categoryName } from '../../../lib/categoryName';
 import { colorFor } from '../../../lib/model';
 import { type WidgetDefinition } from './index';
 import { Head, PAGE } from './shared';
@@ -52,7 +53,7 @@ function SpendingWidget() {
             format={n => format(n, undefined, { compact: true })}
             initialStyle="bars"
             top={top}
-            slices={categories.map(c => ({ label: c.name, value: c.value, color: colorFor(c.name) }))}
+            slices={categories.map(c => ({ label: categoryName(c.name), value: c.value, color: colorFor(c.name) }))}
           />
         ) : (
           <p className="widget-none">{t('spending.none')}</p>

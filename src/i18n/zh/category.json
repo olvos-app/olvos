@@ -1,0 +1,20 @@
+{
+  "noneYet": "目前没有交易记录包含这段文字，以后出现的会自动归类。",
+  "transactions_other": "{{count}}笔交易记录",
+  "withoutCategory": "{{count}}笔没有类别",
+  "byHand": "{{count}}笔手动选择的保持不变",
+  "split": "已拆分（{{count}}）",
+  "change": "类别：{{category}}。更改",
+  "category": "类别",
+  "choose": "选择类别…",
+  "remember": "以后和现在的类似记录都这样归类",
+  "rememberNow": "将现有的类似记录都这样归类",
+  "noneYetNow": "你没有其他交易记录包含这段文字。",
+  "containing": "交易记录包含",
+  "textToMatch": "要匹配的文字",
+  "tooShort": "请至少输入3个字符。",
+  "examples": "示例",
+  "cancel": "取消",
+  "saving": "正在保存…",
+  "save": "保存"
+}

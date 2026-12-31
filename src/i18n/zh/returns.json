@@ -1,0 +1,31 @@
+{
+  "note": "时间加权：你存入或取出的钱绝不会算作盈利或亏损。",
+  "title": "逐月收益",
+  "needsValues": "这需要每日价值和每一笔存入。请连接或导入两者齐全的数据来源。",
+  "monthsUp": "{{total}}个月中{{up}}个月上涨",
+  "best": "最佳{{month}} {{percent}}",
+  "worst": "最差{{month}} {{percent}}",
+  "style": "月度收益率",
+  "return": "收益率",
+  "year": "年份",
+  "noData": "{{year}}年{{month}}：没有数据",
+  "months_other": "{{count}}个月",
+  "monthsShort": "（{{count}}个月）",
+  "rollingTitle": "滚动12个月收益率",
+  "rollingNote": "每个点代表截至当月的十二个月收益率。",
+  "rolling": "滚动12个月",
+  "calendar": {
+    "title": "逐日盈亏",
+    "note": "你的投资每天赚了或亏了多少，以金额和占前一天价值的比例显示。你存入或取出的钱不计入。周末或假日后的第一天，包含自上一个价值以来的全部变化。",
+    "previous": "上个月",
+    "next": "下个月",
+    "basis": "盈亏，不含存入的钱",
+    "table": "每日盈亏，{{month}}",
+    "upDown": "{{up}}天上涨，{{down}}天下跌",
+    "day": "{{date}}：{{amount}}",
+    "dayPercent": "{{date}}：{{amount}}（{{percent}}）",
+    "dayName": "{{number}} {{percent}}，{{date}}：{{amount}}",
+    "pick": "选择一天查看变化。"
+  },
+  "readWhat": "你的收益率"
+}

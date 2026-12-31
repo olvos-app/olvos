@@ -12,6 +12,7 @@ import { useData } from '../../app/data';
 import { usePreferences } from '../../app/preferences';
 import { useRead } from '../../app/useRead';
 import { getSpending, peek, type RecurringPayment, type SpendingInsights as Insights } from '../../lib/api';
+import { categoryName } from '../../lib/categoryName';
 import { factsText } from '../../lib/listText';
 import { colorFor, shortDate } from '../../lib/model';
 import { placesOf } from '../../lib/netWorthWhy';
@@ -194,7 +195,7 @@ function ComparedWithUsual({
                   .filter(c => c.usual)
                   .map(c => (
                     <span key={c.name} className="usual-amount">
-                      {c.name} <b className="num">{format(c.usual!)}</b>
+                      {categoryName(c.name)} <b className="num">{format(c.usual!)}</b>
                     </span>
                   ))}
               </InfoTip>
@@ -206,11 +207,11 @@ function ComparedWithUsual({
                 <button
                   className="usual-row"
                   onClick={() => onCategory(c.name)}
-                  title={t('showTransactions', { name: c.name })}
+                  title={t('showTransactions', { name: categoryName(c.name) })}
                 >
                   <span className="category-name">
                     <i style={{ background: colorFor(c.name) }} />
-                    {c.name}
+                    {categoryName(c.name)}
                   </span>
                   {/* The difference as a figure; what usual is, on the bar, behind the key's info sign, and in words here for a screen reader. */}
                   {c.change === null ? (
