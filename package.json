@@ -32,6 +32,7 @@
     "build:demo": "vite build -c demo/vite.config.ts",
     "app:web": "VITE_APP=1 vite build --outDir mobile/www --emptyOutDir && cp THIRD_PARTY_NOTICES.md mobile/www/THIRD_PARTY_NOTICES.md && cp mobile/THIRD_PARTY_NOTICES.md mobile/www/THIRD_PARTY_NOTICES-phone-app.md && npm --prefix mobile run sync",
     "app:android": "npm run app:web && cd mobile/android && ./gradlew assembleDebug",
+    "app:android:release": "npm run app:web && cd mobile/android && ./gradlew assembleRelease",
     "app:ios": "npm run app:web && xcodebuild -project mobile/ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -derivedDataPath mobile/ios/DerivedData CODE_SIGNING_ALLOWED=NO build",
     "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning server/index.mjs",
     "test": "node --import ./tests/lib/nonetwork.mjs --test \"tests/**/*.test.{mjs,ts}\"",

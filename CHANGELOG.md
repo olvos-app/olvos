@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Android: from the next release on, the app comes ready to install, as an `.apk` beside each release.
+
 ## [0.1.3] - 2026-12-31
 
 ### Added

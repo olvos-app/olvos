@@ -3,8 +3,8 @@
 Olvos as an app on Android and iPhone: the same screens as in the browser, talking only to **your own server**. The app
 holds the screens; your server holds your data.
 
-It is early: you build it from this repository and install it yourself. It is not in an app store. Without building
-anything, you can also open your server in the phone's browser and add it to the home screen.
+It is early, and not in an app store. On Android you can download it or build it; on iPhone you build it. Without
+installing anything, you can also open your server in the phone's browser and add it to the home screen.
 
 ## What you need
 
@@ -14,6 +14,15 @@ anything, you can also open your server in the phone's browser and add it to the
 - To build for Android: Node 24 or newer, Java 21 to 25 and the Android SDK with platform 37. Android Studio comes
   with a Java that works and installs the SDK.
 - To build for iPhone: Node 24 or newer, and Xcode on a Mac.
+
+## Download it for Android
+
+On your phone, open the [latest release](https://github.com/olvos-app/olvos/releases/latest), download the file ending
+in `.apk` and open it. Android asks once whether your browser may install apps. If a release has no `.apk`, build it as
+below.
+
+Updates install over the app and keep your sign-in. Olvos doesn't update itself: download the newer file when you want
+it. A copy you built yourself has another signature, so remove it first.
 
 ## Build it for Android
 
@@ -29,8 +38,10 @@ Set `JAVA_HOME` when the system's own Java is newer than 25 (on a Mac with Andro
 The APK is written to `mobile/android/app/build/outputs/apk/debug/app-debug.apk`. Install it with
 `adb install -r <that file>`, or copy it to the phone and open it.
 
-This is a debug build, signed with your machine's debug key. A build to hand to other people needs your own signing
-key (`./gradlew assembleRelease` with a keystore you create and keep); never share a key.
+This is a debug build, signed with your machine's debug key. A build to hand to other people needs a signing key of your
+own: a PKCS12 file whose key is named `olvos`. Put its path in `OLVOS_ANDROID_KEYSTORE` and its password in
+`OLVOS_ANDROID_KEYSTORE_PASSWORD`, then run `npm run app:android:release`. Keep the key out of the repository and never
+share it.
 
 `npm run app:web` alone rebuilds the screens into both phone projects without building either app.
 
