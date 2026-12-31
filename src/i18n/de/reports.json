@@ -51,7 +51,7 @@
     "tagNote": "Eine Zahlung mit zwei Schlagwörtern erscheint in beiden Zeilen und einmal in der Summe.",
     "more": "Die 100 größten werden gezeigt. {{count}} kleinere fehlen in den Zeilen, nicht in der Summe.",
     "loading": "Bericht wird geladen…",
-    "readWhat": "Dieser Bericht",
+    "readWhat": "dieser Bericht",
     "updating": "wird aktualisiert…",
     "previous": "vorige Berechnung",
     "thisPeriod": "in diesem Zeitraum",
@@ -59,12 +59,12 @@
   },
   "flow": {
     "other": "Sonstiges",
-    "inLine": "Ein: {{name}} {{amount}}",
-    "outLine": "Aus: {{name}} {{amount}}",
+    "inLine": "Rein: {{name}} {{amount}}",
+    "outLine": "Raus: {{name}} {{amount}}",
     "title": "Geldfluss",
     "subtitle": "{{income}} rein, {{spending}} raus in diesem Zeitraum.",
     "nothingText": "Wähle oben einen anderen Zeitraum.",
-    "readWhat": "den Geldfluss"
+    "readWhat": "der Geldfluss"
   },
   "months": {
     "title": "Nettovermögen nach Monat",
@@ -76,20 +76,20 @@
     "netWorth": "Nettovermögen",
     "change": "Veränderung",
     "saved": "Gespart",
-    "growth": "Wachstum",
+    "growth": "Märkte und Sonstiges",
     "return": "Rendite",
     "index": "Index",
     "fromPeak": "Vom Höchststand",
     "soFar": "{{month}} bisher",
-    "explain": "Gespart sind Eingänge minus Ausgänge. Wachstum ist der Rest der Veränderung: Märkte, neu bewertete Vermögenswerte und alles, was nicht als Umsatz erfasst ist. Der Index beginnt bei 100 und folgt nur dem Wachstum.",
+    "explain": "Veränderung ist, um wie viel sich das Nettovermögen im Monat bewegt hat. Gespart sind Eingänge minus Ausgänge; Märkte und Sonstiges ist der Rest der Veränderung: Märkte, neu bewertete Vermögenswerte und alles, was nicht als Umsatz erfasst ist. Der Index beginnt bei 100 und folgt nur Märkten und Sonstigem.",
     "rebuilt": "* Aus dem Verlauf rekonstruiert; spätere Monate werden erfasst, wenn sie anfallen.",
     "unknown_one": "Frühere Monate lassen sich nicht zeigen, weil {{names}} keine früheren Werte hat. Ab jetzt wird jeder Monat automatisch erfasst.",
     "unknown_other": "Frühere Monate lassen sich nicht zeigen, weil {{names}} keine früheren Werte haben. Ab jetzt wird jeder Monat automatisch erfasst.",
-    "readWhat": "das Vermögen nach Monat",
+    "readWhat": "das Nettovermögen nach Monat",
     "noRate": "Ohne Wechselkurs nicht enthalten: {{names}}.",
     "netWorthNow": "Nettovermögen jetzt",
     "changeSoFar": "Dieser Monat bisher",
-    "changeIn": "Änderung im {{month}}",
+    "changeIn": "Veränderung im {{month}}",
     "since": "Seit {{month}}"
   },
   "compare": {
@@ -108,12 +108,12 @@
     "in": "Eingänge",
     "out": "Ausgänge",
     "kept": "Behalten",
-    "rate": "{{rate}} % dessen, was hereinkam",
+    "rate": "{{rate}} % der Eingänge",
     "where": "Wohin es ging",
     "paidTo": "Am meisten gezahlt an",
     "biggestMonth": "Größter Monat: {{month}}, {{amount}}.",
     "biggestPayment": "Größte Zahlung: {{description}}, {{amount}} am {{date}}.",
-    "readWhat": "den Jahresrückblick"
+    "readWhat": "der Jahresrückblick"
   },
   "unconverted_one": "{{count}} Zahlung ist in einer Währung ohne Wechselkurs und bleibt daher außen vor.",
   "unconverted_other": "{{count}} Zahlungen sind in einer Währung ohne Wechselkurs und bleiben daher außen vor."

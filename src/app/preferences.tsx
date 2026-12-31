@@ -27,7 +27,7 @@ import { api, readNow, sendOnLeave } from '../lib/api';
 import { DETAIL_KEY, readDetail } from '../lib/detail.mjs';
 import { DRAFTS_CLEARED } from '../lib/drafts';
 import { claim, forget, keptValue, known, nameRecent, ours as oursIn, personal, whose } from '../lib/keptfor.mjs';
-import { formatPercent, maskedNumber } from '../lib/numbers.mjs';
+import { formatPercent, hasShortForm, maskedNumber } from '../lib/numbers.mjs';
 import { serverAddress } from '../lib/server';
 import { paintBars } from '../lib/systembars';
 import { setChosenTextSize } from '../lib/textsize';
@@ -905,12 +905,13 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     // A figure that isn't a finite number is never written as money ("€∞", "€NaN"): it shows as unknown.
     if (!Number.isFinite(n)) return '—';
     const decimals = options.digits ?? (options.compact || whole ? 0 : digits(code));
+    const short = Boolean(options.compact) && hasShortForm(n, appLocale());
     const formatter = new Intl.NumberFormat(appLocale(), {
       style: 'currency',
       currency: code,
-      notation: options.compact ? 'compact' : 'standard',
+      notation: short ? 'compact' : 'standard',
       // Keep one decimal at every compact scale, so different million-sized projections stay distinguishable.
-      maximumFractionDigits: options.digits ?? (options.compact ? (Math.abs(n) < 1000 ? 0 : 1) : decimals),
+      maximumFractionDigits: options.digits ?? (short ? 1 : decimals),
       minimumFractionDigits: options.compact && options.digits !== undefined ? 0 : decimals,
       signDisplay: options.sign ? 'exceptZero' : 'auto',
     });

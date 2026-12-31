@@ -3,8 +3,8 @@
   "title": "Monat für Monat",
   "needsValues": "Dafür braucht es Tageswerte und jede Einzahlung. Verbinde oder importiere eine Quelle mit beidem, um es zu sehen.",
   "monthsUp": "{{up}} von {{total}} Monaten im Plus",
-  "best": "Bester {{month}} {{percent}}",
-  "worst": "Schlechtester {{month}} {{percent}}",
+  "best": "Bester Monat: {{month}} {{percent}}",
+  "worst": "Schlechtester Monat: {{month}} {{percent}}",
   "style": "Monatliche Renditen",
   "return": "Rendite",
   "year": "Jahr",
@@ -17,7 +17,7 @@
   "rolling": "Rollierende 12 Monate",
   "calendar": {
     "title": "Tag für Tag",
-    "note": "Was deine Anlagen an jedem Tag gewonnen oder verloren haben, als Betrag und als Anteil des Vortags. Geld, das du einzahlst oder entnimmst, zählt nie. Ein Tag nach einem Wochenende oder Feiertag trägt die Veränderung seit dem letzten Wert.",
+    "note": "Was deine Anlagen an jedem Tag gewonnen oder verloren haben, als Betrag und als Anteil des Vortags. Geld, das du einzahlst oder entnimmst, zählt nie. Ein Tag nach einem Wochenende oder Feiertag enthält die Veränderung seit dem letzten Wert.",
     "previous": "Früherer Monat",
     "next": "Späterer Monat",
     "basis": "Gewinn oder Verlust, ohne Einzahlungen",
@@ -26,7 +26,7 @@
     "day": "{{date}}: {{amount}}",
     "dayPercent": "{{date}}: {{amount}} ({{percent}})",
     "dayName": "{{number}} {{percent}}, {{date}}: {{amount}}",
-    "pick": "Wähle einen Tag, um zu sehen, was er gebracht oder gekostet hat."
+    "pick": "Wähle einen Tag, um seine Veränderung zu sehen."
   },
   "readWhat": "deine Renditen"
 }

@@ -92,8 +92,9 @@
   },
   "language": {
     "title": "Language",
-    "hint": "The language of the interface. Text not translated yet shows in English; numbers and dates follow the region format.",
-    "label": "Language"
+    "hint": "The language of the interface. Text not translated yet shows in English; numbers and dates follow the region format. Beta means no native speaker has read it through yet.",
+    "label": "Language",
+    "beta": "{{name}} (Beta)"
   },
   "region": {
     "title": "Region format",

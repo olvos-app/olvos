@@ -76,11 +76,11 @@ language.
 2. `npm run check:translations` reports missing keys, empty values and changed placeholders, and how complete the
    language is. A missing key falls back to English, so a language can grow file by file.
 3. While incomplete it can be previewed by setting `olvos-language` to `<code>` in the browser's storage. Once complete,
-   add `{ code, name }` to `LANGUAGES` in `src/i18n/index.ts` so Settings offers it.
+   add `{ code, name, beta: true }` to `LANGUAGES` in `src/i18n/languages.ts` so Settings offers it.
 
-The check counts keys, not meaning: a translation whose English changed later still counts as done. German (`de`) is in
-that state. Most of it is translated, but some texts say what an older English said, a few about privacy. Before it is
-offered, someone who speaks German has to read every text against the English one, not only fill in the missing keys.
+The check counts keys, not meaning: a translation whose English changed later still counts as done. So whoever changes an
+English text changes it in every language, and a language nobody who speaks it has read through carries `beta: true` in
+`LANGUAGES`, which Settings shows. Reading one through, and removing that mark, is a very welcome contribution.
 
 Numbers, dates and currencies follow the region setting through `Intl`, not the language, so they need nothing here.
 Server messages (alerts) read the same catalogues through `server/operations/wording.mjs`.

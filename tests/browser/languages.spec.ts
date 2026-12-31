@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A preview language (chosen in browser storage) loads before the first render, sets the page's language, falls
 // back to English for untranslated text, and offers a way back to English in Settings.
+import { PAGES } from '../../shared/app/pages.mjs';
+import { LANGUAGES } from '../../src/i18n/languages';
 import { expect, test } from './clock';
+import { fitsWidth } from './setup';
 
 test('a previewed language shows at once, and Settings switches back to English', async ({ page }) => {
   await page.addInitScript(() => {
@@ -24,5 +27,18 @@ test('a previewed language shows at once, and Settings switches back to English'
   await expect(page.getByText('You’re exploring sample data.')).toBeVisible();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('combobox', { name: 'Language' })).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: 'Language' })).toContainText('English');
 });
+
+for (const { code, name } of LANGUAGES.filter(language => language.code !== 'en')) {
+  test(`every page fits a phone in ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(language => localStorage.setItem('olvos-language', language), code);
+    for (const { slug } of PAGES) {
+      await page.goto(`/#/${slug}`);
+      await expect(page.locator('html')).toHaveAttribute('lang', code);
+      await expect(page.locator('main h1').first()).toBeVisible();
+      await expect.poll(() => fitsWidth(page), { message: slug }).toBe(true);
+    }
+  });
+}

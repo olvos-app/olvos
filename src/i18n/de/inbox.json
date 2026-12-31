@@ -1,8 +1,8 @@
 {
-  "open": "Zu prüfen",
-  "openCount_one": "Zu prüfen ({{count}} braucht dich)",
-  "openCount_other": "Zu prüfen ({{count}} brauchen dich)",
-  "title": "Zu prüfen",
+  "open": "Posteingang",
+  "openCount_one": "Posteingang ({{count}} braucht dich)",
+  "openCount_other": "Posteingang ({{count}} brauchen dich)",
+  "title": "Posteingang",
   "checking": "Wird geprüft…",
   "nothing": "Nichts braucht dich",
   "caughtUp": "Alle Prüfungen liefen, nichts ist offen.",
@@ -14,21 +14,21 @@
   "unknown": {
     "nothingConnected": "Noch keine Konten, also gibt es nichts zu prüfen.",
     "rates": "Wechselkurse fehlen, daher lassen sich Summen in anderen Währungen nicht prüfen.",
-    "check": "Die Prüfung {{area}} wurde nicht fertig."
+    "check": "Die Prüfung „{{area}}“ wurde nicht fertig."
   },
   "items": {
-    "new_one": "{{count}} neue Buchung zum Durchsehen",
-    "new_other": "{{count}} neue Buchungen zum Durchsehen",
+    "new_one": "{{count}} neuer Umsatz zum Durchsehen",
+    "new_other": "{{count}} neue Umsätze zum Durchsehen",
     "oneOffs_one": "{{count}} große Zahlung: einmalig oder üblich?",
     "oneOffs_other": "{{count}} große Zahlungen: einmalig oder üblich?",
     "matches_one": "{{count}} mögliche Umbuchung oder Erstattung",
     "matches_other": "{{count}} mögliche Umbuchungen oder Erstattungen",
-    "uncategorized_one": "{{count}} Buchung ohne Kategorie",
-    "uncategorized_other": "{{count}} Buchungen ohne Kategorie",
+    "uncategorized_one": "{{count}} Umsatz ohne Kategorie",
+    "uncategorized_other": "{{count}} Umsätze ohne Kategorie",
     "priceUp": "{{name}} kostet jetzt {{percent}} % mehr",
     "priceDown": "{{name}} kostet jetzt {{percent}} % weniger",
     "decision": "Noch einmal ansehen: {{question}}",
-    "payBackLate": "{{name}} war zurück fällig",
+    "payBackLate": "{{name}}: Rückzahlung war fällig",
     "contractEnds": "{{name}} endet am {{date}}",
     "contractEnded": "{{name}} ist am {{date}} ausgelaufen",
     "kitStale": "Dein Notfallpaket wurde zuletzt am {{date}} geprüft",
@@ -40,16 +40,16 @@
   "figures": {
     "moneyIn": "Eingänge",
     "moneyOut": "Ausgänge",
-    "usual": "den üblichen Monat",
+    "usual": "üblicher Monat",
     "netWorth": "Nettovermögen",
     "investments": "Anlagen"
   },
   "review": "Ansehen",
   "later": "Eine Woche zurückstellen",
-  "dismiss": "Verwerfen",
+  "dismiss": "Ausblenden",
   "undo": "Rückgängig",
   "laterLabel": "In einer Woche erneut nach {{title}} fragen",
-  "dismissLabel": "{{title}} verwerfen",
+  "dismissLabel": "{{title}} ausblenden",
   "setAside": "{{title}} zurückgestellt.",
   "hidden_one": "{{count}} zurückgestellt, bis es sich ändert oder die Woche um ist",
   "hidden_other": "{{count}} zurückgestellt, bis sie sich ändern oder die Woche um ist",
@@ -61,6 +61,6 @@
   "endsDetail": "Prüf, was es danach kostet, oder kündige rechtzeitig.",
   "endedDetail": "Prüf, was es jetzt kostet.",
   "reviewer": "{{name}} kümmert sich darum, wie im Haushalt vereinbart.",
-  "reviewerAdmin": "Die Verwaltung des Haushalts kümmert sich darum, wie vereinbart.",
+  "reviewerAdmin": "Der Admin des Haushalts kümmert sich darum, wie vereinbart.",
   "readWhat": "was einen Blick braucht"
 }

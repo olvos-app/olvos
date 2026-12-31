@@ -17,8 +17,8 @@ import { type PriceHistory, usePreferences } from '../../app/preferences';
 import { CurrencySelect } from '../../components/ui/CurrencySelect';
 import { SelectField } from '../../components/ui/SelectField';
 import { Switch } from '../../components/ui/ui';
-import { LANGUAGES } from '../../i18n';
 import type common from '../../i18n/en/common.json';
+import { LANGUAGES } from '../../i18n/languages';
 import { sentencesText } from '../../lib/listText';
 import { shortDate } from '../../lib/model';
 import { regionFormats } from '../../lib/regions';
@@ -35,7 +35,7 @@ function historyNote(t: TFunction<'settings'>, history: PriceHistory | null) {
 }
 
 /** The languages to choose from: the offered ones, and the one in preview, named in itself ("Deutsch"). */
-function languageOptions(language: string) {
+function languageOptions(language: string): typeof LANGUAGES {
   if (LANGUAGES.some(l => l.code === language)) return LANGUAGES;
   let name = language;
   try {
@@ -63,7 +63,7 @@ function LanguageChoice() {
         label={t('language.label')}
         value={language}
         onChange={setLanguage}
-        options={options.map(l => ({ value: l.code, label: l.name }))}
+        options={options.map(l => ({ value: l.code, label: l.beta ? t('language.beta', { name: l.name }) : l.name }))}
       />
     </Row>
   );

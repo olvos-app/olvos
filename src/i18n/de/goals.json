@@ -53,7 +53,7 @@
     "saving": "Wird gespeichert…",
     "save": "Ziel speichern"
   },
-  "readWhat": "Deine Ziele",
+  "readWhat": "deine Ziele",
   "ofTarget": "von {{target}}",
   "atLeast": "Mindestens {{amount}}"
 }

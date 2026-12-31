@@ -13,6 +13,7 @@ import {
   editableText,
   formatNumber,
   formatPercent,
+  hasShortForm,
   MASK,
   maskedNumber,
   maskPercents,
@@ -270,4 +271,14 @@ test('two amounts are the same when their currency shows them alike', () => {
   assert.equal(sameAmount('10.40', 10.4), true);
   assert.equal(sameAmount(100.4, 100.1, 0), true);
   assert.equal(sameAmount(100.4, 101.1, 0), false);
+});
+
+test('an amount is shortened only where the language has a short form for it', () => {
+  assert.equal(hasShortForm(1620.24, 'en-GB'), true);
+  assert.equal(hasShortForm(1620.24, 'es-ES'), true);
+  assert.equal(hasShortForm(850, 'en-GB'), false);
+  // German writes thousands out and shortens millions.
+  assert.equal(hasShortForm(1620.24, 'de-DE'), false);
+  assert.equal(hasShortForm(1234567, 'de-DE'), true);
+  assert.equal(hasShortForm(-1234567, 'de-DE'), true);
 });

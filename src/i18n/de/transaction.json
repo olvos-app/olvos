@@ -18,7 +18,7 @@
   "splitAcross": "Auf Kategorien aufteilen",
   "tags": "Schlagwörter",
   "tagsPlaceholder": "z. B. Lissabon-Reise, Arbeit",
-  "tagsHint": "Mit Kommas trennen. Suche nach einem Schlagwort, um alles zusammen zu sehen.",
+  "tagsHint": "Mit Kommas trennen.",
   "note": "Notiz",
   "cancel": "Abbrechen",
   "saving": "Wird gespeichert…",
@@ -26,7 +26,7 @@
   "ruleTags": "Aus deinen Regeln: {{tags}}. Ändere sie unter Einstellungen → Kategorien.",
   "payBack": {
     "title": "Erstattet einen Kauf",
-    "hint": "Geld, das dir jemand für etwas zurückgibt, das du bezahlt hast, zählt als geringere Ausgabe in der Kategorie dieses Kaufs, nicht als Einkommen.",
+    "hint": "Geld, das dir jemand für etwas zurückgibt, das du bezahlt hast, zählt als geringere Ausgabe in der Kategorie dieses Kaufs, nicht als Einnahme.",
     "choose": "Erstatteter Kauf",
     "placeholder": "Kauf wählen…",
     "option": "{{amount}}, {{category}}",
@@ -39,7 +39,7 @@
     "label": "Ich erwarte dafür Geld zurück",
     "amount": "Erwarteter Betrag",
     "by": "Erwartet bis",
-    "hint": "Steht unter „Schuldet dir“, bis es zurückgezahlt ist."
+    "hint": "Steht unter „Was du noch bekommst“, bis es zurückgezahlt ist."
   },
   "categoriesWhat": "die Kategorien"
 }
