@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- One installer for every way of running Olvos on your own machine: this computer, your home network, Tailscale, a
+  Cloudflare Tunnel or your own server. It asks where you want to open Olvos and sets up the rest.
+- Ready-made files for Tailscale, for a NAS or server panel, and for Unraid.
 - German, under **Settings → Display → Language**. It is marked Beta until a native speaker has read it through. Built-in
   categories show in the chosen language too.
 

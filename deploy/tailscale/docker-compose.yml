@@ -1,0 +1,70 @@
+# Olvos at home, on your phone too: a private https address that only your own Tailscale devices can open. No domain,
+# no open ports. Data stays on your machine.
+# Set up by deploy/install.sh, or by hand (docs/deploy.md → Tailscale): put this file and an .env beside each other
+# with OLVOS_URL and OLVOS_PASSWORD, then `docker compose up -d` and open the sign-in link that
+# `docker compose logs tailscale` shows.
+services:
+  olvos:
+    image: ${OLVOS_IMAGE:-ghcr.io/olvos-app/olvos:latest}
+    restart: unless-stopped
+    # Every other setting in .env reaches Olvos too, such as OLVOS_2FA (.env.example lists them).
+    env_file: .env
+    environment:
+      PORT: 5173
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+      # Tailscale's own key is not for Olvos.
+      TS_AUTHKEY: ''
+      OLVOS_URL: ${OLVOS_URL:?Set OLVOS_URL in .env, e.g. https://olvos.your-tailnet.ts.net}
+      OLVOS_PASSWORD: ${OLVOS_PASSWORD:?Set OLVOS_PASSWORD in .env}
+      # Only Tailscale can reach Olvos, so the visitor's address it passes on is the real one (sign-in limits use it).
+      OLVOS_TRUST_PROXY: 'true'
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    # Not `olvos`: that is the Tailscale container's own name, so it would send visitors to itself.
+    networks:
+      default:
+        aliases: [app]
+    volumes:
+      - olvos-data:/data
+
+  tailscale:
+    image: tailscale/tailscale:stable
+    restart: unless-stopped
+    # The first part of the address: https://olvos.your-tailnet.ts.net
+    hostname: ${TS_HOSTNAME:-olvos}
+    environment:
+      # Optional: a key signs in without the link. Either way the sign-in is kept in the volume below.
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_AUTH_ONCE: 'true'
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: 'true'
+      TS_SERVE_CONFIG: /config/serve.json
+    configs:
+      - source: serve
+        target: /config/serve.json
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+
+configs:
+  serve:
+    # Tailscale fills in ${TS_CERT_DOMAIN}, this machine's own address. Never opened to the internet (no Funnel).
+    content: |
+      {
+        "TCP": { "443": { "HTTPS": true } },
+        "Web": {
+          "$${TS_CERT_DOMAIN}:443": { "Handlers": { "/": { "Proxy": "http://app:5173" } } }
+        }
+      }
+
+volumes:
+  olvos-data:
+  tailscale-state:
