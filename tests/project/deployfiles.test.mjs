@@ -8,7 +8,11 @@ import { test } from 'node:test';
 
 const read = file => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
 
-for (const file of ['deploy/vps/docker-compose.yml', 'deploy/cloudflare-tunnel/docker-compose.yml']) {
+for (const file of [
+  'deploy/vps/docker-compose.yml',
+  'deploy/cloudflare-tunnel/docker-compose.yml',
+  'deploy/tailscale/docker-compose.yml',
+]) {
   test(`${file} trusts its proxy, and only its proxy can reach Olvos`, () => {
     const olvos = /\n {2}olvos:\n((?: {4}.*\n|\n)+)/.exec(read(file))[1];
     assert.match(olvos, /OLVOS_TRUST_PROXY: 'true'/);
@@ -29,7 +33,10 @@ for (const file of [
   'fly.toml',
   'deploy/vps/docker-compose.yml',
   'deploy/cloudflare-tunnel/docker-compose.yml',
+  'deploy/tailscale/docker-compose.yml',
   'deploy/kubernetes/olvos.yaml',
+  'deploy/nas/docker-compose.yml',
+  'deploy/unraid.xml',
 ]) {
   test(`${file} runs the published image and keeps the data`, () => {
     const text = read(file);
@@ -55,4 +62,11 @@ test('the front page’s hosting links lead to sections the guide has', () => {
   const anchors = [...hosts.matchAll(/, '([a-z-]+)'\]/g)].map(([, anchor]) => anchor);
   assert.ok(anchors.length >= 8);
   for (const anchor of anchors) assert.ok(slugs.includes(anchor), anchor);
+});
+
+test('Tailscale forwards to Olvos by a name that is not its own', () => {
+  const text = read('deploy/tailscale/docker-compose.yml');
+  const [, host] = /"Proxy": "http:\/\/([a-z]+):5173"/.exec(text);
+  assert.match(text, new RegExp(`aliases: \\[${host}\\]`));
+  assert.doesNotMatch(text, new RegExp(`hostname: .*${host}\\b`));
 });

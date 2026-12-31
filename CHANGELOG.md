@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- One installer for every way of running Olvos on your own machine: this computer, your home network, Tailscale, a
+  Cloudflare Tunnel or your own server. It asks where you want to open Olvos and sets up the rest.
+- Ready-made files for Tailscale, for a NAS or server panel, and for Unraid.
+
 ## [0.1.3] - 2026-12-31
 
 ### Added

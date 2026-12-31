@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<!-- Unraid template: save it as /boot/config/plugins/dockerMan/templates-user/olvos.xml, then Docker → Add Container → olvos. -->
+<Container version="2">
+  <Name>olvos</Name>
+  <Repository>ghcr.io/olvos-app/olvos:latest</Repository>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/olvos-app/olvos/discussions</Support>
+  <Project>https://olvos.app</Project>
+  <Overview>Your accounts, investments and spending in one private place. Read-only, self-hosted and open source.</Overview>
+  <WebUI>http://[IP]:[PORT:5173]</WebUI>
+  <Icon>https://raw.githubusercontent.com/olvos-app/olvos/main/public/icon-512.png</Icon>
+  <Config Name="Port" Target="5173" Default="5173" Mode="tcp" Description="Where you open Olvos" Type="Port" Display="always" Required="true" Mask="false">5173</Config>
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/olvos" Mode="rw" Description="Everything Olvos keeps" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/olvos</Config>
+  <Config Name="Address" Target="OLVOS_URL" Default="" Description="The exact address you open, such as http://192.168.1.10:5173" Type="Variable" Display="always" Required="true" Mask="false"/>
+  <Config Name="Password" Target="OLVOS_PASSWORD" Default="" Description="12 or more characters" Type="Variable" Display="always" Required="true" Mask="true"/>
+</Container>
