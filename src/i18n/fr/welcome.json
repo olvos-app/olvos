@@ -1,0 +1,43 @@
+{
+  "steps": {
+    "bank": {
+      "title": "Connecte ta banque",
+      "text": "Soldes et opérations arrivent tout seuls.",
+      "brief": "Lecture seule, synchro automatique."
+    },
+    "invest": {
+      "title": "Connecte tes placements",
+      "text": "Positions, gains et historique depuis ton courtier.",
+      "brief": "Courtiers et applis, lecture seule."
+    },
+    "manual": {
+      "title": "Ajoute ce qui n’est pas en ligne",
+      "text": "Immobilier, or, espèces, prêts : tout ce que tu possèdes ou dois.",
+      "brief": "Espèces, immobilier, or, prêts."
+    },
+    "file": {
+      "title": "Pars d’un fichier",
+      "brief": "Un relevé bancaire ou un export d’appli."
+    }
+  },
+  "bringsIn": "Apporte :",
+  "title": "Bienvenue dans Olvos",
+  "lead": "Tout ton argent au même endroit : ce que tu possèdes, ce que tu dois, ce que tu dépenses, et pourquoi ça change. En privé, sur ton propre serveur.",
+  "currency": "Choisis ta devise principale",
+  "currencyNote": "Les totaux s’affichent dans cette devise. Chaque compte garde la sienne, et tu peux en changer à tout moment.",
+  "firstAccount": "Que veux-tu comprendre en premier ?",
+  "firstAccountNote": "Une source suffit pour commencer ; le reste peut suivre.",
+  "goals": {
+    "spending": "Où va mon argent",
+    "investments": "Comment vont mes placements",
+    "worth": "Ce que je possède et ce que je dois"
+  },
+  "foot": "Connexions en lecture seule, clés chiffrées, aucun pistage",
+  "explore": "Envie de regarder d’abord ? Explore avec des données d’exemple",
+  "checklist": "Premiers pas",
+  "complete": "Complète ton aperçu",
+  "progress": "{{done}} sur {{total}} terminés. Plus tu connectes de sources, plus Olvos peut expliquer.",
+  "hide": "Masquer les premiers pas",
+  "done": "Terminé",
+  "restore": "Tu viens d’un autre Olvos ? Restaure une sauvegarde"
+}

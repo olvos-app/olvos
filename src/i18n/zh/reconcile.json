@@ -1,0 +1,37 @@
+{
+  "labels": {
+    "matched": "金额一致",
+    "difference": "有差额待核对",
+    "unknown": "暂时无法检查"
+  },
+  "open": "检查已保存的数据",
+  "failed": "无法检查已保存的数据。请重试。",
+  "title": "检查已保存的数据",
+  "intro": "以各账户自己的货币，检查已经保存的内容。不会同步或更改任何内容。",
+  "loading": "已保存数据的检查",
+  "checkedOn": "检查于{{date}}，依据为每项检查中注明的凭据。这不是对服务商的审计。",
+  "noAccounts": "还没有保存账户。",
+  "coverage": "交易记录覆盖：{{status}}",
+  "coverageRange": "{{from}}至{{to}}",
+  "pending": "{{count}}笔待入账（不参与检查）",
+  "coverageNote": "这是来源发送的内容，不是银行的保证。",
+  "check": "{{account}}：{{title}}",
+  "valuationDate": "估值日期：{{date}}",
+  "fields": {
+    "saved": "已保存的金额",
+    "expected": "对比金额",
+    "difference": "差额（已保存减对比）",
+    "positions": "已知持仓合计",
+    "cash": "来源报告的现金",
+    "opening": "期初入账余额",
+    "movements": "来源发送的流入和流出"
+  },
+  "again": "重新检查",
+  "counted": "已检查账户：{{accounts}}，检查项：{{checks}}",
+  "mixed": "{{matched}}项一致，{{unknown}}项暂时无法检查",
+  "coverageStatus": {
+    "complete": "完整",
+    "partial": "部分",
+    "missing": "缺失"
+  }
+}

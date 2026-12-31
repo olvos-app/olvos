@@ -1,0 +1,37 @@
+{
+  "labels": {
+    "matched": "Os valores conferem",
+    "difference": "Diferença para revisar",
+    "unknown": "Ainda não dá para verificar"
+  },
+  "open": "Verificar dados salvos",
+  "failed": "Não foi possível verificar os dados salvos. Tente de novo.",
+  "title": "Verificar dados salvos",
+  "intro": "Verifica o que já está salvo, na moeda de cada conta. Nada é sincronizado nem alterado.",
+  "loading": "Verificação dos dados salvos",
+  "checkedOn": "Verificado em {{date}}, com os dados indicados em cada verificação. Não é uma auditoria da instituição.",
+  "noAccounts": "Ainda não há contas salvas.",
+  "coverage": "Cobertura das transações: {{status}}",
+  "coverageRange": "{{from}} – {{to}}",
+  "pending": "{{count}} pendentes (fora da verificação)",
+  "coverageNote": "Isto é o que a fonte enviou, não uma garantia do banco.",
+  "check": "{{account}}: {{title}}",
+  "valuationDate": "Data do valor: {{date}}",
+  "fields": {
+    "saved": "Valor salvo",
+    "expected": "Valor comparado",
+    "difference": "Diferença (salvo menos comparado)",
+    "positions": "Soma das posições conhecidas",
+    "cash": "Dinheiro informado pela fonte",
+    "opening": "Saldo contábil inicial",
+    "movements": "Entradas e saídas, como a fonte enviou"
+  },
+  "again": "Verificar de novo",
+  "counted": "Contas verificadas: {{accounts}}, verificações: {{checks}}",
+  "mixed": "{{matched}} conferem, {{unknown}} ainda não podem ser verificadas",
+  "coverageStatus": {
+    "complete": "completa",
+    "partial": "parcial",
+    "missing": "sem dados"
+  }
+}

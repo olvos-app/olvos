@@ -1,0 +1,54 @@
+{
+  "card": {
+    "title": "{{name}}, estimation du prêt",
+    "linked": "Relié à {{name}}",
+    "edit": "Modifier les conditions",
+    "editLabel": "Modifier les conditions de {{name}}",
+    "notes": {
+      "rate": "Suppose un taux annuel fixe, réparti également sur les échéances, avec des intérêts arrondis à chacune. Sans frais, assurance, changement de taux ni remboursement anticipé.",
+      "dates": "Les paiements commencent une période après le début du prêt. Les mensualités gardent le même jour, ou le dernier jour d’un mois plus court. Le dernier paiement tombe à la date de fin, avec une période d’intérêts complète quelle que soit sa durée.",
+      "schedule": "Les intérêts restants et la date de fin suivent l’échéancier d’origine, pas ton solde réel. Les deux peuvent différer après des paiements manqués ou en plus, des frais, ou si la valeur enregistrée est ancienne."
+    },
+    "noSchedule": "Pas encore d’échéancier. Ajoute le capital d’origine, le taux annuel, la date de début et la durée ou la date de fin dans Conditions du prêt.",
+    "remaining": "Solde restant dû",
+    "recorded": "Enregistré le {{date}}",
+    "remainingInfo": "Ton solde réel enregistré, jamais remplacé par cette estimation.",
+    "payoff": "Fin estimée du prêt",
+    "payoffInfo": "Le dernier paiement de l’échéancier d’origine, si tous les paiements sont faits.",
+    "interestLeft": "Intérêts restants",
+    "interestLeftInfo": "Les intérêts des paiements prévus après aujourd’hui, sans recalcul à partir de ton solde enregistré.",
+    "chartHidden": "Le graphique du prêt est masqué tant que les montants le sont.",
+    "chartLabel": "{{name}} : solde attendu",
+    "expectedBalance": "Solde attendu",
+    "expectedToday": "Attendu aujourd’hui",
+    "expectedTodayInfo": "Le solde après tous les paiements dus jusqu’à aujourd’hui. Inconnu avant le début du prêt.",
+    "difference": "Écart entre réel et attendu",
+    "differenceInfo": "Positif : tu dois plus que prévu ; négatif : tu dois moins. Compare le dernier solde enregistré à l’échéancier du jour, même si ce solde est plus ancien.",
+    "next": "Prochain paiement estimé le {{date}} : {{payment}}, capital {{principal}}, intérêts {{interest}}"
+  },
+  "terms": {
+    "legend": "Conditions du prêt",
+    "optional": "(facultatif)",
+    "estimate": "Estimer un échéancier",
+    "fixed": "Estimation à taux fixe uniquement. S’il manque des conditions, l’échéancier reste inconnu. Cela ne change jamais ton solde enregistré.",
+    "principal": "Capital d’origine",
+    "rate": "Taux annuel (%)",
+    "start": "Date de début du prêt",
+    "frequency": "Fréquence des paiements",
+    "frequencies": {
+      "monthly": "Chaque mois",
+      "weekly": "Chaque semaine",
+      "fortnightly": "Toutes les deux semaines",
+      "quarterly": "Chaque trimestre",
+      "annually": "Chaque année"
+    },
+    "duration": "Durée du prêt",
+    "inMonths": "Durée en mois",
+    "endDate": "Date de fin",
+    "months": "Durée (mois)",
+    "end": "Date de fin du prêt",
+    "asset": "Bien relié",
+    "noAsset": "Aucun bien relié",
+    "currency": "Le capital est dans la devise de ce compte. Les frais, l’assurance, les changements de taux et les paiements en plus ne sont pas compris."
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "note": "Pondérée dans le temps : l’argent que tu ajoutes ou retires ne compte jamais comme un gain ou une perte.",
+  "title": "Mois par mois",
+  "needsValues": "Il faut des valeurs quotidiennes et tous les versements. Connecte ou importe une source qui fournit les deux pour voir ceci.",
+  "monthsUp": "{{up}} mois en hausse sur {{total}}",
+  "best": "Meilleur mois : {{month}} {{percent}}",
+  "worst": "Pire mois : {{month}} {{percent}}",
+  "style": "Performances mensuelles",
+  "return": "Performance",
+  "year": "Année",
+  "noData": "{{month}} {{year}} : pas de données",
+  "months_one": "{{count}} mois",
+  "months_many": "{{count}} mois",
+  "months_other": "{{count}} mois",
+  "monthsShort": "({{count}} mois)",
+  "rollingTitle": "Performance sur 12 mois glissants",
+  "rollingNote": "Chaque point est la performance des douze mois qui se terminent ce mois-là.",
+  "rolling": "12 mois glissants",
+  "calendar": {
+    "title": "Jour par jour",
+    "note": "Ce que tes placements ont gagné ou perdu chaque jour, en argent et en part de la veille. L’argent que tu ajoutes ou retires ne compte jamais. Le jour qui suit un week-end ou un jour férié porte la variation depuis la dernière valeur.",
+    "previous": "Mois précédent",
+    "next": "Mois suivant",
+    "basis": "Gagné ou perdu, hors argent ajouté",
+    "table": "Gains et pertes par jour, {{month}}",
+    "upDown": "Jours en hausse : {{up}}, en baisse : {{down}}",
+    "day": "{{date}} : {{amount}}",
+    "dayPercent": "{{date}} : {{amount}} ({{percent}})",
+    "dayName": "{{number}} {{percent}}, {{date}} : {{amount}}",
+    "pick": "Choisis un jour pour voir sa variation."
+  },
+  "readWhat": "tes performances"
+}

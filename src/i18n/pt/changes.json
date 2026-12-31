@@ -1,0 +1,51 @@
+{
+  "title": "Desde sua última visita",
+  "all": "O que mudou",
+  "see": "Ver o que mudou",
+  "seen": "Entendi",
+  "money": "Seu dinheiro",
+  "learned": "O Olvos descobriu mais",
+  "moneyInfo": "Valores com data mais recente que antes, vindos das fontes ou de você: o dinheiro em si mudou.",
+  "learnedInfo": "Contas adicionadas ou removidas e valores passados corrigidos: mudou o que o Olvos sabe, não o seu dinheiro.",
+  "unknownMove": "Desconhecido",
+  "counts": {
+    "recent_one": "{{count}} nova transação",
+    "recent_many": "{{count}} novas transações",
+    "recent_other": "{{count}} novas transações",
+    "history_one": "{{count}} transação mais antiga incluída",
+    "history_many": "{{count}} transações mais antigas incluídas",
+    "history_other": "{{count}} transações mais antigas incluídas",
+    "removedRows_one": "{{count}} transação removida",
+    "removedRows_many": "{{count}} transações removidas",
+    "removedRows_other": "{{count}} transações removidas",
+    "added_one": "{{count}} conta adicionada",
+    "added_many": "{{count}} contas adicionadas",
+    "added_other": "{{count}} contas adicionadas",
+    "removed_one": "{{count}} conta removida",
+    "removed_many": "{{count}} contas removidas",
+    "removed_other": "{{count}} contas removidas",
+    "updated_one": "{{count}} valor atualizado",
+    "updated_many": "{{count}} valores atualizados",
+    "updated_other": "{{count}} valores atualizados",
+    "corrected_one": "{{count}} valor passado corrigido",
+    "corrected_many": "{{count}} valores passados corrigidos",
+    "corrected_other": "{{count}} valores passados corrigidos"
+  },
+  "causes": {
+    "sync": "Sincronização",
+    "import": "Importação de arquivo",
+    "edit": "Edição de conta",
+    "undo": "Desfazer"
+  },
+  "kinds": {
+    "added": "Adicionada",
+    "removed": "Removida",
+    "updated": "Atualizada",
+    "corrected": "Corrigida",
+    "rows": "Transações"
+  },
+  "rows": "{{recent}} novas, {{history}} mais antigas, {{removed}} removidas",
+  "empty": "Nada mudou ainda",
+  "emptyHint": "Sincronizações, importações e edições de contas aparecem aqui com o que mudaram.",
+  "tryAgain": "Tentar de novo"
+}

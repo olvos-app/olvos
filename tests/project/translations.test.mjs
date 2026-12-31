@@ -48,6 +48,15 @@ test('a translation keeps the English keys, placeholders and list lengths', () =
   ]);
   const list = compareCatalogue({ steps: ['Hello {{name}}', 'Bye'] }, { steps: ['Hallo {{someone}}', 'Tschüss'] });
   assert.deepEqual(list.problems, ['steps[0]: placeholders ["someone"] instead of ["name"]']);
+  const others = { used_one: '{{name}} used it', used_other: '{{name}} and {{more}} more used it' };
+  assert.deepEqual(
+    compareCatalogue(others, { used_other: '{{name}}（共{{count}}人）' }).problems,
+    [],
+    'everyone counted',
+  );
+  assert.deepEqual(compareCatalogue(others, { used_other: '{{name}}' }).problems, [
+    'used_other: placeholders ["name"] instead of ["more","name"]',
+  ]);
 });
 
 test('every translation here passes, and a language offered in Settings is complete', () => {

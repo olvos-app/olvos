@@ -1,0 +1,202 @@
+{
+  "areas": {
+    "sources": "Sources",
+    "prices": "Prix",
+    "fx": "Taux de change",
+    "transfers": "Virements",
+    "categories": "Catégories",
+    "coverage": "Couverture et valeurs",
+    "lots": "Lots"
+  },
+  "title": "État des données",
+  "note1": "Vérifie seulement les données enregistrées. Rien n’est synchronisé ni modifié, et aucun fournisseur n’est contacté.",
+  "note2": "Un virement dont l’autre côté manque ne peut pas être repéré ici. Les taux sont vérifiés pour {{currency}} ; un taux saisi sur un compte ne fonctionne que pour l’EUR. Avec un long historique, certaines vérifications peuvent ne pas se terminer ; une note indique alors où regarder.",
+  "again": "Relancer les vérifications",
+  "checking": "Vérification des données enregistrées…",
+  "attention_one": "{{count}} point à regarder",
+  "attention_many": "{{count}} points à regarder",
+  "attention_other": "{{count}} points à regarder",
+  "nothing": "Rien à signaler",
+  "notes_one": "{{count}} note",
+  "notes_many": "{{count}} notes",
+  "notes_other": "{{count}} notes",
+  "allGood": "Tout va bien",
+  "needAttention_one": "{{count}} à regarder",
+  "needAttention_many": "{{count}} à regarder",
+  "needAttention_other": "{{count}} à regarder",
+  "noteCount_one": "{{count}} note",
+  "noteCount_many": "{{count}} notes",
+  "noteCount_other": "{{count}} notes",
+  "notChecked": "Non vérifié",
+  "examples": "Exemples : {{names}}",
+  "notProof": "Ces vérifications ne prouvent pas que tout l’historique ou toutes les valeurs de marché sont complets.",
+  "sources": {
+    "label": "Données à regarder",
+    "couldNotCheck": "Impossible de vérifier l’état des connexions",
+    "reviewData_one": "{{count}} compte à vérifier",
+    "reviewData_many": "{{count}} comptes à vérifier",
+    "reviewData_other": "{{count}} comptes à vérifier",
+    "open": "Ouvrir Sources",
+    "reviewValuation": "Mettre à jour la valeur",
+    "retry": "Revérifier l’état",
+    "showAll": "Tout afficher ({{count}})",
+    "issues": {
+      "disconnected": "Déconnecté",
+      "expired": "L’accès à la banque a expiré",
+      "failed": "La dernière synchronisation a échoué. Les valeurs ne sont peut-être plus à jour.",
+      "authorizing": "En attente de la banque",
+      "expiresSoon": "L’accès à la banque expire bientôt",
+      "staleSynced": "Pas synchronisé depuis {{count}} jours",
+      "staleRefresh": "Prix non actualisés depuis {{count}} jours",
+      "staleManual": "La valeur date de {{count}} jours",
+      "atCost": "Certaines positions sont comptées au prix d’achat",
+      "cashIncomplete": "Entrées et sorties pas entièrement connues : une partie du changement ne peut pas être partagée entre ajouté et gagné",
+      "cashFrom": "Entrées et sorties connues à partir du {{date}} : avant, le changement ne peut pas être partagé entre ajouté et gagné",
+      "cashUntil": "Entrées et sorties connues jusqu’au {{date}} : après, le changement ne peut pas être partagé entre ajouté et gagné",
+      "cashBetween": "Entrées et sorties connues seulement du {{from}} au {{to}} : hors de ces dates, le changement ne peut pas être partagé entre ajouté et gagné"
+    },
+    "historyGaps_one": "{{count}} compte avec des trous dans son historique",
+    "historyGaps_many": "{{count}} comptes avec des trous dans leur historique",
+    "historyGaps_other": "{{count}} comptes avec des trous dans leur historique",
+    "seeAccount": "Voir le compte",
+    "seeAccounts": "Voir les comptes",
+    "showFewer": "Afficher moins"
+  },
+  "issues": {
+    "overdraftTwice": {
+      "title": "{{name}} : le découvert compte maintenant comme une dette",
+      "detail": "Si tu as aussi ajouté cette dette à la main, supprime la tienne, sinon elle compte deux fois."
+    },
+    "unavailable": {
+      "title": "Vérification non terminée",
+      "detail": "Cette vérification n’a pas pu se faire sur les données enregistrées. Ouvre son détail pour comprendre pourquoi.",
+      "detailLimit": "Cette vérification dépasse la limite du contrôle rapide (2 000 paiements pour les rapprochements ; 50 comptes et 10 000 justificatifs pour le contrôle des soldes et les lots). Ouvre son détail pour la vérification complète."
+    },
+    "sources": {
+      "saved": {
+        "title": "Valeurs des sources à vérifier",
+        "detail_one": "1 compte a une valeur ancienne, un problème de connexion ou des positions comptées au prix d’achat.",
+        "detail_many": "{{count}} comptes ont des valeurs anciennes, des problèmes de connexion ou des positions comptées au prix d’achat.",
+        "detail_other": "{{count}} comptes ont des valeurs anciennes, des problèmes de connexion ou des positions comptées au prix d’achat."
+      },
+      "undated": {
+        "title": "Valeurs sans date enregistrée",
+        "detail_one": "1 compte n’a pas de date de valeur.",
+        "detail_many": "{{count}} comptes n’ont pas de date de valeur.",
+        "detail_other": "{{count}} comptes n’ont pas de date de valeur."
+      },
+      "unlinked": {
+        "title": "Comptes sans leur connexion",
+        "detail_one": "1 compte a des valeurs venant d’une source, mais sa connexion n’est pas enregistrée ici : impossible de le vérifier.",
+        "detail_many": "{{count}} comptes ont des valeurs venant d’une source, mais leurs connexions ne sont pas enregistrées ici : impossible de les vérifier.",
+        "detail_other": "{{count}} comptes ont des valeurs venant d’une source, mais leurs connexions ne sont pas enregistrées ici : impossible de les vérifier."
+      },
+      "connections": {
+        "title": "Connexions des sources à vérifier",
+        "detail_one": "1 connexion sans compte relié signale un problème de synchronisation ou d’accès.",
+        "detail_many": "{{count}} connexions sans compte relié signalent des problèmes de synchronisation ou d’accès.",
+        "detail_other": "{{count}} connexions sans compte relié signalent des problèmes de synchronisation ou d’accès."
+      }
+    },
+    "prices": {
+      "missing": {
+        "title": "L’historique des prix est incomplet",
+        "detail_one": "1 titre suivi a des prix quotidiens manquants ou non définitifs.",
+        "detail_many": "{{count}} titres suivis ont des prix quotidiens manquants ou non définitifs.",
+        "detail_other": "{{count}} titres suivis ont des prix quotidiens manquants ou non définitifs."
+      },
+      "stale": {
+        "title": "Les prix enregistrés sont anciens",
+        "detail_one": "1 titre suivi n’a pas de clôture dans les sept derniers jours.",
+        "detail_many": "{{count}} titres suivis n’ont pas de clôture dans les sept derniers jours.",
+        "detail_other": "{{count}} titres suivis n’ont pas de clôture dans les sept derniers jours."
+      },
+      "cost": {
+        "title": "Il manque des prix actuels de positions",
+        "detail_one": "1 compte contient des positions comptées au prix d’achat plutôt qu’au prix actuel.",
+        "detail_many": "{{count}} comptes contiennent des positions comptées au prix d’achat plutôt qu’au prix actuel.",
+        "detail_other": "{{count}} comptes contiennent des positions comptées au prix d’achat plutôt qu’au prix actuel."
+      },
+      "valuations": {
+        "title": "Des prix de positions sont à mettre à jour",
+        "detail_one": "1 compte a un prix de position ancien : un prix de marché de plus d’une semaine, ou un prix saisi il y a plus de trois mois.",
+        "detail_many": "{{count}} comptes ont des prix de positions anciens : un prix de marché de plus d’une semaine, ou un prix saisi il y a plus de trois mois.",
+        "detail_other": "{{count}} comptes ont des prix de positions anciens : un prix de marché de plus d’une semaine, ou un prix saisi il y a plus de trois mois."
+      }
+    },
+    "fx": {
+      "missing": {
+        "title": "Il manque des taux de change",
+        "detail_one": "1 compte a besoin d’un taux de change ; une devise absente des taux de référence demande un taux saisi à la main.",
+        "detail_many": "{{count}} comptes ont besoin d’un taux de change ; les devises absentes des taux de référence demandent un taux saisi à la main.",
+        "detail_other": "{{count}} comptes ont besoin d’un taux de change ; les devises absentes des taux de référence demandent un taux saisi à la main."
+      },
+      "dated": {
+        "title": "Taux de référence indisponibles ou anciens",
+        "detail": "Aucun taux de référence récent n’est enregistré. Les taux saisis sur les comptes peuvent toujours servir."
+      }
+    },
+    "transfers": {
+      "suggested": {
+        "title": "Des virements possibles sont à confirmer",
+        "detail_one": "1 paire ressemble à un virement. C’est peut-être de l’argent déplacé entre tes comptes, pas un revenu ni une dépense.",
+        "detail_many": "{{count}} paires ressemblent à des virements. C’est peut-être de l’argent déplacé entre tes comptes, pas des revenus ni des dépenses.",
+        "detail_other": "{{count}} paires ressemblent à des virements. C’est peut-être de l’argent déplacé entre tes comptes, pas des revenus ni des dépenses."
+      },
+      "limits": {
+        "title": "L’autre côté des virements n’est pas vérifié",
+        "detail_one": "Olvos ne vérifie pas que l’autre côté de 1 virement ou versement a été enregistré. S’il manque, le virement n’est pas forcément faux.",
+        "detail_many": "Olvos ne vérifie pas que l’autre côté de {{count}} virements ou versements a été enregistré. S’il manque, le virement n’est pas forcément faux.",
+        "detail_other": "Olvos ne vérifie pas que l’autre côté de {{count}} virements ou versements a été enregistré. S’il manque, le virement n’est pas forcément faux."
+      }
+    },
+    "categories": {
+      "open": {
+        "title": "Des opérations n’ont pas de catégorie",
+        "detail_one": "1 opération attend d’être classée.",
+        "detail_many": "{{count}} opérations attendent d’être classées.",
+        "detail_other": "{{count}} opérations attendent d’être classées."
+      }
+    },
+    "coverage": {
+      "difference": {
+        "title": "Des données enregistrées ne concordent pas",
+        "detail_one": "1 compte a des données enregistrées qui ne concordent pas entre elles.",
+        "detail_many": "{{count}} comptes ont des données enregistrées qui ne concordent pas entre elles.",
+        "detail_other": "{{count}} comptes ont des données enregistrées qui ne concordent pas entre elles."
+      },
+      "unknown": {
+        "title": "Certaines valeurs ne peuvent pas être vérifiées",
+        "detail_one": "Il manque à 1 compte une valeur enregistrée, des positions ou des mouvements d’argent pour comparer.",
+        "detail_many": "Il manque à {{count}} comptes une valeur enregistrée, des positions ou des mouvements d’argent pour comparer.",
+        "detail_other": "Il manque à {{count}} comptes une valeur enregistrée, des positions ou des mouvements d’argent pour comparer."
+      },
+      "partial": {
+        "title": "Il manque peut-être des opérations",
+        "detail_one": "1 compte venant d’une source n’a qu’une partie de ses opérations comptabilisées, ou aucune.",
+        "detail_many": "{{count}} comptes venant de sources n’ont qu’une partie de leurs opérations comptabilisées, ou aucune.",
+        "detail_other": "{{count}} comptes venant de sources n’ont qu’une partie de leurs opérations comptabilisées, ou aucune."
+      }
+    },
+    "lots": {
+      "unknown": {
+        "title": "L’historique des lots est inconnu",
+        "detail_one": "1 compte de placement a des achats ou ventes manquants ou non pris en charge. Ceci n’est pas un contrôle fiscal ni une preuve que tout est complet.",
+        "detail_many": "{{count}} comptes de placement ont des achats ou ventes manquants ou non pris en charge. Ceci n’est pas un contrôle fiscal ni une preuve que tout est complet.",
+        "detail_other": "{{count}} comptes de placement ont des achats ou ventes manquants ou non pris en charge. Ceci n’est pas un contrôle fiscal ni une preuve que tout est complet."
+      }
+    }
+  },
+  "actions": {
+    "sources": "Ouvrir Sources",
+    "prices": "Vérifier la valeur des placements",
+    "fx": "Vérifier les taux des comptes",
+    "transfers": "Vérifier les virements",
+    "categories": "Classer les opérations",
+    "coverage": "Vérifier les données enregistrées",
+    "lots": "Vérifier les lots"
+  },
+  "readFailed": "Impossible de lancer les vérifications. Rien n’a été synchronisé ni modifié.",
+  "nothingInChecked": "Rien trouvé dans ce qui a été vérifié",
+  "areasChecked": "{{checked}} domaines vérifiés sur {{total}}"
+}

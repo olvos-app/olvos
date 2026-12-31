@@ -1,0 +1,107 @@
+{
+  "bell": "Alertes",
+  "bellCount": "Alertes ({{count}})",
+  "title": "Alertes",
+  "tryAgain": "Réessayer",
+  "checking": "Vérification des alertes…",
+  "nothing": "Rien ne demande ton attention",
+  "caughtUp": "Tout est à jour.",
+  "dismissLabel": "Ignorer : {{title}}",
+  "dismiss": "Ignorer",
+  "snoozeLabel": "Reporter d’un jour : {{title}}",
+  "tomorrow": "Demain",
+  "settings": "Réglages des alertes",
+  "unnamed": {
+    "source": "Une source",
+    "bill": "Une facture",
+    "contribution": "Un plafond de versement"
+  },
+  "items": {
+    "budget": {
+      "title": "Budget dépassé : {{name}}",
+      "detail": "Les dépenses ont dépassé toute la limite mensuelle, report éventuel compris.",
+      "figures": "Dépenses : {{spent}} {{currency}} ; limite : {{limit}} {{currency}}.",
+      "action": "Voir le budget"
+    },
+    "sourceExpired": {
+      "title": "{{name}} : reconnexion nécessaire",
+      "detail": "Autorise à nouveau l’accès pour reprendre les mises à jour.",
+      "action": "Voir les sources"
+    },
+    "sourceFailed": {
+      "title": "{{name}} : échec de la synchronisation",
+      "detail": "Les données enregistrées n’ont pas changé. Vérifie la source et réessaie.",
+      "action": "Voir les sources"
+    },
+    "bill": {
+      "title": "Bientôt à payer : {{name}}",
+      "detail": "Un paiement récurrent confirmé arrive dans ton délai de rappel.",
+      "figures": "À payer le {{date}} : {{amount}} {{currency}}.",
+      "action": "Voir la facture"
+    },
+    "priceUp": {
+      "title": "Forte variation : {{name}}",
+      "detail": "Le prix quotidien ajusté a monté d’au moins 8 %.",
+      "action": "Voir les positions"
+    },
+    "priceDown": {
+      "title": "Forte variation : {{name}}",
+      "detail": "Le prix quotidien ajusté a baissé d’au moins 8 %.",
+      "action": "Voir les positions"
+    },
+    "contributionUsed": {
+      "title": "Plafond atteint : {{name}}",
+      "detail": "Tout le plafond annuel est utilisé, d’après l’historique dont dispose Olvos.",
+      "figures": "Utilisé : {{used}} {{currency}} ; restant : {{remaining}} {{currency}}.",
+      "action": "Voir les plafonds"
+    },
+    "contributionNearly": {
+      "title": "Plafond presque atteint : {{name}}",
+      "detail": "Au moins 90 % d’un plafond annuel est utilisé, d’après l’historique dont dispose Olvos.",
+      "figures": "Utilisé : {{used}} {{currency}} ; restant : {{remaining}} {{currency}}.",
+      "action": "Voir les plafonds"
+    },
+    "newsNegative": {
+      "title": "Actualités plutôt négatives : {{name}}",
+      "detail": "Les {{count}} titres de presse notés cette semaine ont une moyenne de {{score}} sur une échelle de −1 à 1. Une lecture des titres, pas une prévision ni un conseil financier.",
+      "action": "Voir les actualités"
+    },
+    "newsPositive": {
+      "title": "Actualités plutôt positives : {{name}}",
+      "detail": "Les {{count}} titres de presse notés cette semaine ont une moyenne de {{score}} sur une échelle de −1 à 1. Une lecture des titres, pas une prévision ni un conseil financier.",
+      "action": "Voir les actualités"
+    },
+    "signalAbove": {
+      "title": "{{name}} passe au-dessus de sa moyenne à 200 jours",
+      "detail": "Sa clôture est passée au-dessus de la moyenne de ses 200 dernières clôtures le {{date}}.",
+      "action": "Voir les signaux"
+    },
+    "signalBelow": {
+      "title": "{{name}} passe sous sa moyenne à 200 jours",
+      "detail": "Sa clôture est passée sous la moyenne de ses 200 dernières clôtures le {{date}}.",
+      "action": "Voir les signaux"
+    },
+    "signalFall": {
+      "title": "{{name}} est à {{depth}} % sous son plus haut de l’année",
+      "detail": "Sa clôture est tombée à {{depth}} % ou plus sous sa plus haute clôture de l’année écoulée le {{date}}.",
+      "action": "Voir les signaux"
+    }
+  },
+  "record": "Les {{cases}} dernières fois que c’est arrivé, le prix était plus haut trois mois après dans {{higher}} cas.",
+  "recordFew": "Trop peu de cas antérieurs connus pour dire ce qui a suivi.",
+  "signalNote": "Ce que le prix a fait, pas une prévision ni un conseil financier.",
+  "kinds": {
+    "budget": "Un budget dépasse sa limite",
+    "source": "Une source demande ton attention",
+    "bill": "Une facture est bientôt à payer",
+    "price": "Une position a fortement varié",
+    "contribution": "Un plafond de versement demande ton attention",
+    "news": "Les actualités sur un titre coté penchent d’un côté",
+    "signal": "Un titre coté que tu suis a franchi un seuil"
+  },
+  "open": "Ouvre Olvos pour voir cette alerte.",
+  "test": {
+    "title": "Notification de test d’Olvos",
+    "message": "Les notifications sont connectées."
+  }
+}

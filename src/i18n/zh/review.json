@@ -1,0 +1,60 @@
+{
+  "others": {
+    "oneoffs_other": "{{count}}笔大额付款",
+    "matches_other": "{{count}}笔可能是转账或退款",
+    "sort_other": "{{count}}笔交易没有类别"
+  },
+  "title": "待查看",
+  "loading": "待查看的交易",
+  "caughtUp": "都看完了",
+  "caughtUpBody": "每次同步或导入后，新的交易记录会显示在这里。",
+  "fresh_other": "{{count}}笔新交易。类别对吗？按C键确认最上面的一笔。",
+  "allConfirmed": "所有新交易都已确认。",
+  "undo": "撤销",
+  "confirmLabel": "确认{{description}}",
+  "looksRight": "没问题",
+  "allLookRight": "全部没问题",
+  "done": "完成",
+  "matches": {
+    "transfer": {
+      "title": "账户之间的转账",
+      "effect": "不会算作收入或支出。"
+    },
+    "refund": {
+      "title": "消费退款",
+      "effect": "会减少支出，而不是算作收入。"
+    },
+    "title": "查看匹配",
+    "intro": "这些钱看起来不是真正的收入或支出。在你确认之前，什么都不会改变。",
+    "out": "流出：{{description}}，{{account}}，{{date}}",
+    "in": "流入：{{description}}，{{account}}，{{date}}",
+    "confirmed": "已确认",
+    "undo": "撤销",
+    "notMatch": "不匹配",
+    "confirm": "确认",
+    "done": "完成",
+    "readWhat": "建议的匹配",
+    "none": "没有待查看的匹配"
+  },
+  "oneoffs": {
+    "decided": {
+      "moved": "你转移的钱：不算收入或支出",
+      "oneoff": "一次性：不计入平均值",
+      "normal": "平常"
+    },
+    "title": "大额付款",
+    "intro": "这些金额远高于你的平常月份，可能会让收入、支出和平均值失真。它们是什么？",
+    "in": "流入",
+    "out": "流出",
+    "where": "{{description}}，{{account}}，{{date}}",
+    "countedAs": "计为{{category}}",
+    "undo": "撤销",
+    "normal": "平常",
+    "oneoff": "一次性",
+    "moved": "我转移的钱",
+    "done": "完成",
+    "readWhat": "你的大额付款",
+    "none": "没有待查看的大额付款"
+  },
+  "readWhat": "待查看的内容"
+}

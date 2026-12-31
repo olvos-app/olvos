@@ -11,4 +11,7 @@ export const LANGUAGES: readonly { code: string; name: string; beta?: boolean }[
   { code: 'de', name: 'Deutsch', beta: true },
   { code: 'el', name: 'Ελληνικά', beta: true },
   { code: 'es', name: 'Español', beta: true },
+  { code: 'fr', name: 'Français', beta: true },
+  { code: 'pt', name: 'Português (Brasil)', beta: true },
+  { code: 'zh', name: '简体中文', beta: true },
 ];

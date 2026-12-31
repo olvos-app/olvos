@@ -1,0 +1,202 @@
+{
+  "areas": {
+    "sources": "Fontes",
+    "prices": "Preços",
+    "fx": "Taxas de câmbio",
+    "transfers": "Transferências",
+    "categories": "Categorias",
+    "coverage": "Cobertura e valores",
+    "lots": "Lotes"
+  },
+  "title": "Saúde dos dados",
+  "note1": "Verifica apenas os dados salvos. Nada é sincronizado ou alterado, e nenhum provedor é contatado.",
+  "note2": "Uma transferência sem o outro lado não pode ser encontrada aqui. As taxas são verificadas para {{currency}}; uma taxa que você digitou em uma conta só funciona para EUR. Com um histórico longo, algumas verificações podem não terminar; nesse caso, um aviso diz onde olhar.",
+  "again": "Verificar de novo",
+  "checking": "Verificando os dados salvos…",
+  "attention_one": "{{count}} item precisa de atenção",
+  "attention_many": "{{count}} de itens precisam de atenção",
+  "attention_other": "{{count}} itens precisam de atenção",
+  "nothing": "Nada precisa de atenção",
+  "notes_one": "{{count}} observação",
+  "notes_many": "{{count}} de observações",
+  "notes_other": "{{count}} observações",
+  "allGood": "Tudo certo",
+  "needAttention_one": "{{count}} precisa de atenção",
+  "needAttention_many": "{{count}} precisam de atenção",
+  "needAttention_other": "{{count}} precisam de atenção",
+  "noteCount_one": "{{count}} observação",
+  "noteCount_many": "{{count}} de observações",
+  "noteCount_other": "{{count}} observações",
+  "notChecked": "Não verificado",
+  "examples": "Exemplos: {{names}}",
+  "notProof": "Estas verificações não provam que todo o histórico ou todos os valores de mercado estão completos.",
+  "sources": {
+    "label": "Dados que precisam de atenção",
+    "couldNotCheck": "Não foi possível verificar o estado das conexões",
+    "reviewData_one": "{{count}} conta para verificar",
+    "reviewData_many": "{{count}} de contas para verificar",
+    "reviewData_other": "{{count}} contas para verificar",
+    "open": "Abrir fontes",
+    "reviewValuation": "Atualizar valor",
+    "retry": "Verificar de novo",
+    "showAll": "Mostrar todas ({{count}})",
+    "issues": {
+      "disconnected": "Desconectada",
+      "expired": "O acesso ao banco expirou",
+      "failed": "A última sincronização falhou. Os valores podem estar desatualizados.",
+      "authorizing": "Aguardando o banco",
+      "expiresSoon": "O acesso ao banco termina em breve",
+      "staleSynced": "Sem sincronizar há {{count}} dias",
+      "staleRefresh": "Preços sem atualizar há {{count}} dias",
+      "staleManual": "O valor tem {{count}} dias",
+      "atCost": "Algumas posições a preço de custo",
+      "cashIncomplete": "Entradas e saídas não totalmente conhecidas: parte da mudança não pode ser dividida entre aportado e ganho",
+      "cashFrom": "Entradas e saídas conhecidas desde {{date}}: a mudança anterior não pode ser dividida entre aportado e ganho",
+      "cashUntil": "Entradas e saídas conhecidas até {{date}}: a mudança posterior não pode ser dividida entre aportado e ganho",
+      "cashBetween": "Entradas e saídas conhecidas só de {{from}} a {{to}}: a mudança fora desses dias não pode ser dividida entre aportado e ganho"
+    },
+    "historyGaps_one": "{{count}} conta com lacunas no histórico",
+    "historyGaps_many": "{{count}} de contas com lacunas no histórico",
+    "historyGaps_other": "{{count}} contas com lacunas no histórico",
+    "seeAccount": "Ver conta",
+    "seeAccounts": "Ver contas",
+    "showFewer": "Mostrar menos"
+  },
+  "issues": {
+    "overdraftTwice": {
+      "title": "O saldo negativo de {{name}} agora conta como dívida",
+      "detail": "Se você também adicionou essa dívida à mão, remova a sua, senão ela conta duas vezes."
+    },
+    "unavailable": {
+      "title": "Verificação não concluída",
+      "detail": "Não foi possível fazer esta verificação nos dados salvos. Abra a revisão para entender o motivo.",
+      "detailLimit": "Esta verificação passa do limite da revisão rápida (2.000 pagamentos para a correspondência; 50 contas e 10.000 registros para a conciliação e os lotes). Abra a revisão para a verificação completa."
+    },
+    "sources": {
+      "saved": {
+        "title": "Valores das fontes precisam de revisão",
+        "detail_one": "1 conta tem um valor antigo, um aviso de conexão ou posições a preço de custo.",
+        "detail_many": "{{count}} de contas têm valores antigos, avisos de conexão ou posições a preço de custo.",
+        "detail_other": "{{count}} contas têm valores antigos, avisos de conexão ou posições a preço de custo."
+      },
+      "undated": {
+        "title": "Valores sem data registrada",
+        "detail_one": "1 conta não tem data de avaliação.",
+        "detail_many": "{{count}} de contas não têm data de avaliação.",
+        "detail_other": "{{count}} contas não têm data de avaliação."
+      },
+      "unlinked": {
+        "title": "Contas sem a conexão",
+        "detail_one": "1 conta tem valores de uma fonte, mas a conexão não está salva aqui, então não pode ser verificada.",
+        "detail_many": "{{count}} de contas têm valores de uma fonte, mas as conexões não estão salvas aqui, então não podem ser verificadas.",
+        "detail_other": "{{count}} contas têm valores de uma fonte, mas as conexões não estão salvas aqui, então não podem ser verificadas."
+      },
+      "connections": {
+        "title": "Conexões das fontes precisam de revisão",
+        "detail_one": "1 conexão sem contas vinculadas tem um aviso de sincronização ou acesso.",
+        "detail_many": "{{count}} de conexões sem contas vinculadas têm avisos de sincronização ou acesso.",
+        "detail_other": "{{count}} conexões sem contas vinculadas têm avisos de sincronização ou acesso."
+      }
+    },
+    "prices": {
+      "missing": {
+        "title": "Histórico de preços incompleto",
+        "detail_one": "1 ativo acompanhado tem preços diários faltando ou incompletos.",
+        "detail_many": "{{count}} de ativos acompanhados têm preços diários faltando ou incompletos.",
+        "detail_other": "{{count}} ativos acompanhados têm preços diários faltando ou incompletos."
+      },
+      "stale": {
+        "title": "Preços salvos antigos",
+        "detail_one": "1 ativo acompanhado está sem fechamento nos últimos sete dias.",
+        "detail_many": "{{count}} de ativos acompanhados estão sem fechamento nos últimos sete dias.",
+        "detail_other": "{{count}} ativos acompanhados estão sem fechamento nos últimos sete dias."
+      },
+      "cost": {
+        "title": "Faltam preços atuais das posições",
+        "detail_one": "1 conta inclui posições a preço de custo em vez de um preço atual.",
+        "detail_many": "{{count}} de contas incluem posições a preço de custo em vez de um preço atual.",
+        "detail_other": "{{count}} contas incluem posições a preço de custo em vez de um preço atual."
+      },
+      "valuations": {
+        "title": "Preços das posições precisam ser atualizados",
+        "detail_one": "1 conta tem um preço de posição antigo: de mercado, com mais de uma semana, ou digitado, com mais de três meses.",
+        "detail_many": "{{count}} de contas têm preços de posições antigos: de mercado, com mais de uma semana, ou digitados, com mais de três meses.",
+        "detail_other": "{{count}} contas têm preços de posições antigos: de mercado, com mais de uma semana, ou digitados, com mais de três meses."
+      }
+    },
+    "fx": {
+      "missing": {
+        "title": "Faltam taxas de câmbio",
+        "detail_one": "1 conta precisa de uma taxa de câmbio; uma moeda fora das taxas de referência precisa de uma taxa manual.",
+        "detail_many": "{{count}} de contas precisam de uma taxa de câmbio; moedas fora das taxas de referência precisam de uma taxa manual.",
+        "detail_other": "{{count}} contas precisam de uma taxa de câmbio; moedas fora das taxas de referência precisam de uma taxa manual."
+      },
+      "dated": {
+        "title": "Taxas de referência indisponíveis ou antigas",
+        "detail": "Não há taxas de referência recentes salvas. As taxas manuais das contas ainda podem ser usadas."
+      }
+    },
+    "transfers": {
+      "suggested": {
+        "title": "Possíveis transferências a confirmar",
+        "detail_one": "1 possível par de transferência. Pode ser dinheiro passando entre suas contas, não receita nem gasto.",
+        "detail_many": "{{count}} de possíveis pares de transferência. Podem ser dinheiro passando entre suas contas, não receitas nem gastos.",
+        "detail_other": "{{count}} possíveis pares de transferência. Podem ser dinheiro passando entre suas contas, não receitas nem gastos."
+      },
+      "limits": {
+        "title": "O outro lado das transferências não é verificado",
+        "detail_one": "O Olvos não verifica se o outro lado de 1 transferência ou aporte foi registrado. Se faltar, não quer dizer que a transferência esteja errada.",
+        "detail_many": "O Olvos não verifica se o outro lado de {{count}} de transferências ou aportes foi registrado. Se faltar, não quer dizer que a transferência esteja errada.",
+        "detail_other": "O Olvos não verifica se o outro lado de {{count}} transferências ou aportes foi registrado. Se faltar, não quer dizer que a transferência esteja errada."
+      }
+    },
+    "categories": {
+      "open": {
+        "title": "Transações precisam de categoria",
+        "detail_one": "1 transação espera ser categorizada.",
+        "detail_many": "{{count}} de transações esperam ser categorizadas.",
+        "detail_other": "{{count}} transações esperam ser categorizadas."
+      }
+    },
+    "coverage": {
+      "difference": {
+        "title": "Registros salvos não batem",
+        "detail_one": "1 conta tem registros salvos que não batem entre si.",
+        "detail_many": "{{count}} de contas têm registros salvos que não batem entre si.",
+        "detail_other": "{{count}} contas têm registros salvos que não batem entre si."
+      },
+      "unknown": {
+        "title": "Alguns valores não podem ser verificados",
+        "detail_one": "Falta em 1 conta um valor salvo, posições ou movimentos de dinheiro para comparar.",
+        "detail_many": "Faltam em {{count}} de contas um valor salvo, posições ou movimentos de dinheiro para comparar.",
+        "detail_other": "Faltam em {{count}} contas um valor salvo, posições ou movimentos de dinheiro para comparar."
+      },
+      "partial": {
+        "title": "Podem faltar algumas transações",
+        "detail_one": "1 conta de uma fonte tem só parte das transações lançadas, ou nenhuma.",
+        "detail_many": "{{count}} de contas de fontes têm só parte das transações lançadas, ou nenhuma.",
+        "detail_other": "{{count}} contas de fontes têm só parte das transações lançadas, ou nenhuma."
+      }
+    },
+    "lots": {
+      "unknown": {
+        "title": "Histórico de lotes desconhecido",
+        "detail_one": "1 conta de investimento tem operações salvas faltando ou não compatíveis. Isto não é uma auditoria fiscal nem de completude.",
+        "detail_many": "{{count}} de contas de investimento têm operações salvas faltando ou não compatíveis. Isto não é uma auditoria fiscal nem de completude.",
+        "detail_other": "{{count}} contas de investimento têm operações salvas faltando ou não compatíveis. Isto não é uma auditoria fiscal nem de completude."
+      }
+    }
+  },
+  "actions": {
+    "sources": "Abrir fontes",
+    "prices": "Rever valores dos investimentos",
+    "fx": "Rever taxas de câmbio das contas",
+    "transfers": "Rever transferências",
+    "categories": "Classificar transações",
+    "coverage": "Verificar dados salvos",
+    "lots": "Rever lotes das posições"
+  },
+  "readFailed": "Não foi possível fazer as verificações. Nada foi sincronizado ou alterado.",
+  "nothingInChecked": "Nada encontrado no que foi verificado",
+  "areasChecked": "{{checked}} de {{total}} áreas verificadas"
+}

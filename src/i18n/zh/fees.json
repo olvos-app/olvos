@@ -1,0 +1,32 @@
+{
+  "types": {
+    "spread": "点差",
+    "commission": "佣金",
+    "other": "其他费用"
+  },
+  "title": "费用",
+  "thisPeriod": "此期间{{amount}}",
+  "thisPeriodShare": "此期间{{amount}}，占投资组合的{{share}}%",
+  "underShare": "不到0.01",
+  "none": "此期间没有报告费用",
+  "reflected": "已反映在你的价值和收益率中，不会再次扣除。",
+  "notReported": "这里未报告：{{names}}。有些来源只显示已卖出持仓的费用，所以实际成本可能更高。",
+  "mixed": "不含隔夜费用：它与股息一起报告，无法单独分出。",
+  "byType": "按类型",
+  "bySource": "按来源",
+  "costliest": "费用最高的持仓",
+  "byYear": "按年",
+  "readWhat": "费用和成本",
+  "unconverted_other": "{{count}}笔费用的货币没有汇率，未计入。",
+  "gap": {
+    "title": "比较两种年费率",
+    "start": "起始金额（{{currency}}）",
+    "chargeA": "费率A（每年%）",
+    "chargeB": "费率B（每年%）",
+    "growth": "扣费前增长（每年%，可选）",
+    "difference": "{{years}}年后相差{{amount}}",
+    "end": "费率{{charge}}%时",
+    "invalid": "请输入不小于零、符合{{currency}}小数位数的金额；费率从0到不足100%；增长高于−100%且不超过100%，最多四位小数。过大的结果不会显示。",
+    "assumes": "这是假设，不是预测或建议：每年先按你输入的增长率增加，再扣除费用。不投入也不取出资金，不保存任何内容，也不读取你的记录。"
+  }
+}

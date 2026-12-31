@@ -1,0 +1,53 @@
+{
+  "cadences": {
+    "monthly": "每月",
+    "weekly": "每周",
+    "quarterly": "每3个月",
+    "yearly": "每年"
+  },
+  "overdueSince": "自{{date}}起逾期",
+  "overdue": "已逾期",
+  "summary": "{{amount}}，{{cadence}}",
+  "soFar_other": "至今{{count}}笔付款",
+  "name": "名称",
+  "billingDay": "扣款日（可选）",
+  "fromPayments": "根据你的付款记录",
+  "delete": "删除这笔付款",
+  "repeats": "这真的是定期付款吗？",
+  "confirmed": "已确认",
+  "yesRepeats": "是，会重复",
+  "noHide": "不是，隐藏",
+  "cancel": "取消",
+  "save": "保存",
+  "addTitle": "添加定期付款",
+  "namePlaceholder": "例如房租",
+  "amount": "金额（{{currency}}）",
+  "next": "下次付款",
+  "howOften": "频率",
+  "add": "添加",
+  "hidden_other": "已隐藏{{count}}项",
+  "restore": "恢复",
+  "confirmedMark": "已确认",
+  "paidOn": "{{date}}已付",
+  "notThis": "不是这笔付款",
+  "whichPayment": "是哪笔付款支付的？",
+  "likely": "很可能",
+  "deleteNote": "它会从你的账单和预测中消失。",
+  "deleteConfirm": "删除{{name}}",
+  "ready": {
+    "title": "需要提前准备的账单",
+    "readWhat": "你的季度和年度账单",
+    "perMonth": "每月{{amount}}",
+    "now": "现在就需要",
+    "late": "已逾期",
+    "hint": "按每笔账单上次的金额，平均分摊到到期月之前的各个月。本月到期的账单需要全额。",
+    "summary_other": "本月应留出，用于接下来的{{count}}笔账单",
+    "due": {
+      "yearly": "{{date}}到期，每年一次",
+      "quarterly": "{{date}}到期，每3个月一次"
+    }
+  },
+  "ends": "合同或优惠到期日（可选）",
+  "endsHint": "会提前一个月提醒你。",
+  "readCandidates": "可能匹配的付款"
+}

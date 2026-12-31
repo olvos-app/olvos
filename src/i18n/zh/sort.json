@@ -1,0 +1,37 @@
+{
+  "title": "整理未分类",
+  "intro": "给一个商户选好类别，它的所有交易都会归入，以后的也一样。",
+  "introMember": "给一个商户选好类别，你在那里的所有交易都会归入。",
+  "loading": "待整理的交易记录",
+  "emptyTitle": "没有需要整理的了",
+  "emptyBody": "每笔交易都有类别。",
+  "sorted_other": "{{count}}笔交易中已整理{{sorted}}笔。",
+  "transactions_other": "{{count}}笔交易没有类别",
+  "merchants_other": "{{count}}个商户",
+  "others_other": "其他{{count}}笔",
+  "summary": "{{transactions}}：{{merchants}}。",
+  "summaryWithOthers": "{{transactions}}：{{merchants}}，{{others}}。",
+  "noMerchant": "没有可匹配的商户名称；单独整理",
+  "undoLabel": "撤销{{name}}",
+  "undo": "撤销",
+  "categoryFor": "{{name}}的类别",
+  "saving": "正在保存…",
+  "choose": "选择…",
+  "showMore": "再显示{{count}}项",
+  "done": "完成",
+  "auto": {
+    "offer": "让你的AI服务商来整理。只发送商户名称。",
+    "setUp": "AI服务商可以替你整理。",
+    "settings": "去设置",
+    "turnOn": "开启",
+    "run": "替我整理",
+    "running": "正在整理…",
+    "done_other": "已替你整理{{count}}笔交易。其余的由你来选。"
+  },
+  "unnamed": {
+    "label": "没有商户的记录，按账户",
+    "title": "{{account}}，无商户",
+    "hint": "银行没有提供名称。全部归入一个类别，以后的也一样。"
+  },
+  "readWhat": "待整理的内容"
+}

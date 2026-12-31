@@ -1,0 +1,72 @@
+{
+  "readSavedError": "Impossible de lire les liens de prix enregistrés.",
+  "readError": "Impossible de lire le lien de prix.",
+  "summary": "Prix depuis un lien",
+  "summaryLinked": "Prix depuis un lien, relié",
+  "lastPrice": "Dernier prix : {{price}}, {{date}}",
+  "lastSuccess": "Dernière lecture réussie le {{date}}",
+  "template": "Partir d’un modèle",
+  "templatePlaceholder": "Partir d’un modèle (facultatif)",
+  "templateTerms": "{{hint}} Vérifie que les conditions du site l’autorisent.",
+  "fillIn": "Remplir le lien",
+  "url": "Lien HTTPS",
+  "urlLabel": "URL de la source de prix",
+  "format": "Format de la source de prix",
+  "webPage": "Page web",
+  "selector": "Sélecteur du prix",
+  "selectorPlaceholder": "#price ou .quote .value",
+  "selectorHint": "Le sélecteur CSS de l’élément qui affiche le prix. Les nombres comme 1.234,56 € ou $1,234.56 sont compris.",
+  "dateSelector": "Sélecteur de la date (facultatif)",
+  "dateSelectorHint": "L’élément doit être au format YYYY-MM-DD (année, mois, jour). Sinon, la date du jour est utilisée.",
+  "pricePath": "Chemin du prix",
+  "priceColumn": "Colonne du prix",
+  "datePath": "Chemin de la date (facultatif)",
+  "dateColumn": "Colonne de la date",
+  "dateHint": "Les dates doivent être au format YYYY-MM-DD (année, mois, jour). Sans chemin de date, la date du jour est utilisée.",
+  "headers": "En-têtes de requête (facultatif)",
+  "headersHint": "Pour une source qui demande une clé API. Les valeurs sont gardées chiffrées sur ton serveur et ne sont plus jamais affichées.",
+  "headerSaved": "{{name}} : enregistré",
+  "headerName": "Nom de l’en-tête {{n}}",
+  "headerValue": "Valeur de l’en-tête {{n}}",
+  "remove": "Supprimer",
+  "replaceHeaders": "Remplacer les en-têtes",
+  "addHeader": "Ajouter un en-tête",
+  "multiplier": "Multiplicateur",
+  "multiplierLabel": "Multiplicateur du prix",
+  "multiplierHint": "Prix en {{currency}}. Utilise 0.01 pour passer des pence aux livres.",
+  "found": "Trouvé : {{price}}, {{date}}",
+  "checking": "Vérification…",
+  "test": "Tester",
+  "save": "Enregistrer le lien",
+  "checkNow": "Vérifier maintenant",
+  "stop": "Ne plus utiliser le lien",
+  "savedWithHolding": "Le lien sera enregistré avec cette position.",
+  "templates": {
+    "coingecko": {
+      "name": "CoinGecko (cryptos)",
+      "code": "ID de la crypto",
+      "hint": "Comme dans l’adresse de CoinGecko, p. ex. bitcoin ou usd-coin. Aucune clé nécessaire."
+    },
+    "euronext": {
+      "name": "Euronext (actions et fonds européens)",
+      "code": "ISIN-marché",
+      "hint": "L’ISIN et le code du marché, p. ex. NL0010273215-XAMS."
+    },
+    "ft-etf": {
+      "name": "Financial Times (ETF de Londres)",
+      "code": "Symbole",
+      "hint": "Le symbole à Londres, p. ex. VWRL. Les prix arrivent en pence et sont convertis en livres."
+    },
+    "ft-fund": {
+      "name": "Financial Times (fonds)",
+      "code": "ISIN",
+      "hint": "L’ISIN du fonds, p. ex. GB00B3X7QG63. Le prix est dans la devise où tu le détiens."
+    },
+    "twelvedata": {
+      "name": "Twelve Data (ta clé)",
+      "code": "Symbole",
+      "hint": "Le symbole tel que Twelve Data l’indique, p. ex. AAPL ou VWCE:XETR."
+    }
+  },
+  "stopNote": "Ses en-têtes enregistrés ne peuvent plus être affichés. Pour réutiliser le lien plus tard, il faudra les saisir à nouveau."
+}

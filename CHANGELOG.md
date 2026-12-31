@@ -8,7 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- German, Greek and Spanish, under **Settings → Display → Language**. Each is marked Beta until a native speaker has read
+- German, Greek, Spanish, French, Brazilian Portuguese and Simplified Chinese, under **Settings → Display → Language**. Each is marked Beta until a native speaker has read
   it through. Built-in categories show in the chosen language too.
 - Assistant: “Check figures” under an answer shows what it read, for which dates, what was left out, and the page that
   shows the same figures.

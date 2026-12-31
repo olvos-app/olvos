@@ -1,0 +1,122 @@
+{
+  "show": {
+    "spending": "Dépenses",
+    "income": "Revenus",
+    "net": "Revenus moins dépenses"
+  },
+  "by": {
+    "category": "Catégorie",
+    "merchant": "Commerçant",
+    "account": "Compte",
+    "tag": "Étiquette"
+  },
+  "byName": {
+    "category": "catégorie",
+    "merchant": "commerçant",
+    "account": "compte",
+    "tag": "étiquette"
+  },
+  "over": {
+    "total": "Toute la période",
+    "month": "Par mois",
+    "quarter": "Par trimestre",
+    "year": "Par an"
+  },
+  "views": {
+    "table": "Rapport",
+    "flow": "Parcours de l’argent",
+    "months": "Patrimoine net",
+    "year": "Année",
+    "tax": "Année fiscale"
+  },
+  "back": "Flux d’argent",
+  "title": "Rapports",
+  "intro": "Pose tes propres questions à ton argent.",
+  "viewLabel": "Vue du rapport",
+  "nothing": "Rien sur cette période",
+  "table": {
+    "title": "Rapport",
+    "savedName": "{{show}} par {{by}}",
+    "save": "Enregistrer",
+    "export": "Exporter",
+    "exportLabel": "Exporter ce rapport en CSV",
+    "showField": "Afficher",
+    "groupBy": "Regrouper par",
+    "time": "Durée",
+    "saved": "Rapports enregistrés",
+    "delete": "Supprimer {{name}}",
+    "nothingText": "Choisis une autre période en haut, ou change ce que montre le rapport.",
+    "region": "Rapport",
+    "total": "Total",
+    "tagNote": "Un paiement avec deux étiquettes apparaît dans les deux lignes, et une seule fois dans le total.",
+    "more": "Les 100 plus gros sont affichés. {{count}} plus petits manquent dans les lignes, pas dans le total.",
+    "loading": "Chargement du rapport…",
+    "readWhat": "ce rapport",
+    "updating": "mise à jour…",
+    "previous": "calcul précédent",
+    "thisPeriod": "sur cette période",
+    "savedWhat": "tes rapports enregistrés"
+  },
+  "flow": {
+    "other": "Autres",
+    "inLine": "Entrée : {{name}} {{amount}}",
+    "outLine": "Sortie : {{name}} {{amount}}",
+    "title": "Parcours de l’argent",
+    "subtitle": "Entrées {{income}}, sorties {{spending}} sur cette période.",
+    "nothingText": "Choisis une autre période en haut.",
+    "readWhat": "le parcours de l’argent"
+  },
+  "months": {
+    "title": "Patrimoine net par mois",
+    "recorded": "Enregistré automatiquement chaque mois.",
+    "nothing": "Rien à afficher pour l’instant",
+    "add": "Ajouter un compte",
+    "nothingText": "Ajoute un compte, et Olvos enregistre chaque mois ce que tout vaut.",
+    "month": "Mois",
+    "netWorth": "Patrimoine net",
+    "change": "Évolution",
+    "saved": "Épargné",
+    "growth": "Marchés et autres",
+    "return": "Performance",
+    "index": "Indice",
+    "fromPeak": "Depuis le pic",
+    "soFar": "{{month}}, jusqu’ici",
+    "explain": "L’évolution est la variation du patrimoine net sur le mois. Épargné, ce sont les entrées moins les sorties ; Marchés et autres, c’est le reste de l’évolution : les marchés, les biens réévalués et tout ce qui n’est pas suivi comme une opération. L’indice part de 100 et ne suit que Marchés et autres.",
+    "rebuilt": "* Recalculé d’après l’historique ; les mois suivants sont enregistrés au fur et à mesure.",
+    "unknown_one": "Les mois précédents ne peuvent pas s’afficher, car {{names}} n’a pas de valeurs passées. Désormais, chaque mois est enregistré automatiquement.",
+    "unknown_many": "Les mois précédents ne peuvent pas s’afficher, car {{names}} n’ont pas de valeurs passées. Désormais, chaque mois est enregistré automatiquement.",
+    "unknown_other": "Les mois précédents ne peuvent pas s’afficher, car {{names}} n’ont pas de valeurs passées. Désormais, chaque mois est enregistré automatiquement.",
+    "readWhat": "le patrimoine net par mois",
+    "noRate": "Non compté, faute de taux de change : {{names}}.",
+    "netWorthNow": "Patrimoine net actuel",
+    "changeSoFar": "Ce mois-ci, jusqu’ici",
+    "changeIn": "Évolution en {{month}}",
+    "since": "Depuis {{month}}"
+  },
+  "compare": {
+    "lastYearSoFar": "l’an dernier à la même date",
+    "yearBefore": "l’année précédente",
+    "same": "Pareil que {{when}}",
+    "more": "{{amount}} de plus que {{when}}",
+    "less": "{{amount}} de moins que {{when}}"
+  },
+  "year": {
+    "none": "Pas encore d’opérations",
+    "noneText": "Le bilan de l’année apparaît dès qu’il y a des revenus ou des dépenses à regarder.",
+    "title": "{{year}}",
+    "titleSoFar": "{{year}}, jusqu’ici",
+    "field": "Année",
+    "in": "Entrées",
+    "out": "Sorties",
+    "kept": "Gardé",
+    "rate": "{{rate}} % des entrées",
+    "where": "Où c’est parti",
+    "paidTo": "Les plus payés",
+    "biggestMonth": "Plus gros mois : {{month}}, {{amount}}.",
+    "biggestPayment": "Plus gros paiement : {{description}}, {{amount}} le {{date}}.",
+    "readWhat": "le bilan de l’année"
+  },
+  "unconverted_one": "{{count}} paiement est dans une devise sans taux de change, il n’est donc pas compté.",
+  "unconverted_many": "{{count}} paiements sont dans une devise sans taux de change, ils ne sont donc pas comptés.",
+  "unconverted_other": "{{count}} paiements sont dans une devise sans taux de change, ils ne sont donc pas comptés."
+}

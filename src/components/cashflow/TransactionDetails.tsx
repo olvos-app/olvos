@@ -22,6 +22,7 @@ import { categoryName, categoryOptions } from '../../lib/categoryName';
 import { sentencesText } from '../../lib/listText';
 import { shortDate } from '../../lib/model';
 import { amountText, decimalText, editableText, plainDecimal } from '../../lib/numbers.mjs';
+import { tagsIn } from '../../lib/tags';
 import { Button } from '../ui/primitives/button';
 import { SelectField } from '../ui/SelectField';
 import { Dialog, ReadFailed } from '../ui/ui';
@@ -102,7 +103,7 @@ export function TransactionDetails({
       await saveTransactionDetails({
         id: t.id,
         splits: parts.map(p => ({ ...p, amount: decimalText(p.amount) })),
-        tags: tags.split(','),
+        tags: tagsIn(tags),
         note,
         ...(t.kind === 'Expense' && !t.pending && expectChanged()
           ? { expectBack: expecting ? { amount: amountText(backAmount), by: backBy } : null }

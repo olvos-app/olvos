@@ -1,0 +1,68 @@
+{
+  "others": {
+    "oneoffs_one": "{{count}} gros paiement",
+    "oneoffs_many": "{{count}} gros paiements",
+    "oneoffs_other": "{{count}} gros paiements",
+    "matches_one": "{{count}} virement ou remboursement possible",
+    "matches_many": "{{count}} virements ou remboursements possibles",
+    "matches_other": "{{count}} virements ou remboursements possibles",
+    "sort_one": "{{count}} opération sans catégorie",
+    "sort_many": "{{count}} opérations sans catégorie",
+    "sort_other": "{{count}} opérations sans catégorie"
+  },
+  "title": "À vérifier",
+  "loading": "Opérations à vérifier",
+  "caughtUp": "Tout est vérifié",
+  "caughtUpBody": "Les nouvelles opérations apparaissent ici après chaque synchronisation ou import.",
+  "fresh_one": "{{count}} nouvelle opération. La catégorie est-elle la bonne ? Appuie sur C pour confirmer la première.",
+  "fresh_many": "{{count}} nouvelles opérations. La catégorie est-elle la bonne ? Appuie sur C pour confirmer la première.",
+  "fresh_other": "{{count}} nouvelles opérations. La catégorie est-elle la bonne ? Appuie sur C pour confirmer la première.",
+  "allConfirmed": "Toutes les nouvelles opérations sont confirmées.",
+  "undo": "Annuler",
+  "confirmLabel": "Confirmer {{description}}",
+  "looksRight": "C’est bon",
+  "allLookRight": "Tout est bon",
+  "done": "Terminé",
+  "matches": {
+    "transfer": {
+      "title": "Virement entre comptes",
+      "effect": "Ne comptera ni comme revenu ni comme dépense."
+    },
+    "refund": {
+      "title": "Remboursement d’un achat",
+      "effect": "Réduit les dépenses au lieu de compter comme un revenu."
+    },
+    "title": "Vérifier les correspondances",
+    "intro": "Cela ressemble à de l’argent qui n’est ni un vrai revenu ni une vraie dépense. Rien ne change tant que tu n’as pas confirmé.",
+    "out": "Sortie : {{description}}, {{account}}, {{date}}",
+    "in": "Entrée : {{description}}, {{account}}, {{date}}",
+    "confirmed": "Confirmé",
+    "undo": "Annuler",
+    "notMatch": "Aucun rapport",
+    "confirm": "Confirmer",
+    "done": "Terminé",
+    "readWhat": "les correspondances proposées",
+    "none": "Aucune correspondance à vérifier"
+  },
+  "oneoffs": {
+    "decided": {
+      "moved": "Argent déplacé : ni revenu ni dépense",
+      "oneoff": "Exceptionnel : exclu des moyennes",
+      "normal": "Normal"
+    },
+    "title": "Gros paiements",
+    "intro": "Ils dépassent de loin ton mois habituel et peuvent donc fausser tes revenus, tes dépenses et tes moyennes. De quoi s’agissait-il ?",
+    "in": "Entrée",
+    "out": "Sortie",
+    "where": "{{description}}, {{account}}, {{date}}",
+    "countedAs": "Compté dans {{category}}",
+    "undo": "Annuler",
+    "normal": "Normal",
+    "oneoff": "Exceptionnel",
+    "moved": "Argent déplacé",
+    "done": "Terminé",
+    "readWhat": "tes gros paiements",
+    "none": "Aucun gros paiement à vérifier"
+  },
+  "readWhat": "ce qui est à regarder"
+}

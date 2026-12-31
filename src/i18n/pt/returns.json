@@ -1,0 +1,33 @@
+{
+  "note": "Ponderada pelo tempo: o dinheiro que você coloca ou tira nunca conta como ganho ou perda.",
+  "title": "Mês a mês",
+  "needsValues": "Isto precisa de valores diários e de todos os aportes. Conecte ou importe uma fonte que tenha os dois para ver.",
+  "monthsUp": "{{up}} de {{total}} meses em alta",
+  "best": "Melhor: {{month}} {{percent}}",
+  "worst": "Pior: {{month}} {{percent}}",
+  "style": "Rentabilidade mensal",
+  "return": "Rentabilidade",
+  "year": "Ano",
+  "noData": "{{month}} de {{year}}: sem dados",
+  "months_one": "{{count}} mês",
+  "months_many": "{{count}} meses",
+  "months_other": "{{count}} meses",
+  "monthsShort": "({{count}} m)",
+  "rollingTitle": "Rentabilidade móvel de 12 meses",
+  "rollingNote": "Cada ponto é a rentabilidade dos doze meses que terminam naquele mês.",
+  "rolling": "12 meses móveis",
+  "calendar": {
+    "title": "Dia a dia",
+    "note": "Quanto seus investimentos ganharam ou perderam a cada dia, em dinheiro e em relação ao dia anterior. O dinheiro que você coloca ou tira nunca conta. O dia depois de um fim de semana ou feriado traz a variação desde o último valor.",
+    "previous": "Mês anterior",
+    "next": "Próximo mês",
+    "basis": "Ganho ou perda, sem o dinheiro adicionado",
+    "table": "Ganhos e perdas diários, {{month}}",
+    "upDown": "{{up}} dias em alta, {{down}} em baixa",
+    "day": "{{date}}: {{amount}}",
+    "dayPercent": "{{date}}: {{amount}} ({{percent}})",
+    "dayName": "{{number}} {{percent}}, {{date}}: {{amount}}",
+    "pick": "Escolha um dia para ver a variação."
+  },
+  "readWhat": "sua rentabilidade"
+}

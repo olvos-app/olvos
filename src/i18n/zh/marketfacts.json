@@ -1,0 +1,172 @@
+{
+  "figures": {
+    "marketCap": {
+      "label": "市值",
+      "info": "所有流通股份或代币的市场价值。"
+    },
+    "trailingPE": {
+      "label": "市盈率（过去一年）",
+      "info": "价格除以过去一年的每股收益。"
+    },
+    "forwardPE": {
+      "label": "市盈率（预期）",
+      "info": "价格除以未来一年的预计每股收益。"
+    },
+    "priceToSales": {
+      "label": "市销率",
+      "info": "市值除以过去一年的营业收入。"
+    },
+    "priceToBook": {
+      "label": "市净率",
+      "info": "价格除以每股净资产的账面价值。"
+    },
+    "eps": {
+      "label": "每股收益",
+      "info": "过去一年归属于每股的利润，以财报货币计。"
+    },
+    "dividendYield": {
+      "label": "股息率",
+      "info": "全年股息与股价之比；未来派息没有保证。"
+    },
+    "payoutRatio": {
+      "label": "派息率",
+      "info": "利润中用于派发股息的比例，可能超过100%。"
+    },
+    "beta": {
+      "label": "贝塔系数",
+      "info": "价格相对于服务商所用市场基准的波动幅度。"
+    },
+    "profitMargin": {
+      "label": "利润率",
+      "info": "扣除各项开支后，营业收入中剩下的利润比例。"
+    },
+    "revenueGrowth": {
+      "label": "营收增长",
+      "info": "营业收入与上年同期相比的变化。"
+    },
+    "yearLow": {
+      "label": "52周最低",
+      "info": "过去52周内报告的最低成交价。"
+    },
+    "yearHigh": {
+      "label": "52周最高",
+      "info": "过去52周内报告的最高成交价。"
+    },
+    "averageVolume": {
+      "label": "平均成交量",
+      "info": "服务商提供的日均成交数量。"
+    },
+    "expenseRatio": {
+      "label": "费用率",
+      "info": "基金每年的运营费用占资产的比例，不会另外收账单。"
+    },
+    "totalAssets": {
+      "label": "基金规模",
+      "info": "基金持有资产的总价值。"
+    },
+    "yield": {
+      "label": "公布的收益率",
+      "info": "服务商公布的基金收益率。服务商没有说明计算方法。"
+    },
+    "circulatingSupply": {
+      "label": "流通供应量",
+      "info": "目前公开流通的代币数量。"
+    },
+    "maxSupply": {
+      "label": "最大供应量",
+      "info": "公布的代币数量上限。"
+    },
+    "volume24h": {
+      "label": "24小时成交额",
+      "info": "公布的过去24小时成交金额。"
+    },
+    "duration": {
+      "label": "久期",
+      "info": "公布的利率敏感度，以年计；越长，价格对利率越敏感。"
+    },
+    "averageMaturity": {
+      "label": "平均到期时间",
+      "info": "公布的基金所持债券平均还有多少年到期。"
+    }
+  },
+  "years": "{{value}}年",
+  "profile": {
+    "sector": "行业",
+    "industry": "行业",
+    "country": "国家/地区",
+    "employees": "员工数",
+    "category": "类别",
+    "inception": "成立日期"
+  },
+  "employeesInfo": "服务商公布的全职员工人数。",
+  "inceptionInfo": "服务商公布的基金开始运作的日期。",
+  "section": "主要资料",
+  "title": "主要资料",
+  "loading": "正在加载公开资料…",
+  "none": "这个上市品种没有公开资料。",
+  "about": "公司简介",
+  "less": "收起",
+  "more": "更多",
+  "website": "公司网站",
+  "topHoldings": "主要持仓",
+  "topHoldingsInfo": "服务商公布的最大几项持仓占基金的比例，不是完整的投资组合。",
+  "sectorWeights": "板块占比",
+  "sectorWeightsInfo": "服务商公布的基金在各板块的比例；缺少的板块不作推测。",
+  "quoteAsOf": "报价截至{{date}}",
+  "retrieved": "资料获取于{{date}}",
+  "stale": "已保存的资料，可能已过时",
+  "offline": "市场价格已关闭",
+  "dates": {
+    "earnings": "下次财报",
+    "earningsInfo": "服务商预计的下次财报时间；日期未定时显示为一段范围。",
+    "range": "{{from}} – {{to}}",
+    "exDividend": "除息日",
+    "exDividendInfo": "从这一天起买入的股票，不会获得下一次股息。",
+    "dividendPay": "派息日",
+    "dividendPayInfo": "服务商公布的下一次股息支付时间。"
+  },
+  "earnings": {
+    "title": "各季度收益",
+    "info": "每个季度公布的每股收益与分析师预期的对比，以财报货币计。",
+    "quarter": "季度",
+    "estimate": "预期",
+    "actual": "实际",
+    "surprise": "与预期之差",
+    "row": "{{quarter}}：预期{{estimate}}，实际{{actual}}",
+    "showTable": "以表格显示",
+    "showRows": "以列表显示"
+  },
+  "analysts": {
+    "title": "分析师看法",
+    "info": "服务商对关注这个上市品种的分析师的调查。这是市场情况，不是建议：Olvos从不推荐买入或卖出。",
+    "count_other": "{{count}}位分析师",
+    "countView_other": "{{count}}位分析师：{{view}}",
+    "target": "目标价{{low}}至{{high}}，平均{{mean}}",
+    "targetMean": "平均目标价{{mean}}",
+    "views": {
+      "strongBuy": "强烈买入",
+      "buy": "买入",
+      "hold": "持有",
+      "underperform": "跑输大盘",
+      "sell": "卖出"
+    },
+    "bar": "目标价从{{low}}到{{high}}，平均{{mean}}",
+    "barNow": "目标价从{{low}}到{{high}}，平均{{mean}}，现价{{price}}",
+    "meanLegend": "平均目标价{{mean}}",
+    "nowLegend": "现价{{price}}"
+  },
+  "yearRange": {
+    "title": "52周区间",
+    "label": "过去一年最低{{low}}，最高{{high}}；现价{{price}}，位于区间的{{percent}}%处"
+  },
+  "otherFigures_other": "其他数据（{{count}}）",
+  "groups": {
+    "valuation": "估值",
+    "income": "收入",
+    "business": "经营",
+    "fund": "基金详情",
+    "trading": "交易"
+  },
+  "otherBasis": "今天的价格以{{price}}计，而这些数据以{{facts}}计，因此没有在上面标出价格。",
+  "readWhat": "公开资料"
+}

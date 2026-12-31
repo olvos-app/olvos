@@ -1,0 +1,158 @@
+{
+  "areas": {
+    "sources": "数据来源",
+    "prices": "价格",
+    "fx": "汇率",
+    "transfers": "转账",
+    "categories": "类别",
+    "coverage": "完整性与数值",
+    "lots": "批次"
+  },
+  "title": "数据健康",
+  "note1": "只检查已保存的数据。不会同步或更改任何内容，也不会联系任何服务商。",
+  "note2": "如果转账缺少另一方，这里无法发现。汇率按{{currency}}检查；你在账户上手动填写的汇率只对EUR有效。历史记录很长时，有些检查可能无法完成，届时会提示你去哪里查看。",
+  "again": "重新检查",
+  "checking": "正在检查已保存的数据…",
+  "attention_other": "{{count}}项需要处理",
+  "nothing": "没有需要处理的",
+  "notes_other": "{{count}}条提示",
+  "allGood": "一切正常",
+  "needAttention_other": "{{count}}项需要处理",
+  "noteCount_other": "{{count}}条提示",
+  "notChecked": "未检查",
+  "examples": "例如：{{names}}",
+  "notProof": "这些检查并不能证明所有历史记录或市值都完整。",
+  "sources": {
+    "label": "需要处理的数据",
+    "couldNotCheck": "无法检查连接状态",
+    "reviewData_other": "{{count}}个账户需要核对",
+    "open": "打开数据来源",
+    "reviewValuation": "更新金额",
+    "retry": "重试",
+    "showAll": "显示全部{{count}}个",
+    "issues": {
+      "disconnected": "已断开连接",
+      "expired": "银行授权已过期",
+      "failed": "上次同步失败，金额可能已过时。",
+      "authorizing": "正在等待银行",
+      "expiresSoon": "银行授权即将到期",
+      "staleSynced": "已{{count}}天未同步",
+      "staleRefresh": "价格已{{count}}天未刷新",
+      "staleManual": "金额是{{count}}天前的",
+      "atCost": "部分持仓按成本计价",
+      "cashIncomplete": "资金进出不完全清楚：部分变化无法拆分为投入和赚得",
+      "cashFrom": "资金进出从{{date}}起才清楚：更早的变化无法拆分为投入和赚得",
+      "cashUntil": "资金进出只清楚到{{date}}：之后的变化无法拆分为投入和赚得",
+      "cashBetween": "资金进出只在{{from}}至{{to}}期间清楚：其他日子的变化无法拆分为投入和赚得"
+    },
+    "historyGaps_other": "{{count}}个账户的历史记录有缺口",
+    "seeAccount": "查看账户",
+    "seeAccounts": "查看账户",
+    "showFewer": "收起"
+  },
+  "issues": {
+    "overdraftTwice": {
+      "title": "{{name}}的透支现在计为债务",
+      "detail": "如果你也手动添加了这笔债务，请移除你添加的，否则会重复计算。"
+    },
+    "unavailable": {
+      "title": "检查未完成",
+      "detail": "无法对已保存的数据运行这项检查。打开对应页面查看详情。",
+      "detailLimit": "这项检查超出了快速检查的上限（匹配为2,000笔付款；对账和批次为50个账户、10,000条凭据记录）。打开对应页面可进行完整检查。"
+    },
+    "sources": {
+      "saved": {
+        "title": "来源金额需要核对",
+        "detail_other": "{{count}}个账户存在金额过时、连接警告或持仓按成本计价的情况。"
+      },
+      "undated": {
+        "title": "金额没有记录日期",
+        "detail_other": "{{count}}个账户没有估值日期。"
+      },
+      "unlinked": {
+        "title": "账户缺少对应的连接",
+        "detail_other": "{{count}}个账户的金额来自数据来源，但其连接没有保存在这里，因此无法检查。"
+      },
+      "connections": {
+        "title": "来源连接需要查看",
+        "detail_other": "{{count}}个没有关联账户的连接存在同步或授权警告。"
+      }
+    },
+    "prices": {
+      "missing": {
+        "title": "价格记录不完整",
+        "detail_other": "{{count}}个跟踪的上市品种缺少每日价格，或尚未获取完。"
+      },
+      "stale": {
+        "title": "已保存的价格过旧",
+        "detail_other": "{{count}}个跟踪的上市品种最近七天没有收盘价。"
+      },
+      "cost": {
+        "title": "缺少持仓的当前价格",
+        "detail_other": "{{count}}个账户中有持仓按成本计价，而不是按当前价格。"
+      },
+      "valuations": {
+        "title": "持仓价格需要更新",
+        "detail_other": "{{count}}个账户的持仓价格过旧：市场价格超过一周，或手动填写的价格超过三个月。"
+      }
+    },
+    "fx": {
+      "missing": {
+        "title": "缺少汇率",
+        "detail_other": "{{count}}个账户需要汇率；参考汇率未涵盖的货币需要手动填写。"
+      },
+      "dated": {
+        "title": "参考汇率不可用或过旧",
+        "detail": "没有近期保存的参考汇率。账户上手动填写的汇率可能仍会使用。"
+      }
+    },
+    "transfers": {
+      "suggested": {
+        "title": "疑似转账需要确认",
+        "detail_other": "有{{count}}对疑似转账。它们可能是在你自己的账户之间转钱，而不是收入或支出。"
+      },
+      "limits": {
+        "title": "未检查转账的另一方",
+        "detail_other": "Olvos不会检查{{count}}笔转账或投入的另一方是否已记录。缺少另一方并不代表转账有误。"
+      }
+    },
+    "categories": {
+      "open": {
+        "title": "交易记录需要归类",
+        "detail_other": "{{count}}笔交易记录等待归类。"
+      }
+    },
+    "coverage": {
+      "difference": {
+        "title": "已保存的记录互相不符",
+        "detail_other": "{{count}}个账户的已保存记录互相不符。"
+      },
+      "unknown": {
+        "title": "有些数值无法核对",
+        "detail_other": "{{count}}个账户缺少可供核对的已保存金额、持仓或资金变动。"
+      },
+      "partial": {
+        "title": "可能缺少部分交易记录",
+        "detail_other": "{{count}}个来自数据来源的账户只有部分已入账的交易记录，或完全没有。"
+      }
+    },
+    "lots": {
+      "unknown": {
+        "title": "批次历史未知",
+        "detail_other": "{{count}}个投资账户的已保存交易有缺失或不受支持。这不是税务审查，也不检查完整性。"
+      }
+    }
+  },
+  "actions": {
+    "sources": "打开数据来源",
+    "prices": "查看投资市值",
+    "fx": "查看账户汇率",
+    "transfers": "查看转账",
+    "categories": "整理交易记录",
+    "coverage": "检查已保存的数据",
+    "lots": "查看持仓批次"
+  },
+  "readFailed": "无法运行检查。没有同步或更改任何内容。",
+  "nothingInChecked": "已检查的部分没有发现问题",
+  "areasChecked": "已检查{{checked}}/{{total}}个方面"
+}

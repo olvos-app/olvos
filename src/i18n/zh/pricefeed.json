@@ -1,0 +1,72 @@
+{
+  "readSavedError": "无法读取已保存的价格链接。",
+  "readError": "无法读取价格链接。",
+  "summary": "从链接获取价格",
+  "summaryLinked": "从链接获取价格，已关联",
+  "lastPrice": "最近价格{{price}}，{{date}}",
+  "lastSuccess": "上次成功查询：{{date}}",
+  "template": "使用模板",
+  "templatePlaceholder": "使用模板（可选）",
+  "templateTerms": "{{hint}}请确认该网站的条款允许这样做。",
+  "fillIn": "填入链接",
+  "url": "HTTPS链接",
+  "urlLabel": "价格来源网址",
+  "format": "价格来源格式",
+  "webPage": "网页",
+  "selector": "价格选择器",
+  "selectorPlaceholder": "#price或.quote .value",
+  "selectorHint": "显示价格的元素的CSS选择器。可识别1.234,56 €或$1,234.56这样的数字。",
+  "dateSelector": "日期选择器（可选）",
+  "dateSelectorHint": "该元素的内容须为YYYY-MM-DD格式。不填则使用今天。",
+  "pricePath": "价格路径",
+  "priceColumn": "价格列",
+  "datePath": "日期路径（可选）",
+  "dateColumn": "日期列",
+  "dateHint": "日期须为YYYY-MM-DD格式。没有日期路径则使用今天。",
+  "headers": "请求头（可选）",
+  "headersHint": "适用于需要API密钥的来源。内容会加密保存在你的服务器上，不会再次显示。",
+  "headerSaved": "{{name}}：已保存",
+  "headerName": "请求头{{n}}的名称",
+  "headerValue": "请求头{{n}}的值",
+  "remove": "移除",
+  "replaceHeaders": "替换请求头",
+  "addHeader": "添加请求头",
+  "multiplier": "乘数",
+  "multiplierLabel": "价格乘数",
+  "multiplierHint": "以{{currency}}计价。填0.01可将便士换算成英镑。",
+  "found": "找到{{price}}，{{date}}",
+  "checking": "正在查询…",
+  "test": "测试",
+  "save": "保存链接",
+  "checkNow": "立即查询",
+  "stop": "停用链接",
+  "savedWithHolding": "链接会随这项持仓一起保存。",
+  "templates": {
+    "coingecko": {
+      "name": "CoinGecko（加密货币）",
+      "code": "币种ID",
+      "hint": "即CoinGecko网址中的写法，例如bitcoin或usd-coin。无需密钥。"
+    },
+    "euronext": {
+      "name": "Euronext（欧洲股票和基金）",
+      "code": "ISIN-市场",
+      "hint": "ISIN加市场代码，例如NL0010273215-XAMS。"
+    },
+    "ft-etf": {
+      "name": "Financial Times（伦敦ETF）",
+      "code": "代码",
+      "hint": "伦敦交易所代码，例如VWRL。价格以便士提供，会换算成英镑。"
+    },
+    "ft-fund": {
+      "name": "Financial Times（基金）",
+      "code": "ISIN",
+      "hint": "基金的ISIN，例如GB00B3X7QG63。价格以你持有时所用的货币计。"
+    },
+    "twelvedata": {
+      "name": "Twelve Data（用你的密钥）",
+      "code": "代码",
+      "hint": "Twelve Data列出的代码，例如AAPL或VWCE:XETR。"
+    }
+  },
+  "stopNote": "已保存的请求头无法再次显示。以后要再用这个链接，需要重新输入。"
+}
