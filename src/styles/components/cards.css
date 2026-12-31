@@ -47,8 +47,8 @@
   padding: var(--space-3) var(--space-4) var(--space-4);
 }
 .card .key-numbers > .stat:first-child {
-  padding-left: 0;
-  border-left: 0;
+  padding-inline-start: 0;
+  border-inline-start: 0;
 }
 /* Each figure's small drawing sits under it, on the figure's own line, never up in the corner over its name. */
 .card .key-numbers > .stat > .stat-visual {
@@ -74,11 +74,11 @@
 }
 @media (max-width: 640px) {
   .card .key-numbers > .stat:nth-child(odd) {
-    padding-left: 0;
-    border-left: 0;
+    padding-inline-start: 0;
+    border-inline-start: 0;
   }
   .card .key-numbers > .stat:nth-child(even) {
-    padding-right: 0;
+    padding-inline-end: 0;
   }
 }
 
@@ -116,7 +116,7 @@
   overflow-wrap: anywhere;
 }
 .card-head > .icon-btn {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 /* A card's heading takes the size that fits a word to the line. */
 :root[data-text-beyond] .card-head h2 {
@@ -287,7 +287,7 @@
   font-size: var(--text-sm);
 }
 button.stat {
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 :root[data-density='compact'] .stat {
@@ -296,7 +296,7 @@ button.stat {
 
 .card .key-numbers > .stat {
   padding: var(--space-1) var(--space-4);
-  border-left: 1px solid var(--border);
+  border-inline-start: 1px solid var(--border);
   border-radius: 0;
   background: none;
 }
@@ -479,7 +479,8 @@ button.stat {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px var(--space-2) 3px 6px;
+  padding-block: 3px;
+  padding-inline: 6px var(--space-2);
   border-radius: var(--radius-md);
   font-size: var(--text-2xs);
   font-weight: var(--weight-medium);
@@ -584,7 +585,7 @@ button.stat {
   display: grid;
   gap: var(--space-2);
   margin: 0;
-  padding-left: var(--space-4);
+  padding-inline-start: var(--space-4);
   max-width: 320px;
   font-size: var(--text-sm);
   line-height: 1.5;
@@ -633,7 +634,7 @@ button.stat {
   top: -3px;
   bottom: -3px;
   width: 2px;
-  margin-left: -1px;
+  margin-inline-start: -1px;
   border-radius: var(--radius-pill);
   background: var(--text);
 }
@@ -686,7 +687,7 @@ div.value-in {
 @container (max-width: 560px) {
   .fits-card th:not(:first-child),
   .fits-card td:not(:first-child) {
-    padding-left: var(--space-2);
+    padding-inline-start: var(--space-2);
   }
 }
 

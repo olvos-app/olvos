@@ -1,0 +1,44 @@
+{
+  "title": "आपके पिछली बार आने के बाद",
+  "all": "क्या बदला",
+  "see": "देखें क्या बदला",
+  "seen": "ठीक है",
+  "money": "आपका पैसा",
+  "learned": "Olvos को और पता चला",
+  "moneyInfo": "वे मूल्य जिनकी तारीख स्रोत ने या आपने पहले से नई डाली: यानी पैसा सच में बदला।",
+  "learnedInfo": "जोड़े या हटाए गए खाते, और सुधारे गए पुराने मूल्य: Olvos की जानकारी बदली, आपका पैसा नहीं।",
+  "unknownMove": "पता नहीं",
+  "counts": {
+    "recent_one": "{{count}} नया लेनदेन",
+    "recent_other": "{{count}} नए लेनदेन",
+    "history_one": "{{count}} पुराना लेनदेन जुड़ा",
+    "history_other": "{{count}} पुराने लेनदेन जुड़े",
+    "removedRows_one": "{{count}} लेनदेन हटा",
+    "removedRows_other": "{{count}} लेनदेन हटे",
+    "added_one": "{{count}} खाता जुड़ा",
+    "added_other": "{{count}} खाते जुड़े",
+    "removed_one": "{{count}} खाता हटा",
+    "removed_other": "{{count}} खाते हटे",
+    "updated_one": "{{count}} मूल्य अपडेट हुआ",
+    "updated_other": "{{count}} मूल्य अपडेट हुए",
+    "corrected_one": "{{count}} पुराना मूल्य सुधरा",
+    "corrected_other": "{{count}} पुराने मूल्य सुधरे"
+  },
+  "causes": {
+    "sync": "सिंक",
+    "import": "फ़ाइल इंपोर्ट",
+    "edit": "खाते में बदलाव",
+    "undo": "वापस लिया"
+  },
+  "kinds": {
+    "added": "जुड़ा",
+    "removed": "हटा",
+    "updated": "अपडेट हुआ",
+    "corrected": "सुधरा",
+    "rows": "लेनदेन"
+  },
+  "rows": "{{recent}} नए, {{history}} पुराने, {{removed}} हटे",
+  "empty": "अभी कुछ नहीं बदला",
+  "emptyHint": "सिंक, इंपोर्ट और खातों के बदलाव यहाँ दिखते हैं, और यह भी कि उनसे क्या बदला।",
+  "tryAgain": "फिर से कोशिश करें"
+}

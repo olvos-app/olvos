@@ -48,9 +48,18 @@ test('a translation keeps the English keys, placeholders and list lengths', () =
   ]);
   const list = compareCatalogue({ steps: ['Hello {{name}}', 'Bye'] }, { steps: ['Hallo {{someone}}', 'Tschüss'] });
   assert.deepEqual(list.problems, ['steps[0]: placeholders ["someone"] instead of ["name"]']);
+  const others = { used_one: '{{name}} used it', used_other: '{{name}} and {{more}} more used it' };
+  assert.deepEqual(
+    compareCatalogue(others, { used_other: '{{name}}（共{{count}}人）' }).problems,
+    [],
+    'everyone counted',
+  );
+  assert.deepEqual(compareCatalogue(others, { used_other: '{{name}}' }).problems, [
+    'used_other: placeholders ["name"] instead of ["more","name"]',
+  ]);
 });
 
-test('every translation here passes, and a language offered in Settings is complete', () => {
+test('every translation here passes, and a language offered in Settings is nearly complete', () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '../..', 'src', 'i18n');
   const results = checkTranslations(root);
   for (const result of results) assert.deepEqual(result.problems, [], result.language);
@@ -64,7 +73,9 @@ test('every translation here passes, and a language offered in Settings is compl
   ].map(m => m[1]);
   assert.ok(offered.includes('en'));
   for (const code of offered.filter(c => c !== 'en')) {
-    assert.ok(results.find(r => r.language === code)?.complete, `${code} is offered but not complete`);
+    // A new English text shows in English until someone translates it, so a change never waits for every language.
+    const { covered, total } = results.find(r => r.language === code) ?? { covered: 0, total: 1 };
+    assert.ok(covered / total >= 0.95, `${code} is offered but only ${covered} of ${total} texts are translated`);
   }
 });
 

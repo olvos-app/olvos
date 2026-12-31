@@ -77,7 +77,9 @@ export function NetWorthWhy({ insights, onClose }: { insights: Insights; onClose
   const max = Math.max(1, ...rows.map(n => Math.abs(money(n))));
   const track = (n: bigint) => (
     <span className="explain-track" aria-hidden="true">
-      {n !== 0n && <i className={n > 0n ? 'up' : 'down'} style={{ left: 0, width: barWidth(money(n), max) }} />}
+      {n !== 0n && (
+        <i className={n > 0n ? 'up' : 'down'} style={{ insetInlineStart: 0, width: barWidth(money(n), max) }} />
+      )}
     </span>
   );
   // An overdraft moves with the payments that caused it, so here it is part of cash.

@@ -39,7 +39,9 @@ export function CatalogItem({ p, onPick }: { p: Provider; onPick: (p: Provider) 
         </strong>
         {/* TODO(i18n): connector descriptions and setup steps are English in each manifest; give them catalogue keys
             (connectors.<id>.description) with the manifest as the fallback. */}
-        <small className="clamp-2">{p.description}</small>
+        <small className="clamp-2" dir="auto">
+          {p.description}
+        </small>
         <span className="catalog-meta">
           {regions}, {continued(authLabel(t, p.auth.type))}
         </span>

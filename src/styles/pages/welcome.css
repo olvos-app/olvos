@@ -125,7 +125,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  text-align: left;
+  text-align: start;
   color: var(--text);
   transition:
     border-color var(--dur-quick) var(--ease),
@@ -153,7 +153,8 @@
     column-gap: var(--space-3);
     row-gap: 2px;
     align-items: start;
-    padding: var(--space-3) var(--space-10) var(--space-3) var(--space-3);
+    padding-block: var(--space-3);
+    padding-inline: var(--space-3) var(--space-10);
   }
   .welcome-option > * {
     grid-column: 2;
@@ -165,7 +166,7 @@
   }
   .welcome-option .welcome-arrow {
     top: 14px;
-    right: 14px;
+    inset-inline-end: 14px;
   }
 }
 
@@ -183,7 +184,7 @@
 .welcome-arrow {
   position: absolute;
   top: 16px;
-  right: 16px;
+  inset-inline-end: 16px;
   color: var(--text-3);
 }
 
@@ -234,7 +235,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface);
-  text-align: left;
+  text-align: start;
   color: var(--text);
 }
 .step:disabled {

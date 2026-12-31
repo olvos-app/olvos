@@ -850,7 +850,7 @@ function YearRange({
       aria-label={t('between', { low: money(low), high: money(high), percent: Math.round(at) })}
     >
       <span className="year-range-track">
-        <i style={{ left: `${at}%` }} />
+        <i style={{ insetInlineStart: `${at}%` }} />
       </span>
       <span className="year-range-labels">
         <span>{money(low)}</span>

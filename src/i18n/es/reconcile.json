@@ -1,0 +1,37 @@
+{
+  "labels": {
+    "matched": "Los importes coinciden",
+    "difference": "Diferencia por revisar",
+    "unknown": "Aún no se puede comprobar"
+  },
+  "open": "Comprobar los datos guardados",
+  "failed": "No se pudieron comprobar los datos guardados. Inténtalo de nuevo.",
+  "title": "Comprobar los datos guardados",
+  "intro": "Comprueba lo que ya está guardado, en la moneda de cada cuenta. No se sincroniza ni se cambia nada.",
+  "loading": "Comprobaciones de los datos guardados",
+  "checkedOn": "Comprobado el {{date}} con los datos que indica cada comprobación. No es una auditoría del proveedor.",
+  "noAccounts": "Aún no hay cuentas guardadas.",
+  "coverage": "Cobertura de los movimientos: {{status}}",
+  "coverageRange": "{{from}} – {{to}}",
+  "pending": "{{count}} pendientes (fuera de las comprobaciones)",
+  "coverageNote": "Es lo que envió la fuente, no una garantía del banco.",
+  "check": "{{account}}: {{title}}",
+  "valuationDate": "Fecha del valor: {{date}}",
+  "fields": {
+    "saved": "Importe guardado",
+    "expected": "Importe comparado",
+    "difference": "Diferencia (guardado menos comparado)",
+    "positions": "Suma de las posiciones conocidas",
+    "cash": "Efectivo que indica la fuente",
+    "opening": "Saldo contable inicial",
+    "movements": "Entradas y salidas, tal como las envió la fuente"
+  },
+  "again": "Volver a comprobar",
+  "counted": "Cuentas comprobadas: {{accounts}}; comprobaciones: {{checks}}",
+  "mixed": "{{matched}} coinciden; {{unknown}} aún no se pueden comprobar",
+  "coverageStatus": {
+    "complete": "completa",
+    "partial": "parcial",
+    "missing": "sin datos"
+  }
+}

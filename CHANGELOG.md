@@ -11,8 +11,9 @@ All notable changes to this project are documented here. The format follows
 - One installer for every way of running Olvos on your own machine: this computer, your home network, Tailscale, a
   Cloudflare Tunnel or your own server. It asks where you want to open Olvos and sets up the rest.
 - Ready-made files for Tailscale, for a NAS or server panel, and for Unraid.
-- German, under **Settings → Display → Language**. It is marked Beta until a native speaker has read it through. Built-in
-  categories show in the chosen language too.
+- Eleven more languages under **Settings → Display → Language**: German, Greek, Spanish, French, Brazilian Portuguese,
+  Simplified Chinese, Hindi, Bengali, Russian, Arabic and Urdu, the last two laid out from right to left. Each is marked
+  Beta until a native speaker has read it through. Built-in categories show in the chosen language too.
 - Android: from the next release on, the app comes ready to install, as an `.apk` beside each release.
 
 ### Fixed

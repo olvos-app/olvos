@@ -174,7 +174,8 @@
   display: none;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3) var(--space-2);
   border-bottom: 1px solid var(--border);
   background: var(--surface-2);
   font-size: var(--text-sm);
@@ -186,6 +187,13 @@
   flex: 1;
 }
 
+/* The grid measures from the left in every language; its cards read in their own direction. */
+.react-grid-layout {
+  direction: ltr;
+}
+:root[dir='rtl'] .react-grid-item {
+  direction: rtl;
+}
 /* Nothing selects while arranging: Firefox would drag the selected text instead of the card. */
 .editing .react-grid-item {
   -webkit-user-select: none;
@@ -199,10 +207,10 @@
 .editing .widget {
   outline: 1px dashed var(--border-strong);
 }
-/* The whole right edge is the resize handle; a slim grip shows on hover. */
-.editing .react-grid-item > .react-resizable-handle.react-resizable-handle-e {
+/* The whole far edge is the resize handle; a slim grip shows on hover. */
+.editing .react-grid-item > .react-resizable-handle {
   top: 0;
-  right: -9px;
+  inset-inline-end: -9px;
   bottom: 0;
   width: 18px;
   height: auto;
@@ -212,12 +220,12 @@
   cursor: ew-resize;
   z-index: 3;
 }
-.editing .react-grid-item > .react-resizable-handle.react-resizable-handle-e::after {
+.editing .react-grid-item > .react-resizable-handle::after {
   content: '';
   position: absolute;
   top: 50%;
   left: 50%;
-  right: auto;
+  inset-inline-end: auto;
   bottom: auto;
   width: 4px;
   height: 44px;
@@ -231,7 +239,7 @@
     background var(--dur-quick) var(--ease),
     height var(--dur-quick) var(--ease);
 }
-.editing .react-grid-item.resizing > .react-resizable-handle.react-resizable-handle-e::after {
+.editing .react-grid-item.resizing > .react-resizable-handle::after {
   height: 64px;
   background: var(--accent);
   opacity: 1;
@@ -241,10 +249,10 @@
   animation: widget-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @media (hover: hover) {
-  .editing .react-grid-item:hover > .react-resizable-handle.react-resizable-handle-e::after {
+  .editing .react-grid-item:hover > .react-resizable-handle::after {
     opacity: 1;
   }
-  .editing .react-grid-item > .react-resizable-handle.react-resizable-handle-e:hover::after {
+  .editing .react-grid-item > .react-resizable-handle:hover::after {
     height: 64px;
     background: var(--accent);
     opacity: 1;
@@ -252,7 +260,7 @@
 }
 /* No hover on touch (a tapped row would stay lit), so what hovering reveals is shown. */
 @media (hover: none) {
-  .editing .react-grid-item > .react-resizable-handle.react-resizable-handle-e::after {
+  .editing .react-grid-item > .react-resizable-handle::after {
     opacity: 0.6;
   }
 }
@@ -523,11 +531,11 @@
   grid-template-columns: minmax(70px, auto) minmax(0, 1fr) auto;
   align-items: baseline;
   gap: var(--space-3);
-  padding-left: var(--space-4);
-  border-left: 2px solid var(--border);
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--border);
 }
 .milestone-list li:first-child {
-  border-left-color: var(--accent);
+  border-inline-start-color: var(--accent);
 }
 .milestone-list li small {
   color: var(--text-3);
@@ -638,7 +646,7 @@ button.payment-row {
   background: none;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 @media (hover: hover) {

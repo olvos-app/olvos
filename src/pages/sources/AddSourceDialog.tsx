@@ -178,7 +178,7 @@ export function AddSourceDialog({
       <div className="setup-intro">
         <ProviderAvatar name={provider.name} website={provider.website} size={44} />
         <div>
-          <p>{provider.description}</p>
+          <p dir="auto">{provider.description}</p>
           <div className="catalog-tags" style={{ marginTop: 8 }}>
             <span className="chip accent">{authLabel(t, provider.auth.type)}</span>
             {provider.provides.map(x => (
@@ -306,7 +306,7 @@ export function AddSourceDialog({
                   variant="secondary"
                   type="button"
                   key={url}
-                  style={{ marginLeft: 0 }}
+                  style={{ marginInlineStart: 0 }}
                   onClick={() => applyAddress(url)}
                 >
                   {t('setup.use', { host: new URL(url).host })}

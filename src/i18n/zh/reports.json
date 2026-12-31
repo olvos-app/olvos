@@ -1,0 +1,118 @@
+{
+  "show": {
+    "spending": "支出",
+    "income": "收入",
+    "net": "收入减支出"
+  },
+  "by": {
+    "category": "类别",
+    "merchant": "商户",
+    "account": "账户",
+    "tag": "标签"
+  },
+  "byName": {
+    "category": "类别",
+    "merchant": "商户",
+    "account": "账户",
+    "tag": "标签"
+  },
+  "over": {
+    "total": "整个期间",
+    "month": "按月",
+    "quarter": "按季度",
+    "year": "按年"
+  },
+  "views": {
+    "table": "报表",
+    "flow": "资金流向",
+    "months": "净资产",
+    "year": "年度",
+    "tax": "纳税年度"
+  },
+  "back": "现金流",
+  "title": "报表",
+  "intro": "按你自己的问题查看财务。",
+  "viewLabel": "报表视图",
+  "nothing": "此期间没有内容",
+  "table": {
+    "title": "报表",
+    "savedName": "{{show}}，按{{by}}",
+    "save": "保存",
+    "export": "导出",
+    "exportLabel": "将此报表导出为CSV",
+    "showField": "显示",
+    "groupBy": "分组方式",
+    "time": "时间",
+    "saved": "已保存的报表",
+    "delete": "删除“{{name}}”",
+    "nothingText": "在顶部选择其他期间，或更改报表显示的内容。",
+    "region": "报表",
+    "total": "总计",
+    "tagNote": "带有两个标签的付款会出现在两行中，但在总计中只算一次。",
+    "more": "只显示金额最大的100行。另有{{count}}行较小的没有列出，但已计入总计。",
+    "loading": "正在加载报表…",
+    "readWhat": "此报表",
+    "updating": "正在更新…",
+    "previous": "上次的计算结果",
+    "thisPeriod": "此期间",
+    "savedWhat": "你保存的报表"
+  },
+  "flow": {
+    "other": "其他",
+    "inLine": "流入：{{name}} {{amount}}",
+    "outLine": "流出：{{name}} {{amount}}",
+    "title": "资金流向",
+    "subtitle": "此期间流入{{income}}，流出{{spending}}。",
+    "nothingText": "在顶部选择其他期间。",
+    "readWhat": "资金流向"
+  },
+  "months": {
+    "title": "每月净资产",
+    "recorded": "每月自动记录。",
+    "nothing": "还没有可显示的内容",
+    "add": "添加账户",
+    "nothingText": "添加账户后，Olvos会每月记录所有资产的价值。",
+    "month": "月份",
+    "netWorth": "净资产",
+    "change": "变化",
+    "saved": "储蓄",
+    "growth": "市场及其他",
+    "return": "收益率",
+    "index": "指数",
+    "fromPeak": "距最高点",
+    "soFar": "{{month}}至今",
+    "explain": "“变化”是当月净资产的变动。“储蓄”是流入减去流出；“市场及其他”是变化中余下的部分：市场涨跌、资产重新估值，以及未记为交易记录的内容。指数从100开始，只反映“市场及其他”。",
+    "rebuilt": "* 根据历史重建；之后的月份会即时记录。",
+    "unknown_other": "无法显示更早的月份，因为{{names}}没有过去的价值。从现在起，每个月都会自动记录。",
+    "readWhat": "每月净资产",
+    "noRate": "没有汇率，未计入：{{names}}。",
+    "netWorthNow": "当前净资产",
+    "changeSoFar": "本月至今",
+    "changeIn": "{{month}}的变化",
+    "since": "自{{month}}起"
+  },
+  "compare": {
+    "lastYearSoFar": "去年同期",
+    "yearBefore": "前一年",
+    "same": "与{{when}}相同",
+    "more": "比{{when}}多{{amount}}",
+    "less": "比{{when}}少{{amount}}"
+  },
+  "year": {
+    "none": "还没有交易记录",
+    "noneText": "有了收入或支出可以回顾后，这里会显示年度回顾。",
+    "title": "{{year}}年",
+    "titleSoFar": "{{year}}年至今",
+    "field": "年份",
+    "in": "流入",
+    "out": "流出",
+    "kept": "结余",
+    "rate": "占流入的{{rate}}%",
+    "where": "钱花到哪里",
+    "paidTo": "付款最多的对象",
+    "biggestMonth": "支出最多的月份：{{month}}，{{amount}}。",
+    "biggestPayment": "最大一笔付款：{{description}}，{{date}}，{{amount}}。",
+    "readWhat": "年度回顾"
+  },
+  "unconverted_other": "{{count}}笔付款的货币没有汇率，未计入。"
+}

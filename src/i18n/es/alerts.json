@@ -1,0 +1,107 @@
+{
+  "bell": "Alertas",
+  "bellCount": "Alertas ({{count}})",
+  "title": "Alertas",
+  "tryAgain": "Reintentar",
+  "checking": "Comprobando las alertas…",
+  "nothing": "Nada requiere tu atención",
+  "caughtUp": "Está todo al día.",
+  "dismissLabel": "Descartar: {{title}}",
+  "dismiss": "Descartar",
+  "snoozeLabel": "Posponer un día: {{title}}",
+  "tomorrow": "Mañana",
+  "settings": "Ajustes de alertas",
+  "unnamed": {
+    "source": "Una fuente",
+    "bill": "Un pago",
+    "contribution": "Un límite de aportación"
+  },
+  "items": {
+    "budget": {
+      "title": "{{name}}: presupuesto superado",
+      "detail": "El gasto ha superado el límite mensual completo, contando lo que se arrastra de meses anteriores.",
+      "figures": "Gastado: {{spent}} {{currency}}; límite: {{limit}} {{currency}}.",
+      "action": "Ver presupuesto"
+    },
+    "sourceExpired": {
+      "title": "Hay que volver a conectar {{name}}",
+      "detail": "Autoriza de nuevo el acceso para seguir recibiendo datos.",
+      "action": "Ver fuentes"
+    },
+    "sourceFailed": {
+      "title": "{{name}} no se pudo sincronizar",
+      "detail": "Los datos guardados no han cambiado. Revisa la fuente e inténtalo de nuevo.",
+      "action": "Ver fuentes"
+    },
+    "bill": {
+      "title": "{{name}} vence pronto",
+      "detail": "Un pago recurrente confirmado vence dentro de los días de aviso que elegiste.",
+      "figures": "Vence el {{date}}: {{amount}} {{currency}}.",
+      "action": "Ver pago"
+    },
+    "priceUp": {
+      "title": "{{name}} se ha movido con fuerza",
+      "detail": "Los precios diarios ajustados han subido al menos un 8 %.",
+      "action": "Ver posiciones"
+    },
+    "priceDown": {
+      "title": "{{name}} se ha movido con fuerza",
+      "detail": "Los precios diarios ajustados han bajado al menos un 8 %.",
+      "action": "Ver posiciones"
+    },
+    "contributionUsed": {
+      "title": "{{name}}: límite agotado",
+      "detail": "Has usado todo el límite anual, según el historial que tiene Olvos.",
+      "figures": "Usado: {{used}} {{currency}}; queda: {{remaining}} {{currency}}.",
+      "action": "Ver límites"
+    },
+    "contributionNearly": {
+      "title": "{{name}}: límite casi agotado",
+      "detail": "Has usado al menos el 90 % de un límite anual, según el historial que tiene Olvos.",
+      "figures": "Usado: {{used}} {{currency}}; queda: {{remaining}} {{currency}}.",
+      "action": "Ver límites"
+    },
+    "newsNegative": {
+      "title": "Las noticias sobre {{name}} son más bien negativas",
+      "detail": "Los {{count}} titulares puntuados de esta semana dan una media de {{score}} en una escala de −1 a 1. Es una lectura de titulares, no una previsión ni asesoramiento financiero.",
+      "action": "Ver noticias"
+    },
+    "newsPositive": {
+      "title": "Las noticias sobre {{name}} son más bien positivas",
+      "detail": "Los {{count}} titulares puntuados de esta semana dan una media de {{score}} en una escala de −1 a 1. Es una lectura de titulares, no una previsión ni asesoramiento financiero.",
+      "action": "Ver noticias"
+    },
+    "signalAbove": {
+      "title": "{{name}} ha superado su media de 200 días",
+      "detail": "Su cierre pasó por encima de la media de sus últimos 200 cierres el {{date}}.",
+      "action": "Ver señales"
+    },
+    "signalBelow": {
+      "title": "{{name}} ha caído por debajo de su media de 200 días",
+      "detail": "Su cierre pasó por debajo de la media de sus últimos 200 cierres el {{date}}.",
+      "action": "Ver señales"
+    },
+    "signalFall": {
+      "title": "{{name}} está un {{depth}} % por debajo de su máximo del año",
+      "detail": "Su cierre quedó un {{depth}} % o más por debajo de su cierre más alto del último año el {{date}}.",
+      "action": "Ver señales"
+    }
+  },
+  "record": "De las últimas {{cases}} veces que pasó esto, en {{higher}} el precio era más alto tres meses después.",
+  "recordFew": "Ha pasado muy pocas veces como para decir qué vino después.",
+  "signalNote": "Es lo que hizo el precio, no una previsión ni asesoramiento financiero.",
+  "kinds": {
+    "budget": "Un presupuesto ha superado su límite",
+    "source": "Una fuente requiere atención",
+    "bill": "Un pago vence pronto",
+    "price": "Una posición se ha movido con fuerza",
+    "contribution": "Un límite de aportación requiere atención",
+    "news": "Las noticias sobre un activo se inclinan hacia un lado",
+    "signal": "Un activo que sigues ha cruzado un nivel"
+  },
+  "open": "Abre Olvos para revisar esta alerta.",
+  "test": {
+    "title": "Notificación de prueba de Olvos",
+    "message": "Las notificaciones funcionan."
+  }
+}

@@ -99,7 +99,7 @@
   flex-direction: row;
   justify-content: space-between;
   padding: var(--space-3) var(--space-4);
-  text-align: left;
+  text-align: start;
 }
 .drop-zone.has-file > svg {
   flex: none;
@@ -326,7 +326,8 @@
 .health-issues {
   display: grid;
   gap: var(--space-4);
-  padding: 0 0 var(--space-4) calc(16px + var(--space-3));
+  padding-block: 0 var(--space-4);
+  padding-inline: calc(16px + var(--space-3)) 0;
 }
 .health-issues p {
   margin: var(--space-1) 0;

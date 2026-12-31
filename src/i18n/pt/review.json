@@ -1,0 +1,68 @@
+{
+  "others": {
+    "oneoffs_one": "{{count}} pagamento alto",
+    "oneoffs_many": "{{count}} pagamentos altos",
+    "oneoffs_other": "{{count}} pagamentos altos",
+    "matches_one": "{{count}} possível transferência ou reembolso",
+    "matches_many": "{{count}} possíveis transferências ou reembolsos",
+    "matches_other": "{{count}} possíveis transferências ou reembolsos",
+    "sort_one": "{{count}} transação sem categoria",
+    "sort_many": "{{count}} transações sem categoria",
+    "sort_other": "{{count}} transações sem categoria"
+  },
+  "title": "Para revisar",
+  "loading": "Transações para revisar",
+  "caughtUp": "Tudo em dia",
+  "caughtUpBody": "As novas transações aparecem aqui depois de cada sincronização ou importação.",
+  "fresh_one": "{{count}} nova transação. A categoria está certa? Pressione C para confirmar a primeira.",
+  "fresh_many": "{{count}} novas transações. A categoria está certa? Pressione C para confirmar a primeira.",
+  "fresh_other": "{{count}} novas transações. A categoria está certa? Pressione C para confirmar a primeira.",
+  "allConfirmed": "Todas as novas transações foram confirmadas.",
+  "undo": "Desfazer",
+  "confirmLabel": "Confirmar {{description}}",
+  "looksRight": "Está certo",
+  "allLookRight": "Todas estão certas",
+  "done": "Pronto",
+  "matches": {
+    "transfer": {
+      "title": "Transferência entre contas",
+      "effect": "Não vai contar como receita nem gasto."
+    },
+    "refund": {
+      "title": "Reembolso de uma compra",
+      "effect": "Reduz os gastos em vez de contar como receita."
+    },
+    "title": "Revisar correspondências",
+    "intro": "Isto parece dinheiro que não é de fato receita nem gasto. Nada muda até você confirmar.",
+    "out": "Saída: {{description}}, {{account}}, {{date}}",
+    "in": "Entrada: {{description}}, {{account}}, {{date}}",
+    "confirmed": "Confirmado",
+    "undo": "Desfazer",
+    "notMatch": "Não corresponde",
+    "confirm": "Confirmar",
+    "done": "Pronto",
+    "readWhat": "as correspondências sugeridas",
+    "none": "Nenhuma correspondência para revisar"
+  },
+  "oneoffs": {
+    "decided": {
+      "moved": "Dinheiro que você moveu: nem receita nem gasto",
+      "oneoff": "Pontual: fora das médias",
+      "normal": "Normal"
+    },
+    "title": "Pagamentos altos",
+    "intro": "Estes são muito maiores que o seu mês normal e podem distorcer suas receitas, gastos e médias. O que foram?",
+    "in": "Entrada",
+    "out": "Saída",
+    "where": "{{description}}, {{account}}, {{date}}",
+    "countedAs": "Contado como {{category}}",
+    "undo": "Desfazer",
+    "normal": "Normal",
+    "oneoff": "Pontual",
+    "moved": "Dinheiro que movi",
+    "done": "Pronto",
+    "readWhat": "seus pagamentos altos",
+    "none": "Nenhum pagamento alto para revisar"
+  },
+  "readWhat": "o que precisa ser conferido"
+}

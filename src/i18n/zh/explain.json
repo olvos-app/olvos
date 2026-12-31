@@ -1,0 +1,95 @@
+{
+  "netWorth": {
+    "title": "净资产的构成",
+    "open": "净资产的构成"
+  },
+  "flow": {
+    "in": "流入的构成",
+    "out": "流出的构成",
+    "kept": "结余的构成",
+    "open": "{{label}}的构成"
+  },
+  "summary": {
+    "accounts_other": "{{count}}个账户",
+    "atShare_other": "{{count}}个按你的份额",
+    "converted_other": "{{count}}个使用其他货币",
+    "byHand_other": "{{count}}个手动估值",
+    "old_other": "{{count}}个近期未更新",
+    "left_other": "{{count}}个未计入",
+    "partial_other": "{{count}}个的付款记录从这段时间才开始",
+    "unconverted_other": "{{count}}笔没有汇率的付款未计入",
+    "none": "还没有计入任何账户。"
+  },
+  "accounts": "账户",
+  "left": "未计入",
+  "outside": "不在这些合计中",
+  "reason": {
+    "hidden": "已隐藏",
+    "archived": "已关闭",
+    "unknown": "还没有对账单说明余额",
+    "noRate": "没有{{currency}}的汇率"
+  },
+  "meta": {
+    "source": "来自数据来源，{{date}}",
+    "hand": "手动输入，{{date}}",
+    "noDate": "没有日期",
+    "old": "自{{date}}起未更新",
+    "share": "你占{{share}}%",
+    "convertedToday": "{{currency}}，按今天的汇率",
+    "atCost": "部分持仓按买入价计算",
+    "rows_other": "{{count}}笔付款",
+    "dayRates": "{{currency}}，按每天的汇率",
+    "from": "最早的付款记录{{date}}",
+    "unconverted_other": "{{count}}笔没有汇率，未计入",
+    "usual": "平常为{{amount}}",
+    "none": "这段时间没有",
+    "sourceUndated": "来自数据来源",
+    "handUndated": "手动输入",
+    "cashPartial": "现金变动不完全清楚",
+    "convertedPlain": "{{currency}}，已换算",
+    "cost": "按买入价，{{date}}",
+    "typed": "手动输入的价格，{{date}}",
+    "quoted": "市场价格，{{date}}",
+    "costUndated": "按买入价",
+    "typedUndated": "手动输入的价格",
+    "quotedUndated": "市场价格",
+    "stale": {
+      "typed": "手动输入的价格，自{{date}}起未更新",
+      "quoted": "市场价格，自{{date}}起未更新",
+      "refresh": "自{{date}}起未刷新"
+    }
+  },
+  "transfers_other": "{{count}}笔自己账户之间的转账：既不算流入，也不算流出",
+  "pending_other": "{{count}}笔待入账付款，在银行入账前显示在合计旁边",
+  "total": "合计",
+  "readWhat": "这个数字的构成",
+  "investments": {
+    "title": "投资的构成",
+    "open": "投资的构成"
+  },
+  "unknownTotal": "缺少汇率，合计暂时未知",
+  "forecast": {
+    "title": "现金如何降到最低点",
+    "open": "现金如何降到最低点",
+    "start": "今天的现金",
+    "everyday": "日常支出，按平常水平",
+    "parts": {
+      "income": "预计收入",
+      "bills": "账单",
+      "cards": "信用卡还款",
+      "loans": "贷款还款",
+      "moves": "可用现金的转入和转出",
+      "freed": "即将可用的钱"
+    },
+    "lowest": "最低点，{{date}}",
+    "items": "到{{date}}为止",
+    "titleKnown": "按已知情况，现金如何降到最低点",
+    "lowestKnown": "已知情况下的最低点",
+    "itemsKnown": "在此之前已知的",
+    "knownOnly": "后面有些情况未知，现金可能会更低。",
+    "more_other": "还有{{count}}项"
+  },
+  "sameDate": "所有数值均来自{{date}}。",
+  "footnote": "合计使用每个账户最近保存的数值。",
+  "footnoteRates": "合计使用每个账户最近保存的数值，按{{date}}的汇率换算。"
+}

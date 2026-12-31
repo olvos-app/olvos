@@ -78,12 +78,12 @@
   flex: none;
   width: 7px;
   height: 7px;
-  border-right: 2px solid var(--text-3);
+  border-inline-end: 2px solid var(--text-3);
   border-bottom: 2px solid var(--text-3);
-  transform: rotate(-45deg);
+  transform: rotate(calc(-45deg * var(--along)));
 }
 .overlap-row[open] summary::before {
-  transform: rotate(45deg);
+  transform: rotate(calc(45deg * var(--along)));
 }
 .overlap-row summary > .identity {
   flex: 1;
@@ -189,7 +189,7 @@
   white-space: normal;
 }
 .research-list .text-button {
-  text-align: left;
+  text-align: start;
   white-space: normal;
   max-width: 100%;
 }
@@ -471,13 +471,13 @@
   white-space: nowrap;
 }
 .share-list li > span.num {
-  text-align: right;
+  text-align: end;
   color: var(--text-3);
 }
 /* A part opened to its holdings spans the full width under its row. */
 .share-list .text-button {
   justify-self: start;
-  text-align: left;
+  text-align: start;
 }
 .share-list .share-parts li {
   display: flex;

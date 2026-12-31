@@ -78,7 +78,7 @@
 .legend-inline .dot {
   width: 8px;
   height: 8px;
-  margin-left: var(--space-2);
+  margin-inline-start: var(--space-2);
   border-radius: var(--radius-xs);
 }
 :root[data-text-beyond] .legend-inline {
@@ -354,7 +354,7 @@ button.month-pin[aria-pressed='true'] {
   border-radius: var(--radius-sm);
 }
 .diverging li > strong {
-  text-align: right;
+  text-align: end;
 }
 @media (max-width: 640px) {
   .diverging li {
@@ -432,7 +432,7 @@ button.month-pin[aria-pressed='true'] {
 }
 .diverging-half.loss {
   justify-content: flex-end;
-  border-right: 1px solid var(--border-strong);
+  border-inline-end: 1px solid var(--border-strong);
 }
 .diverging-half i {
   display: block;
@@ -441,11 +441,15 @@ button.month-pin[aria-pressed='true'] {
 }
 .diverging-half.loss i {
   background: var(--negative);
-  border-radius: var(--radius-xs) 0 0 var(--radius-xs);
+  border-radius: 0;
+  border-start-start-radius: var(--radius-xs);
+  border-end-start-radius: var(--radius-xs);
 }
 .diverging-half.gain i {
   background: var(--positive);
-  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  border-radius: 0;
+  border-start-end-radius: var(--radius-xs);
+  border-end-end-radius: var(--radius-xs);
 }
 
 .split {
@@ -481,7 +485,7 @@ button.month-pin[aria-pressed='true'] {
 }
 .split-legend small {
   color: var(--text-3);
-  text-align: right;
+  text-align: end;
 }
 
 :root[data-text-beyond] .right > strong,

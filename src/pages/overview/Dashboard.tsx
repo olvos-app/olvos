@@ -21,6 +21,7 @@ import { isReading, Steady, watchReading } from '../../components/ui/Steady';
 import { Segmented } from '../../components/ui/ui';
 import type overviewText from '../../i18n/en/overview.json';
 import { dialogStep } from '../../lib/dialogsteps';
+import { readsRtl } from '../../lib/direction.mjs';
 import { scrollMotion } from '../../lib/motion';
 import {
   addWidget,
@@ -75,6 +76,10 @@ function useWidth<T extends HTMLElement>() {
 // Widgets are as tall as their content: 1px grid rows and each widget's measured height. Only order and width are
 // chosen.
 const GAP = 16;
+
+/** The grid counts columns from the left, so in a right-to-left language each card is placed from the other side. */
+const turned = <T extends { x: number; w: number }>(item: T): T =>
+  readsRtl() ? { ...item, x: 12 - item.x - item.w } : item;
 
 function useHeights() {
   const [heights, setHeights] = useState<Record<string, number>>(() => ({ ...lastHeights }));
@@ -466,9 +471,9 @@ export function Dashboard({ editing, onDone }: { editing: boolean; onDone: () =>
         <GridLayout
           width={width}
           gridConfig={{ cols: 12, rowHeight: 1, margin: [GAP, 0], containerPadding: [0, 0] }}
-          layout={placed}
+          layout={placed.map(turned)}
           dragConfig={{ enabled: editing, handle: '.drag-handle', cancel: 'button' }}
-          resizeConfig={{ enabled: editing, handles: ['e'] }}
+          resizeConfig={{ enabled: editing, handles: [readsRtl() ? 'w' : 'e'] }}
           compactor={verticalCompactor}
           onDragStop={() => void (changed.current = true)}
           onResizeStop={() => void (changed.current = true)}
@@ -476,7 +481,7 @@ export function Dashboard({ editing, onDone }: { editing: boolean; onDone: () =>
             editing &&
             // The grid's report can predate a widget just added, so it never removes one: only Remove does.
             setDraft(d => {
-              const placed = new Map([...next].map(({ i, x, y, w, h }) => [i, { x, y, w, h }]));
+              const placed = new Map([...next].map(turned).map(({ i, x, y, w, h }) => [i, { x, y, w, h }]));
               return (d ?? layout).map(item => ({ ...item, ...placed.get(item.i) }));
             })
           }

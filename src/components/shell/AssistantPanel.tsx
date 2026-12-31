@@ -14,6 +14,7 @@ import { type AiProviders, getAiProviders, peek } from '../../lib/api';
 import { assistantSession, PANEL_WIDTH, useAssistantSession } from '../../lib/assistantSession';
 import { NARROW } from '../../lib/breakpoints';
 import { dialogStep } from '../../lib/dialogsteps';
+import { readsRtl } from '../../lib/direction.mjs';
 import { LoadState } from '../ui/LoadState';
 
 // The conversation itself loads on its own, only once the panel is first opened.
@@ -167,7 +168,7 @@ export function AssistantPanel({ available }: { available: boolean }) {
             aria-valuenow={session.width}
             tabIndex={0}
             onKeyDown={e => {
-              const step = e.key === 'ArrowLeft' ? 40 : e.key === 'ArrowRight' ? -40 : 0;
+              const step = (e.key === 'ArrowLeft' ? 40 : e.key === 'ArrowRight' ? -40 : 0) * (readsRtl() ? -1 : 1);
               if (!step) return;
               e.preventDefault();
               assistantSession.setWidth(assistantSession.get().width + step);
@@ -179,7 +180,8 @@ export function AssistantPanel({ available }: { available: boolean }) {
               // It moves by as much as the pointer does, from wherever the edge was grabbed.
               const startX = e.clientX;
               const startWidth = assistantSession.get().width;
-              const move = (event: PointerEvent) => assistantSession.setWidth(startWidth + startX - event.clientX);
+              const move = (event: PointerEvent) =>
+                assistantSession.setWidth(startWidth + (startX - event.clientX) * (readsRtl() ? -1 : 1));
               const stop = () => {
                 handle.removeEventListener('pointermove', move);
                 handle.removeEventListener('pointerup', stop);

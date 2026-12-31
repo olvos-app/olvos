@@ -1,0 +1,22 @@
+{
+  "noneYet": "Aucune opération ne contient encore ce texte ; les prochaines seront classées.",
+  "transactions_one": "{{count}} opération",
+  "transactions_many": "{{count}} opérations",
+  "transactions_other": "{{count}} opérations",
+  "withoutCategory": "{{count}} sans catégorie",
+  "byHand": "{{count}} choisies à la main ne changent pas",
+  "split": "Répartie ({{count}})",
+  "change": "Catégorie : {{category}}. Changer",
+  "category": "Catégorie",
+  "choose": "Choisir une catégorie…",
+  "remember": "Classer les opérations semblables de la même façon, maintenant et plus tard",
+  "rememberNow": "Classer toutes les opérations semblables que tu as déjà",
+  "noneYetNow": "Aucune autre de tes opérations ne contient ce texte.",
+  "containing": "Opérations contenant",
+  "textToMatch": "Texte à rechercher",
+  "tooShort": "Utilise au moins 3 caractères.",
+  "examples": "Exemples",
+  "cancel": "Annuler",
+  "saving": "Enregistrement…",
+  "save": "Enregistrer"
+}

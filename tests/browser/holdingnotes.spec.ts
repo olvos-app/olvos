@@ -23,7 +23,7 @@ for (const width of [1280, 390]) {
     const save = page.getByRole('button', { name: 'Save', exact: true });
     await expect(save).toBeDisabled();
     await note.fill('Bought for the long run; sell only if the business changes.');
-    await page.getByRole('combobox', { name: 'Tags', exact: true }).fill('Core, long term');
+    await page.getByRole('combobox', { name: 'Tags', exact: true }).fill('Core，long term'); // a Chinese comma separates tags too
     await save.click();
     await expect(page.getByRole('status')).toHaveText('Saved');
     await page.reload();

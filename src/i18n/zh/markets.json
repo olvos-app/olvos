@@ -1,0 +1,356 @@
+{
+  "demo": "演示中的价格和日期都是虚构的，不是真实行情。",
+  "ranges": {
+    "1d": "1天",
+    "5d": "5天",
+    "1m": "1个月",
+    "6m": "6个月",
+    "ytd": "今年",
+    "1y": "1年",
+    "5y": "5年",
+    "max": "最长"
+  },
+  "title": "市场",
+  "intro": "任何股票、基金、ETF或加密货币：今天的价格，以及它是怎么走到这里的。",
+  "recent": "最近查看",
+  "financials": {
+    "title": "财务数据",
+    "subtitle": "公司公布的业绩，以{{currency}}计。",
+    "period": "周期",
+    "annual": "年度",
+    "quarterly": "季度",
+    "periodColumn": "报告期",
+    "year": "{{year}}",
+    "revenue": "营业收入",
+    "netIncome": "净利润",
+    "freeCashFlow": "自由现金流",
+    "margin": "净利率",
+    "chart": "营业收入、净利润和自由现金流，{{period}}",
+    "note": "数据来自价格服务，按各报告期的截止日期列出。各公司的财年起止不同。"
+  },
+  "news": {
+    "title": "相关新闻",
+    "subtitle": "来自价格服务和你已开启的新闻来源的近期标题。点击链接会打开原网站。",
+    "tone": {
+      "positive": "正面",
+      "mixed": "中性",
+      "negative": "负面"
+    },
+    "toneSummary_other": "本周{{count}}条已评分标题的情绪：{{score}}，范围从−1到1。",
+    "headlineTone": {
+      "positive": "情绪正面",
+      "mixed": "情绪中性",
+      "negative": "情绪负面"
+    },
+    "via": "来自{{provider}}",
+    "toneNote": "情绪是新闻来源对每篇报道中该品种的评分，不是预测，也不构成投资建议。",
+    "assistantTone": {
+      "positive": "情绪正面（由你的助手判断）",
+      "mixed": "情绪中性（由你的助手判断）",
+      "negative": "情绪负面（由你的助手判断）"
+    },
+    "toneNoteAssistant": "情绪是新闻来源对每篇报道中该品种的评分；标明的则是你的助手对标题的判断，可能有误。这不是预测，也不构成投资建议。",
+    "more_other": "还有{{count}}条标题"
+  },
+  "similar": {
+    "title": "大家还在看",
+    "subtitle": "价格服务认为与它相关的上市品种，附今日涨跌。"
+  },
+  "held": {
+    "title": "你的持仓今日表现",
+    "subtitle": "你的持仓自前一收盘价以来的涨跌",
+    "covered_other": "{{total}}项持仓中有{{count}}项今天有价格",
+    "coveredLargest_other": "最大的{{shown}}项持仓中有{{count}}项今天有价格（共{{total}}项）",
+    "unavailable": "暂时没有你的持仓价格",
+    "noPrices": "公共价格服务今天没有你任何持仓的价格。",
+    "offline": "价格服务没有响应，请稍后再试。",
+    "view": "持仓显示方式",
+    "map": "热力图",
+    "list": "列表",
+    "mapLabel": "持仓大小按市值，颜色按今日涨跌",
+    "estimate": "今日约",
+    "saved": "上次同步时的市值",
+    "savedOn": "{{date}}的市值",
+    "mismatch": "与今天的价格对不上",
+    "from_other": "基于{{count}}项持仓",
+    "estimateNote": "用你持有的数量，以及该上市品种的现价与前一收盘价之差计算。",
+    "showAll": "显示全部{{count}}项",
+    "showFewer": "收起",
+    "checking": "正在查询今天的价格"
+  },
+  "calendar": {
+    "title": "你的持仓近期日程",
+    "subtitle": "未来{{days}}天内的财报和股息日期，以公司公布为准",
+    "none": "未来{{days}}天内，你的持仓没有已公布的财报或股息日期。",
+    "until": "至{{date}}",
+    "all": "显示全部{{count}}个日期",
+    "fewer": "收起",
+    "kind": {
+      "results": "财报",
+      "exDividend": "除息日",
+      "dividend": "派息日"
+    }
+  },
+  "overview": {
+    "title": "今日市场",
+    "subtitle": "当日涨跌，来自公共价格服务。",
+    "asOf": "截至{{time}}",
+    "unavailable": "暂时没有价格。你仍可搜索这里已保存的内容。",
+    "groups": "市场",
+    "line": "{{name}}今日走势，与前一收盘价相比",
+    "group": {
+      "indices": "指数",
+      "crypto": "加密货币",
+      "commodities": "大宗商品",
+      "currencies": "外汇与利率"
+    },
+    "names": {
+      "sp500": "标普500",
+      "nasdaq": "纳斯达克综合指数",
+      "dow": "道琼斯",
+      "stoxx50": "欧洲斯托克50",
+      "dax": "德国DAX",
+      "ftse": "富时100",
+      "nikkei": "日经225",
+      "hangSeng": "恒生指数",
+      "bitcoin": "比特币",
+      "ether": "以太币",
+      "solana": "Solana",
+      "xrp": "XRP",
+      "gold": "黄金",
+      "silver": "白银",
+      "platinum": "铂金",
+      "copper": "铜",
+      "wti": "WTI原油",
+      "brent": "布伦特原油",
+      "gas": "天然气",
+      "eurUsd": "EUR/USD",
+      "gbpUsd": "GBP/USD",
+      "eurGbp": "EUR/GBP",
+      "usdJpy": "USD/JPY",
+      "usdChf": "USD/CHF",
+      "us10y": "美国10年期国债收益率"
+    }
+  },
+  "forget": "从记录中移除{{symbol}}",
+  "prices": "价格",
+  "unwatch": "移出自选",
+  "watchHint": "在“市场”页面随时关注这个品种",
+  "watching": "已自选",
+  "watch": "加自选",
+  "addHolding": "添加到我的持仓",
+  "price": "价格",
+  "live": "实时，{{time}}",
+  "savedPrice": "已保存的价格，{{date}}",
+  "change": "涨跌，{{range}}",
+  "changeAlone": "涨跌",
+  "sinceCloseBefore": "自{{date}}前一收盘价以来{{percent}}%",
+  "loadingRange": "正在加载{{range}}…",
+  "rangeWhat": "{{range}}的价格",
+  "since": "自{{date}}以来{{percent}}%",
+  "today": "今天",
+  "yearRange": "一年区间",
+  "youHold": "你持有",
+  "history": "价格走势",
+  "compare": {
+    "label": "对比",
+    "none": "不对比",
+    "world": "MSCI World",
+    "loading": "正在加载对比数据…",
+    "failed": "暂时没有可对比的价格。"
+  },
+  "range": "时间范围",
+  "noHistory": "这个时间范围内没有价格记录。",
+  "priceNote": "{{cadence}}价格，以{{currency}}计。如有K线，采用所报告的开盘、最高、最低和收盘价。",
+  "weekly": "每周",
+  "monthly": "每月",
+  "daily": "每日",
+  "fiveMinute": "每5分钟",
+  "halfHourly": "每半小时",
+  "between": "介于{{low}}和{{high}}之间，位于区间的{{percent}}%处",
+  "watchlist": "自选",
+  "watchlistNote_other": "你关注的{{count}}个上市品种",
+  "noPrice": "无价格",
+  "search": {
+    "label": "查找资产",
+    "placeholder": "名称、代码或ISIN",
+    "nothingFound": "没有找到“{{query}}”。",
+    "offline": "已保存的内容中没有匹配项，价格服务已关闭或无法连接。",
+    "results": "{{label}}的结果"
+  },
+  "dividends": {
+    "title": "已派股息",
+    "note": "每份金额，以{{currency}}计，对应图表的时间范围：选择“最长”可查看全部记录。数据来自价格服务，并非每个品种都有。",
+    "year": "年份",
+    "payments": "派息次数",
+    "perUnit": "每份",
+    "latest": "最近一次：{{date}}，{{amount}}"
+  },
+  "feed": {
+    "title": "你关注的新闻",
+    "subtitle_other": "你持有或关注的{{count}}个上市品种的新闻标题，最新的在前。",
+    "reading": "正在读取最新标题…",
+    "first": "首次读取新闻标题，可能需要一点时间。",
+    "leans": "本周标题情绪有明显倾向的品种",
+    "lean": {
+      "positive": "{{name}}：偏正面",
+      "negative": "{{name}}：偏负面"
+    },
+    "note": "标题来自价格服务和你已开启的新闻来源，每次打开本页会读取几个品种。情绪是对标题的评分，不是预测。"
+  },
+  "signals": {
+    "title": "信号",
+    "subtitle": "基于截至{{date}}的{{count}}个每日收盘价",
+    "steps": {
+      "strongSell": "强烈卖出",
+      "sell": "卖出",
+      "neutral": "中性",
+      "buy": "买入",
+      "strongBuy": "强烈买入"
+    },
+    "vote": {
+      "buy": "买入",
+      "sell": "卖出",
+      "neutral": "中性"
+    },
+    "analysts": {
+      "title": "分析师",
+      "info": "由价格服务提供的、跟踪该品种的分析师看法：本月有多少人给出强烈买入、买入、持有、卖出或强烈卖出，以及他们的平均目标价。这是他人的观点，原样转述。",
+      "dial": "分析师：{{reading}}，来自{{count}}位分析师。",
+      "bar": "强烈买入{{strongBuy}}，买入{{buy}}，持有{{hold}}，卖出{{sell}}，强烈卖出{{strongSell}}",
+      "hold": "持有",
+      "from_other": "{{count}}位分析师",
+      "asOf": "{{date}}的数据。",
+      "old": "{{date}}的数据，可能已过时",
+      "targets": "目标价{{low}}至{{high}}，平均{{mean}}",
+      "targetsClose": "目标价{{low}}至{{high}}，平均{{mean}}，最近收盘价{{price}}",
+      "meanLegend": "平均目标价{{mean}}",
+      "bandLegend": "目标价{{low}}至{{high}}",
+      "nowLegend": "最近收盘价{{price}}"
+    },
+    "chart": {
+      "title": "过去一年及其均线",
+      "close": "收盘价",
+      "average50": "50日均线",
+      "average200": "200日均线"
+    },
+    "since": "自{{date}}起",
+    "span": {
+      "month": "一个月",
+      "quarter": "三个月"
+    },
+    "record": "此前{{cases}}次同类情况中，有{{higher}}次在{{span}}后上涨，平均{{average}}",
+    "tooFew_other": "此前只有{{count}}次情况有其后{{span}}的价格：次数太少，无法判断",
+    "trend200": {
+      "title": "价格与200日均线",
+      "above": "高于200日均线",
+      "below": "低于200日均线",
+      "level": "与200日均线持平"
+    },
+    "trend50": {
+      "title": "价格与50日均线",
+      "above": "高于50日均线",
+      "below": "低于50日均线",
+      "level": "与50日均线持平"
+    },
+    "trend20": {
+      "title": "20日均线"
+    },
+    "cross": {
+      "title": "50日与200日均线",
+      "above": "50日均线高于200日均线",
+      "below": "50日均线低于200日均线",
+      "level": "50日均线与200日均线持平"
+    },
+    "strength": {
+      "title": "近期势头",
+      "strong": "势头强：最近14次变动以上涨为主",
+      "weak": "势头弱：最近14次变动以下跌为主",
+      "middle": "最近14次变动涨跌大致相当",
+      "meter": "{{value}}，范围从0（最近14次变动全部下跌）到100（全部上涨），按每次幅度加权；30及以下为弱势，70及以上为强势"
+    },
+    "pace": {
+      "title": "最近一个月",
+      "rank": "过去一年里，{{rank}}%的单月涨跌低于这次",
+      "meter": "高于过去一年{{rank}}%的单月涨跌"
+    },
+    "drawdown": {
+      "title": "在一年区间中的位置",
+      "below": "低于过去一年的最高收盘价（{{date}}）",
+      "atHigh": "处于高点",
+      "atHighDetail": "过去一年的最高收盘价",
+      "meter": "最近收盘价{{close}}，介于一年最低收盘价{{low}}和最高收盘价{{high}}之间",
+      "fell": "从一年高点下跌{{depth}}%后："
+    },
+    "volume": {
+      "title": "成交量",
+      "times": "平时的{{ratio}}倍",
+      "quiet": "近期成交少于平常月份",
+      "usual": "成交与平常月份相当",
+      "busy_up": "成交远超平时，价格上涨",
+      "busy_down": "成交远超平时，价格下跌",
+      "busy_flat": "成交远超平时，价格变化不大",
+      "meter": "最近一个月的成交量是平常月份的{{ratio}}倍"
+    },
+    "swings": {
+      "title": "波动",
+      "calm": "按最近一个月折算成年波动：比平时的{{usual}}更平稳",
+      "usual": "按最近一个月折算成年波动：与平时的{{usual}}相当",
+      "unsettled": "按最近一个月折算成年波动：大于平时的{{usual}}",
+      "meter": "按最近一个月折算，年波动{{now}}，平时为{{usual}}"
+    },
+    "note": "每项记录都只是该品种自己的过去，说明不了接下来会怎样。分析师的看法属于他们自己，原样转述。"
+  },
+  "followed": {
+    "title": "你关注的信号",
+    "reading": "正在计算最新信号…",
+    "first": "首次计算信号，可能需要一点时间。",
+    "subtitle_other": "你持有或关注的{{count}}个上市品种中，{{shown}}个的最近收盘价处于什么位置",
+    "order": {
+      "label": "排序",
+      "changed": "有变化的在前",
+      "up": "涨幅最大",
+      "down": "跌幅最大"
+    },
+    "long": "200日",
+    "short": "50日",
+    "month": "最近一个月",
+    "line": "{{name}}：过去一年收盘价走势",
+    "side": {
+      "above": "高{{distance}}",
+      "below": "低{{distance}}",
+      "level": "持平"
+    },
+    "below": "低于一年高点{{below}}",
+    "atHigh": "处于一年高点",
+    "asOf": "截至{{date}}：不是最新",
+    "changed": {
+      "long": {
+        "above": "本周升破200日均线",
+        "below": "本周跌破200日均线"
+      },
+      "short": {
+        "above": "本周升破50日均线",
+        "below": "本周跌破50日均线"
+      },
+      "fall": "本周跌至低于一年高点{{depth}}%"
+    },
+    "unread_other": "还有{{count}}个上市品种尚未计算。每次打开本页会处理几个。",
+    "note": "显示最近收盘价相对200日、50日均线和一年区间的位置，只采用已收盘的交易日。打开某个品种可查看全部指标及其记录。这里说的是价格现在的位置，不是接下来的走势。",
+    "rangeMeter": "最近收盘价位于一年最低与最高收盘价之间的{{position}}%处",
+    "showAll": "显示全部{{count}}个",
+    "showFewer": "收起",
+    "readWhat": "你关注的信号"
+  },
+  "notAdvice": "不构成投资建议。",
+  "watchlistWhat": "你的自选",
+  "fromPreviousClose": "较前一收盘价",
+  "details": {
+    "failed": "无法读取财务数据和新闻。",
+    "none": "这个品种还没有财务数据或新闻。",
+    "sections": "品种详情栏目",
+    "facts": "资料",
+    "more": "财务与新闻"
+  },
+  "dayUnknown": "日期未注明"
+}

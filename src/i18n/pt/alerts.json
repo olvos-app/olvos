@@ -1,0 +1,107 @@
+{
+  "bell": "Alertas",
+  "bellCount": "Alertas ({{count}})",
+  "title": "Alertas",
+  "tryAgain": "Tentar de novo",
+  "checking": "Verificando os alertas…",
+  "nothing": "Nada precisa da sua atenção",
+  "caughtUp": "Está tudo em dia.",
+  "dismissLabel": "Dispensar: {{title}}",
+  "dismiss": "Dispensar",
+  "snoozeLabel": "Adiar por um dia: {{title}}",
+  "tomorrow": "Amanhã",
+  "settings": "Ajustes de alertas",
+  "unnamed": {
+    "source": "Uma fonte",
+    "bill": "Uma conta a pagar",
+    "contribution": "Um limite de contribuição"
+  },
+  "items": {
+    "budget": {
+      "title": "{{name}} passou do orçamento",
+      "detail": "Os gastos passaram do limite mensal completo, incluindo o que sobrou de meses anteriores, se conhecido.",
+      "figures": "Gastos: {{spent}} {{currency}}; limite: {{limit}} {{currency}}.",
+      "action": "Ver orçamento"
+    },
+    "sourceExpired": {
+      "title": "{{name}} precisa ser reconectada",
+      "detail": "Autorize o acesso de novo para retomar as atualizações.",
+      "action": "Ver fontes"
+    },
+    "sourceFailed": {
+      "title": "Não foi possível sincronizar {{name}}",
+      "detail": "Os dados salvos não mudaram. Confira a fonte e tente de novo.",
+      "action": "Ver fontes"
+    },
+    "bill": {
+      "title": "{{name}} vence em breve",
+      "detail": "Um pagamento recorrente confirmado vence dentro do prazo do seu lembrete.",
+      "figures": "Vence em {{date}}: {{amount}} {{currency}}.",
+      "action": "Ver conta a pagar"
+    },
+    "priceUp": {
+      "title": "{{name}} variou muito",
+      "detail": "Os preços diários ajustados subiram pelo menos 8%.",
+      "action": "Ver posições"
+    },
+    "priceDown": {
+      "title": "{{name}} variou muito",
+      "detail": "Os preços diários ajustados caíram pelo menos 8%.",
+      "action": "Ver posições"
+    },
+    "contributionUsed": {
+      "title": "{{name}} se esgotou",
+      "detail": "Todo o limite anual já foi usado, segundo o histórico que o Olvos tem.",
+      "figures": "Usado: {{used}} {{currency}}; restante: {{remaining}} {{currency}}.",
+      "action": "Ver limites"
+    },
+    "contributionNearly": {
+      "title": "{{name}} está quase no fim",
+      "detail": "Pelo menos 90% de um limite anual já foi usado, segundo o histórico que o Olvos tem.",
+      "figures": "Usado: {{used}} {{currency}}; restante: {{remaining}} {{currency}}.",
+      "action": "Ver limites"
+    },
+    "newsNegative": {
+      "title": "As notícias sobre {{name}} pendem para o negativo",
+      "detail": "As {{count}} manchetes avaliadas desta semana têm média de {{score}}, em uma escala de −1 a 1. É uma leitura das manchetes, não uma previsão nem uma recomendação financeira.",
+      "action": "Ver notícias"
+    },
+    "newsPositive": {
+      "title": "As notícias sobre {{name}} pendem para o positivo",
+      "detail": "As {{count}} manchetes avaliadas desta semana têm média de {{score}}, em uma escala de −1 a 1. É uma leitura das manchetes, não uma previsão nem uma recomendação financeira.",
+      "action": "Ver notícias"
+    },
+    "signalAbove": {
+      "title": "{{name}} subiu acima da média de 200 dias",
+      "detail": "O fechamento ficou acima da média dos últimos 200 fechamentos em {{date}}.",
+      "action": "Ver sinais"
+    },
+    "signalBelow": {
+      "title": "{{name}} caiu abaixo da média de 200 dias",
+      "detail": "O fechamento ficou abaixo da média dos últimos 200 fechamentos em {{date}}.",
+      "action": "Ver sinais"
+    },
+    "signalFall": {
+      "title": "{{name}} está {{depth}}% abaixo da máxima do ano",
+      "detail": "Em {{date}}, o fechamento ficou {{depth}}% ou mais abaixo do maior fechamento do último ano.",
+      "action": "Ver sinais"
+    }
+  },
+  "record": "Nas últimas {{cases}} vezes em que isso aconteceu, o preço estava mais alto três meses depois em {{higher}} delas.",
+  "recordFew": "Há poucos casos anteriores registrados para dizer o que veio depois.",
+  "signalNote": "É o que o preço fez, não uma previsão nem uma recomendação financeira.",
+  "kinds": {
+    "budget": "Um orçamento passou do limite",
+    "source": "Uma fonte precisa de atenção",
+    "bill": "Uma conta a pagar vence em breve",
+    "price": "Uma posição variou muito",
+    "contribution": "Um limite de contribuição precisa de atenção",
+    "news": "As notícias sobre um ativo pendem para um lado",
+    "signal": "Um ativo que você acompanha cruzou uma linha"
+  },
+  "open": "Abra o Olvos para ver este alerta.",
+  "test": {
+    "title": "Notificação de teste do Olvos",
+    "message": "As notificações estão conectadas."
+  }
+}

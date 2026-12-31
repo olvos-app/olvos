@@ -315,7 +315,7 @@ export function ProChart({
           })}
         </p>
       )}
-      <div className="pro-body" style={{ height: full ? undefined : height + Math.max(0, panes - 1) * 96 }}>
+      <div className="pro-body" dir="ltr" style={{ height: full ? undefined : height + Math.max(0, panes - 1) * 96 }}>
         <DrawingTools drawings={drawings} ready={ready > 0} open={tools} />
         <div
           className="pro-plot price-chart-plot"

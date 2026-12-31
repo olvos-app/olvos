@@ -1,0 +1,72 @@
+{
+  "readSavedError": "No se pudieron leer los enlaces de precios guardados.",
+  "readError": "No se pudo leer el enlace de precio.",
+  "summary": "Precio desde un enlace",
+  "summaryLinked": "Precio desde un enlace, vinculado",
+  "lastPrice": "Último precio {{price}}, {{date}}",
+  "lastSuccess": "Última consulta correcta: {{date}}",
+  "template": "Empezar con una plantilla",
+  "templatePlaceholder": "Empezar con una plantilla (opcional)",
+  "templateTerms": "{{hint}} Comprueba que las condiciones del sitio lo permiten.",
+  "fillIn": "Rellenar el enlace",
+  "url": "Enlace HTTPS",
+  "urlLabel": "URL del precio",
+  "format": "Formato del precio",
+  "webPage": "Página web",
+  "selector": "Selector del precio",
+  "selectorPlaceholder": "#price o .quote .value",
+  "selectorHint": "El selector CSS del elemento que muestra el precio. Se leen números como 1.234,56 € o $1,234.56.",
+  "dateSelector": "Selector de la fecha (opcional)",
+  "dateSelectorHint": "El elemento debe tener el formato AAAA-MM-DD. Sin él, se usa la fecha de hoy.",
+  "pricePath": "Ruta del precio",
+  "priceColumn": "Columna del precio",
+  "datePath": "Ruta de la fecha (opcional)",
+  "dateColumn": "Columna de la fecha",
+  "dateHint": "Las fechas deben tener el formato AAAA-MM-DD. Sin ruta de la fecha, se usa la de hoy.",
+  "headers": "Cabeceras de la petición (opcional)",
+  "headersHint": "Para una fuente que necesita una clave de API. Los valores se guardan cifrados en tu servidor y no se vuelven a mostrar.",
+  "headerSaved": "{{name}}: guardada",
+  "headerName": "Nombre de la cabecera {{n}}",
+  "headerValue": "Valor de la cabecera {{n}}",
+  "remove": "Eliminar",
+  "replaceHeaders": "Sustituir cabeceras",
+  "addHeader": "Añadir una cabecera",
+  "multiplier": "Multiplicador",
+  "multiplierLabel": "Multiplicador del precio",
+  "multiplierHint": "Precio en {{currency}}. Usa 0.01 para pasar de peniques a libras.",
+  "found": "Encontrado {{price}}, {{date}}",
+  "checking": "Comprobando…",
+  "test": "Probar",
+  "save": "Guardar enlace",
+  "checkNow": "Comprobar ahora",
+  "stop": "Dejar de usar el enlace",
+  "savedWithHolding": "El enlace se guardará con esta posición.",
+  "templates": {
+    "coingecko": {
+      "name": "CoinGecko (cripto)",
+      "code": "ID de la moneda",
+      "hint": "Como aparece en la dirección de CoinGecko, p. ej. bitcoin o usd-coin. No necesita clave."
+    },
+    "euronext": {
+      "name": "Euronext (acciones y fondos europeos)",
+      "code": "ISIN-mercado",
+      "hint": "El ISIN y el código del mercado, p. ej. NL0010273215-XAMS."
+    },
+    "ft-etf": {
+      "name": "Financial Times (ETF de Londres)",
+      "code": "Símbolo",
+      "hint": "El símbolo en Londres, p. ej. VWRL. Los precios vienen en peniques y se pasan a libras."
+    },
+    "ft-fund": {
+      "name": "Financial Times (fondos)",
+      "code": "ISIN",
+      "hint": "El ISIN del fondo, p. ej. GB00B3X7QG63. El precio está en la moneda en la que lo tienes."
+    },
+    "twelvedata": {
+      "name": "Twelve Data (con tu clave)",
+      "code": "Símbolo",
+      "hint": "El símbolo tal como aparece en Twelve Data, p. ej. AAPL o VWCE:XETR."
+    }
+  },
+  "stopNote": "Las cabeceras guardadas no se pueden volver a mostrar. Para usar el enlace más adelante, tendrías que escribirlas otra vez."
+}

@@ -26,7 +26,7 @@
 .usual-row .pair-bars small {
   grid-column: auto;
   margin: 0;
-  text-align: right;
+  text-align: end;
   color: var(--text-2);
   font-size: var(--text-xs);
 }
@@ -65,7 +65,7 @@
   gap: var(--space-3);
 }
 .target-pairs small {
-  text-align: right;
+  text-align: end;
   color: var(--text-2);
   font-size: var(--text-xs);
 }
@@ -222,14 +222,14 @@
   font-size: var(--text-sm);
   color: var(--text-2);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: end;
 }
 
 @media (max-width: 640px) {
   .plan-comparison > :first-child,
   .plan-comparison-figures {
     grid-column: 1 / -1;
-    text-align: left;
+    text-align: start;
   }
 }
 
@@ -501,7 +501,7 @@
   grid-column: 1 / -1;
 }
 .plan-account-links legend {
-  float: left;
+  float: inline-start;
   width: 100%;
   padding: 0;
   margin-bottom: var(--space-1);
@@ -528,7 +528,7 @@ details.plan-actual-line:not(:first-child) {
   grid-template-columns: minmax(120px, 220px) minmax(0, 1fr);
   align-items: center;
   gap: var(--space-2) var(--space-3);
-  padding-left: calc(15px + var(--space-3));
+  padding-inline-start: calc(15px + var(--space-3));
 }
 
 .plan-comparison small,
@@ -583,7 +583,7 @@ details.plan-actual-line[data-line] .plan-actual-name {
     padding-inline: var(--space-2);
   }
   .plan-actual-totals > .plan-actual-line:not(details) {
-    padding-left: 0;
+    padding-inline-start: 0;
   }
 }
 
@@ -593,10 +593,10 @@ details.plan-actual-line[data-line] .plan-actual-name {
   cursor: pointer;
 }
 .plan-schedule > summary .chip {
-  margin-left: var(--space-2);
+  margin-inline-start: var(--space-2);
 }
 .plan-schedule > summary .muted {
-  margin-left: var(--space-2);
+  margin-inline-start: var(--space-2);
   font-weight: var(--weight-regular);
 }
 
@@ -629,7 +629,7 @@ details.plan-actual-line[data-line] .plan-actual-name {
   bottom: -3px;
   width: 2px;
   background: var(--text);
-  transform: translateX(-100%);
+  transform: translateX(calc(-100% * var(--along)));
 }
 
 /* The investment a plan line buys: grouped suggestions in the asset search's list. */
@@ -726,7 +726,8 @@ details.plan-actual-line[data-line] .plan-actual-name {
   display: grid;
   gap: var(--space-2);
   font-size: var(--text-sm);
-  padding: var(--space-2) 0 0 calc(15px + var(--space-3));
+  padding-block: var(--space-2) 0;
+  padding-inline: calc(15px + var(--space-3)) 0;
 }
 .plan-actual-body p {
   margin: 0;

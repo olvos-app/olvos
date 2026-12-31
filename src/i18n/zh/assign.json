@@ -1,0 +1,22 @@
+{
+  "updated": "分组已更新。",
+  "onePerClassification": "每个分类只能选一个分组。",
+  "currentGroup": "当前分组：{{group}}。",
+  "unassigned": "未分组",
+  "applyToSelected": "分组会应用于所选持仓的所有来源。",
+  "classification": "用于分组的分类",
+  "assignTo": "分到",
+  "chooseGroup": "选择分组",
+  "search": "搜索要分组的持仓",
+  "selectMatches": "选择全部匹配项",
+  "clear": "清除选择",
+  "selected_other": "已选择{{count}}项持仓",
+  "noMatch": "没有匹配的持仓。",
+  "reload": "重新加载分类",
+  "close": "关闭",
+  "saving": "正在保存…",
+  "assign": "确认分组",
+  "dialog": "为持仓分组",
+  "section": "持仓分类",
+  "title": "分类"
+}

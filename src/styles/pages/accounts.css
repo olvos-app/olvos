@@ -21,7 +21,8 @@
 
 .account-row {
   gap: var(--space-1);
-  padding: 0 var(--space-3) 0 0;
+  padding-block: 0;
+  padding-inline: 0 var(--space-3);
 }
 /* A row's actions: buttons when wide; on a phone one menu, so the name and amount keep the row. */
 .account-row .phone-only {
@@ -74,10 +75,11 @@
   gap: var(--space-3);
   flex: 1;
   min-width: 0;
-  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-5);
+  padding-block: var(--space-3);
+  padding-inline: var(--space-5) var(--space-2);
   border: 0;
   background: none;
-  text-align: left;
+  text-align: start;
   color: inherit;
 }
 .account-main .grow {
@@ -112,7 +114,7 @@
     overflow-wrap: anywhere;
   }
   .account-main .end {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
   /* At Extra large text the name and its source keep the row's width, the amount on its own line under them,
    rather than three words a line beside it. */
@@ -166,7 +168,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--surface-2);
-  text-align: left;
+  text-align: start;
   color: var(--text);
 }
 .type-tile small {

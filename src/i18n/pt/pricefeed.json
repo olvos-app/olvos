@@ -1,0 +1,72 @@
+{
+  "readSavedError": "Não foi possível ler os links de preços salvos.",
+  "readError": "Não foi possível ler o link de preço.",
+  "summary": "Preço a partir de um link",
+  "summaryLinked": "Preço a partir de um link, vinculado",
+  "lastPrice": "Último preço {{price}}, {{date}}",
+  "lastSuccess": "Última verificação com sucesso: {{date}}",
+  "template": "Começar com um modelo",
+  "templatePlaceholder": "Começar com um modelo (opcional)",
+  "templateTerms": "{{hint}} Verifique se os termos do site permitem.",
+  "fillIn": "Preencher o link",
+  "url": "Link HTTPS",
+  "urlLabel": "URL da fonte de preços",
+  "format": "Formato da fonte de preços",
+  "webPage": "Página web",
+  "selector": "Seletor do preço",
+  "selectorPlaceholder": "#price ou .quote .value",
+  "selectorHint": "O seletor CSS do elemento que mostra o preço. Números como 1.234,56 € ou $1,234.56 são lidos.",
+  "dateSelector": "Seletor da data (opcional)",
+  "dateSelectorHint": "O elemento deve ter o formato AAAA-MM-DD. Sem ele, usa-se a data de hoje.",
+  "pricePath": "Caminho do preço",
+  "priceColumn": "Coluna do preço",
+  "datePath": "Caminho da data (opcional)",
+  "dateColumn": "Coluna da data",
+  "dateHint": "As datas devem ter o formato AAAA-MM-DD. Sem um caminho da data, usa-se a data de hoje.",
+  "headers": "Cabeçalhos da requisição (opcional)",
+  "headersHint": "Para uma fonte que precisa de chave de API. Os valores ficam selados no seu servidor e nunca mais são mostrados.",
+  "headerSaved": "{{name}}: salvo",
+  "headerName": "Nome do cabeçalho {{n}}",
+  "headerValue": "Valor do cabeçalho {{n}}",
+  "remove": "Remover",
+  "replaceHeaders": "Substituir cabeçalhos",
+  "addHeader": "Adicionar um cabeçalho",
+  "multiplier": "Multiplicador",
+  "multiplierLabel": "Multiplicador do preço",
+  "multiplierHint": "Preço em {{currency}}. Use 0.01 para converter pence em libras.",
+  "found": "Encontrado: {{price}}, {{date}}",
+  "checking": "Verificando…",
+  "test": "Testar",
+  "save": "Salvar link",
+  "checkNow": "Verificar agora",
+  "stop": "Parar de usar o link",
+  "savedWithHolding": "O link será salvo com esta posição.",
+  "templates": {
+    "coingecko": {
+      "name": "CoinGecko (cripto)",
+      "code": "ID da moeda",
+      "hint": "Como no endereço do CoinGecko, ex.: bitcoin ou usd-coin. Não precisa de chave."
+    },
+    "euronext": {
+      "name": "Euronext (ações e fundos europeus)",
+      "code": "ISIN-mercado",
+      "hint": "O ISIN e o código do mercado, ex.: NL0010273215-XAMS."
+    },
+    "ft-etf": {
+      "name": "Financial Times (ETFs de Londres)",
+      "code": "Código",
+      "hint": "O código em Londres, ex.: VWRL. Os preços vêm em pence e são convertidos em libras."
+    },
+    "ft-fund": {
+      "name": "Financial Times (fundos)",
+      "code": "ISIN",
+      "hint": "O ISIN do fundo, ex.: GB00B3X7QG63. O preço está na moeda em que você o mantém."
+    },
+    "twelvedata": {
+      "name": "Twelve Data (sua chave)",
+      "code": "Código",
+      "hint": "O código como aparece no Twelve Data, ex.: AAPL ou VWCE:XETR."
+    }
+  },
+  "stopNote": "Os cabeçalhos salvos não podem ser mostrados de novo. Para usar o link depois, você teria que digitá-los outra vez."
+}

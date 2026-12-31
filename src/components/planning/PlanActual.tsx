@@ -53,7 +53,7 @@ function Comparison({
           aria-label={t(kind === 'bought' ? 'actual.trackBought' : 'actual.trackDeposited')}
         >
           <span className="plan-actual-fill" style={{ width: barWidth(Number(row.actual), maximum) }} />
-          <span className="plan-actual-marker" style={{ left: barWidth(Number(row.due), maximum) }} />
+          <span className="plan-actual-marker" style={{ insetInlineStart: barWidth(Number(row.due), maximum) }} />
         </span>
       ) : (
         <span />

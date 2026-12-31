@@ -275,6 +275,7 @@ export function Plot({
           {/* Phones keep room for the reading above the plot, so it never covers the chart. */}
           <div
             className="plot-grid"
+            dir="ltr" // time runs left to right in every language
             style={{ '--readings': style === 'candles' || series.length > 2 ? 3 : 2 } as CSSProperties}
           >
             <div className="plot-values" aria-hidden="true" style={{ height }}>

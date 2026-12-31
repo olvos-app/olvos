@@ -309,7 +309,8 @@
   }
   .kit-sheet th,
   .kit-sheet td {
-    padding: 4pt 6pt 4pt 0;
+    padding-block: 4pt;
+    padding-inline: 0 6pt;
     text-align: start;
     vertical-align: top;
   }

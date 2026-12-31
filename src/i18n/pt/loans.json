@@ -1,0 +1,54 @@
+{
+  "card": {
+    "title": "{{name}}, estimativa do empréstimo",
+    "linked": "Vinculado a {{name}}",
+    "edit": "Editar condições",
+    "editLabel": "Editar condições de {{name}}",
+    "notes": {
+      "rate": "Supõe uma taxa anual fixa, distribuída por igual entre as parcelas, com os juros arredondados em cada uma. Sem taxas, seguros, mudanças de juros nem amortizações extras.",
+      "dates": "As parcelas começam um período depois do empréstimo. As mensais mantêm o mesmo dia, ou o último dia de um mês mais curto. A última parcela cai na data final, com um período inteiro de juros, seja qual for sua duração.",
+      "schedule": "Os juros restantes e a data de quitação seguem o cronograma original, não o seu saldo real. Os dois podem ser diferentes depois de parcelas perdidas ou extras, taxas, ou quando o valor registrado é antigo."
+    },
+    "noSchedule": "Ainda sem cronograma de pagamento. Informe o valor original, a taxa anual, a data de início e o prazo ou a data final em Condições do empréstimo.",
+    "remaining": "Saldo devedor",
+    "recorded": "Registrado em {{date}}",
+    "remainingInfo": "Seu saldo real registrado, nunca substituído por esta estimativa.",
+    "payoff": "Quitação estimada",
+    "payoffInfo": "A última parcela do cronograma original, supondo que todas sejam pagas.",
+    "interestLeft": "Juros restantes",
+    "interestLeftInfo": "Juros das parcelas previstas depois de hoje, sem recalcular a partir do saldo registrado.",
+    "chartHidden": "O gráfico do empréstimo fica oculto enquanto os valores estão ocultos.",
+    "chartLabel": "Saldo esperado de {{name}}",
+    "expectedBalance": "Saldo esperado",
+    "expectedToday": "Esperado hoje",
+    "expectedTodayInfo": "Saldo depois de todas as parcelas com vencimento até hoje. Desconhecido antes do início do empréstimo.",
+    "difference": "Real menos esperado",
+    "differenceInfo": "Positivo significa que você deve mais que o esperado; negativo, menos. Compara o último saldo registrado com o cronograma de hoje, mesmo quando o registro é mais antigo.",
+    "next": "Próxima parcela estimada em {{date}}: {{payment}}, amortização {{principal}}, juros {{interest}}"
+  },
+  "terms": {
+    "legend": "Condições do empréstimo",
+    "optional": "(opcional)",
+    "estimate": "Estimar um cronograma de pagamento",
+    "fixed": "Estimativa só para taxa fixa. Se faltarem condições, o cronograma fica desconhecido. Isto nunca muda seu saldo registrado.",
+    "principal": "Valor original",
+    "rate": "Taxa anual (%)",
+    "start": "Data de início do empréstimo",
+    "frequency": "Frequência de pagamento",
+    "frequencies": {
+      "monthly": "Mensal",
+      "weekly": "Semanal",
+      "fortnightly": "A cada duas semanas",
+      "quarterly": "Trimestral",
+      "annually": "Anual"
+    },
+    "duration": "Duração do empréstimo",
+    "inMonths": "Prazo em meses",
+    "endDate": "Data final",
+    "months": "Prazo (meses)",
+    "end": "Data final do empréstimo",
+    "asset": "Bem vinculado",
+    "noAsset": "Nenhum bem vinculado",
+    "currency": "O valor original usa a moeda desta conta. Taxas, seguros, mudanças de juros e pagamentos extras não estão incluídos."
+  }
+}

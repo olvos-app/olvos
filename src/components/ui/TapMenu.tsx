@@ -12,6 +12,8 @@ import {
   useState,
 } from 'react';
 
+import { directionNow } from '../../lib/direction.mjs';
+
 const Toggle = createContext<() => void>(() => {});
 
 /** In place of Menu.Root: the same menu, its open state held here so a tap can toggle it. */
@@ -19,7 +21,7 @@ export function TapMenu(props: Omit<ComponentPropsWithoutRef<typeof Menu.Root>, 
   const [open, setOpen] = useState(false);
   return (
     <Toggle.Provider value={() => setOpen(was => !was)}>
-      <Menu.Root {...props} open={open} onOpenChange={setOpen} />
+      <Menu.Root dir={directionNow()} {...props} open={open} onOpenChange={setOpen} />
     </Toggle.Provider>
   );
 }

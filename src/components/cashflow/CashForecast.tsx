@@ -440,7 +440,7 @@ function RunwayGauge({ data }: { data: CashRunway }) {
           style={{ width: `${Math.min(100, (months / 12) * 100)}%` }}
         />
         {[3, 6].map(mark => (
-          <b key={mark} style={{ left: `${(mark / 12) * 100}%` }} />
+          <b key={mark} style={{ insetInlineStart: `${(mark / 12) * 100}%` }} />
         ))}
       </span>
       <span className="runway-scale" aria-hidden="true">
@@ -450,7 +450,7 @@ function RunwayGauge({ data }: { data: CashRunway }) {
           [50, t('scale6')],
           [100, t('scaleYear')],
         ].map(([at, text]) => (
-          <span key={text} style={{ left: `${at}%` }}>
+          <span key={text} style={{ insetInlineStart: `${at}%` }}>
             {text}
           </span>
         ))}

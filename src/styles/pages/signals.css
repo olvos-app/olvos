@@ -37,7 +37,7 @@
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
   color: var(--text-2);
-  text-align: left;
+  text-align: start;
 }
 /* Phone: dials side by side, the chart under them, tiles two across. */
 @media (max-width: 600px) {
@@ -209,12 +209,14 @@
   background: var(--border-strong);
 }
 .signal-meter .zone.low {
-  left: 0;
-  border-radius: var(--radius-xs) 0 0 var(--radius-xs);
+  inset-inline-start: 0;
+  border-start-start-radius: var(--radius-xs);
+  border-end-start-radius: var(--radius-xs);
 }
 .signal-meter .zone.high {
-  right: 0;
-  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  inset-inline-end: 0;
+  border-start-end-radius: var(--radius-xs);
+  border-end-end-radius: var(--radius-xs);
 }
 .signal-meter .marker {
   position: absolute;
@@ -292,7 +294,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--text);
-  text-align: left;
+  text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -351,7 +353,7 @@
   display: inline-block;
   width: 6px;
   height: 6px;
-  margin-right: var(--space-2);
+  margin-inline-end: var(--space-2);
   border-radius: 50%;
   background: var(--accent);
   vertical-align: middle;

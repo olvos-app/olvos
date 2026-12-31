@@ -286,7 +286,7 @@
     radial-gradient(ellipse at 100% 0, color-mix(in srgb, var(--accent) 8%, transparent), transparent 62%),
     var(--surface);
   color: var(--text);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .flow-tile.is-loading {
@@ -302,7 +302,8 @@
 }
 .flow-tile.is-loading .flow-tile-value .loading-line {
   position: absolute;
-  inset: 0.15em auto auto 0;
+  inset-block: 0.15em auto;
+  inset-inline: 0 auto;
   width: 70%;
   height: 0.8em;
 }

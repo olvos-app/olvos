@@ -74,7 +74,7 @@
 }
 .legend-row small {
   min-width: 44px;
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
 }
 
@@ -105,7 +105,7 @@
   text-align: center;
 }
 .heatmap tbody th {
-  text-align: left;
+  text-align: start;
   color: var(--text-2);
 }
 .heatmap td {
@@ -273,7 +273,7 @@
 .treemap-rest small {
   min-width: 3.5em;
   color: var(--text-3);
-  text-align: right;
+  text-align: end;
 }
 
 .treemap-wrap {
@@ -335,7 +335,7 @@
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-pop);
   font-size: var(--text-sm);
-  text-align: left;
+  text-align: start;
   pointer-events: none;
   transform: translate(-50%, calc(-100% - 8px));
   animation: part-card-in var(--dur-quick) var(--ease);

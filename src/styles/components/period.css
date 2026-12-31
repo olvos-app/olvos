@@ -104,7 +104,7 @@
   flex-direction: column;
   gap: 2px;
   padding: var(--space-2);
-  border-right: 1px solid var(--border);
+  border-inline-end: 1px solid var(--border);
 }
 .date-presets button {
   display: flex;
@@ -116,7 +116,7 @@
   background: none;
   font-size: var(--text-base);
   color: var(--text-2);
-  text-align: left;
+  text-align: start;
 }
 @media (hover: hover) {
   .date-presets button:hover {
@@ -133,7 +133,7 @@
   .date-presets {
     flex-direction: row;
     flex-wrap: wrap;
-    border-right: 0;
+    border-inline-end: 0;
     border-bottom: 1px solid var(--border);
   }
 }

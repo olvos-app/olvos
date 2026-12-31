@@ -138,7 +138,7 @@ export function MonthPace() {
           <i className="bills" style={{ width: pct(pace.billsLeft) }} />
           <i className="daily" style={{ width: pct(pace.dayToDay) }} />
         </span>
-        <b className="pace-usual" style={{ left: pct(pace.usual) }} />
+        <b className="pace-usual" style={{ insetInlineStart: pct(pace.usual) }} />
       </div>
       <ul className="pace-legend">
         <li>

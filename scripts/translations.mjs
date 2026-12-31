@@ -57,12 +57,14 @@ export function compareCatalogue(english, translated) {
       problems.push(`${path}: empty`);
       continue;
     }
-    // A plural form may leave out {{count}} ("One account"); otherwise the placeholders are the English ones.
+    // A plural form may leave out {{count}} ("One account"), or say it where English doesn't: Russian _one is also 21,
+    // and a language with one form for every number counts everyone rather than say "0 more".
     const want = [...new Set(originals.flatMap(placeholders))].sort();
     const got = placeholders(value);
     const plural = PLURAL.test(path);
-    const missing = want.filter(p => !got.includes(p) && !(plural && p === 'count'));
-    const extra = got.filter(p => !want.includes(p));
+    const counted = plural && got.includes('count');
+    const missing = want.filter(p => !got.includes(p) && !(plural && p === 'count') && !(counted && p === 'more'));
+    const extra = got.filter(p => !want.includes(p) && !(plural && p === 'count'));
     if (missing.length || extra.length) {
       problems.push(`${path}: placeholders ${JSON.stringify(got)} instead of ${JSON.stringify(want)}`);
     }

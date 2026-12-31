@@ -70,7 +70,7 @@ export function MiniMeter({
   return (
     <span className={`mini-meter${tone ? ` ${tone}` : ''}`} aria-hidden="true">
       <i style={{ width: at(value) }} />
-      {guide !== undefined && <b style={{ left: at(guide) } as CSSProperties} />}
+      {guide !== undefined && <b style={{ insetInlineStart: at(guide) } as CSSProperties} />}
     </span>
   );
 }

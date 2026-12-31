@@ -25,6 +25,7 @@ import { priceDecimals } from '../../shared/markets/chart.mjs';
 import { applyLanguage, i18n } from '../i18n';
 import { api, readNow, sendOnLeave } from '../lib/api';
 import { DETAIL_KEY, readDetail } from '../lib/detail.mjs';
+import { figure } from '../lib/direction.mjs';
 import { DRAFTS_CLEARED } from '../lib/drafts';
 import { claim, forget, keptValue, known, nameRecent, ours as oursIn, personal, whose } from '../lib/keptfor.mjs';
 import { formatPercent, hasShortForm, maskedNumber } from '../lib/numbers.mjs';
@@ -916,7 +917,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       signDisplay: options.sign ? 'exceptZero' : 'auto',
     });
     // Hidden amounts keep the currency symbol and sign so the layout stays readable.
-    return hidden ? maskedNumber(formatter, n) : formatter.format(n);
+    return figure(hidden ? maskedNumber(formatter, n) : formatter.format(n));
   }
   function units(n: number | string, most = 6) {
     const value = Number(n);
@@ -939,7 +940,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       minimumFractionDigits: least,
       signDisplay: options.sign ? 'exceptZero' : 'auto',
     });
-    return hidden ? maskedNumber(formatter, n) : formatter.format(n);
+    return figure(hidden ? maskedNumber(formatter, n) : formatter.format(n));
   }
   /** `only`: convert with the day's rates alone, so a currency missing that day is unknown, not today's rate. */
   function value(amount: string, from: string, dated?: Record<string, string>, only = false) {
