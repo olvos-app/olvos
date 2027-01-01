@@ -199,6 +199,10 @@ function checkParts(data, at) {
       throw bad();
     }
   }
+  at('keys');
+  for (const { id, purpose, value } of list(data.secrets ?? [], 1000)) {
+    if (!text(id) || typeof purpose !== 'string' || !value || JSON.stringify(value).length > 20_000) throw bad();
+  }
   at('sources');
   const archives = list(data.archives, 1000),
     archiveIds = new Set();
@@ -404,8 +408,12 @@ export function rehearseRestore(data, directory) {
     try {
       copy.transaction(() => copy.backup.replace(data));
       const want = counted(data);
-      const got = counted(copy.backup.snapshot(true));
+      const back = copy.backup.snapshot(true);
+      const got = counted(back);
       const missing = Object.keys(want).filter(key => want[key] !== got[key]);
+      // The keys inside the values that came back open there too.
+      const restored = new Set(data.cache.map(c => c.id));
+      if ((data.secrets ?? []).filter(s => restored.has(s.id)).length !== back.secrets.length) missing.push('keys');
       if (missing.length) throw Error(`A test restore of the backup came back incomplete (${missing.join(', ')}).`);
       return got;
     } finally {

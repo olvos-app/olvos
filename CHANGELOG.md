@@ -27,6 +27,11 @@ All notable changes to this project are documented here. The format follows
   Before, they were a dash until the page was opened again.
 - After restoring a backup, a source says to sync it once to resume automatic updates, not that it is ready for its first
   sync.
+- Erasing or restoring your data while an import, a sync or an assistant answer is still running no longer lets it save
+  what it had afterwards. A source removed during its bank sign-in stays removed.
+- A beneficiary's summary shows your part of a joint account or debt, not the whole of it.
+- A complete backup that includes keys brings back the AI assistant's, market data providers' and price links' keys on
+  another server too. Before, they had to be entered again.
 - On Android 17, the phone app connects to a server on your home network or on Tailscale: it asks the phone for
   permission first. Before, it waited and gave up.
 - Money paid back to you every month is no longer forecast as income, nor taken for your payday.
