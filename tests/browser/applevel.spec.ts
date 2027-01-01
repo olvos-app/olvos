@@ -10,6 +10,7 @@ import { extname, join } from 'node:path';
 import { promisify } from 'node:util';
 
 import { expect, type Page, test } from './clock';
+import { loadWorkspace } from './setup';
 
 const APP = 'http://phone-app.test';
 const SERVER = 'https://olvos.example.test';
@@ -224,21 +225,20 @@ test('the status bar follows the app’s light or dark look, also when the phone
   await expect.poll(last).toBe('setStyle LIGHT');
 });
 
-test('in the app, a logo is asked for when its row comes near the screen, not before', async ({ page, baseURL }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await open(page, [2]);
-  // Past sign-in, the app talks to the test server; logos are only counted.
-  const logos = new Set<string>();
+/** Past sign-in: the app talks to the test server, but for what `own` answers itself. */
+async function signedIn(
+  page: Page,
+  baseURL: string,
+  own: (url: URL, headers: Record<string, string>) => object | null,
+) {
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
   await page.route(`${SERVER}/**`, async route => {
     const request = route.request();
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
-    const { pathname, search } = new URL(request.url());
-    if (pathname === '/api/logo') {
-      logos.add(search);
-      return route.fulfill({ status: 404, headers: cors, body: '' });
-    }
-    const answer = await page.request.fetch(`${baseURL}${pathname}${search}`, {
+    const url = new URL(request.url());
+    const mine = own(url, request.headers());
+    if (mine) return route.fulfill({ ...mine, headers: cors });
+    const answer = await page.request.fetch(`${baseURL}${url.pathname}${url.search}`, {
       method: request.method(),
       data: request.postData() ?? undefined,
       headers: { 'Content-Type': 'application/json' },
@@ -248,7 +248,7 @@ test('in the app, a logo is asked for when its row comes near the screen, not be
       // Off on the test server, which asks nobody outside.
       '/api/settings': { logos: true, logosForcedOff: false },
     };
-    const extra = changed[pathname];
+    const extra = changed[url.pathname];
     return extra
       ? route.fulfill({ json: { ...(await answer.json()), ...extra }, headers: cors })
       : route.fulfill({
@@ -259,6 +259,17 @@ test('in the app, a logo is asked for when its row comes near the screen, not be
         });
   });
   await page.reload();
+}
+
+test('in the app, a logo is asked for when its row comes near the screen, not before', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, [2]);
+  const logos = new Set<string>();
+  await signedIn(page, baseURL!, ({ pathname, search }) => {
+    if (pathname !== '/api/logo') return null;
+    logos.add(search);
+    return { status: 404, body: '' };
+  });
   await page.goto(`${APP}/#/investments`);
   const rows = page.locator('main .avatar.monogram');
   await expect(rows.first()).toBeVisible();
@@ -268,4 +279,137 @@ test('in the app, a logo is asked for when its row comes near the screen, not be
   expect(logos.size).toBe(0);
   await rows.last().scrollIntoViewIfNeeded();
   await expect.poll(() => logos.size).toBeGreaterThan(0);
+});
+
+test('in the app, a headline’s picture is asked for as the signed-in person and shown', async ({ page, baseURL }) => {
+  const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  await page.addInitScript(() => localStorage.setItem('phone-app:session', 'synthetic'));
+  await open(page, [2]);
+  const asked: (string | undefined)[] = [];
+  await signedIn(page, baseURL!, ({ pathname, searchParams }, headers) => {
+    if (pathname === '/api/logo' && searchParams.get('type') === 'story') {
+      asked.push(headers.authorization);
+      return { contentType: 'image/png', body: Buffer.from(PNG, 'base64') };
+    }
+    if (pathname !== '/api/markets/news') return null;
+    const story = { title: 'Synthetic outlook raised', publisher: 'Wire', link: 'https://wire.example/1' };
+    return {
+      json: {
+        followed: 1,
+        unread: 0,
+        tones: [],
+        items: [{ ...story, image: 'synthetic-story', at: new Date().toISOString(), tone: null }],
+      },
+    };
+  });
+  await page.goto(`${APP}/#/markets`);
+  const picture = page.getByRole('listitem').filter({ hasText: 'Synthetic outlook raised' }).locator('img.news-thumb');
+  await picture.scrollIntoViewIfNeeded();
+  await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1);
+  expect(asked).toEqual(['Bearer synthetic']);
+});
+
+type Phone = { kind: string | null; unlocks: boolean; asked: number };
+/** The app with its lock on, and the phone's answers: what it unlocks with (null: it can't say), and whether it does. */
+async function lockedApp(page: Page, kind: string | null) {
+  await page.addInitScript(said => {
+    localStorage.setItem('olvos-app-lock', 'on');
+    const phone = { kind: said, unlocks: false, asked: 0 };
+    Object.assign(window, {
+      phone,
+      Capacitor: {
+        nativePromise: (plugin: string, method: string) => {
+          if (plugin !== 'Lock' || method === 'setOn') return Promise.resolve({});
+          if (method === 'kind') {
+            return phone.kind ? Promise.resolve({ kind: phone.kind }) : Promise.reject(Error('no'));
+          }
+          phone.asked++;
+          return phone.unlocks ? Promise.resolve({ unlocked: true }) : Promise.reject(Error('cancelled'));
+        },
+      },
+    });
+  }, kind);
+}
+const phoneSays = (page: Page, change: Partial<Phone>) =>
+  page.evaluate(change => Object.assign((window as unknown as { phone: Phone }).phone, change).asked, change);
+
+test('a phone that can’t say what it unlocks with stays locked until it unlocks; one without a lock opens', async ({
+  page,
+}) => {
+  await lockedApp(page, null);
+  await open(page, [2]);
+  const lock = page.getByRole('dialog', { name: 'Olvos is locked' });
+  await expect(lock).toBeVisible();
+  await expect.poll(() => phoneSays(page, {})).toBe(1);
+  await expect(lock).toBeVisible();
+  await phoneSays(page, { unlocks: true });
+  await lock.getByRole('button', { name: 'Unlock' }).click();
+  await expect(lock).toHaveCount(0);
+  await expect(page.getByLabel('Password')).toBeVisible();
+
+  await lockedApp(page, 'none');
+  await page.reload();
+  await expect(page.getByLabel('Password')).toBeVisible();
+  await expect(lock).toHaveCount(0);
+});
+
+test('an open form can’t be reached behind the lock, and is as it was once unlocked', async ({ page, baseURL }) => {
+  await page.clock.install();
+  await lockedApp(page, 'passcode');
+  await page.addInitScript(() => {
+    (window as unknown as { phone: Phone }).phone.unlocks = true;
+  });
+  await open(page, [2]);
+  await loadWorkspace(page, {
+    version: 1,
+    demo: false,
+    accounts: [
+      {
+        id: 'wallet',
+        name: 'Wallet',
+        institution: 'Example',
+        kind: 'Cash',
+        currency: 'EUR',
+        amount: '120.00',
+        asOf: '2026-10-20',
+        fx: '1',
+        fxDate: '2026-10-20',
+      },
+    ],
+    transactions: [],
+  });
+  await signedIn(page, baseURL!, () => null);
+  await page.goto(`${APP}/#/cash-flow`);
+  await page.getByRole('button', { name: 'Add a payment' }).click();
+  const form = page.getByRole('dialog', { name: 'Add a payment' });
+  const amount = form.getByLabel('Amount (EUR)');
+  await amount.fill('12');
+  await phoneSays(page, { unlocks: false });
+  // Half a minute and more in the background.
+  const go = (state: string) =>
+    page.evaluate(state => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
+  await go('hidden');
+  await page.clock.fastForward(31_000);
+  await go('visible');
+  const lock = page.locator('.app-lock');
+  await expect(lock.getByRole('button', { name: 'Unlock' })).toBeFocused();
+  const inForm = () => page.evaluate(() => Boolean(document.activeElement?.closest('.dialog-backdrop, #root')));
+  for (const key of ['Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'Escape', 'Escape', 'Tab']) {
+    await page.keyboard.press(key);
+    expect(await inForm(), key).toBe(false);
+    await expect(lock).toBeVisible();
+  }
+  // Asked for outright, the field still doesn't take the focus.
+  await page.evaluate(() => document.querySelector<HTMLElement>('.dialog-backdrop input')!.focus());
+  expect(await inForm()).toBe(false);
+  await phoneSays(page, { unlocks: true });
+  await lock.getByRole('button', { name: 'Unlock' }).click();
+  await expect(lock).toHaveCount(0);
+  await expect(amount).toHaveValue('12');
+  await expect(amount).toBeFocused();
+  // The page under the form is still out of reach.
+  expect(await page.evaluate(() => document.getElementById('root')!.inert)).toBe(true);
 });

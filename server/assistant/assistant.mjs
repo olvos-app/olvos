@@ -16,6 +16,7 @@ import { fail, refuse } from '../lib/errors.mjs';
 import { readText } from '../lib/http.mjs';
 import { holds, isObject, kept, orNone } from '../lib/kept.mjs';
 import { onOwnNetwork } from '../lib/nearby.mjs';
+import { sealedFor } from '../storage/sealed.mjs';
 import { createReadTools } from './readtools.mjs';
 import { receiptOf, receiptsKept } from './receipts.mjs';
 
@@ -514,7 +515,7 @@ export function createAssistant(
       : { active: null, providers: {} };
   };
   const save = v => store.cache.put(ASSISTANT_KEY, v);
-  const purpose = id => `assistant-provider:${id}`;
+  const purpose = sealedFor.assistant;
   const keyOf = (id, state = read()) => {
     const sealed = state.providers[id]?.sealedKey;
     if (!sealed) return null;
@@ -1242,6 +1243,10 @@ export function createAssistant(
       person: currentViewer()?.id ?? 'admin',
     };
     answering.add(conversation.id);
+    // Everything erased or restored while it is answered: nothing more is asked with the old words, and nothing is saved.
+    const generation = store.generation();
+    const gone = new AbortController();
+    const replaced = () => generation !== store.generation();
     try {
       // What stays before this turn: everything, or up to the question being replaced. Nothing is dropped until the new
       // answer is saved, so a failed edit leaves the conversation as it was.
@@ -1270,6 +1275,7 @@ export function createAssistant(
       let partial = '';
       const used = [];
       const progress = event => {
+        if (replaced()) return gone.abort();
         if (event.type === 'tool') {
           partial = '';
           used.push(event.name);
@@ -1282,7 +1288,7 @@ export function createAssistant(
       // Stopped by the person, or by the question's own time limit: either way what was written so far is kept.
       const ownMachine = settings.base ? onOwnNetwork(new URL(settings.base).hostname) : false;
       const deadline = AbortSignal.timeout(questionTimeout ?? (ownMachine ? OWN_MACHINE_TIMEOUT : QUESTION_TIMEOUT));
-      const stop = signal ? AbortSignal.any([signal, deadline]) : deadline;
+      const stop = AbortSignal.any([gone.signal, deadline, ...(signal ? [signal] : [])]);
       const how = { emit: progress, proposals, receipts, blocks, currency, signal: stop };
       try {
         result =
@@ -1295,6 +1301,7 @@ export function createAssistant(
           throw Number.isInteger(error?.status) ? error : unanswered(error);
         }
       }
+      if (replaced()) throw fail('That conversation is gone.', 404);
       const late = !result && deadline.aborted && !signal?.aborted;
       const answer = result
         ? splitFollowups(result.reply)

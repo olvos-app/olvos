@@ -270,11 +270,14 @@ export function createSourceApply(core) {
     if (Date.parse(preview.expiresAt) < now().getTime()) {
       throw fail('This preview has expired. Refresh before importing.');
     }
+    const generation = store.generation();
     const rates = await ratesFor(
       connection,
       wanted.map(m => m.source),
       input,
     );
+    // Erased or restored while the rates were asked for: this preview is of what was there before.
+    if (generation !== store.generation()) throw fail('The workspace was restored. Refresh again.', 409);
     const todo = wanted.filter(m => rates.has(m.source.externalId));
     const unrated = wanted
       .filter(m => !todo.includes(m))

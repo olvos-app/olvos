@@ -84,9 +84,10 @@ function withRates(meta, transactions, { currency, rates, today }) {
   };
 }
 
-/** Income that repeats, with a person's corrections ("not regular", a confirmed one). */
+/** Income that repeats, with a person's corrections ("not regular", a confirmed one). Money paid back is less spending
+ *  already, never pay. */
 function regularIncome(transactions, accounts, { corrections, currency, rates, today }) {
-  const incomeRows = transactions.filter(t => t.kind === 'Income').map(t => ({ ...t, kind: 'Expense' }));
+  const incomeRows = transactions.filter(t => t.kind === 'Income' && !t.refundOf).map(t => ({ ...t, kind: 'Expense' }));
   // Detection can mistake a one-off for regular income; a person's "not regular" wins, as it does for bills. Income
   // corrections share the bills' store under their own ids, so the two can never touch each other.
   const detected = recurringPayments(incomeRows, accounts, { currency, rates, today });

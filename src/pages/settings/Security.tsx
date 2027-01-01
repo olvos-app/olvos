@@ -230,7 +230,7 @@ function AppLockRow() {
     void lockKind().then(setKind);
   }, []);
   if (kind === null) return null;
-  const hint = kind === 'face' || kind === 'optic' ? 'face' : kind;
+  const hint = kind === 'face' || kind === 'optic' ? 'face' : kind === 'unknown' ? 'passcode' : kind;
   return (
     <Row title={t('security.appLock.title')} hint={t(`security.appLock.${hint}`)}>
       <Switch

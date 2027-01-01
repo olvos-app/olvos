@@ -22,6 +22,7 @@ import { isSamplePlan, withoutAccounts } from '../planning/monthlyplan.mjs';
 import { reorient, runsReversed } from '../sources/cardrows.mjs';
 import { createHistory } from './history.mjs';
 import { correctLegs, migrate, MIGRATIONS, refuseNewer } from './migrations.mjs';
+import { openSealed, resealed } from './sealed.mjs';
 import { createTransactions } from './transactions.mjs';
 import { createVault } from './vault.mjs';
 const ACTIVITY_KEPT = 1000;
@@ -366,6 +367,11 @@ export function createStore(directory, { migrations = MIGRATIONS, log } = {}) {
     dataRevision: () => `${generation}.${written() - setApart}.${db.prepare('PRAGMA data_version').get().data_version}`,
     backup: {
       snapshot(includeCredentials = false) {
+        const cache = db
+          .prepare('SELECT id,payload FROM cache ORDER BY id')
+          .all()
+          .filter(r => !isFetched(r.id))
+          .map(r => ({ id: r.id, value: asKept(r.payload) }));
         return {
           workspace: { ...meta(), transactions: transactions.all() },
           connections: db
@@ -396,11 +402,9 @@ export function createStore(directory, { migrations = MIGRATIONS, log } = {}) {
             .map(r => ({ connectionId: r.connection_id, value: JSON.parse(r.payload) })),
           runs: list('source_runs'),
           valuations: list('source_valuations'),
-          cache: db
-            .prepare('SELECT id,payload FROM cache ORDER BY id')
-            .all()
-            .filter(r => !isFetched(r.id))
-            .map(r => ({ id: r.id, value: asKept(r.payload) })),
+          cache,
+          // Keys kept inside those values, which only this server could open.
+          ...(includeCredentials ? { secrets: openSealed(cache, vault.open) } : {}),
         };
       },
       replace(value) {
@@ -463,7 +467,10 @@ export function createStore(directory, { migrations = MIGRATIONS, log } = {}) {
         for (const v of value.valuations.toReversed()) {
           db.prepare('INSERT INTO source_valuations VALUES(?,?,?)').run(v.id, v.connectionId, JSON.stringify(v));
         }
-        for (const c of value.cache) db.prepare('INSERT INTO cache VALUES(?,?)').run(c.id, JSON.stringify(c.value));
+        for (const c of value.cache) {
+          const kept = resealed(c, value.secrets ?? [], vault.seal);
+          db.prepare('INSERT INTO cache VALUES(?,?)').run(c.id, JSON.stringify(kept));
+        }
         nameData();
         generation++;
         for (const listener of restored) listener();

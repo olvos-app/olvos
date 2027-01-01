@@ -564,7 +564,10 @@ export function createImporter(store, categories, fx, { changes = createChanges(
       const ahead = build({ ...input, accountId: NEW }, draft);
       if (ahead.fileAccounts.length) throw fail('This file has several accounts. Add them first, then import it.');
       if (!ahead.transactions.length) throw fail('Nothing to import from this file.');
+      const generation = store.generation();
       const rate = await rateFor(draft.currency);
+      // Erased or restored while the rate was asked for: what was deleted isn't brought back.
+      if (generation !== store.generation()) throw fail('The workspace changed. Import the file again.', 409);
       const result = changes.around({ kind: 'import' }, () =>
         store.transaction(() => {
           ownData();
