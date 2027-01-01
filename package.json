@@ -70,11 +70,11 @@
     "check:dead": "knip --no-progress"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.24.0",
+    "@anthropic-ai/sdk": "1.25.0",
     "exceljs": "^4.4.0",
-    "fast-xml-parser": "^5.12.1",
+    "fast-xml-parser": "^5.12.2",
     "jszip": "^3.10.2",
-    "node-html-parser": "9.0.22",
+    "node-html-parser": "9.0.23",
     "nodemailer": "^10.6.10",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
