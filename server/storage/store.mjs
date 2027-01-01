@@ -12,7 +12,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { overdraftsFollow } from '../../shared/accounts/overdraft.mjs';
 import { demoWorkspace } from '../../shared/app/seed.mjs';
 import { validateWorkspace } from '../../shared/core/domain.mjs';
-import { accountsFor, visibleIds } from '../../shared/core/ownership.mjs';
+import { accountsFor, ownedOnlyBy, visibleIds } from '../../shared/core/ownership.mjs';
 import { currentViewer } from '../access/viewer.mjs';
 import { fail, refuse } from '../lib/errors.mjs';
 import { keptAs, keptReader } from '../lib/kept.mjs';
@@ -124,11 +124,10 @@ export function createStore(directory, { migrations = MIGRATIONS, log } = {}) {
   const mergeMember = (stored, ids, incoming, me, gone) => {
     const byId = new Map(incoming.filter(a => a && typeof a === 'object').map(a => [a.id, a]));
     const known = new Set(stored.map(a => a.id));
-    const whollyMine = a => a.owners && Object.keys(a.owners).length === 1 && a.owners[me] === 100;
     const kept = stored.flatMap(a => {
       if (!ids.has(a.id)) return [a];
       const next = byId.get(a.id);
-      if (gone.has(a.id) && whollyMine(a)) return [];
+      if (gone.has(a.id) && ownedOnlyBy(a, me)) return [];
       if (!next) return [a];
       // Who owns it stays as the admin set it, and so does the category it gives its nameless lines: that sorts the
       // household's rows, like a rule.
@@ -283,6 +282,11 @@ export function createStore(directory, { migrations = MIGRATIONS, log } = {}) {
     insert(list, options) {
       if (list.some(t => notSeen(t.accountId))) throw fail('Account not found.', 404);
       return transactions.insert(list, options);
+    },
+    /** A viewer removes transactions only from accounts they see. */
+    remove(ids) {
+      if (ids.some(id => !scopedTransactions.get(id))) throw fail('Transaction not found.', 404);
+      return transactions.remove(ids);
     },
     /** A viewer can only change transactions of accounts they see, and only within them. */
     update(list) {

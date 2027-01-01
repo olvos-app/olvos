@@ -195,6 +195,10 @@ export function createTransactions(db) {
         .prepare('SELECT id, account_id AS accountId, date FROM transactions')
         .all()
         .map(r => ({ id: r.id, accountId: r.accountId, date: r.date })),
+    /** Rows a person typed and takes back; a source's rows are never removed one by one. */
+    remove(ids) {
+      for (const id of ids) db.prepare('DELETE FROM transactions WHERE id = ?').run(id);
+    },
     removeAccounts(accountIds) {
       for (const id of accountIds) db.prepare('DELETE FROM transactions WHERE account_id = ?').run(id);
     },

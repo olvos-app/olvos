@@ -158,7 +158,10 @@ export function status(t: T, c: Connection) {
       ? { tone: 'ready', text: t('status.imported') }
       : { tone: 'configured', text: t('status.importStatement') };
   }
-  if (c.status === 'configured') return { tone: 'configured', text: t('status.configured') };
+  // Synced before, as on the server a backup came from: nothing syncs by itself until a person does it once.
+  if (c.status === 'configured') {
+    return { tone: 'configured', text: t(c.lastAppliedAt ? 'status.resume' : 'status.configured') };
+  }
   return { tone: 'ready', text: t('status.connected') };
 }
 

@@ -126,7 +126,7 @@ Olvos opens in **Simple**, with each page's essentials. Switch to **Advanced** i
 - Budgets, spending events (a trip, a move), a 90-day cash forecast, what is free until your next steady income, and how
   long your cash would last.
 - Categories suggested automatically, sorted in bulk by merchant, or learned with the AI provider you choose.
-- Payments added by hand, or filled in from a receipt photo read by your AI provider (only after a yes; no copy kept).
+- Payments added by hand (and corrected or deleted later), or filled in from a receipt photo read by your AI provider (only after a yes; no copy kept).
 - Money you expect back (a shared bill, a work expense) listed as owed to you until it comes back.
 - Reports you build and save, money flow as a diagram, the year in review and a monthly review. Splits, tags and notes
   on any transaction.

@@ -41,5 +41,11 @@
     "by": "Expected by",
     "hint": "Listed under Owed to you until it’s paid back."
   },
-  "categoriesWhat": "the categories"
+  "categoriesWhat": "the categories",
+  "hand": {
+    "change": "Change payment",
+    "delete": "Delete",
+    "note": "The payment goes for good. The account’s balance stays.",
+    "confirm": "Delete payment"
+  }
 }

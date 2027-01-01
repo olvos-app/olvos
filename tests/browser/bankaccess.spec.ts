@@ -70,3 +70,46 @@ for (const [choice, sent] of [
     expect(saved).toBe(sent);
   });
 }
+
+test('after a restore a source asks for one sync to resume, and a new one for its first', async ({ page }) => {
+  const source = (id: string, label: string, extra = {}) => ({
+    id,
+    label,
+    providerId: 'enablebanking',
+    status: 'configured',
+    runs: [],
+    ...extra,
+  });
+  const account = (connectionId: string) => ({
+    id: `account-${connectionId}`,
+    name: `Account of ${connectionId}`,
+    institution: 'Example',
+    kind: 'Cash',
+    currency: 'EUR',
+    amount: '120.00',
+    asOf: '2026-10-18',
+    fx: '1',
+    fxDate: '2026-10-18',
+    source: {
+      providerId: 'enablebanking',
+      connectionId,
+      externalAccountId: connectionId,
+      asOf: '2026-10-18T08:00:00Z',
+    },
+  });
+  await loadWorkspace(page, { ...EMPTY, accounts: ['restored', 'new'].map(account) });
+  await page.route('**/api/sources', async route => {
+    const response = await route.fetch();
+    const body = await response.json();
+    body.connections = [
+      source('restored', 'Synthetic bank', { lastAppliedAt: '2026-10-18T08:00:00Z' }),
+      source('new', 'Synthetic broker'),
+    ];
+    await route.fulfill({ response, json: body });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#/sources');
+  await expect(page.getByText('Sync once to resume')).toHaveCount(1);
+  await expect(page.getByText('Ready for first sync')).toHaveCount(1);
+  expect(await fitsWidth(page)).toBe(true);
+});

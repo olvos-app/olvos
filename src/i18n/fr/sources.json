@@ -25,6 +25,7 @@
     "imported": "Importée",
     "importStatement": "Importe un relevé",
     "configured": "Prête pour la première synchronisation",
+    "resume": "Synchronisez une fois pour reprendre",
     "connected": "Connectée",
     "notImported": "Rien d’importé pour l’instant"
   },
@@ -209,6 +210,7 @@
   "confirm": {
     "disconnected": "Source déconnectée. Les valeurs et l’historique enregistrés restent.",
     "removedAll": "Source et comptes supprimés.",
+    "removedSome": "Source supprimée. Les comptes partagés avec quelqu’un d’autre restent comme saisies manuelles.",
     "removed": "Source supprimée. Ses comptes sont maintenant suivis à la main.",
     "removeTitle": "Supprimer la source",
     "disconnectTitle": "Déconnecter la source",

@@ -38,12 +38,13 @@ export function ConfirmDialog({
         await sources('/disconnect', { connectionId: connection.id });
         onDone(t('confirm.disconnected'));
       } else {
-        const result = await sources<{ workspace: Workspace }>('/remove', {
+        const result = await sources<{ workspace: Workspace; kept: number }>('/remove', {
           connectionId: connection.id,
           deleteAccounts,
           accounts: linkedAccounts,
         });
-        onDone(deleteAccounts ? t('confirm.removedAll') : t('confirm.removed'), result.workspace);
+        const done = !deleteAccounts ? 'confirm.removed' : result.kept ? 'confirm.removedSome' : 'confirm.removedAll';
+        onDone(t(done), result.workspace);
       }
     } catch (e) {
       // One that gained an account meanwhile: the list is read again and the count shown with it.

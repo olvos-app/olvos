@@ -41,5 +41,11 @@
     "by": "Attendu d’ici le",
     "hint": "Apparaît dans «  On te doit  » jusqu’au remboursement."
   },
-  "categoriesWhat": "les catégories"
+  "categoriesWhat": "les catégories",
+  "hand": {
+    "change": "Modifier le paiement",
+    "delete": "Supprimer",
+    "note": "Le paiement est supprimé définitivement. Le solde du compte ne change pas.",
+    "confirm": "Supprimer le paiement"
+  }
 }

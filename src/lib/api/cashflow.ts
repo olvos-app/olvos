@@ -817,6 +817,16 @@ export const addPayment = (payment: {
   category?: string;
   note?: string;
 }) => api<{ id: string; alike: number }>('transactions/add', payment);
+/** Correct a payment added by hand; its category, tags and note stay. */
+export const changePayment = (payment: {
+  id: string;
+  accountId: string;
+  date: string;
+  amount: string;
+  kind: 'Expense' | 'Income';
+  description: string;
+}) => api<{ saved: true }>('transactions/change', payment);
+export const removePayment = (id: string) => api<{ removed: true }>('transactions/remove', { id });
 export type ReceiptStatus = {
   enabled: boolean;
   available: boolean;

@@ -41,5 +41,11 @@
     "by": "Previsto para",
     "hint": "Aparece em A receber até ser reembolsado."
   },
-  "categoriesWhat": "as categorias"
+  "categoriesWhat": "as categorias",
+  "hand": {
+    "change": "Alterar pagamento",
+    "delete": "Excluir",
+    "note": "O pagamento é excluído de vez. O saldo da conta continua o mesmo.",
+    "confirm": "Excluir pagamento"
+  }
 }

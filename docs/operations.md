@@ -174,6 +174,9 @@ Keep `DATA_DIR` out of folders that sync software uploads: it holds the live dat
 In **Settings → Data & backups**, choose **Restore complete backup**, pick the file and enter its password. You review
 what it holds before it replaces what is there.
 
+Then press **Sync now** once on each source. Automatic sync waits for that, so a backup restored on a spare install
+doesn't use up the few reads a day your bank allows.
+
 Keep one copy away from the server, and **test a restore** on a spare install now and then: an unrestored backup isn't
 proven. To copy the data while the server runs, use SQLite's backup command rather than copying the file:
 

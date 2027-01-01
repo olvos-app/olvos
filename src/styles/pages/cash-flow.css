@@ -369,6 +369,11 @@
   }
 }
 
+/* Change and Delete stand apart from what is said about the payment below them. */
+.dialog > .page-actions {
+  margin-bottom: var(--space-4);
+}
+
 /* A payment on a phone is two lines: its name and amount, then its date and account beside its category. */
 /* The line under a name wraps, so a long account or kind never pushes the amount out of view. */
 .transactions-table td .secondary-text {
@@ -419,6 +424,33 @@
     display: block;
     margin-top: var(--space-1);
   }
+}
+
+/* Past Extra large the amount and its category go under the name, whole. */
+:root[data-text-beyond] .transactions-table :is(tbody, tr, td):not(.hide-sm) {
+  display: block;
+}
+:root[data-text-beyond] .transactions-table td:first-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+:root[data-text-beyond] .transactions-table td.amount {
+  padding-inline: var(--space-4);
+  text-align: start;
+}
+:root[data-text-beyond] .transactions-table td.amount .row-category {
+  justify-content: flex-start;
+}
+:root[data-text-beyond] .transactions-table td.amount .row-category .chip {
+  margin-inline-start: 0;
+}
+
+/* The chosen category and the note that nothing matches keep to the rows' own edge. */
+.cash-transactions > .filter-chips {
+  padding-inline: var(--space-4);
+}
+.cash-transactions.cash-transactions.cash-transactions .empty {
+  padding: var(--space-4);
 }
 
 /* Held near the loaded tiles' height, with or without the foot line, so nothing below moves. */
