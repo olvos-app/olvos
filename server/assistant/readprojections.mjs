@@ -236,7 +236,7 @@ export function createReadProjections(store, { analytics, recurring, budgets, go
           if (row.kind !== 'Expense' && !row.refundOf) continue;
           const account = all.find(account => account.id === row.accountId);
           if (!account) unknown.push('Some spending could not be converted.');
-          const parts = row.refundOf ? [{ category: row.category, amount: row.amount }] : spendingParts(row);
+          const parts = spendingParts(row);
           // Converted once, then shared out over the parts.
           const inMinor = amount => {
             const value = account ? convert(amount, account.currency) : null;
