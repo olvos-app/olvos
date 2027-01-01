@@ -80,7 +80,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/manrope": "^6.0.0",
     "@noble/hashes": "^2.5.1",
     "@playwright/test": "^1.66.1",
     "@radix-ui/react-dropdown-menu": "^2.3.1",
