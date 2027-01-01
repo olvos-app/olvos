@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Removing a source no longer erases the saved history of accounts that stay, such as one shared with someone else in
+  the household or read by another person's connection too. Those accounts become manual ones.
+
 ### Added
 
 - After restoring a backup on another server, Sources asks whether bank sign-ins should return to this server instead of

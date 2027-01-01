@@ -209,6 +209,7 @@
   "confirm": {
     "disconnected": "Fuente desconectada. Los valores y el historial guardados se conservan.",
     "removedAll": "Se eliminaron la fuente y sus cuentas.",
+    "removedSome": "Fuente eliminada. Las cuentas compartidas con otra persona se quedan como entradas manuales.",
     "removed": "Fuente eliminada. Ahora sus cuentas se llevan a mano.",
     "removeTitle": "Eliminar fuente",
     "disconnectTitle": "Desconectar fuente",
