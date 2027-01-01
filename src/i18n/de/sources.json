@@ -165,7 +165,9 @@
     "explain": "Manche Banken leiten dich nur an eine https-Adresse zurück. Starte beim Verbinden einen Tunnel (<0>ngrok http 5173 --url={{domain}}</0>) und gib seine Adresse ein; er öffnet nur den Rücksprungpfad der Anmeldung, nie deine Daten. Oder veröffentliche eine Seite, die an deinen Server weiterleitet.",
     "label": "Rücksprungadresse",
     "save": "Speichern",
-    "local": "Adresse dieses Servers verwenden"
+    "local": "Adresse dieses Servers verwenden",
+    "restored": "Deine wiederhergestellte Sicherung schickt dich nach der Anmeldung bei der Bank noch zu {{host}} zurück. Bist du mit Olvos auf diesen Server umgezogen?",
+    "keep": "Behalten"
   },
   "importTitle": "Auszug importieren",
   "reconnect": {

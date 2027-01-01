@@ -47,6 +47,7 @@ import type { Workspace } from '../types';
 import { AddSourceDialog } from './sources/AddSourceDialog';
 import { Catalog } from './sources/Catalog';
 import { ConfirmDialog } from './sources/ConfirmDialog';
+import { RestoredReturn } from './sources/RestoredReturn';
 import { ReviewDialog } from './sources/ReviewDialog';
 import {
   type Action,
@@ -87,6 +88,7 @@ export function Sources() {
   const [connections, setConnections] = useState<Connection[]>([]);
   const [archives, setArchives] = useState<Archive[]>([]);
   const [returnUrl, setReturnUrl] = useState({ current: '', local: '' });
+  const [returnCheck, setReturnCheck] = useState(false);
   const [loaded, setLoaded] = useState(false);
   // A failed load shows in the list's place with a retry, never as an empty list.
   const [loadError, setLoadError] = useState('');
@@ -108,6 +110,9 @@ export function Sources() {
     return provider?.importers[0] ? { provider: provider.name, importer: provider.importers[0] } : undefined;
   };
 
+  // Only a source approved at a bank sends anyone back.
+  const byBank = connections.some(c => providers.find(p => p.id === c.providerId)?.auth.type === 'redirect');
+
   async function load() {
     const data = await sources<{
       providers: Provider[];
@@ -115,9 +120,11 @@ export function Sources() {
       archives: Archive[];
       redirectUrl: string;
       localRedirectUrl: string;
+      returnCheck?: boolean;
       syncEvery: string;
     }>('');
     setReturnUrl({ current: data.redirectUrl, local: data.localRedirectUrl });
+    setReturnCheck(Boolean(data.returnCheck));
     setSyncEvery(data.syncEvery);
     setProviders(data.providers);
     setConnections(data.connections);
@@ -320,6 +327,16 @@ export function Sources() {
           <AlertCircle size={16} />
           {error}
         </div>
+      )}
+      {returnCheck && !member && byBank && (
+        <RestoredReturn
+          current={returnUrl.current}
+          onDone={current => {
+            setReturnUrl({ ...returnUrl, current: current || returnUrl.local });
+            setReturnCheck(false);
+          }}
+          onError={setError}
+        />
       )}
       {notice && (
         <div className="alert success" role="status">

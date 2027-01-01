@@ -171,7 +171,9 @@
     "explain": "Algunos bancos solo te devuelven a una dirección https. Mientras conectas, abre un túnel (<0>ngrok http 5173 --url={{domain}}</0>) y escribe su dirección; solo abre la ruta de retorno del inicio de sesión, nunca tus datos. También puedes publicar una página que redirija a tu servidor.",
     "label": "Dirección de retorno",
     "save": "Guardar",
-    "local": "Usar la dirección de este servidor"
+    "local": "Usar la dirección de este servidor",
+    "restored": "La copia restaurada aún te devuelve a {{host}} después de entrar en tu banco. ¿Has movido Olvos a este servidor?",
+    "keep": "Mantenerla"
   },
   "importTitle": "Importar extracto",
   "reconnect": {

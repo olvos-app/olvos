@@ -69,3 +69,48 @@ test('a bank sign-in that failed says only that in the address, and why on the c
     assert.match(store.sources.get(connection.id).lastError, /did not grant access/);
   });
 });
+
+test('a return address restored from another server is asked about once, one used here before is not', async () => {
+  const password = 'synthetic-backup-password';
+  const old = 'https://old.example.com/api/sources/callback';
+  const server = store => {
+    const handler = createHandler(store);
+    const call = async (path, body) =>
+      (
+        await client(handler)(`/api/${path}`, {
+          method: body ? 'POST' : 'GET',
+          host: '127.0.0.1:5173',
+          body,
+          ip: '127.0.0.1',
+        })
+      ).json;
+    const restore = async backup => {
+      const { fingerprint, expectedRevision } = await call('backups/inspect', { backup, password });
+      await call('backups/restore', { backup, password, fingerprint, expectedRevision, confirm: 'RESTORE' });
+      return (await call('sources')).returnCheck;
+    };
+    return { call, restore };
+  };
+  const backups = {};
+  await withStore(async store => {
+    const { call, restore } = server(store);
+    backups.plain = await call('backups/export', { password });
+    await call('settings', { redirectUrl: old });
+    backups.old = await call('backups/export', { password });
+    assert.equal(await restore(backups.old), false, 'the same server, with the address it already used');
+  });
+  await withStore(async store => {
+    const { call, restore } = server(store);
+    assert.equal(await restore(backups.old), true);
+    assert.equal((await call('sources')).redirectUrl, old, 'nothing changes until the person answers');
+    await call('settings', { syncEvery: 'daily' });
+    assert.equal((await call('sources')).returnCheck, true, 'another setting is no answer');
+    await call('settings', { redirectUrl: old });
+    assert.equal((await call('sources')).returnCheck, false, 'kept on purpose');
+    assert.equal(await restore(backups.plain), false, 'nothing came with it');
+    assert.equal(await restore(backups.old), true);
+    await call('settings', { redirectUrl: '' });
+    const { redirectUrl, localRedirectUrl, returnCheck } = await call('sources');
+    assert.deepEqual([redirectUrl, returnCheck], [localRedirectUrl, false]);
+  });
+});

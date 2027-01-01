@@ -14,6 +14,7 @@ export function settingsEndpoints({
   auth,
   backups,
   beneficiaries,
+  checkRestoredReturn,
   dataHealth,
   fx,
   latestRates,
@@ -24,6 +25,7 @@ export function settingsEndpoints({
   reads,
   saveSettings,
   scheduled,
+  settings,
   sources,
   store,
   updates,
@@ -133,8 +135,10 @@ export function settingsEndpoints({
       '/api/alerts/respond': input => alerts.respond(input),
       '/api/backups/export': input => backups.export(input),
       '/api/backups/inspect': input => backups.inspect(input),
-      '/api/backups/restore': async input => {
+      '/api/backups/restore': async (input, req) => {
+        const { redirectUrl } = settings();
         const result = await backups.restore(input);
+        checkRestoredReturn(req, redirectUrl);
         sources.rebuildManualPrices?.();
         workspaceEdits.clear();
         return result;

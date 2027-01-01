@@ -171,7 +171,9 @@
     "explain": "Certaines banques ne te renvoient que vers une adresse https. Pendant la connexion, lance un tunnel (<0>ngrok http 5173 --url={{domain}}</0>) et saisis son adresse ; il n’ouvre que le chemin de retour de la connexion, jamais tes données. Ou publie une page qui redirige vers ton serveur.",
     "label": "Adresse de retour",
     "save": "Enregistrer",
-    "local": "Utiliser l’adresse de ce serveur"
+    "local": "Utiliser l’adresse de ce serveur",
+    "restored": "La sauvegarde restaurée te renvoie encore vers {{host}} après la connexion à la banque. As-tu déplacé Olvos sur ce serveur ?",
+    "keep": "La garder"
   },
   "importTitle": "Importer un relevé",
   "reconnect": {
