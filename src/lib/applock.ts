@@ -7,30 +7,26 @@ import { useSyncExternalStore } from 'react';
 import { native } from './native';
 import { APP } from './server';
 
-/** What unlocks this phone: Face ID, a fingerprint, Optic ID, another biometric, only its passcode, or nothing. */
-export type LockKind = 'face' | 'fingerprint' | 'optic' | 'biometric' | 'passcode' | 'none';
+/** What unlocks this phone: Face ID, a fingerprint, Optic ID, another biometric, only its passcode, or nothing. When the
+ *  phone couldn't say, it is unknown: never read as nothing, which opens a locked app. */
+export type LockKind = 'face' | 'fingerprint' | 'optic' | 'biometric' | 'passcode' | 'none' | 'unknown';
+const KINDS: readonly unknown[] = ['face', 'fingerprint', 'optic', 'biometric', 'passcode', 'none'];
 
 export async function lockKind(): Promise<LockKind> {
-  const call = native();
-  if (!call) return 'none';
+  if (!APP) return 'none';
   try {
-    const answer = await call('Lock', 'kind');
-    const kind = answer.kind;
-    return kind === 'face' || kind === 'fingerprint' || kind === 'optic' || kind === 'biometric' || kind === 'passcode'
-      ? kind
-      : 'none';
+    const answer = await native()?.('Lock', 'kind');
+    return KINDS.includes(answer?.kind) ? (answer!.kind as LockKind) : 'unknown';
   } catch {
-    return 'none';
+    return 'unknown';
   }
 }
 
 /** Asks the phone to confirm it is its usual person; true when unlocked, false when cancelled or failed. */
 export async function askUnlock(reason: string, cancel: string): Promise<boolean> {
-  const call = native();
-  if (!call) return true;
   try {
-    const answer = await call('Lock', 'unlock', { reason, cancel });
-    return answer.unlocked === true;
+    const answer = await native()?.('Lock', 'unlock', { reason, cancel });
+    return answer?.unlocked === true;
   } catch {
     return false;
   }

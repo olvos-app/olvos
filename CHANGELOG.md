@@ -29,6 +29,11 @@ All notable changes to this project are documented here. The format follows
   sync.
 - On Android 17, the phone app connects to a server on your home network or on Tailscale: it asks the phone for
   permission first. Before, it waited and gave up.
+- Phone app lock: when the phone can't say whether it has a fingerprint or passcode, Olvos stays locked and asks. Before,
+  it opened.
+- Phone app lock: a form left open can no longer be reached with a keyboard while Olvos is locked. It is as you left it
+  once unlocked.
+- In the phone app, headlines on Markets show their picture.
 
 ## [0.1.6] - 2027-01-01
 
