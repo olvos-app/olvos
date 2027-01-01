@@ -85,6 +85,82 @@ test('a payment by hand: only accounts no connection feeds, a checked amount and
     assert.equal(row.kind, 'Transfer');
   }));
 
+test('a payment by hand is corrected or deleted with its evidence, keeping what was said about it', () =>
+  withStore(async store => {
+    const categories = createCategorization(store);
+    const hand = createHandEntry(store, categories, { today });
+    const base = { accountId: 'wallet', date: '2026-03-19', amount: '12.50', description: 'Market stall' };
+    const { id } = hand.add({ ...base, category: 'Groceries', note: 'coins' });
+    categories.details({ id, tags: ['trip'] });
+    hand.change({ ...base, id, date: '2026-03-18', amount: '15', kind: 'Expense', description: 'Market' });
+    const { addedAt, ...kept } = store.transactions.get(id);
+    assert.ok(addedAt, 'still the payment added then');
+    assert.deepEqual(
+      [kept.date, kept.amount, kept.description, kept.category, kept.note, kept.tags, kept.sourceEvidence.amount],
+      ['2026-03-18', '15.00', 'Market', 'Groceries', 'coins', ['trip'], '-15.00'],
+    );
+    assert.equal(
+      store.transactions.inRange({ from: '2026-03-18', to: '2026-03-18' }).length,
+      1,
+      'found on its new day',
+    );
+    // Another account, and money in: a new kind, sorted anew.
+    hand.change({ ...base, id, accountId: 'yen', amount: '1200', kind: 'Income' });
+    const moved = store.transactions.get(id);
+    assert.deepEqual([moved.accountId, moved.amount, moved.kind, moved.note], ['yen', '1200', 'Income', 'coins']);
+    assert.equal(store.transactions.forAccount('wallet').length, 0);
+    const ledger = () => store.history.list().flatMap(a => store.history.records(a.id, 'ledger'));
+    assert.deepEqual(
+      ledger().map(r => [r.record.amount, r.record.currency]),
+      [['1200', 'JPY']],
+    );
+    for (const change of [{ amount: '0' }, { date: '2026-02-30' }, { accountId: 'bank' }, { description: '' }]) {
+      assert.throws(() => hand.change({ ...base, id, ...change }));
+    }
+    assert.equal(store.transactions.get(id).amount, '1200', 'a refused change leaves it as it was');
+    hand.remove({ id });
+    assert.equal(store.transactions.count(), 0);
+    assert.equal(ledger().length, 0);
+    assert.throws(() => hand.remove({ id }), /not found/);
+    assert.equal(store.accounts().accounts.find(a => a.id === 'wallet').amount, '80.00', 'the balance stays as set');
+  }));
+
+test('a payment matched, split or brought by a source isn’t changed under what hangs on it', () =>
+  withStore(async store => {
+    const categories = createCategorization(store);
+    const hand = createHandEntry(store, categories, { today });
+    const base = { accountId: 'wallet', date: '2026-03-18', amount: '40', description: 'Dinner', kind: 'Expense' };
+    const { id } = hand.add(base);
+    const back = hand.add({ ...base, date: '2026-03-19', amount: '20', kind: 'Income', description: 'From Alex' }).id;
+    categories.payBack({ id: back, purchaseId: id });
+    for (const one of [id, back]) {
+      assert.throws(() => hand.remove({ id: one }), /matched with another/);
+      assert.throws(() => hand.change({ ...base, id: one, amount: '5' }), /matched with another/);
+    }
+    hand.change({ ...base, id, description: 'Dinner out' });
+    assert.equal(store.transactions.get(id).description, 'Dinner out', 'its words can still be corrected');
+    // Moved between own accounts, the money back still goes with it.
+    categories.set({ id, category: 'Internal transfer' });
+    assert.equal(store.transactions.get(back).refundWas, id);
+    assert.throws(() => hand.remove({ id }), /matched with another/);
+    categories.set({ id, category: 'Groceries' });
+    categories.unpayBack({ id: back });
+    categories.details({
+      id,
+      splits: [
+        { category: 'Groceries', amount: '30' },
+        { category: 'Travel', amount: '10' },
+      ],
+    });
+    assert.throws(() => hand.change({ ...base, id, amount: '50' }), /split/);
+    store.transactions.insert([{ ...base, id: 'synced', accountId: 'bank', category: 'Groceries' }]);
+    assert.throws(() => hand.remove({ id: 'synced' }), /added by hand/);
+    assert.throws(() => hand.change({ ...base, id: 'synced' }), /added by hand/);
+    // Someone who doesn't see the account doesn't reach its payments.
+    store.save({ ...store.getAll(), accounts: store.getAll().accounts.map(a => ({ ...a, owners: { other: 1 } })) });
+    assert.throws(() => asViewer({ id: 'member', role: 'member' }, () => hand.remove({ id: back })), /not found/);
+  }));
+
 test('the sample workspace takes no payments by hand', () =>
   withStore(async store => {
     store.save({ ...emptyWorkspace(), demo: true, accounts: [cash] });

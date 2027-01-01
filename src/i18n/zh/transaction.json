@@ -41,5 +41,11 @@
     "by": "预计收回日期",
     "hint": "还清之前，会列在“别人欠你的”中。"
   },
-  "categoriesWhat": "类别"
+  "categoriesWhat": "类别",
+  "hand": {
+    "change": "修改付款",
+    "delete": "删除",
+    "note": "该付款将被永久删除，账户余额不变。",
+    "confirm": "删除付款"
+  }
 }

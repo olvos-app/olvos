@@ -41,5 +41,11 @@
     "by": "Erwartet bis",
     "hint": "Steht unter „Was du noch bekommst“, bis es zurückgezahlt ist."
   },
-  "categoriesWhat": "die Kategorien"
+  "categoriesWhat": "die Kategorien",
+  "hand": {
+    "change": "Zahlung ändern",
+    "delete": "Löschen",
+    "note": "Die Zahlung wird endgültig gelöscht. Der Kontostand bleibt.",
+    "confirm": "Zahlung löschen"
+  }
 }

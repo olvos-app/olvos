@@ -314,6 +314,8 @@
     "short": "Neu",
     "amountInvalid": "Gib einen Betrag über null ein, etwa 12,50.",
     "sample": "Das Beispiel kann keine echten Zahlungen aufnehmen: beginne zuerst mit eigenen Daten.",
-    "sampleMember": "Der Haushalt nutzt noch Beispieldaten. Zuerst beginnt der Admin des Haushalts mit echten Daten; dann kannst du deine eigenen hinzufügen."
+    "sampleMember": "Der Haushalt nutzt noch Beispieldaten. Zuerst beginnt der Admin des Haushalts mit echten Daten; dann kannst du deine eigenen hinzufügen.",
+    "changeTitle": "Zahlung ändern",
+    "saveChange": "Speichern"
   }
 }

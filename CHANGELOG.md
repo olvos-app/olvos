@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A payment added by hand can be corrected or deleted: open it in Cash flow. Its category, tags and note stay when you
+  correct it.
+
 ### Fixed
 
 - Money paid back follows its purchase: sort the purchase again, split it or mark it as moved between your accounts, and
