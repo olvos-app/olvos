@@ -27,6 +27,8 @@ All notable changes to this project are documented here. The format follows
   Before, they were a dash until the page was opened again.
 - After restoring a backup, a source says to sync it once to resume automatic updates, not that it is ready for its first
   sync.
+- On Android 17, the phone app connects to a server on your home network or on Tailscale: it asks the phone for
+  permission first. Before, it waited and gave up.
 
 ## [0.1.6] - 2027-01-01
 

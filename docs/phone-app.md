@@ -92,8 +92,10 @@ back after half a minute away.
 - The token is kept in the app's own storage on the phone, private to the app. On Android it is excluded from cloud
   backups and device transfers; on an iPhone, from iCloud and computer backups. It is not held in the hardware keystore,
   so the app lock guards the screens, not the stored token.
-- An `http://` address is accepted, with a warning, for a server on your home network (an iPhone asks once whether the
-  app may use your local network). Anyone on that network can read what you send over it, your password included. Use
+- For a server on your home network or on Tailscale, the phone asks once whether the app may reach nearby devices
+  (Android 17 and later) or your local network (iPhone). If you refuse, the app can't connect; allow it in the phone's
+  settings for Olvos.
+- An `http://` address is accepted, with a warning, for a server on your home network. Anyone on that network can read what you send over it, your password included. Use
   `https://` anywhere else.
 
 ## What doesn't work

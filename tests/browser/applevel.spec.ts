@@ -128,6 +128,47 @@ test('a server that takes the connection but never answers is given up on, with 
   await expect(page.getByLabel('Password')).toBeVisible();
 });
 
+/** The Android shell's answer about a server on a local network, in place of the plugin. */
+const shell = (page: Page, blocked: boolean) =>
+  page.addInitScript(said => {
+    const asked: unknown[] = [];
+    Object.assign(window, {
+      asked,
+      Capacitor: {
+        nativePromise: (plugin: string, _method: string, options: unknown) => {
+          if (plugin !== 'LocalNetwork') return Promise.reject(Error('no plugin'));
+          asked.push(options);
+          return Promise.resolve({ blocked: said });
+        },
+      },
+    });
+  }, blocked);
+
+for (const named of [false, true]) {
+  test(`a phone that keeps the app from the local network says so, ${named ? 'server named before' : 'on connecting'}`, async ({
+    page,
+  }) => {
+    await shell(page, true);
+    await open(page, [2], named);
+    let reachable = false;
+    await page.route(`${SERVER}/api/auth/status`, route => (reachable ? route.fallback() : route.abort()));
+    if (named) {
+      await page.reload();
+    } else {
+      await page.getByLabel('Server address').fill(SERVER);
+      await page.getByRole('button', { name: 'Connect', exact: true }).click();
+    }
+    await expect(page.getByRole('alert')).toContainText('allow Nearby devices');
+    expect(await page.evaluate(() => (window as unknown as { asked: unknown[] }).asked[0])).toEqual({
+      host: new URL(SERVER).hostname,
+    });
+    // Reached all the same (a VPN, say): the phone's answer stops nothing.
+    reachable = true;
+    await page.getByRole('button', { name: named ? 'Try again' : 'Connect', exact: true }).click();
+    await expect(page.getByLabel('Password')).toBeVisible();
+  });
+}
+
 test('Back from the release code returns to the password', async ({ page }) => {
   await open(page, [2]);
   await expect(page.getByLabel('Password')).toBeVisible();
