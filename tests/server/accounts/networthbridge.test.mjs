@@ -311,3 +311,20 @@ test('the badge and the bridge round the same way: 100.004 to 200.006 is +100.01
   assert.equal(Number(bridge.change) / 100, endpointChange(100.004, 200.006, 2));
   assert.equal(endpointChange(1, 2, 0), 1);
 });
+
+test('money paid back counts at its purchase’s share, also when the purchase is from before the days asked for', () =>
+  withStore(store => {
+    store.save({
+      version: 1,
+      demo: false,
+      accounts: [account('joint', 'Cash', { share: 50, status: 'archived', archivedOn: '2026-02-25' }), account('own')],
+      transactions: [
+        row('buy', 'joint', 'Expense', '100.00', '2026-02-20'),
+        row('back', 'own', 'Income', '100.00', '2026-03-10', { refundOf: 'buy' }),
+      ],
+    });
+    const changes = createNetWorthChanges(store, createAnalytics(store));
+    for (const from of ['2026-02-01', '2026-03-01']) {
+      assert.equal(changes.changes({ from, to: '2026-03-31' }).accounts.own.causes.moneyOut, '50.00', from);
+    }
+  }));

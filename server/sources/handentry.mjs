@@ -70,6 +70,8 @@ export function createHandEntry(store, categories, { changes = createChanges(sto
       amount,
       kind,
       category,
+      // Chosen in the form: the rules leave it alone, now and on a later correction.
+      ...(category === 'Uncategorized' ? {} : { categoryManual: true }),
       ...(note ? { note } : {}),
     };
   }
@@ -80,11 +82,13 @@ export function createHandEntry(store, categories, { changes = createChanges(sto
     if (row.sourceEvidence?.origin !== 'hand') throw fail('Only a payment added by hand can be changed or deleted.');
     return row;
   }
-  /** Matched with another payment (a transfer, money paid back), whoever's account that one is in. */
+  /** Matched with another payment (a transfer, money paid back), whoever's account that one is in. A match set aside
+   *  while its purchase is a transfer counts too: it comes back with the purchase. */
   function mustBeFree(row) {
     const matched =
       row.linkedTo ||
       row.refundOf ||
+      row.refundWas ||
       asServer(() => store.transactions.all().some(t => (t.refundOf ?? t.refundWas) === row.id));
     if (matched) throw refuse('This payment is matched with another one. Undo the match first.', 'changed');
   }

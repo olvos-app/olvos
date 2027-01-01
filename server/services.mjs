@@ -156,11 +156,13 @@ export function createServices(
       const from = [...dates, ...steps, ...(first ? [first] : [])].sort()[0] ?? `${localDate().slice(0, 7)}-01`;
       rateNeeds = { revision, codes: [...accounts.map(a => a.currency), ...analytics.movementCurrencies()], from };
     }
-    const codes = [...rateNeeds.codes, currency];
+    // Kept for this read: while it waits, another person's read can replace the shared one with theirs.
+    const needs = rateNeeds;
+    const codes = [...needs.codes, currency];
     // The figures read today's rates as kept: on a new server the first answer waits for them, or it would say
     // realised gains and dividends in another currency are unknown until the page is opened again.
     if (!fx.saved?.() && codes.some(code => code !== 'EUR')) await fx.latest().catch(() => {});
-    return (await fx.history(codes, rateNeeds.from, { strict })) ?? undefined;
+    return (await fx.history(codes, needs.from, { strict })) ?? undefined;
   }
   const reports = createReports(store);
   const valuations = createValuations(store);
