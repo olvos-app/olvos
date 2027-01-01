@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 package app.olvos.mobile;
 
+import android.app.KeyguardManager;
 import android.content.Context;
 import android.view.WindowManager;
 import androidx.annotation.NonNull;
@@ -51,7 +52,10 @@ public class LockPlugin extends Plugin {
 
     private static final int AUTHENTICATORS = BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL;
 
-    /** "biometric" when a fingerprint or face is set up, "passcode" with only a screen lock, "none" with no lock. */
+    /**
+     * "biometric" when a fingerprint or face is set up, "passcode" with only a screen lock, "none" when the phone has no
+     * screen lock, "unknown" when it has one that can't be asked for now: the page then stays locked.
+     */
     @PluginMethod
     public void kind(PluginCall call) {
         BiometricManager manager = BiometricManager.from(getContext());
@@ -61,7 +65,8 @@ public class LockPlugin extends Plugin {
         } else if (manager.canAuthenticate(AUTHENTICATORS) == BiometricManager.BIOMETRIC_SUCCESS) {
             result.put("kind", "passcode");
         } else {
-            result.put("kind", "none");
+            boolean secure = getContext().getSystemService(KeyguardManager.class).isDeviceSecure();
+            result.put("kind", secure ? "unknown" : "none");
         }
         call.resolve(result);
     }

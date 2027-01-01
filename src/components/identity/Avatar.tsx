@@ -71,7 +71,8 @@ const missing = new Set<string>();
 // address itself is the image's source.
 const FETCHED = APP || DEMO;
 const imageOf = onceEach(fetchImage);
-function useLogoSource(address: string | null, onMissing: () => void) {
+/** What to put in an image's source for a picture this server answers with. */
+export function useLogoSource(address: string | null, onMissing: () => void) {
   const [source, setSource] = useState<string | null>(FETCHED ? null : address);
   useEffect(() => {
     if (!FETCHED) return setSource(address);

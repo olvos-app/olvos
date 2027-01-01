@@ -29,12 +29,13 @@ public class LockPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     /// What unlocks this phone: "face", "fingerprint", "optic", "passcode" (a passcode with no biometrics set up), or
-    /// "none" when the phone has no lock at all, so the app has nothing to ask for.
+    /// "none" when the phone has no lock at all, so the app has nothing to ask for; "unknown" when it couldn't say, and
+    /// the page then stays locked.
     @objc func kind(_ call: CAPPluginCall) {
         let context = LAContext()
         var error: NSError?
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
-            call.resolve(["kind": "none"])
+            call.resolve(["kind": error?.code == LAError.passcodeNotSet.rawValue ? "none" : "unknown"])
             return
         }
         let biometric = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
