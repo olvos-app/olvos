@@ -171,3 +171,24 @@ test('a bank is given the address of the person who asked, and a forwarded one o
     });
   }
 });
+
+test('on Fly.io one visitor’s wrong passwords never make another wait', async () => {
+  await withStore(async store => {
+    const config = loadConfig({
+      FLY_APP_NAME: 'synthetic-olvos',
+      OLVOS_URL: 'https://olvos.example.com',
+      OLVOS_PASSWORD: 'synthetic horse battery',
+    });
+    const fx = createFX(store);
+    const call = client(createHandler(store, null, createSources(store, { fx }), fx, config));
+    const tryFrom = (address, password) =>
+      call('/api/auth/login', {
+        body: { password },
+        // Fly's list ends with the app's own address, whoever is asking.
+        headers: { 'fly-client-ip': address, 'x-forwarded-for': `${address}, 198.51.100.7` },
+      });
+    for (let tries = 0; tries < 5; tries++) await tryFrom('203.0.113.9', 'a wrong synthetic one');
+    assert.equal((await tryFrom('203.0.113.9', 'synthetic horse battery')).status, 429);
+    assert.equal((await tryFrom('203.0.113.10', 'synthetic horse battery')).status, 200);
+  });
+});

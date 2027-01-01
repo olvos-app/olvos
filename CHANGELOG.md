@@ -11,6 +11,11 @@ All notable changes to this project are documented here. The format follows
 - Updated `glob`, a file-matching library two dependencies bring along, past four published advisories. Olvos never
   passes it anything a person types or uploads.
 
+### Fixed
+
+- On Fly.io, wrong passwords are counted for each visitor. They were counted for everyone together, so a stranger's
+  tries could make you wait on a new device.
+
 ## [0.1.4] - 2026-12-31
 
 ### Added
