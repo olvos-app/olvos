@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Approving bank access from a source's settings says in that window why it couldn't start, and no longer saves the
+  settings as well.
+
 ## [0.1.5] - 2027-01-01
 
 ### Security

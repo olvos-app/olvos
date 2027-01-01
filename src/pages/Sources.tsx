@@ -740,7 +740,6 @@ export function Sources() {
             await load();
             await reload();
           }}
-          onError={setError}
         />
       )}
       {action?.type === 'keys' && (
