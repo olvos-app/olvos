@@ -3,7 +3,7 @@
 // The phone app's lock screen: asks for the device unlock on opening and after a while away (shared/app/applock.mjs);
 // in the background the content is covered, so the app switcher shows no figures.
 import { Lock } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -24,13 +24,13 @@ export function AppLock() {
   // When the phone's sheet was asked for, while it is up: its own comings and goings are no trip out.
   const askedAt = useRef<number | null>(null);
   const asking = () => askedAt.current !== null && Date.now() - askedAt.current < STALE_MS;
-  const unlockButton = useRef<HTMLButtonElement>(null);
 
   const unlock = useCallback(async () => {
     if (asking()) return;
     askedAt.current = Date.now();
     try {
-      // A phone whose own lock was removed has nothing left to check against: the app opens rather than stay shut.
+      // A phone whose own lock was removed has nothing left to check against: the app opens rather than stay shut. Only
+      // when the phone says so; one that couldn't answer is asked to unlock.
       const ok = (await lockKind()) === 'none' || (await askUnlock(t('appLock.reason'), t('appLock.cancel')));
       if (ok) setLocked(false);
     } finally {
@@ -66,22 +66,38 @@ export function AppLock() {
     return () => document.removeEventListener('visibilitychange', change);
   }, [enabled, unlock]);
 
-  const shown = enabled && (locked || covered);
-  // While it is shown, the app behind it can't be reached: no focus, no keys, nothing for a screen reader.
-  useEffect(() => {
-    const root = document.getElementById('root');
-    if (!root) return;
-    root.inert = shown;
-    if (shown && locked) unlockButton.current?.focus();
-    return () => {
-      root.inert = false;
-    };
-  }, [shown, locked]);
+  if (!enabled || !(locked || covered)) return null;
+  return <LockScreen locked={locked} onUnlock={() => void unlock()} />;
+}
 
-  if (!shown) return null;
-  // Outside the app's own tree (the end of the page), so making the app inert leaves this reachable.
+/** Covers the app. The browser's own modal layer puts everything else out of reach (focus, keys, a screen reader): the
+ *  page, a dialog that was open, and one that opens or closes underneath while this is shown. */
+function LockScreen({ locked, onUnlock }: { locked: boolean; onUnlock: () => void }) {
+  const { t } = useTranslation('common');
+  const screen = useRef<HTMLDialogElement>(null);
+  const unlockButton = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const el = screen.current;
+    if (!el) return;
+    el.showModal();
+    // Escape or Back can close a modal whatever the page says: it is put straight back.
+    const reopen = () => el.showModal();
+    const keep = (event: Event) => event.preventDefault();
+    el.addEventListener('cancel', keep);
+    el.addEventListener('close', reopen);
+    return () => {
+      el.removeEventListener('cancel', keep);
+      el.removeEventListener('close', reopen);
+      // Gives the focus back to where it was.
+      el.close();
+    };
+  }, []);
+  useEffect(() => {
+    if (locked) unlockButton.current?.focus();
+  }, [locked]);
   return createPortal(
-    <div
+    <dialog
+      ref={screen}
       className="app-lock"
       role={locked ? 'dialog' : undefined}
       aria-modal={locked || undefined}
@@ -91,13 +107,13 @@ export function AppLock() {
       {locked && (
         <>
           <p>{t('appLock.title')}</p>
-          <Button ref={unlockButton} variant="primary" onClick={() => void unlock()}>
+          <Button ref={unlockButton} variant="primary" onClick={onUnlock}>
             <Lock size={15} />
             {t('appLock.unlock')}
           </Button>
         </>
       )}
-    </div>,
+    </dialog>,
     document.body,
   );
 }

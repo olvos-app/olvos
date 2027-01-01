@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import type { MarketDetails } from '../../lib/api';
 import { wordsLocale } from '../../lib/listText';
 import { serverUrl } from '../../lib/server';
-import { Avatar } from '../identity/Avatar';
+import { Avatar, useLogoSource } from '../identity/Avatar';
 import { Button } from '../ui/primitives/button';
 
 type Item = NonNullable<MarketDetails['news']>[number] & { listing?: string; name?: string; image?: string };
@@ -46,6 +46,13 @@ function since(at: string) {
   return format.format(Math.round(minutes / (60 * 24)), 'day');
 }
 
+function Thumb({ image, onMissing }: { image: string; onMissing: () => void }) {
+  const source = useLogoSource(serverUrl(`/api/logo?${new URLSearchParams({ type: 'story', id: image })}`), onMissing);
+  // The same box while it is fetched, so the row doesn't move.
+  if (!source) return <span className="news-thumb" />;
+  return <img className="news-thumb" src={source} alt="" loading="lazy" decoding="async" onError={onMissing} />;
+}
+
 export function NewsList({
   items,
   busy,
@@ -74,14 +81,7 @@ export function NewsList({
               <span className="news-logo" aria-hidden="true">
                 {item.image && !broken.has(item.image) ? (
                   // The story's own picture, through this server; if it can't be had, the publisher's mark stands in.
-                  <img
-                    className="news-thumb"
-                    src={serverUrl(`/api/logo?${new URLSearchParams({ type: 'story', id: item.image })}`)}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    onError={() => setBroken(now => new Set(now).add(item.image!))}
-                  />
+                  <Thumb image={item.image} onMissing={() => setBroken(now => new Set(now).add(item.image!))} />
                 ) : (
                   <Avatar
                     label={item.publisher || hostOf(item.link)}

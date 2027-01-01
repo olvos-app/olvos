@@ -34,6 +34,16 @@ All notable changes to this project are documented here. The format follows
   another server too. Before, they had to be entered again.
 - On Android 17, the phone app connects to a server on your home network or on Tailscale: it asks the phone for
   permission first. Before, it waited and gave up.
+- Money paid back to you every month is no longer forecast as income, nor taken for your payday.
+- The category you choose for a payment added by hand stays, also when one of your rules says another.
+- A connected account's balance for a day is the last one read that day. Before, the first stayed in its history.
+- "Why it changed": money paid back counts at the share of the account it was bought on, whichever days you look at.
+- Two people opening a new server at the same moment each see past payments at the rate of their day.
+- Phone app lock: when the phone can't say whether it has a fingerprint or passcode, Olvos stays locked and asks. Before,
+  it opened.
+- Phone app lock: a form left open can no longer be reached with a keyboard while Olvos is locked. It is as you left it
+  once unlocked.
+- In the phone app, headlines on Markets show their picture.
 
 ## [0.1.6] - 2027-01-01
 
