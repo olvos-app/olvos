@@ -335,6 +335,8 @@
     "short": "Añadir",
     "amountInvalid": "Escribe un importe mayor que cero, como 12,50.",
     "sample": "El ejemplo no admite pagos reales: empieza antes con tus propios datos.",
-    "sampleMember": "El hogar sigue con datos de ejemplo. Primero el administrador tiene que empezar con datos reales; después podrás añadir los tuyos."
+    "sampleMember": "El hogar sigue con datos de ejemplo. Primero el administrador tiene que empezar con datos reales; después podrás añadir los tuyos.",
+    "changeTitle": "Cambiar un pago",
+    "saveChange": "Guardar"
   }
 }

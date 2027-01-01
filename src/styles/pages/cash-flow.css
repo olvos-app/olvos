@@ -369,6 +369,11 @@
   }
 }
 
+/* Change and Delete stand apart from what is said about the payment below them. */
+.dialog > .page-actions {
+  margin-bottom: var(--space-4);
+}
+
 /* A payment on a phone is two lines: its name and amount, then its date and account beside its category. */
 /* The line under a name wraps, so a long account or kind never pushes the amount out of view. */
 .transactions-table td .secondary-text {

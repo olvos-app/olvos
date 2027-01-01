@@ -2,15 +2,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A payment added by hand (cash, a receipt): one row on an account no bank or broker feeds, so it can never be a second
 // copy of a synced one. It is kept like an imported row, with its own evidence, and sorted by the household's rules;
-// the account's balance stays the value last set for it.
+// the account's balance stays the value last set for it. It can be corrected or deleted, which a source's row can't.
 import { randomUUID } from 'node:crypto';
 
 import { counts } from '../../shared/accounts/accountstatus.mjs';
 import { CATEGORIES } from '../../shared/cashflow/categories.mjs';
 import { currencies, dateValid, minor, toAmount } from '../../shared/core/domain.mjs';
 import { addDays, localDate } from '../../shared/core/period.mjs';
-import { fail } from '../lib/errors.mjs';
+import { asServer } from '../access/viewer.mjs';
+import { cleanExpectBack } from '../cashflow/paybacks.mjs';
+import { fail, refuse } from '../lib/errors.mjs';
 import { createChanges } from '../storage/changes.mjs';
+import { recordIdentity } from '../storage/history.mjs';
 
 const KINDS = ['Expense', 'Income'];
 
@@ -20,7 +23,7 @@ export const handAccounts = (accounts, day = localDate()) =>
 
 export function createHandEntry(store, categories, { changes = createChanges(store), today = () => localDate() } = {}) {
   /** The row, checked: an account that takes hand entries, a real date no later than tomorrow, an amount above 0. */
-  function draft(input) {
+  function draft(input, id = randomUUID()) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) throw fail('The payment could not be read.');
     if (store.accounts().demo) {
       throw fail('Start with your own data first: the sample workspace can’t hold real entries.', 409);
@@ -49,7 +52,6 @@ export function createHandEntry(store, categories, { changes = createChanges(sto
     const note = typeof input.note === 'string' ? input.note.trim() : '';
     if (note.length > 500) throw fail('Keep the note under 500 characters.');
     const category = CATEGORIES.includes(input.category) ? input.category : 'Uncategorized';
-    const id = randomUUID();
     return {
       id,
       // Its own identity: two equal payments on one day are both real, so neither is taken for the other.
@@ -71,6 +73,32 @@ export function createHandEntry(store, categories, { changes = createChanges(sto
       ...(note ? { note } : {}),
     };
   }
+  /** A payment someone typed here, as saved; anything a source or a file brought is refused. */
+  function typed(id) {
+    const row = store.transactions.get(String(id ?? ''));
+    if (!row) throw fail('Transaction not found.', 404);
+    if (row.sourceEvidence?.origin !== 'hand') throw fail('Only a payment added by hand can be changed or deleted.');
+    return row;
+  }
+  /** Matched with another payment (a transfer, money paid back), whoever's account that one is in. */
+  function mustBeFree(row) {
+    const matched =
+      row.linkedTo || row.refundOf || asServer(() => store.transactions.all().some(t => t.refundOf === row.id));
+    if (matched) throw refuse('This payment is matched with another one. Undo the match first.', 'changed');
+  }
+  /** Takes the row and its evidence out, and puts the corrected one in, when there is one. */
+  const replace = (row, next = null) =>
+    changes.around({ kind: 'edit' }, () =>
+      store.transaction(() => {
+        const was = store.history.ensure('hand', row.accountId, 'Added by hand');
+        store.history.removeRecord(was, 'ledger', recordIdentity('ledger', row.sourceEvidence));
+        store.transactions.remove([row.id]);
+        if (!next) return;
+        const archive = store.history.ensure('hand', next.accountId, 'Added by hand');
+        store.history.put(archive, 'ledger', next.sourceEvidence, { type: 'statement' });
+        store.transactions.insert([next]);
+      }),
+    );
   return {
     /** The accounts that take a payment by hand, for the form. */
     accounts: () =>
@@ -95,6 +123,38 @@ export function createHandEntry(store, categories, { changes = createChanges(sto
       );
       if (row.category === 'Uncategorized') categories.apply();
       return { id: row.id, alike };
+    },
+    /**
+     * Corrects its account, day, direction, amount or words. Its category, tags and note stay, unless money out became
+     * money in (or a repayment), which the rules then sort anew.
+     */
+    change(input) {
+      const row = typed(input?.id);
+      const typedNow = draft({ ...input, note: row.note, category: undefined }, row.id);
+      const moved = ['accountId', 'date', 'amount'].some(field => typedNow[field] !== row[field]);
+      const sameKind = typedNow.kind === (row.originalKind ?? row.kind);
+      if (moved || !sameKind) mustBeFree(row);
+      if (row.splits && (typedNow.amount !== row.amount || !sameKind)) {
+        throw refuse('This payment is split. Remove the split first, then change the amount.', 'changed');
+      }
+      const { accountId, date, amount, description, sourceEvidence } = typedNow;
+      const { expectBack, ...rest } = row;
+      const next = sameKind
+        ? { ...rest, accountId, date, amount, description, sourceEvidence }
+        : { ...typedNow, ...(row.tags ? { tags: row.tags } : {}), ...(row.addedAt ? { addedAt: row.addedAt } : {}) };
+      if (expectBack && sameKind) {
+        const { currency } = store.accounts().accounts.find(a => a.id === accountId);
+        next.expectBack = cleanExpectBack(expectBack, next, currency);
+      }
+      replace(row, next);
+      categories.apply();
+      return { saved: true };
+    },
+    remove(input) {
+      const row = typed(input?.id);
+      mustBeFree(row);
+      replace(row);
+      return { removed: true };
     },
   };
 }

@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A payment added by hand can be corrected or deleted: open it in Cash flow. Its category, tags and note stay when you
+  correct it.
+
 ## [0.1.6] - 2027-01-01
 
 ### Added

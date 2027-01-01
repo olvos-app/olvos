@@ -335,6 +335,8 @@
     "short": "Ajouter",
     "amountInvalid": "Saisis un montant supérieur à zéro, comme 12,50.",
     "sample": "Les données d’exemple ne peuvent pas contenir de vrais paiements : commence d’abord avec tes propres données.",
-    "sampleMember": "Le foyer utilise encore les données d’exemple. L’administrateur doit d’abord passer aux vraies données ; tu pourras ensuite ajouter les tiennes."
+    "sampleMember": "Le foyer utilise encore les données d’exemple. L’administrateur doit d’abord passer aux vraies données ; tu pourras ensuite ajouter les tiennes.",
+    "changeTitle": "Modifier un paiement",
+    "saveChange": "Enregistrer"
   }
 }

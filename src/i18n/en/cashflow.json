@@ -314,6 +314,8 @@
     "short": "Add",
     "amountInvalid": "Enter an amount above zero, such as 12.50.",
     "sample": "The sample can’t hold real payments: start with your own data first.",
-    "sampleMember": "The household is still on sample data. Your household’s admin starts with real data first; then you can add your own."
+    "sampleMember": "The household is still on sample data. Your household’s admin starts with real data first; then you can add your own.",
+    "changeTitle": "Change a payment",
+    "saveChange": "Save"
   }
 }

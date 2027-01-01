@@ -335,6 +335,8 @@
     "short": "Adicionar",
     "amountInvalid": "Digite um valor maior que zero, como 12,50.",
     "sample": "O exemplo não aceita pagamentos reais: comece primeiro com seus próprios dados.",
-    "sampleMember": "A família ainda está com os dados de exemplo. Primeiro, o administrador da família começa com dados reais; depois, você pode adicionar os seus."
+    "sampleMember": "A família ainda está com os dados de exemplo. Primeiro, o administrador da família começa com dados reais; depois, você pode adicionar os seus.",
+    "changeTitle": "Alterar um pagamento",
+    "saveChange": "Salvar"
   }
 }

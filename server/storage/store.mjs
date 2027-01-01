@@ -284,6 +284,11 @@ export function createStore(directory, { migrations = MIGRATIONS, log } = {}) {
       if (list.some(t => notSeen(t.accountId))) throw fail('Account not found.', 404);
       return transactions.insert(list, options);
     },
+    /** A viewer removes transactions only from accounts they see. */
+    remove(ids) {
+      if (ids.some(id => !scopedTransactions.get(id))) throw fail('Transaction not found.', 404);
+      return transactions.remove(ids);
+    },
     /** A viewer can only change transactions of accounts they see, and only within them. */
     update(list) {
       for (const t of list) {

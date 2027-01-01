@@ -41,5 +41,11 @@
     "by": "Fecha esperada",
     "hint": "Aparece en Te deben hasta que te lo devuelvan."
   },
-  "categoriesWhat": "las categorías"
+  "categoriesWhat": "las categorías",
+  "hand": {
+    "change": "Cambiar pago",
+    "delete": "Eliminar",
+    "note": "El pago se elimina para siempre. El saldo de la cuenta no cambia.",
+    "confirm": "Eliminar pago"
+  }
 }
