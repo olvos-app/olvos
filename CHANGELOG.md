@@ -11,6 +11,8 @@ All notable changes to this project are documented here. The format follows
 - Money paid back follows its purchase: sort the purchase again, split it or mark it as moved between your accounts, and
   the money back counts there too. Before, one category could show too much spending and another too little.
 - Confirming the same transfer twice, as from two tabs, can be undone.
+- Removing a source no longer erases the saved history of accounts that stay, such as one shared with someone else in
+  the household or read by another person's connection too. Those accounts become manual ones.
 
 ## [0.1.6] - 2027-01-01
 

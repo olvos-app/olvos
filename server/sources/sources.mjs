@@ -5,8 +5,9 @@
 import { randomUUID } from 'node:crypto';
 
 import { SYNC_INTERVALS } from '../../shared/app/sourcehealth.mjs';
+import { ownedOnlyBy } from '../../shared/core/ownership.mjs';
 import { DAY, localDate } from '../../shared/core/period.mjs';
-import { currentViewer } from '../access/viewer.mjs';
+import { asServer, currentViewer } from '../access/viewer.mjs';
 import { connectors as defaultConnectors } from '../connectors/index.mjs';
 import { fail, outdated, refuse } from '../lib/errors.mjs';
 import { createFX } from '../markets/fx.mjs';
@@ -84,6 +85,36 @@ export function createSources(
       [connection.archiveId, ...Object.values(connection.archiveIds || {})].filter(Boolean),
     )) {
       store.history.rename(archiveId, label);
+    }
+  }
+
+  /** Delete the saved history of a removed source, but not what an account that stays or another connection uses. */
+  function removeArchives(connection, accounts, going) {
+    const staying = accounts.filter(a => !going.has(a.id) && !going.has(a.overdraftOf));
+    const mapped = connection.accountMappings ?? {};
+    const kept = new Set(
+      staying.flatMap(a =>
+        [a.source.externalAccountId, ...Object.keys(mapped).filter(name => mapped[name] === a.id)].map(
+          name => connection.archiveIds?.[name] ?? connection.archiveId,
+        ),
+      ),
+    );
+    const others = new Set(
+      store.sources
+        .list()
+        .filter(c => c.id !== connection.id)
+        .flatMap(archivesOf),
+    );
+    for (const archiveId of new Set(archivesOf(connection))) {
+      if (kept.has(archiveId)) continue;
+      if (!others.has(archiveId)) {
+        store.history.remove(archiveId);
+      } else if (going.size) {
+        throw fail(
+          'Another connection uses this history. Remove that connection before deleting the archived account.',
+          409,
+        );
+      }
     }
   }
 
@@ -272,19 +303,12 @@ export function createSources(
     },
 
     async remove(input) {
-      return locked(input.connectionId, async () =>
-        store.transaction(() => {
+      return locked(input.connectionId, async () => {
+        const kept = store.transaction(() => {
           const connection = get(input.connectionId);
-          const w = store.accounts();
-          const ids = new Set(w.accounts.filter(a => a.source?.connectionId === connection.id).map(a => a.id));
-          const accounts =
-            input.deleteAccounts === true
-              ? w.accounts.filter(a => !ids.has(a.id))
-              : w.accounts.map(a => {
-                  if (!ids.has(a.id)) return a;
-                  const { source: _source, ...manual } = a;
-                  return manual;
-                });
+          const viewer = currentViewer();
+          const fills = a => a.source?.connectionId === connection.id;
+          const shown = store.accounts().accounts.filter(fills);
           // Only the accounts the page named as the source's: one a sync added meanwhile isn't deleted unseen.
           // A page that doesn't say which it showed (one from an earlier version) deletes none.
           if (input.deleteAccounts === true && input.accounts === undefined) {
@@ -292,39 +316,40 @@ export function createSources(
           }
           if (input.deleteAccounts === true) {
             const named = new Set(Array.isArray(input.accounts) ? input.accounts : []);
-            if ([...ids].some(id => !named.has(id))) {
+            if (shown.some(a => !named.has(a.id))) {
               throw refuse('This source has new accounts. Nothing was deleted.', 'changed');
             }
           }
-          if (input.deleteAccounts === true) {
-            const archives = new Set(
-              [connection.archiveId, ...Object.values(connection.archiveIds || {})].filter(Boolean),
-            );
-            for (const archiveId of archives) {
-              if (
-                store.sources
-                  .list()
-                  .some(
-                    c =>
-                      c.id !== connection.id && [c.archiveId, ...Object.values(c.archiveIds || {})].includes(archiveId),
-                  )
-              ) {
-                throw fail(
-                  'Another connection uses this history. Remove that connection before deleting the archived account.',
-                  409,
-                );
-              }
-              store.history.remove(archiveId);
-            }
-          }
-          const workspace = store.saveAccounts(
-            { ...w, accounts },
-            { remove: input.deleteAccounts === true ? [...ids] : [] },
+          // A member deletes only what is wholly theirs. Every other account stays, as a manual one with its history.
+          const going = new Set(
+            input.deleteAccounts === true
+              ? shown.filter(a => viewer?.role !== 'member' || ownedOnlyBy(a, viewer.id)).map(a => a.id)
+              : [],
           );
+          // As the server: an account this person doesn't see must not keep pointing at a source that is gone.
+          asServer(() => {
+            const w = store.allAccounts();
+            if (input.deleteAccounts === true) removeArchives(connection, w.accounts.filter(fills), going);
+            store.saveAccounts(
+              {
+                ...w,
+                accounts: w.accounts
+                  .filter(a => !going.has(a.id))
+                  .map(a => {
+                    if (!fills(a)) return a;
+                    const { source: _source, ...manual } = a;
+                    return manual;
+                  }),
+              },
+              { remove: [...going] },
+            );
+          });
           store.sources.remove(connection.id);
-          return { workspace, removed: true };
-        }),
-      );
+          return shown.length - going.size;
+        });
+        const workspace = { ...store.accounts(), transactionCount: store.transactions.count() };
+        return { workspace, removed: true, kept };
+      });
     },
 
     async disconnect(input) {
