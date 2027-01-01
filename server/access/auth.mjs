@@ -133,7 +133,7 @@ export function createAuth(store, config, { now = () => Date.now() } = {}) {
   let recent = [];
   const clientOf = req => {
     const forwarded = config.trustProxy
-      ? String(req.headers['x-forwarded-for'] || '')
+      ? String(req.headers[config.clientHeader || 'x-forwarded-for'] || '')
           .split(',')
           .pop()
           .trim()

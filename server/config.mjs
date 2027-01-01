@@ -235,6 +235,8 @@ export function loadConfig(env = process.env) {
   if (!(sessionDays >= 1 && sessionDays <= 365)) throw new Error('OLVOS_SESSION_DAYS must be between 1 and 365.');
   // Behind a reverse proxy or hosting platform, the client address comes from X-Forwarded-For.
   const trustProxy = env.OLVOS_TRUST_PROXY ? env.OLVOS_TRUST_PROXY === 'true' : Boolean(platformUrl(env));
+  // Fly.io ends X-Forwarded-For with the app's own address, the same for everyone; its own header names the visitor.
+  const clientHeader = env.FLY_APP_NAME ? 'fly-client-ip' : 'x-forwarded-for';
   // Logos come from public logo services (see server/markets/logos.mjs). OLVOS_LOGOS=off never contacts them.
   const logos = String(env.OLVOS_LOGOS || 'on').toLowerCase() !== 'off';
   // Market prices for statement-imported holdings (see server/markets/prices.mjs). OLVOS_PRICES=off never asks for them.
@@ -291,6 +293,7 @@ export function loadConfig(env = process.env) {
     twoFactor,
     sessionDays,
     trustProxy,
+    clientHeader,
     logos,
     prices,
     allowedHosts,
