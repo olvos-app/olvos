@@ -121,7 +121,7 @@ test('a payment added by hand is corrected, then deleted after asking, on a phon
   await expect(form).toHaveCount(0);
   const row = page.getByRole('row').filter({ hasText: 'Zebra bar' });
   await expect(row).toContainText('21.43');
-  await fitsWidth(page);
+  expect(await fitsWidth(page)).toBe(true);
   await page.getByRole('button', { name: 'Zebra bar' }).click();
   const details = page.getByRole('dialog', { name: 'Zebra bar' });
   await details.getByRole('button', { name: 'Delete', exact: true }).click();
