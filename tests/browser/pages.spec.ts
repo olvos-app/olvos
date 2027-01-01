@@ -132,7 +132,7 @@ test('a short window: every page and Settings can be reached in the sidebar, ope
     }
     // A laptop's height shows the closed bar whole, with nothing to scroll.
     if (state === 'closed') {
-      expect(await page.locator('.sidebar').evaluate(e => e.scrollHeight <= e.clientHeight + 1)).toBe(true);
+      await expect.poll(() => page.locator('.sidebar').evaluate(e => e.scrollHeight <= e.clientHeight + 1)).toBe(true);
     }
   }
 });
