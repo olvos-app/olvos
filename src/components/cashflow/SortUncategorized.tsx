@@ -4,7 +4,7 @@
 import '../../i18n/text/sort';
 
 import { Check, Sparkles, Undo2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { SPENDING_CATEGORIES, TRANSFER_CATEGORIES } from '../../../shared/cashflow/categories.mjs';
@@ -13,6 +13,7 @@ import { usePreferences } from '../../app/preferences';
 import { useRoute } from '../../app/router';
 import { api, resetCategory } from '../../lib/api';
 import { categoryName, categoryOptions } from '../../lib/categoryName';
+import { useLateChanges } from '../../lib/latechanges';
 import { shortDate } from '../../lib/model';
 import { LoadState } from '../ui/LoadState';
 import { Button } from '../ui/primitives/button';
@@ -51,18 +52,7 @@ export function SortUncategorized({ onClose, onChanged }: { onClose: () => void;
   // Sorting by the AI provider set up for the assistant: whether it can run, and what the last run did.
   const [auto, setAuto] = useState<Auto | null>(null);
   const [autoSorted, setAutoSorted] = useState<number | null>(null);
-  // The page is told once, on closing. A choice still being saved then tells it when it lands.
-  const changed = useRef(false);
-  const closed = useRef(false);
-  const wrote = () => {
-    changed.current = true;
-    if (closed.current) onChanged();
-  };
-  const close = () => {
-    closed.current = true;
-    onClose();
-    if (changed.current) onChanged();
-  };
+  const { wrote, close } = useLateChanges(onClose, onChanged);
   const { navigate } = useRoute();
 
   const [failed, setFailed] = useState(false);

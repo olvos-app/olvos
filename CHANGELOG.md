@@ -27,6 +27,11 @@ All notable changes to this project are documented here. The format follows
   Before, they were a dash until the page was opened again.
 - After restoring a backup, a source says to sync it once to resume automatic updates, not that it is ready for its first
   sync.
+- An answer that comes late no longer undoes what you did meanwhile: a category kept to one payment, an amount typed
+  while a receipt is read, the next value typed while one is saved.
+- A match or a large payment decided just before its list closes is counted on Cash flow right away.
+- Choosing another range for the net worth chart dims the last line until the new one arrives, and says it is loading.
+- Your notes on a holding say when they couldn't be read again.
 - On Android 17, the phone app connects to a server on your home network or on Tailscale: it asks the phone for
   permission first. Before, it waited and gave up.
 

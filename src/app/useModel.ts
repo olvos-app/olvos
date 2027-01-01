@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Derived workspace model: totals, investment accounts, change explanations and net-worth history, computed once in
 // ModelProvider for the whole app.
-import { createContext, createElement, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, createElement, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 
 import { countedOn } from '../../shared/accounts/accountstatus.mjs';
 import { BRIDGE_PARTS, bridgePart } from '../../shared/accounts/networthbridge.mjs';
@@ -70,7 +70,7 @@ export function useModel(): Model {
 
 /**
  * Net-worth history for the Overview hero's own range, independent of the reporting period, so the chart doesn't
- * shrink to nine days on the 9th of the month.
+ * shrink to nine days on the 9th of the month. While another range loads, the last line stays, marked `behind`.
  */
 export function useNetWorthHistory(mode: string) {
   const { workspace, revision } = useData();
@@ -79,40 +79,26 @@ export function useNetWorthHistory(mode: string) {
   const range = periodRange(mode, today);
   const from = range.start || '1970-01-01';
   const to = range.end || today;
-  const [insights, setInsights] = useState<Insights | null>(
-    () => peek<Insights>('insights', { from, to, currency }) ?? null,
-  );
-  const [loading, setLoading] = useState(!insights);
-  const [failed, setFailed] = useState(false);
+  // What was read, and for which range and currency.
+  const key = JSON.stringify([from, to, currency]);
+  const kept = peek<Insights>('insights', { from, to, currency }) ?? null;
+  const [read, setRead] = useState({ key, insights: kept });
+  const [failure, setFailure] = useState('');
   const [attempt, setAttempt] = useState(0);
-  // The range and currency the line shown was read for: another range's line is never drawn under this one.
-  const held = useRef(insights ? JSON.stringify([from, to, currency]) : '');
+  const insights = read.key === key ? read.insights : (kept ?? read.insights);
   useEffect(() => {
     if (!workspace) return;
     let live = true;
-    const key = JSON.stringify([from, to, currency]);
-    const cached = peek<Insights>('insights', { from, to, currency });
-    if (cached) {
-      setInsights(cached);
-      held.current = key;
-    }
-    setLoading(!cached);
-    setFailed(false);
+    if (kept) setRead({ key, insights: kept });
+    setFailure('');
     getInsights(from, to, currency)
-      .then(result => {
-        if (!live) return;
-        setInsights(result);
-        held.current = key;
-      })
+      .then(result => live && setRead({ key, insights: result }))
       .catch(() => {
         if (!live) return;
-        setFailed(true);
-        if (held.current !== key) {
-          setInsights(null);
-          held.current = '';
-        }
-      })
-      .finally(() => live && setLoading(false));
+        setFailure(key);
+        // Another range's line is never left standing for one that couldn't be read.
+        setRead(before => (before.key === key ? before : { key, insights: null }));
+      });
     return () => {
       live = false;
     };
@@ -154,9 +140,11 @@ export function useNetWorthHistory(mode: string) {
     parts,
     estimates,
     insights,
-    loading: loading && !insights,
+    loading: failure !== key && !insights,
+    /** The line shown is the last range's or currency's, until this one's is read. */
+    behind: read.key !== key && !kept && Boolean(insights),
     /** The read failed with no line for this range kept: say so, never "no earlier history". */
-    failed: failed && !insights,
+    failed: failure === key && !insights,
     retry: () => setAttempt(n => n + 1),
     from,
     to,

@@ -10,16 +10,16 @@ import { useTranslation } from 'react-i18next';
 import { usePreferences } from '../../app/preferences';
 import { decideOneOff, getOneOffs, type OneOff, type OneOffDecision } from '../../lib/api';
 import { categoryName } from '../../lib/categoryName';
+import { useLateChanges } from '../../lib/latechanges';
 import { shortDate } from '../../lib/model';
 import { LoadState } from '../ui/LoadState';
 import { Button } from '../ui/primitives/button';
 import { Dialog, Empty, ReadFailed } from '../ui/ui';
 
-export function ReviewOneOffs({ onClose }: { onClose: (changed: boolean) => void }) {
+export function ReviewOneOffs({ onClose, onChanged }: { onClose: () => void; onChanged: () => void }) {
   const { t } = useTranslation('review');
   const { format, currency } = usePreferences();
   const [rows, setRows] = useState<OneOff[] | null>(null);
-  const [changed, setChanged] = useState(false);
   const [error, setError] = useState('');
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -33,18 +33,19 @@ export function ReviewOneOffs({ onClose }: { onClose: (changed: boolean) => void
       live = false;
     };
   }, [currency, attempt]);
+  const { wrote, close } = useLateChanges(onClose, onChanged);
   async function decide(row: OneOff, decision: OneOffDecision | null) {
     setError('');
     try {
       await decideOneOff(row.id, decision);
+      wrote();
       setRows(list => list?.map(r => (r.id === row.id ? { ...r, decision } : r)) ?? null);
-      setChanged(true);
     } catch (e) {
       setError((e as Error).message);
     }
   }
   return (
-    <Dialog title={t('oneoffs.title')} wide onClose={() => onClose(changed)}>
+    <Dialog title={t('oneoffs.title')} wide onClose={close}>
       <p className="muted">{t('oneoffs.intro')}</p>
       {error && (
         <div className="alert error" role="alert">
@@ -96,7 +97,7 @@ export function ReviewOneOffs({ onClose }: { onClose: (changed: boolean) => void
         ))}
       </ul>
       <div className="form-actions">
-        <Button variant="primary" onClick={() => onClose(changed)}>
+        <Button variant="primary" onClick={close}>
           {t('oneoffs.done')}
         </Button>
       </div>
