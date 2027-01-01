@@ -12,6 +12,12 @@ export function ownersOf(account) {
   return { [ADMIN_ID]: account.share ?? 100 };
 }
 
+/** Whether the account is this person's alone, all of it. */
+export function ownedOnlyBy(account, personId) {
+  const entries = Object.entries(ownersOf(account));
+  return entries.length === 1 && entries[0][0] === personId && entries[0][1] === 100;
+}
+
 /** The household's share of an account in percent: the parts of everyone who owns it, added up. */
 export function householdShare(account) {
   return Object.values(ownersOf(account)).reduce((sum, part) => sum + part, 0);

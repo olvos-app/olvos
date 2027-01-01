@@ -16,7 +16,7 @@ import {
 } from '../../shared/cashflow/categories.mjs';
 import { tagsOf } from '../../shared/cashflow/tags.mjs';
 import { reportMinor } from '../../shared/core/currency.mjs';
-import { currencies, minor, owned, settled, toAmount } from '../../shared/core/domain.mjs';
+import { currencies, minor, owned, settled, shareOut, spendingParts, toAmount } from '../../shared/core/domain.mjs';
 import { addDays, addMonthsClamped, DAY, localDate } from '../../shared/core/period.mjs';
 import { titleCase } from '../../shared/core/text.mjs';
 import { asServer, currentViewer } from '../access/viewer.mjs';
@@ -159,6 +159,52 @@ export function createCategorization(store) {
       throw fail('That would pay back more than the purchase cost.');
     }
   };
+  /** Money back as its purchase is sorted: the same category, or a part of each when the purchase is split. */
+  const sortedAs = (back, purchase, places) => {
+    const { splits: _old, refundWas: _was, ...rest } = back;
+    const amounts = shareOut(minor(back.amount, places), spendingParts(purchase), places, () => 0n);
+    const parts = spendingParts(purchase)
+      .map(({ category }, i) => ({ category, amount: amounts[i] }))
+      .filter(part => part.amount > 0n)
+      .map(part => ({ ...part, amount: toAmount(part.amount, places) }));
+    return {
+      ...rest,
+      refundOf: purchase.id,
+      category: purchase.category,
+      categoryManual: true,
+      ...(purchase.splits && parts.length > 1 ? { splits: parts } : {}),
+    };
+  };
+  /**
+   * Save rows; money that paid back one of them follows how it is sorted now. A purchase that turns out to be a move
+   * between own accounts makes the money back one too (`refundWas` remembers the link), until it is a purchase again.
+   */
+  function update(rows, stored = new Map(rows.map(t => [t.id, store.transactions.get(t.id)]))) {
+    store.transactions.update(rows);
+    const sortedBy = t => JSON.stringify([t.kind, t.category, t.splits ?? null]);
+    const moved = new Map(
+      rows.filter(t => stored.get(t.id) && sortedBy(stored.get(t.id)) !== sortedBy(t)).map(t => [t.id, t]),
+    );
+    if (!moved.size) return;
+    // As the server: the money may have come back into an account this person doesn't see.
+    asServer(() => {
+      const currencyOf = new Map(store.accounts().accounts.map(a => [a.id, a.currency]));
+      const follow = back => {
+        const purchase = moved.get(back.refundOf ?? back.refundWas);
+        if (!purchase) return [];
+        if (purchase.kind === 'Expense') {
+          if (!back.refundOf && back.category !== 'Internal transfer') return [];
+          const { originalKind, ...rest } = back;
+          const money = back.refundOf ? back : { ...rest, kind: originalKind ?? back.kind };
+          return [sortedAs(money, purchase, currencies[currencyOf.get(back.accountId)] ?? 2)];
+        }
+        if (!back.refundOf) return [];
+        const { refundOf, splits: _parts, ...rest } = back;
+        return [{ ...withKind(rest, 'Internal transfer'), categoryManual: true, refundWas: refundOf }];
+      };
+      store.transactions.update(store.transactions.all().flatMap(follow));
+    });
+  }
   // What's asked about (queues, suggestions, counts) leaves out hidden accounts; rules still apply to every row.
   const shown = () => {
     const hidden = new Set(
@@ -245,7 +291,7 @@ export function createCategorization(store) {
       }
       if (next !== t) changed.push(next);
     }
-    store.transactions.update(changed);
+    update(changed, new Map(all.map(t => [t.id, t])));
     return recategorised;
   }
 
@@ -269,7 +315,7 @@ export function createCategorization(store) {
       ...withKind(whole, category),
       categoryManual: true,
     }));
-    store.transactions.update(changed);
+    update(changed);
     for (const [key, entry] of sorted) if (Date.now() - entry.at > UNDO_MS) sorted.delete(key);
     const token = randomUUID();
     sorted.set(token, { at: Date.now(), viewer: currentViewer()?.id ?? null, category, before });
@@ -343,13 +389,17 @@ export function createCategorization(store) {
       const out = store.transactions.get(String(outId));
       const back = store.transactions.get(String(inId));
       if (!out || !back) throw fail('Transaction not found.', 404);
+      // Confirmed already, as by a second tab: what each was before is kept for Undo.
+      if (type !== 'refund' && out.linkedTo === back.id && back.linkedTo === out.id) return { confirmed: true };
+      if (type !== 'refund' && (out.linkedTo || back.linkedTo)) {
+        throw refuse('One of these is already matched with another payment. Nothing was changed.', 'changed');
+      }
       if (type === 'refund') {
-        checkPayBack(back, out, store.accounts().accounts.find(a => a.id === out.accountId)?.currency);
-        store.transactions.update([
-          { ...back, refundOf: out.id, category: out.category, categoryManual: true, categoryBefore: back.category },
-        ]);
+        const currency = store.accounts().accounts.find(a => a.id === out.accountId)?.currency;
+        checkPayBack(back, out, currency);
+        update([{ ...sortedAs(back, out, currencies[currency] ?? 2), categoryBefore: back.category }]);
       } else {
-        store.transactions.update(
+        update(
           [out, back].map(t => ({
             ...withKind(t, 'Internal transfer'),
             categoryManual: true,
@@ -417,12 +467,9 @@ export function createCategorization(store) {
         throw fail('Choose a purchase in the same currency as the money paid back.');
       }
       checkPayBack(back, purchase, currency);
-      store.transactions.update([
+      update([
         {
-          ...back,
-          refundOf: purchase.id,
-          category: purchase.category,
-          categoryManual: true,
+          ...sortedAs(back, purchase, currencies[currency] ?? 2),
           categoryBefore: back.refundOf ? back.categoryBefore : back.category,
         },
       ]);
@@ -433,8 +480,8 @@ export function createCategorization(store) {
       const back = store.transactions.get(String(id));
       if (!back) throw fail('Transaction not found.', 404);
       if (!back.refundOf) return { saved: true };
-      const { refundOf: _refundOf, categoryManual: _manual, categoryBefore: before, ...rest } = back;
-      store.transactions.update([{ ...rest, category: before ?? rest.category }]);
+      const { refundOf: _refundOf, splits: _parts, categoryManual: _manual, categoryBefore: before, ...rest } = back;
+      update([{ ...rest, category: before ?? rest.category }]);
       apply();
       return { saved: true };
     },
@@ -449,11 +496,12 @@ export function createCategorization(store) {
           categoryBefore: before,
           ...rest
         } = t;
+        const { splits: _parts, ...whole } = rest;
         return type === 'refund'
-          ? { ...rest, category: before ?? rest.category }
+          ? { ...whole, category: before ?? rest.category }
           : withKind(rest, before ?? 'Uncategorized');
       };
-      store.transactions.update(rows.filter(t => t.refundOf || t.linkedTo).map(restore));
+      update(rows.filter(t => t.refundOf || t.linkedTo).map(restore));
       return { undone: true };
     },
     dismissMatch({ type, outId, inId }) {
@@ -527,7 +575,7 @@ export function createCategorization(store) {
       } else if (decision) {
         next = { ...next, reviewed: decision };
       }
-      store.transactions.update([next]);
+      update([next]);
       return { saved: true };
     },
     /** New transactions to confirm and counts of other decisions; rows decided elsewhere aren't asked again. */
@@ -581,7 +629,7 @@ export function createCategorization(store) {
       const t = store.transactions.get(String(id));
       if (!t) throw fail('Transaction not found.', 404);
       const { checked: _checked, ...rest } = t;
-      store.transactions.update([undo ? rest : { ...rest, checked: true }]);
+      update([undo ? rest : { ...rest, checked: true }]);
       return { saved: true };
     },
     /**
@@ -766,7 +814,7 @@ export function createCategorization(store) {
           const before = { category: was.category, kind: was.kind };
           return [{ ...rest, ...before, ...(originalKind && { originalKind }), ...(splits && { splits }) }];
         });
-        store.transactions.update(back);
+        update(back);
         apply();
         return { updated: back.length, changed: kept.before.length - back.length };
       }
@@ -776,7 +824,7 @@ export function createCategorization(store) {
           .all()
           .filter(t => sorted.has(t.id) && t.categoryManual && t.category === category && !t.splits)
           .map(({ categoryManual: _manual, ...rest }) => rest);
-        store.transactions.update(back);
+        update(back);
         apply();
         return { updated: back.length };
       }
@@ -839,7 +887,7 @@ export function createCategorization(store) {
       const text = typed && checkMatch(typed);
       // Refused before the line changes, not after, when the rule to save has nowhere to go.
       if (text && !member()) store.cache.mustRead?.(RULES);
-      store.transactions.update([{ ...withKind(whole, category), categoryManual: true }]);
+      update([{ ...withKind(whole, category), categoryManual: true }]);
       let updated = 1;
       if (text) updated += member() ? sortLike(text, category).ids.length : addRule(text, category);
       return { updated };
@@ -849,7 +897,7 @@ export function createCategorization(store) {
       const t = store.transactions.get(String(id));
       if (!t) throw fail('Transaction not found.', 404);
       const { categoryManual: _manual, ...rest } = t;
-      store.transactions.update([rest]);
+      update([rest]);
       apply();
       return { saved: true };
     },
@@ -880,7 +928,8 @@ export function createCategorization(store) {
         if (clean) next.expectBack = clean;
         else delete next.expectBack;
       }
-      if (splits !== undefined) {
+      // Money back is split as its purchase is, never by itself.
+      if (splits !== undefined && !t.refundOf) {
         if (!Array.isArray(splits) || !splits.length) {
           if (next.splits) {
             delete next.splits;
@@ -911,7 +960,7 @@ export function createCategorization(store) {
           next.categoryManual = true;
         }
       }
-      store.transactions.update([next]);
+      update([next]);
       if (splits !== undefined && !next.splits) apply(); // back to the automatic category
       return { saved: true };
     },

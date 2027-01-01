@@ -209,6 +209,7 @@
   "confirm": {
     "disconnected": "Source déconnectée. Les valeurs et l’historique enregistrés restent.",
     "removedAll": "Source et comptes supprimés.",
+    "removedSome": "Source supprimée. Les comptes partagés avec quelqu’un d’autre restent comme saisies manuelles.",
     "removed": "Source supprimée. Ses comptes sont maintenant suivis à la main.",
     "removeTitle": "Supprimer la source",
     "disconnectTitle": "Déconnecter la source",

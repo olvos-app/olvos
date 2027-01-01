@@ -206,7 +206,7 @@ export function createAgreement(store, { household, now = () => Date.now(), toda
         const from = t.refundOf ? rowById.get(t.refundOf)?.accountId : t.accountId;
         if (!joint.has(from)) continue;
         const account = byId.get(t.accountId);
-        const parts = t.refundOf ? [{ category: t.category, amount: t.amount }] : spendingParts(t);
+        const parts = spendingParts(t);
         for (const part of parts.filter(p => shared.has(p.category))) {
           try {
             const value = convertMinor(part.amount, account.currency, currency, rates) * (t.refundOf ? -1n : 1n);

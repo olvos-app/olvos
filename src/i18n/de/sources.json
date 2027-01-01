@@ -201,6 +201,7 @@
   "confirm": {
     "disconnected": "Quelle getrennt. Gespeicherte Werte und Verlauf bleiben.",
     "removedAll": "Quelle und ihre Konten entfernt.",
+    "removedSome": "Quelle entfernt. Mit anderen geteilte Konten bleiben als manuelle Einträge.",
     "removed": "Quelle entfernt. Ihre Konten sind jetzt manuelle Einträge.",
     "removeTitle": "Quelle entfernen",
     "disconnectTitle": "Quelle trennen",
