@@ -27,10 +27,13 @@ export function createNetWorthChanges(store, analytics) {
       if (!Object.hasOwn(currencies, currency)) throw fail('Choose a supported currency.');
       const places = currencies[currency];
       const after = addDays(from, 1);
-      const accounts = store.accounts().accounts.filter(a => counts(a, from) || counts(a, to));
-      const rows = ownedTransactions(store.transactions.inRange({ from: after, to }), accounts).filter(
-        t => t.date >= after && t.date <= to,
-      );
+      const all = store.accounts().accounts;
+      const accounts = all.filter(a => counts(a, from) || counts(a, to));
+      const shown = new Set(accounts.map(a => a.id));
+      // Money paid back counts at its purchase's share, also when the purchase is from before these days.
+      const rows = ownedTransactions(store.transactions.inRange({ from: after, to }), all, id =>
+        store.transactions.get(id),
+      ).filter(t => shown.has(t.accountId) && t.date >= after && t.date <= to);
       const convert = (amount, account, date) => {
         try {
           return reportMinor(String(amount), account, {
