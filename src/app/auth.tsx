@@ -22,6 +22,7 @@ import { Logo } from '../components/identity/Logo';
 import { Button, buttonVariants } from '../components/ui/primitives/button';
 import { api, askServer, readNow, saveFile, signedInAs } from '../lib/api';
 import { cn } from '../lib/cn';
+import { localNetworkBlocked } from '../lib/localnetwork';
 import { APP, APP_API_LEVEL, serverAddress, serverUrl, setServerAddress, tidyAddress } from '../lib/server';
 import { clearDrafts, forgetKept, keptFor } from './preferences';
 import { Release } from './Release';
@@ -53,6 +54,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const { t } = useTranslation('auth');
   const [status, setStatus] = useState<AuthStatus | null>(null);
   const [error, setError] = useState('');
+  // Android keeps the app from the server at home until the person allows it: said instead of a plain "no answer".
+  const [blocked, setBlocked] = useState(false);
   // A slow server (far away, waking up) shows it is being reached; a quick one never flashes that.
   const [slow, setSlow] = useState(false);
   useEffect(() => {
@@ -75,6 +78,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     if (APP && !serverAddress()) return;
     const ticket = ++asking.current;
     try {
+      if (APP) setBlocked(await localNetworkBlocked(serverAddress()));
       const answer = await readNow<AuthStatus>('auth/status');
       if (ticket !== asking.current) return;
       const id = answer.signedIn ? (answer.person?.id ?? null) : null;
@@ -174,8 +178,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
         {error ? (
           <div className="auth-card">
             <Logo size={34} />
-            <p className="auth-error">
-              <AlertCircle size={16} /> {t('unreachable', { error })}
+            <p className="auth-error" role="alert">
+              <AlertCircle size={16} /> {blocked ? t('app.localBlocked') : t('unreachable', { error })}
             </p>
             <Button variant="primary" size="lg" onClick={() => void refresh()}>
               {t('tryAgain')}
@@ -253,10 +257,13 @@ function Connect({ onDone }: { onDone: () => void }) {
     setBusy(true);
     setError('');
     try {
+      const blocked = await localNetworkBlocked(address);
+      if (ask.signal.aborted) return;
       const answer = await askServer(address, ask.signal);
       // Cancelled meanwhile: the form is already back, and nothing is said.
       if (ask.signal.aborted) return;
       // No answer, or one this app may not read: the address is wrong, or the server doesn't let the app in.
+      if (blocked && (!answer || answer === 'slow')) return setError(t('app.localBlocked'));
       if (answer === 'slow') return setError(t('app.slow'));
       if (!answer) return setError(t('app.noAnswer'));
       if (answer.status === 403) return setError(t('app.refused'));

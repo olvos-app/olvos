@@ -15,8 +15,8 @@ import com.getcapacitor.WebViewListener;
 import java.io.File;
 
 /**
- * The phone app: the web app's own screens in a web view, with saving files (FilesPlugin), the app lock (LockPlugin)
- * and the text size (TextSizePlugin). Back puts away whatever is open on top, else goes back a page, and from the
+ * The phone app: the web app's own screens in a web view, with saving files (FilesPlugin), reaching a server at home
+ * (LocalNetworkPlugin), the app lock (LockPlugin) and the text size (TextSizePlugin). Back puts away whatever is open on top, else goes back a page, and from the
  * first page leaves the app in the background.
  */
 public class MainActivity extends BridgeActivity {
@@ -32,6 +32,7 @@ public class MainActivity extends BridgeActivity {
             () -> !painted && SystemClock.uptimeMillis() < until
         );
         registerPlugin(FilesPlugin.class);
+        registerPlugin(LocalNetworkPlugin.class);
         registerPlugin(LockPlugin.class);
         registerPlugin(TextSizePlugin.class);
         super.onCreate(savedInstanceState);

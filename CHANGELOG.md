@@ -11,6 +11,8 @@ All notable changes to this project are documented here. The format follows
 - Money paid back follows its purchase: sort the purchase again, split it or mark it as moved between your accounts, and
   the money back counts there too. Before, one category could show too much spending and another too little.
 - Confirming the same transfer twice, as from two tabs, can be undone.
+- On Android 17, the phone app connects to a server on your home network or on Tailscale: it asks the phone for
+  permission first. Before, it waited and gave up.
 
 ## [0.1.6] - 2027-01-01
 

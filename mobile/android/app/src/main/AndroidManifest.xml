@@ -38,6 +38,8 @@
     </application>
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- A server at home or over Tailscale: asked for when one is named (LocalNetworkPlugin). -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
     <!-- Lets the app see that the phone has a camera app, which takes the receipt photo. -->
     <queries>
