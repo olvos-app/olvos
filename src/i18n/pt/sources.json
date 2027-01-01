@@ -210,6 +210,7 @@
   "confirm": {
     "disconnected": "Fonte desconectada. Os valores e o histórico salvos continuam.",
     "removedAll": "Fonte removida, com suas contas.",
+    "removedSome": "Fonte removida. As contas compartilhadas com outra pessoa continuam como lançamentos manuais.",
     "removed": "Fonte removida. As contas dela agora são lançamentos manuais.",
     "removeTitle": "Remover fonte",
     "disconnectTitle": "Desconectar fonte",

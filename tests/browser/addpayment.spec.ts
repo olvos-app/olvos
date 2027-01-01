@@ -3,7 +3,7 @@
 // A payment added by hand, and a receipt read into the form: only after a yes for the provider, a draft to check, and
 // nothing saved until Add.
 import { expect, test } from './clock';
-import { loadWorkspace, setUpAssistant } from './setup';
+import { fitsWidth, loadWorkspace, setUpAssistant } from './setup';
 
 const account = (id: string, name: string, extra = {}) => ({
   id,
@@ -100,3 +100,33 @@ for (const [width, colorScheme] of [
     expect(scroll).toBeLessThanOrEqual(0);
   });
 }
+
+test('a payment added by hand is corrected, then deleted after asking, on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await loadWorkspace(page, workspace);
+  const added = await page.request.post('/api/transactions/add', {
+    data: { accountId: 'wallet', date: '2026-10-19', amount: '12.34', kind: 'Expense', description: 'Zebra cafe' },
+  });
+  expect(added.ok()).toBeTruthy();
+  await page.goto('/#/cash-flow');
+  await page.getByRole('button', { name: 'Zebra cafe' }).click();
+  await page.getByRole('dialog', { name: 'Zebra cafe' }).getByRole('button', { name: 'Change payment' }).click();
+  const form = page.getByRole('dialog', { name: 'Change a payment' });
+  await expect(form.getByRole('combobox', { name: 'Account' })).toContainText('Wallet (EUR)');
+  await expect(form.getByLabel('Amount (EUR)')).toHaveValue('12.34');
+  await expect(form.getByRole('combobox', { name: 'Category' })).toHaveCount(0);
+  await form.getByLabel('Amount (EUR)').fill('21.43');
+  await form.getByLabel('What it was for').fill('Zebra bar');
+  await form.getByRole('button', { name: 'Save' }).click();
+  await expect(form).toHaveCount(0);
+  const row = page.getByRole('row').filter({ hasText: 'Zebra bar' });
+  await expect(row).toContainText('21.43');
+  expect(await fitsWidth(page)).toBe(true);
+  await page.getByRole('button', { name: 'Zebra bar' }).click();
+  const details = page.getByRole('dialog', { name: 'Zebra bar' });
+  await details.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(details).toContainText('The payment goes for good.');
+  await details.getByRole('button', { name: 'Delete payment' }).click();
+  await expect(details).toHaveCount(0);
+  await expect(page.getByText('Zebra bar')).toHaveCount(0);
+});

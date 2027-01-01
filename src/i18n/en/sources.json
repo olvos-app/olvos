@@ -202,6 +202,7 @@
   "confirm": {
     "disconnected": "Source disconnected. Saved values and history remain.",
     "removedAll": "Source and its accounts removed.",
+    "removedSome": "Source removed. Accounts shared with someone else stay as manual entries.",
     "removed": "Source removed. Its accounts are now manual entries.",
     "removeTitle": "Remove source",
     "disconnectTitle": "Disconnect source",

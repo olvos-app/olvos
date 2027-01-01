@@ -325,6 +325,8 @@ export function cashflowEndpoints({
       '/api/categories/unnamed': input => categories.unnamedDefault(input),
       '/api/transactions/category': input => categories.set(input),
       '/api/transactions/add': input => handEntry.add(input),
+      '/api/transactions/change': input => handEntry.change(input),
+      '/api/transactions/remove': input => handEntry.remove(input),
       '/api/transactions/hand-accounts': () => ({ accounts: handEntry.accounts() }),
       '/api/receipts': () => receipts.status(),
       '/api/receipts/allow': input => receipts.setEnabled(input?.enabled === true, input?.shown),

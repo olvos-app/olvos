@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Olvos Authors
 // SPDX-License-Identifier: AGPL-3.0-only
-// Add a payment by hand (cash, a receipt) to an account no bank feeds. A receipt photo can fill the form: it is made
+// Add a payment by hand (cash, a receipt) to an account no bank feeds, or correct one added so. A receipt photo can fill the form: it is made
 // smaller and stripped of its details (place, camera) in the browser, read by the AI provider only after a yes, and
 // what comes back is a draft to check. Nothing is saved until Add.
 import '../../i18n/text/cashflow';
@@ -17,13 +17,16 @@ import { clearFixedErrors } from '../../app/fieldErrors';
 import {
   addPayment,
   allowReceipts,
+  changePayment,
   getHandAccounts,
   getReceipts,
   type HandAccount,
   readReceipt,
   type ReceiptStatus,
+  type Transaction,
 } from '../../lib/api';
 import { categoryOptions } from '../../lib/categoryName';
+import { editableText } from '../../lib/numbers.mjs';
 import { Button } from '../ui/primitives/button';
 import { SampleRefusal } from '../ui/SampleRefusal';
 import { SelectField } from '../ui/SelectField';
@@ -45,17 +48,28 @@ async function shrink(file: File): Promise<string> {
   return url.slice(url.indexOf(',') + 1);
 }
 
-export function AddPayment({ onClose, defaultAccount }: { onClose: () => void; defaultAccount?: string }) {
+export function AddPayment({
+  onClose,
+  defaultAccount,
+  editing,
+}: {
+  onClose: () => void;
+  defaultAccount?: string;
+  /** The payment to correct, as saved; its category, tags and note are changed where it is opened from. */
+  editing?: Transaction;
+}) {
   const { t } = useTranslation('cashflow');
   const { reload, workspace } = useData();
   const member = useIsMember();
   const [accounts, setAccounts] = useState<HandAccount[] | null>(null);
   const [receipts, setReceipts] = useState<ReceiptStatus | null>(null);
   const [accountId, setAccountId] = useState('');
-  const [date, setDate] = useState(localDate());
-  const [direction, setDirection] = useState<'Expense' | 'Income'>('Expense');
-  const [amount, setAmount] = useState('');
-  const [description, setDescription] = useState('');
+  const [date, setDate] = useState(editing?.date ?? localDate());
+  const [direction, setDirection] = useState<'Expense' | 'Income'>(
+    editing && !editing.sourceEvidence?.amount.startsWith('-') ? 'Income' : 'Expense',
+  );
+  const [amount, setAmount] = useState(editing ? editableText(editing.amount) : '');
+  const [description, setDescription] = useState(editing?.description ?? '');
   const [category, setCategory] = useState(SORT);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -77,16 +91,19 @@ export function AddPayment({ onClose, defaultAccount }: { onClose: () => void; d
       .then(found => {
         if (!live) return;
         setAccounts(found.accounts);
-        setAccountId(found.accounts.find(a => a.id === defaultAccount)?.id ?? found.accounts[0]?.id ?? '');
+        const first = editing ? '' : (found.accounts[0]?.id ?? '');
+        setAccountId(found.accounts.find(a => a.id === (editing?.accountId ?? defaultAccount))?.id ?? first);
       })
       .catch(e => live && setError((e as Error).message));
-    getReceipts()
-      .then(status => live && setReceipts(status))
-      .catch(() => live && setReceipts(null));
+    if (!editing) {
+      getReceipts()
+        .then(status => live && setReceipts(status))
+        .catch(() => live && setReceipts(null));
+    }
     return () => {
       live = false;
     };
-  }, [defaultAccount]);
+  }, [defaultAccount, editing]);
   const account = accounts?.find(a => a.id === accountId);
 
   async function readPhoto(file: File) {
@@ -161,15 +178,14 @@ export function AddPayment({ onClose, defaultAccount }: { onClose: () => void; d
     setBusy(true);
     setError('');
     try {
-      await addPayment({
-        accountId,
-        date,
-        amount: amount.trim().replace(',', '.'),
-        kind: direction,
-        description,
-        ...(category !== SORT ? { category } : {}),
-        ...(note.trim() ? { note } : {}),
-      });
+      const payment = { accountId, date, amount: amount.trim().replace(',', '.'), kind: direction, description };
+      await (editing
+        ? changePayment({ id: editing.id, ...payment })
+        : addPayment({
+            ...payment,
+            ...(category !== SORT ? { category } : {}),
+            ...(note.trim() ? { note } : {}),
+          }));
       await reload();
       onClose();
     } catch (e) {
@@ -180,7 +196,7 @@ export function AddPayment({ onClose, defaultAccount }: { onClose: () => void; d
   }
 
   return (
-    <Dialog title={t('add.title')} onClose={onClose} guard>
+    <Dialog title={t(editing ? 'add.changeTitle' : 'add.title')} onClose={onClose} guard>
       {workspace?.demo ? (
         <SampleRefusal text={t(member ? 'add.sampleMember' : 'add.sample')} member={member} onClose={onClose} />
       ) : accounts && accounts.length === 0 ? (
@@ -303,19 +319,23 @@ export function AddPayment({ onClose, defaultAccount }: { onClose: () => void; d
               {t('add.description')}
               <input required maxLength={300} value={description} onChange={e => setDescription(e.target.value)} />
             </label>
-            <div className="form-field">
-              <span aria-hidden="true">{t('add.category')}</span>
-              <SelectField
-                label={t('add.category')}
-                value={category}
-                onChange={setCategory}
-                options={[{ value: SORT, label: t('add.sortByRules') }, ...categoryOptions(SPENDING_CATEGORIES)]}
-              />
-            </div>
-            <label className="form-field">
-              {t('add.note')}
-              <textarea rows={2} maxLength={500} value={note} onChange={e => setNote(e.target.value)} />
-            </label>
+            {!editing && (
+              <>
+                <div className="form-field">
+                  <span aria-hidden="true">{t('add.category')}</span>
+                  <SelectField
+                    label={t('add.category')}
+                    value={category}
+                    onChange={setCategory}
+                    options={[{ value: SORT, label: t('add.sortByRules') }, ...categoryOptions(SPENDING_CATEGORIES)]}
+                  />
+                </div>
+                <label className="form-field">
+                  {t('add.note')}
+                  <textarea rows={2} maxLength={500} value={note} onChange={e => setNote(e.target.value)} />
+                </label>
+              </>
+            )}
             <p className="form-hint">{t('add.balanceStays')}</p>
             {error && (
               <div className="alert error" role="alert">
@@ -324,7 +344,7 @@ export function AddPayment({ onClose, defaultAccount }: { onClose: () => void; d
             )}
             <div className="form-actions">
               <Button variant="primary" type="submit" disabled={busy || !accountId}>
-                {t('add.save')}
+                {t(editing ? 'add.saveChange' : 'add.save')}
               </Button>
             </div>
           </form>

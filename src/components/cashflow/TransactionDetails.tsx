@@ -15,6 +15,7 @@ import {
   getPayBackOptions,
   payBack,
   removePayBack,
+  removePayment,
   saveTransactionDetails,
   type Transaction,
 } from '../../lib/api';
@@ -23,9 +24,11 @@ import { sentencesText } from '../../lib/listText';
 import { shortDate } from '../../lib/model';
 import { amountText, decimalText, editableText, plainDecimal } from '../../lib/numbers.mjs';
 import { tagsIn } from '../../lib/tags';
+import { ConfirmStep } from '../ui/ConfirmStep';
 import { Button } from '../ui/primitives/button';
 import { SelectField } from '../ui/SelectField';
 import { Dialog, ReadFailed } from '../ui/ui';
+import { AddPayment } from './AddPayment';
 
 type Part = { category: string; amount: string };
 type Lists = { spending: string[]; tags: string[] };
@@ -47,7 +50,7 @@ export function TransactionDetails({
   const { format, detail } = usePreferences();
   const [lists, setLists] = useState<Lists>({ spending: [], tags: [] });
   const [parts, setParts] = useState<Part[]>(() =>
-    (t.splits ?? []).map(part => ({ ...part, amount: editableText(part.amount) })),
+    (t.refundOf ? [] : (t.splits ?? [])).map(part => ({ ...part, amount: editableText(part.amount) })),
   );
   const [tags, setTags] = useState((t.tags ?? []).join(', '));
   const [note, setNote] = useState(t.note ?? '');
@@ -116,6 +119,20 @@ export function TransactionDetails({
       setSaving(false);
     }
   }
+  // Typed here, so it can be corrected or deleted here; a source's or a file's row is its own record.
+  const byHand = t.sourceEvidence?.origin === 'hand';
+  const [changing, setChanging] = useState(false);
+  async function remove() {
+    setError('');
+    try {
+      await removePayment(t.id);
+      await reload();
+      onClose();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+  if (changing) return <AddPayment editing={t} onClose={onClose} />;
   const options = categoryOptions(lists.spending);
   const blocked = splitting && (left !== 0 || parts.some(p => !p.category));
   return (
@@ -125,7 +142,24 @@ export function TransactionDetails({
         {account && `, ${account}`}
       </p>
       {t.merchant && <p className="form-hint">{text('asWritten', { text: t.description })}</p>}
-      {detail === 'simple' ? null : t.sourceEvidence ? (
+      {byHand && (
+        <div className="page-actions">
+          <Button variant="secondary" onClick={() => setChanging(true)}>
+            {text('hand.change')}
+          </Button>
+          <ConfirmStep
+            trigger={ask => (
+              <Button variant="danger" onClick={ask}>
+                {text('hand.delete')}
+              </Button>
+            )}
+            note={text('hand.note')}
+            action={text('hand.confirm')}
+            onConfirm={remove}
+          />
+        </div>
+      )}
+      {detail === 'simple' || byHand ? null : t.sourceEvidence ? (
         <details className="advanced">
           <summary>{text('original')}</summary>
           <p className="form-hint">
