@@ -29,9 +29,11 @@ export function ReconnectButton({
   return (
     <Button
       variant="primary"
+      type="button"
       disabled={busy}
       onClick={async () => {
         setBusy(true);
+        onError('');
         try {
           const { url } = await sources<{ url: string }>('/authorize', { connectionId: connection.id });
           leaveToAuthorize(url, connection.id);
@@ -54,7 +56,6 @@ export function SourceSettings({
   onClose,
   onKeys,
   onSaved,
-  onError,
 }: {
   connection: Connection;
   provider?: Provider;
@@ -62,7 +63,6 @@ export function SourceSettings({
   onClose: () => void;
   onKeys: (provider: Provider) => void;
   onSaved: () => Promise<void>;
-  onError: (message: string) => void;
 }) {
   const { t } = useTranslation('sources');
   const { t: ts } = useTranslation('settings');
@@ -134,7 +134,7 @@ export function SourceSettings({
               <p>{redirect ? t('sourceSettings.bankHint') : t('sourceSettings.keysHint')}</p>
             </div>
             {redirect ? (
-              <ReconnectButton provider={provider} connection={connection} onError={onError} />
+              <ReconnectButton provider={provider} connection={connection} onError={setError} />
             ) : (
               <Button variant="secondary" type="button" onClick={() => onKeys(provider)}>
                 <KeyRound size={15} /> {t('sourceSettings.updateKeys')}

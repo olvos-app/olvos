@@ -13,6 +13,8 @@ All notable changes to this project are documented here. The format follows
 - An amount copied from Olvos in Arabic or Urdu can be pasted into an amount field.
 - In Arabic and Urdu, the markers on price ranges and signal meters sit on their values.
 - Running the installer again keeps the network address you chose with `OLVOS_ADDRESS`.
+- Approving bank access from a source's settings says in that window why it couldn't start, and no longer saves the
+  settings as well.
 
 ## [0.1.5] - 2027-01-01
 
