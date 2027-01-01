@@ -96,12 +96,13 @@ function NoteForm({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
-  const changed = note.trim() !== (saved?.note ?? '') || tagsIn(tags).join(', ') !== (saved?.tags ?? []).join(', ');
+  const changed =
+    note.trim() !== (saved?.note ?? '') || tagsIn(tags, saved?.tags).join(', ') !== (saved?.tags ?? []).join(', ');
   async function save() {
     setSaving(true);
     setError('');
     try {
-      const next = await saveHoldingNote({ ...subject, note, tags: tagsIn(tags) });
+      const next = await saveHoldingNote({ ...subject, note, tags: tagsIn(tags, saved?.tags) });
       version += 1;
       listeners.forEach(listener => listener());
       onSaved(next);

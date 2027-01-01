@@ -263,7 +263,15 @@ export function PartCard({
  * `change` is the slice's open return as a fraction (null: unknown). `other` is the catch-all, drawn neutral and never
  * opened.
  */
-export type Slice = { label: string; value: number; color?: string; change?: number | null; other?: boolean };
+export type Slice = {
+  label: string;
+  value: number;
+  color?: string;
+  change?: number | null;
+  other?: boolean;
+  /** What it stands for, when two slices could share a label. */
+  id?: string;
+};
 
 /** Donut with a legend. Values must be non-negative. */
 export function Donut({
@@ -285,7 +293,7 @@ export function Donut({
   format: (n: number) => string;
   centerLabel: string;
   label?: string;
-  onSelect?: (label: string) => void;
+  onSelect?: (slice: Slice) => void;
   vertical?: boolean;
   /** The representation until someone picks another (remembered per chart). */
   initialStyle?: 'donut' | 'bars' | 'treemap';
@@ -414,7 +422,7 @@ export function Donut({
                   className={`legend-row${parts.active === i ? ' is-on' : ''}`}
                   onPointerEnter={parts.part(i).onPointerEnter}
                   style={{ border: 0, background: 'none', padding: 0, textAlign: 'left', color: 'inherit' }}
-                  onClick={() => onSelect(slice.label)}
+                  onClick={() => onSelect(slice)}
                 >
                   {row}
                 </button>
@@ -464,7 +472,7 @@ function Treemap({
   total: number;
   format: (n: number) => string;
   label: string;
-  onSelect?: (label: string) => void;
+  onSelect?: (slice: Slice) => void;
 }) {
   // Laid out at the width it is shown at, so tiles use the whole card and text stays its normal size.
   const wrap = useRef<HTMLDivElement>(null);
@@ -564,14 +572,14 @@ function Treemap({
           return onSelect && !slice.other ? (
             <g
               key={`${rect.key}-${i}`}
-              onClick={() => onSelect(slice.label)}
+              onClick={() => onSelect(slice)}
               role="button"
               tabIndex={0}
               aria-label={t('openCell', { name: slice.label })}
               onKeyDown={e => {
                 if (e.key !== 'Enter' && e.key !== ' ') return;
                 e.preventDefault();
-                onSelect(slice.label);
+                onSelect(slice);
               }}
             >
               {body}

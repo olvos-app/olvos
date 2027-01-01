@@ -652,12 +652,13 @@ function CashFlowPage() {
             centerLabel={t('spent')}
             format={n => format(n, undefined, { compact: true })}
             slices={summary.categories.map(c => ({
+              id: c.name,
               label: categoryName(c.name),
               value: c.value,
               color: colorFor(c.name),
             }))}
-            onSelect={label => {
-              const name = summary.categories.find(c => categoryName(c.name) === label)?.name ?? label;
+            onSelect={({ id, label }) => {
+              const name = id ?? label;
               if (category === name) setCategory(null);
               else showCategory(name);
             }}

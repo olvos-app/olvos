@@ -43,6 +43,8 @@ test('money typed once follows the region format: grouping is never read as deci
   assert.equal(amountText('€1,250'), '1250', 'a pasted amount keeps its value');
   assert.equal(amountText('1,250 EUR'), '1250');
   assert.equal(amountText('EUR 1,250'), '1250');
+  assert.equal(amountText('\u2066-€1,250\u2069'), '-1250', 'copied from right-to-left text');
+  assert.equal(decimalText('\u200f12.5'), '12.5');
   assert.equal(amountText('−42.10'), '-42.10');
   assert.equal(amountText('-€5'), '-5');
   assert.equal(amountText('€-5'), '-5');

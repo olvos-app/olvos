@@ -156,12 +156,12 @@
   border: 2px solid var(--surface);
   border-radius: 50%;
   background: var(--data);
-  transform: translate(-50%, -50%);
+  transform: translate(calc(-50% * var(--along)), -50%);
 }
 /* Price: filled dot; analysts' average: tall tick; estimate: short tick; reported: dot, green at or above it. */
 .year-range-track i.range-mark {
   top: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(calc(-50% * var(--along)), -50%);
 }
 .year-range-track i.range-mark.mean,
 .year-range-track i.range-mark.estimate {

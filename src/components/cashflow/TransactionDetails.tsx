@@ -103,7 +103,7 @@ export function TransactionDetails({
       await saveTransactionDetails({
         id: t.id,
         splits: parts.map(p => ({ ...p, amount: decimalText(p.amount) })),
-        tags: tagsIn(tags),
+        tags: tagsIn(tags, t.tags),
         note,
         ...(t.kind === 'Expense' && !t.pending && expectChanged()
           ? { expectBack: expecting ? { amount: amountText(backAmount), by: backBy } : null }
