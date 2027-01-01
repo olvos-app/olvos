@@ -139,6 +139,11 @@ test('a payment matched, split or brought by a source isn’t changed under what
     }
     hand.change({ ...base, id, description: 'Dinner out' });
     assert.equal(store.transactions.get(id).description, 'Dinner out', 'its words can still be corrected');
+    // Moved between own accounts, the money back still goes with it.
+    categories.set({ id, category: 'Internal transfer' });
+    assert.equal(store.transactions.get(back).refundWas, id);
+    assert.throws(() => hand.remove({ id }), /matched with another/);
+    categories.set({ id, category: 'Groceries' });
     categories.unpayBack({ id: back });
     categories.details({
       id,

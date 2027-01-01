@@ -83,7 +83,9 @@ export function createHandEntry(store, categories, { changes = createChanges(sto
   /** Matched with another payment (a transfer, money paid back), whoever's account that one is in. */
   function mustBeFree(row) {
     const matched =
-      row.linkedTo || row.refundOf || asServer(() => store.transactions.all().some(t => t.refundOf === row.id));
+      row.linkedTo ||
+      row.refundOf ||
+      asServer(() => store.transactions.all().some(t => (t.refundOf ?? t.refundWas) === row.id));
     if (matched) throw refuse('This payment is matched with another one. Undo the match first.', 'changed');
   }
   /** Takes the row and its evidence out, and puts the corrected one in, when there is one. */

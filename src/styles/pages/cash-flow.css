@@ -426,6 +426,33 @@
   }
 }
 
+/* Past Extra large the amount and its category go under the name, whole. */
+:root[data-text-beyond] .transactions-table :is(tbody, tr, td):not(.hide-sm) {
+  display: block;
+}
+:root[data-text-beyond] .transactions-table td:first-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+:root[data-text-beyond] .transactions-table td.amount {
+  padding-inline: var(--space-4);
+  text-align: start;
+}
+:root[data-text-beyond] .transactions-table td.amount .row-category {
+  justify-content: flex-start;
+}
+:root[data-text-beyond] .transactions-table td.amount .row-category .chip {
+  margin-inline-start: 0;
+}
+
+/* The chosen category and the note that nothing matches keep to the rows' own edge. */
+.cash-transactions > .filter-chips {
+  padding-inline: var(--space-4);
+}
+.cash-transactions.cash-transactions.cash-transactions .empty {
+  padding: var(--space-4);
+}
+
 /* Held near the loaded tiles' height, with or without the foot line, so nothing below moves. */
 .cash-summary-loading > .stat {
   animation: sk-pulse 1.6s ease-in-out infinite;

@@ -193,6 +193,7 @@
   "confirm": {
     "disconnected": "来源已断开。已保存的价值和历史会保留。",
     "removedAll": "来源及其账户已移除。",
+    "removedSome": "来源已移除。与他人共有的账户保留为手动条目。",
     "removed": "来源已移除。它的账户现在改为手动记录。",
     "removeTitle": "移除来源",
     "disconnectTitle": "断开来源",
