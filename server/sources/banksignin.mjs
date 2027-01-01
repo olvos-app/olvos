@@ -34,7 +34,8 @@ export function createBankSignIn(core) {
         });
       }
       store.sources.put({
-        ...connection,
+        // As it is now: renamed, or removed, while the bank was asked.
+        ...get(connection.id),
         status: 'authorizing',
         pendingAuth: { state, pending: result.pending ?? null, redirectUrl: input.redirectUrl, startedAt: timestamp() },
       });
@@ -57,32 +58,41 @@ export function createBankSignIn(core) {
         throw fail('The bank sign-in took too long. Start connecting again.');
       }
       const connector = connectorFor(connection);
+      const generation = store.generation();
+      /** The source as it is now, if this is still the sign-in it waits for: not removed, disconnected or started again. */
+      const waiting = () => {
+        const current = store.sources.list().find(c => c.id === connection.id);
+        const same = current?.pendingAuth?.state === connection.pendingAuth.state && generation === store.generation();
+        if (!same) throw fail('This source changed during the bank sign-in. Start connecting again.', 409);
+        return current;
+      };
+      let result;
       try {
-        const result = await connector.complete(
+        result = await connector.complete(
           context(connection, {
             pending: connection.pendingAuth.pending,
             redirectUrl: connection.pendingAuth.redirectUrl,
           }),
           query,
         );
-        store.sources.put(
-          {
-            ...connection,
-            status: 'configured',
-            pendingAuth: null,
-            consentExpiresAt: result.consentExpiresAt ?? null,
-            lastError: null,
-          },
-          result.credentials,
-        );
-        run(connection.id, 'authorize', 'success', timestamp());
-        return { connectionId: connection.id };
       } catch (error) {
         const message = userMessage(error, 'The bank sign-in could not be completed. Try again.');
-        store.sources.put({ ...connection, status: 'error', pendingAuth: null, lastError: message });
+        store.sources.put({ ...waiting(), status: 'error', pendingAuth: null, lastError: message });
         run(connection.id, 'authorize', 'error', timestamp(), message);
         return { connectionId: connection.id, error: message };
       }
+      store.sources.put(
+        {
+          ...waiting(),
+          status: 'configured',
+          pendingAuth: null,
+          consentExpiresAt: result.consentExpiresAt ?? null,
+          lastError: null,
+        },
+        result.credentials,
+      );
+      run(connection.id, 'authorize', 'success', timestamp());
+      return { connectionId: connection.id };
     },
   };
 }

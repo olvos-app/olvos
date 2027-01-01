@@ -4,6 +4,7 @@
 // their own provider; only symbols are sent, never amounts. OLVOS_PRICES=off stops them all.
 import { fail } from '../lib/errors.mjs';
 import { isObject, kept, putQuietly } from '../lib/kept.mjs';
+import { sealedFor } from '../storage/sealed.mjs';
 
 export const PROVIDERS_KEY = kept('market-providers-v1', 'providers', isObject);
 
@@ -138,7 +139,7 @@ export function createProviders(store) {
     return store.cache.unreadable?.(PROVIDERS_KEY) ? { ...saved, off: [...ids] } : saved;
   };
   const save = next => store.cache.put(PROVIDERS_KEY, next);
-  const purpose = id => `market-provider:${id}`;
+  const purpose = sealedFor.market;
   const keyOf = (id, s = state()) => {
     if (!s.keys[id]) return null;
     try {
