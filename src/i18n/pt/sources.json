@@ -25,6 +25,7 @@
     "imported": "Importada",
     "importStatement": "Importe um extrato",
     "configured": "Pronta para a primeira sincronização",
+    "resume": "Sincronize uma vez para retomar",
     "connected": "Conectada",
     "notImported": "Nada importado ainda"
   },

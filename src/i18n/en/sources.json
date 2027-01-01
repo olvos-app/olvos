@@ -24,6 +24,7 @@
     "imported": "Imported",
     "importStatement": "Import a statement",
     "configured": "Ready for first sync",
+    "resume": "Sync once to resume",
     "connected": "Connected",
     "notImported": "Nothing imported yet"
   },

@@ -25,6 +25,8 @@ All notable changes to this project are documented here. The format follows
 - The chosen category above the transactions, and the note that nothing matches, line up with the rows.
 - On a new server, the first visit to Investments shows realised gains and dividends in another currency right away.
   Before, they were a dash until the page was opened again.
+- After restoring a backup, a source says to sync it once to resume automatic updates, not that it is ready for its first
+  sync.
 
 ## [0.1.6] - 2027-01-01
 
