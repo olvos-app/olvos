@@ -88,5 +88,5 @@ test('at twice the text size a payment’s amount and category stay whole', asyn
       }).length,
   );
   expect(cut).toBe(0);
-  await fitsWidth(page);
+  expect(await fitsWidth(page)).toBe(true);
 });
