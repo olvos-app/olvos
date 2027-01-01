@@ -8,8 +8,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Money paid back follows its purchase: sort the purchase again, split it or mark it as moved between your accounts, and
+  the money back counts there too. Before, one category could show too much spending and another too little.
+- Confirming the same transfer twice, as from two tabs, can be undone.
 - Removing a source no longer erases the saved history of accounts that stay, such as one shared with someone else in
   the household or read by another person's connection too. Those accounts become manual ones.
+
+## [0.1.6] - 2027-01-01
 
 ### Added
 
@@ -228,7 +233,8 @@ The first public release, in beta. What Olvos does:
 - **Deployment**: container images for amd64 and arm64, configurations for Render, Railway and Fly.io, a one-command VPS
   install, and guides for Tailscale and Cloudflare Tunnel.
 
-[Unreleased]: https://github.com/olvos-app/olvos/compare/v0.1.5...HEAD
+[Unreleased]: https://github.com/olvos-app/olvos/compare/v0.1.6...HEAD
+[0.1.6]: https://github.com/olvos-app/olvos/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/olvos-app/olvos/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/olvos-app/olvos/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/olvos-app/olvos/compare/v0.1.2...v0.1.3

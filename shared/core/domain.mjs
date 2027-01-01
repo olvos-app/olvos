@@ -575,7 +575,7 @@ export function metrics(w, month, options = {}) {
     let value, parts;
     try {
       value = reportMinor(t.amount, a, dated);
-      parts = t.kind === 'Expense' ? reportParts(t, a, dated) : [];
+      parts = t.kind === 'Expense' || t.refundOf ? reportParts(t, a, dated) : [];
     } catch (error) {
       if (!options.leaveOut || !NO_RATE.test(error.message)) throw error;
       // Money in and out apart from money put into investments, so each makes only its own figure unknown.
@@ -586,7 +586,9 @@ export function metrics(w, month, options = {}) {
     // A confirmed refund is less spending in its category, not income.
     if (t.refundOf) {
       spending -= value;
-      categories[t.category] = (categories[t.category] || 0n) - value;
+      for (const part of parts) {
+        categories[part.category] = (categories[part.category] || 0n) - part.value;
+      }
       continue;
     }
     if (t.kind === 'Income') income += value;

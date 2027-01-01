@@ -5,7 +5,13 @@
 import { randomUUID } from 'node:crypto';
 
 import { tagsOf } from '../../shared/cashflow/tags.mjs';
-import { currencies, ownedTransactions, pendingTransactions, reportParts } from '../../shared/core/domain.mjs';
+import {
+  currencies,
+  ownedTransactions,
+  pendingTransactions,
+  reportParts,
+  spendingParts,
+} from '../../shared/core/domain.mjs';
 import { localDate } from '../../shared/core/period.mjs';
 import { titleCase } from '../../shared/core/text.mjs';
 import { fail } from '../lib/errors.mjs';
@@ -43,7 +49,7 @@ function entries(transactions, accounts, { currency, rates, ratesOn }, pending =
   for (const t of counted) {
     const account = byId.get(t.accountId);
     const spending = t.kind === 'Expense' || t.refundOf;
-    const parts = t.kind === 'Expense' && t.splits ? t.splits : [{ category: t.category, amount: t.amount }];
+    const parts = spending ? spendingParts(t) : [{ category: t.category, amount: t.amount }];
     let values;
     try {
       const dated = { currency, rates: ratesOn ? { ...rates, ...ratesOn(t.date) } : rates };

@@ -47,7 +47,7 @@ export function TransactionDetails({
   const { format, detail } = usePreferences();
   const [lists, setLists] = useState<Lists>({ spending: [], tags: [] });
   const [parts, setParts] = useState<Part[]>(() =>
-    (t.splits ?? []).map(part => ({ ...part, amount: editableText(part.amount) })),
+    (t.refundOf ? [] : (t.splits ?? [])).map(part => ({ ...part, amount: editableText(part.amount) })),
   );
   const [tags, setTags] = useState((t.tags ?? []).join(', '));
   const [note, setNote] = useState(t.note ?? '');
