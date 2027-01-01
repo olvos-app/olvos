@@ -18,6 +18,9 @@
   "overrides": {
     "cross-spawn": "7.1.1",
     "plist": "5.2.2",
+    "rimraf": {
+      "glob": "15.0.17"
+    },
     "tar": "8.2.2"
   }
 }

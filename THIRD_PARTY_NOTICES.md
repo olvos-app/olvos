@@ -18,7 +18,7 @@ The interface components in `src/components/ui/primitives/` are adapted from [sh
 | @floating-ui/react-dom | 2.1.9 | MIT |
 | @floating-ui/utils | 0.2.12 | MIT |
 | @fontsource-variable/manrope | 5.3.2 | OFL-1.1 |
-| @isaacs/nonrecursive-glob-match | 1.1.14 | BlueOak-1.0.0 |
+| @isaacs/nonrecursive-glob-match | 1.1.15 | BlueOak-1.0.0 |
 | @nodable/entities | 3.1.0 | MIT |
 | @opentelemetry/api | 1.10.0 | Apache-2.0 |
 | @radix-ui/react-arrow | 1.1.21 | MIT |
@@ -91,7 +91,7 @@ The interface components in `src/components/ui/primitives/` are adapted from [sh
 | fs-constants | 1.0.0 | MIT |
 | fs-extra | 11.3.1 | MIT |
 | get-nonce | 1.0.1 | MIT |
-| glob | 14.0.6 | BlueOak-1.0.0 |
+| glob | 15.0.17 | BlueOak-1.0.0 |
 | graceful-fs | 4.2.11 | ISC |
 | html-parse-stringify | 4.0.1 | MIT |
 | i18next | 27.2.16 | MIT |
@@ -121,11 +121,9 @@ The interface components in `src/components/ui/primitives/` are adapted from [sh
 | lodash.union | 4.6.0 | MIT |
 | lodash.uniq | 4.5.0 | MIT |
 | loose-envify | 1.4.0 | MIT |
-| lru-cache | 11.5.4 | BlueOak-1.0.0 |
 | lucide-react | 1.96.0 | ISC |
-| minimatch | 11.0.25 | BlueOak-1.0.0 |
+| minimatch | 11.0.33 | BlueOak-1.0.0 |
 | minimatch | 5.1.9 | ISC |
-| minipass | 7.1.3 | BlueOak-1.0.0 |
 | node-html-parser | 9.0.22 | MIT |
 | node-int64 | 0.4.0 | MIT |
 | nodemailer | 10.6.10 | MIT-0 |
@@ -135,7 +133,7 @@ The interface components in `src/components/ui/primitives/` are adapted from [sh
 | once | 1.4.0 | ISC |
 | pako | 1.0.11 | (MIT AND Zlib) |
 | path-expression-matcher | 1.6.2 | MIT |
-| path-scurry | 3.0.3 | BlueOak-1.0.0 |
+| path-scurry | 4.1.8 | BlueOak-1.0.0 |
 | process-nextick-args | 2.0.1 | MIT |
 | prop-types | 15.8.1 | MIT |
 | react | 19.3.1 | MIT |
@@ -699,7 +697,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
-### @isaacs/nonrecursive-glob-match 1.1.14
+### @isaacs/nonrecursive-glob-match 1.1.15
 
 Licence: BlueOak-1.0.0 · https://github.com/isaacs/nonrecursive-glob-match.git
 
@@ -3177,7 +3175,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### glob 14.0.6
+### glob 15.0.17
 
 Licence: BlueOak-1.0.0 · git@github.com:isaacs/node-glob.git
 
@@ -5077,68 +5075,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### lru-cache 11.5.4
-
-Licence: BlueOak-1.0.0 · ssh://git@github.com/isaacs/node-lru-cache.git
-
-```text
-# Blue Oak Model License
-
-Version 1.0.0
-
-## Purpose
-
-This license gives everyone as much permission to work with
-this software as possible, while protecting contributors
-from liability.
-
-## Acceptance
-
-In order to receive this license, you must agree to its
-rules.  The rules of this license are both obligations
-under that agreement and conditions to your license.
-You must not do anything with this software that triggers
-a rule that you cannot or will not follow.
-
-## Copyright
-
-Each contributor licenses you to do everything with this
-software that would otherwise infringe that contributor's
-copyright in it.
-
-## Notices
-
-You must ensure that everyone who gets a copy of
-any part of this software from you, with or without
-changes, also gets the text of this license or a link to
-<https://blueoakcouncil.org/license/1.0.0>.
-
-## Excuse
-
-If anyone notifies you in writing that you have not
-complied with [Notices](#notices), you can keep your
-license by taking all practical steps to comply within 30
-days after the notice.  If you do not do so, your license
-ends immediately.
-
-## Patent
-
-Each contributor licenses you to do everything with this
-software that would otherwise infringe any patent claims
-they can license or become able to license.
-
-## Reliability
-
-No contributor can revoke this license.
-
-## No Liability
-
-***As far as the law allows, this software comes as is,
-without any warranty or condition, and no contributor
-will be liable to anyone for any damages related to this
-software or this license, under any kind of legal claim.***
-```
-
 ### lucide-react 1.96.0
 
 Licence: ISC · https://lucide.dev
@@ -5189,7 +5125,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### minimatch 11.0.25
+### minimatch 11.0.33
 
 Licence: BlueOak-1.0.0 · ssh://git@github.com/isaacs/minimatch.git
 
@@ -5271,68 +5207,6 @@ ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
 WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
 IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
-```
-
-### minipass 7.1.3
-
-Licence: BlueOak-1.0.0 · https://github.com/isaacs/minipass
-
-```text
-# Blue Oak Model License
-
-Version 1.0.0
-
-## Purpose
-
-This license gives everyone as much permission to work with
-this software as possible, while protecting contributors
-from liability.
-
-## Acceptance
-
-In order to receive this license, you must agree to its
-rules.  The rules of this license are both obligations
-under that agreement and conditions to your license.
-You must not do anything with this software that triggers
-a rule that you cannot or will not follow.
-
-## Copyright
-
-Each contributor licenses you to do everything with this
-software that would otherwise infringe that contributor's
-copyright in it.
-
-## Notices
-
-You must ensure that everyone who gets a copy of
-any part of this software from you, with or without
-changes, also gets the text of this license or a link to
-<https://blueoakcouncil.org/license/1.0.0>.
-
-## Excuse
-
-If anyone notifies you in writing that you have not
-complied with [Notices](#notices), you can keep your
-license by taking all practical steps to comply within 30
-days after the notice.  If you do not do so, your license
-ends immediately.
-
-## Patent
-
-Each contributor licenses you to do everything with this
-software that would otherwise infringe any patent claims
-they can license or become able to license.
-
-## Reliability
-
-No contributor can revoke this license.
-
-## No Liability
-
-***As far as the law allows, this software comes as is,
-without any warranty or condition, and no contributor
-will be liable to anyone for any damages related to this
-software or this license, under any kind of legal claim.***
 ```
 
 ### node-html-parser 9.0.22
@@ -5550,7 +5424,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### path-scurry 3.0.3
+### path-scurry 4.1.8
 
 Licence: BlueOak-1.0.0 · https://github.com/isaacs/path-scurry
 
