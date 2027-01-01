@@ -25,6 +25,7 @@
     "imported": "Importée",
     "importStatement": "Importe un relevé",
     "configured": "Prête pour la première synchronisation",
+    "resume": "Synchronisez une fois pour reprendre",
     "connected": "Connectée",
     "notImported": "Rien d’importé pour l’instant"
   },

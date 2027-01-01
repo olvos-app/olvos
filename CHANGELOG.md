@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- After restoring a backup, a source says to sync it once to resume automatic updates, not that it is ready for its first
+  sync.
+
 ## [0.1.6] - 2027-01-01
 
 ### Added

@@ -53,6 +53,7 @@
     "imported": "تم الاستيراد",
     "importStatement": "استورد كشف حساب",
     "configured": "جاهز لأول مزامنة",
+    "resume": "زامِن مرة واحدة للاستئناف",
     "connected": "مربوط",
     "notImported": "لم يُستورد شيء بعد"
   },

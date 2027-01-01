@@ -24,6 +24,7 @@
     "imported": "Importiert",
     "importStatement": "Auszug importieren",
     "configured": "Bereit für die erste Synchronisierung",
+    "resume": "Einmal synchronisieren zum Fortsetzen",
     "connected": "Verbunden",
     "notImported": "Noch nichts importiert"
   },
