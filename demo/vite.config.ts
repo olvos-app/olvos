@@ -25,17 +25,26 @@ async function ask(url: string) {
   }
 }
 
+/** How long to wait before asking for the rates again: one missed answer doesn't leave the demo without them. */
+const PAUSES = [2_000, 5_000];
+
 /** The exchange rates of today and the year before, so the demo can convert without asking anyone. */
 async function rates() {
   const codes = new URL(ENDPOINT).searchParams.get('quotes')!.split(',');
   const since = utcDay(new Date(Date.now() - PAST_DAYS * DAY));
-  const [latest, rows] = await Promise.all([ask(ENDPOINT), ask(historyEndpoint(codes, since, utcDay(new Date())))]);
-  try {
-    return { service: ENDPOINT.split('?')[0], ...packRates(latest, rows, codes, since) };
-  } catch (error) {
-    // Published without good rates the demo would be broken, so the website stays as it was until the next try.
-    if (process.env.DEMO_NEEDS_RATES) throw error;
-    return null;
+  for (let tries = 0; ; tries++) {
+    const [latest, rows] = await Promise.all([ask(ENDPOINT), ask(historyEndpoint(codes, since, utcDay(new Date())))]);
+    try {
+      return { service: ENDPOINT.split('?')[0], ...packRates(latest, rows, codes, since) };
+    } catch (error) {
+      if (tries < PAUSES.length) {
+        await new Promise(resolve => setTimeout(resolve, PAUSES[tries]));
+        continue;
+      }
+      // Published without good rates the demo would be broken, so the website stays as it was until the next try.
+      if (process.env.DEMO_NEEDS_RATES) throw error;
+      return null;
+    }
   }
 }
 
