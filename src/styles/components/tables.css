@@ -565,6 +565,11 @@ tbody tr {
   text-align: start;
 }
 
+/* Its bar still takes the row's width, or it would be a dot. */
+:root[data-text-beyond] .usual-row .usual-bars {
+  justify-self: stretch;
+}
+
 /* A table's rows on a phone (PhoneRows): the open mark, the row's own mark, its name, its figure; the rest folds out. */
 .phone-rows {
   margin: 0;

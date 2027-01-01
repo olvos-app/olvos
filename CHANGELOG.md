@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- On a phone, a form says what it refused where you can see it. A budget that isn't a number is marked at its field, and
+  "Discard what you typed?" is no longer half hidden under the buttons.
+- With the phone's largest text, payment amounts and categories are shown whole, and the bars in Compared with usual
+  keep their length.
+- The chosen category above the transactions, and the note that nothing matches, line up with the rows.
+- On a new server, the first visit to Investments shows realised gains and dividends in another currency right away.
+  Before, they were a dash until the page was opened again.
+
 ## [0.1.6] - 2027-01-01
 
 ### Added
