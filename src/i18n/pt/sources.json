@@ -171,7 +171,9 @@
     "explain": "Alguns bancos só mandam você de volta para um endereço https. Durante a conexão, abra um túnel (<0>ngrok http 5173 --url={{domain}}</0>) e digite o endereço dele; ele abre só o caminho de retorno do login, nunca seus dados. Ou publique uma página que encaminhe para o seu servidor.",
     "label": "Endereço de retorno",
     "save": "Salvar",
-    "local": "Usar o endereço deste servidor"
+    "local": "Usar o endereço deste servidor",
+    "restored": "O backup restaurado ainda envia você de volta para {{host}} depois do login no banco. Você mudou o Olvos para este servidor?",
+    "keep": "Manter"
   },
   "importTitle": "Importar extrato",
   "reconnect": {

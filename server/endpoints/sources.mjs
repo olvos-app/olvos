@@ -30,6 +30,7 @@ export function sourcesEndpoints({
           syncEvery: settings().syncEvery || DEFAULT_SYNC,
           redirectUrl: redirectUrl(req),
           localRedirectUrl: localCallback(req),
+          returnCheck: Boolean(settings().returnCheck),
         };
       },
     },

@@ -475,6 +475,16 @@ export function createServices(
     backups: scheduled.status(),
     version: updates.status(),
   });
+  /**
+   * A restored return address that isn't this server's and wasn't in use here before is asked about once: it is often
+   * the old server's, and the bank would refuse it or send the person there.
+   */
+  function checkRestoredReturn(req, before) {
+    const { returnCheck: asked, ...restored } = settings();
+    const to = restored.redirectUrl;
+    const foreign = Boolean(to) && to !== before && to !== localCallback(req);
+    if (foreign || asked) store.cache.put('settings', { ...restored, ...(foreign ? { returnCheck: true } : {}) });
+  }
   async function saveSettings(input) {
     const value = String(input.redirectUrl ?? '').trim();
     if (value) {
@@ -489,7 +499,10 @@ export function createServices(
       }
     }
     const next = { ...settings() };
-    if ('redirectUrl' in input) next.redirectUrl = value || null;
+    if ('redirectUrl' in input) {
+      next.redirectUrl = value || null;
+      delete next.returnCheck;
+    }
     if (typeof input.logos === 'boolean') next.logos = input.logos;
     const pricesChanged = typeof input.prices === 'boolean' && input.prices !== (settings().prices !== false);
     if (typeof input.prices === 'boolean') next.prices = input.prices;
@@ -659,6 +672,7 @@ export function createServices(
     redirectUrl,
     publicSettings,
     saveSettings,
+    checkRestoredReturn,
     afterImport,
     reads,
     merchantPrefixes,

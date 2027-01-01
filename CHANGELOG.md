@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- After restoring a backup on another server, Sources asks whether bank sign-ins should return to this server instead of
+  the address that came with the backup.
+
 ### Fixed
 
 - Approving bank access from a source's settings says in that window why it couldn't start, and no longer saves the

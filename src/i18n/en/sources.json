@@ -165,7 +165,9 @@
     "explain": "Some banks only send you back to an https address. While connecting, run a tunnel (<0>ngrok http 5173 --url={{domain}}</0>) and enter its address; it opens only the sign-in return path, never your data. Or publish a page that forwards to your server.",
     "label": "Return address",
     "save": "Save",
-    "local": "Use this server’s address"
+    "local": "Use this server’s address",
+    "restored": "Your restored backup still sends bank sign-ins back to {{host}}. Did you move Olvos to this server?",
+    "keep": "Keep it"
   },
   "importTitle": "Import statement",
   "reconnect": {

@@ -249,7 +249,7 @@ If you turn on `/metrics`, block the path here too unless something outside need
   Railway, redeploy from the dashboard; on Fly.io, run `fly deploy --ha=false`; on Kubernetes,
   `kubectl -n olvos rollout restart deployment olvos`.
 - **Moving between options:** **Settings → Data & backups → Download complete backup**, then restore it in the new
-  place.
+  place. If you connect banks, add the new server's return address at your provider, and let **Sources** switch to it.
 
 Logs, metrics and troubleshooting are in [operations](operations.md), and every setting is in
 [self-hosting](self-hosting.md#configuration-reference).
