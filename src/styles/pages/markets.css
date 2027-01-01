@@ -659,7 +659,7 @@ svg.market-glyph.flag {
   border: 2px solid var(--surface);
   border-radius: 50%;
   background: var(--text-3);
-  transform: translate(-50%, -50%);
+  transform: translate(calc(-50% * var(--along)), -50%);
 }
 .free-track i.exact {
   background: var(--text);

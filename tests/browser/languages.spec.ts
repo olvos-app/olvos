@@ -5,7 +5,7 @@
 import { PAGES } from '../../shared/app/pages.mjs';
 import { LANGUAGES } from '../../src/i18n/languages';
 import { expect, test } from './clock';
-import { fitsWidth } from './setup';
+import { EMPTY, fitsWidth, loadWorkspace } from './setup';
 
 test('a previewed language shows at once, and Settings switches back to English', async ({ page }) => {
   await page.addInitScript(() => {
@@ -38,6 +38,33 @@ test('built-in categories read in the chosen language and still filter their pay
   await expect(rows.first()).toContainText('Nebenkosten');
   await expect(rows.filter({ hasNotText: 'Nebenkosten' })).toHaveCount(0);
   await expect(page.getByText('Utilities', { exact: true }).locator('visible=true')).toHaveCount(0);
+});
+
+test('two categories that read the same in a language each open their own payments', async ({ page }) => {
+  const date = new Date().toISOString().slice(0, 10);
+  const spent = (id: string, category: string, amount: string) => ({
+    id,
+    accountId: 'bank',
+    date,
+    description: `SYNTHETIC ${id}`,
+    amount,
+    kind: 'Expense',
+    category,
+  });
+  const account = { id: 'bank', name: 'Everyday', institution: 'Example Bank', kind: 'Cash', currency: 'EUR' };
+  await loadWorkspace(page, {
+    ...EMPTY,
+    accounts: [{ ...account, amount: '500.00', asOf: date, fx: '1', fxDate: date }],
+    transactions: [spent('POWER', 'Utilities', '200.00'), spent('OWN', 'Nebenkosten', '100.00')],
+  });
+  await page.addInitScript(() => localStorage.setItem('olvos-language', 'de'));
+  await page.goto('/#/cash-flow');
+  const rows = page.locator('.category-list .legend-row').filter({ hasText: 'Nebenkosten' });
+  await expect(rows).toHaveCount(2);
+  await rows.nth(1).click();
+  const payments = page.locator('.cash-transactions tbody tr');
+  await expect(payments).toHaveCount(1);
+  await expect(payments).toContainText('100');
 });
 
 test('a right-to-left language turns the page around, and time still runs left to right', async ({ page }) => {

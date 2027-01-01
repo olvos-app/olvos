@@ -86,10 +86,11 @@ for (const [setup, env, file, address] of CASES) {
 
     // Again, as an update: nothing to answer, and the person's own settings stay.
     writeFileSync(join(m.dir, '.env'), `${readFileSync(join(m.dir, '.env'), 'utf8')}OLVOS_2FA=totp\n`);
-    const again = m.run(setup === 'network' ? env : {});
+    const again = m.run();
     assert.equal(again.status, 0, again.stderr);
     assert.equal(m.settings().OLVOS_PASSWORD ?? '', password);
     assert.equal(m.settings().OLVOS_2FA, 'totp');
+    assert.ok(again.stdout.includes(`Open ${address}\u001b`), 'the address in use stays');
   });
 }
 

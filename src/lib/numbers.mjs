@@ -65,7 +65,8 @@ function latinDigits(/** @type {string} */ text) {
 
 /** @param {string} text @param {boolean} grouping */
 function readTyped(text, grouping) {
-  const typed = latinDigits(String(text ?? '')).trim();
+  // A figure copied from right-to-left text brings the unseen marks that held it together.
+  const typed = latinDigits(String(text ?? '').replace(/[\u200e\u200f\u061c\u2066-\u2069]/g, '')).trim();
   if (!typed) return '';
   // Only a currency sign or a three-letter code goes: "10k" or "2M" are not numbers, never 10 or 2.
   // Spaces and apostrophes group thousands only before three digits: "1 234" is a number, "12 34" a typo.
