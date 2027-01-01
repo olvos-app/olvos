@@ -118,6 +118,8 @@ case "$SETUP" in
       ADDRESS="$( (hostname -I 2>/dev/null || ipconfig getifaddr en0 2>/dev/null || true) | awk '{print $1}')"
     fi
     [ -n "$ADDRESS" ] || stop "This machine's address on your network could not be read. Set OLVOS_ADDRESS, such as 192.168.1.10."
+    # An address chosen by hand is kept for the next run, which updates Olvos.
+    [ -z "${OLVOS_ADDRESS:-}" ] || put OLVOS_ADDRESS "$OLVOS_ADDRESS"
     put OLVOS_URL "http://$ADDRESS:5173"
     put OLVOS_LISTEN 0.0.0.0
     ;;

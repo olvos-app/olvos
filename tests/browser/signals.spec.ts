@@ -100,6 +100,31 @@ test('analysts’ targets all above the price: the price is drawn where it is, n
   expect(await spot('.now')).toBeLessThan(0.05);
 });
 
+test('read from right to left, markers of one value share one place, and the ends stay on the track', async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem('olvos-language', 'ar'));
+  await page.route('**/api/markets/signals', route => route.fulfill({ json: SIGNALS }));
+  await page.route('**/api/markets/facts', async route => {
+    const response = await route.fetch();
+    const body = await response.json();
+    // The last close is 105: the same as the mean target, and the lowest of the range.
+    const analysts = { ...body.data.analysts, targetLow: '105', targetMean: '105', targetHigh: '305' };
+    await route.fulfill({ response, json: { ...body, data: { ...body.data, analysts } } });
+  });
+  await page.goto('/#/markets/SMPL');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  const track = page.locator('.analyst-targets .year-range-track');
+  await expect(track).toBeVisible();
+  const middle = (kind: string) =>
+    track.locator(kind).evaluate(e => {
+      const box = e.getBoundingClientRect();
+      return box.left + box.width / 2 - e.parentElement!.getBoundingClientRect().right;
+    });
+  expect(Math.abs(await middle('.now'))).toBeLessThan(1);
+  expect(Math.abs(await middle('.mean'))).toBeLessThan(1);
+});
+
 test('signals for a listing: the analysts’ dial, the year’s chart, and a tile per indicator with its record, never a verdict', async ({
   page,
 }) => {

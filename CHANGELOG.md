@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A tag saved with a Chinese or Arabic comma in it stays one tag when its note is edited.
+- Pressing a category in the spending chart opens that category, also when two show the same name in your language.
+- An amount copied from Olvos in Arabic or Urdu can be pasted into an amount field.
+- In Arabic and Urdu, the markers on price ranges and signal meters sit on their values.
+- Running the installer again keeps the network address you chose with `OLVOS_ADDRESS`.
+
 ## [0.1.5] - 2027-01-01
 
 ### Security
