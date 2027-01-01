@@ -851,6 +851,20 @@ export function Dialog({
       }
     };
   }, []);
+  // What a save refused is said in view, wherever the form is scrolled to.
+  useEffect(() => {
+    const sheet = ref.current;
+    if (!sheet) return;
+    const watch = new MutationObserver(changes => {
+      for (const node of changes.flatMap(change => [...change.addedNodes])) {
+        if (!(node instanceof HTMLElement)) continue;
+        const alert = node.matches('[role="alert"]') ? node : node.querySelector('[role="alert"]');
+        if (alert) return alert.scrollIntoView({ block: 'nearest' });
+      }
+    });
+    watch.observe(sheet, { childList: true, subtree: true });
+    return () => watch.disconnect();
+  }, []);
   // While Discard what you typed? is asked, it is all there is: the form under it can't be reached until it's answered.
   const discard = useRef<HTMLDivElement>(null);
   useEffect(() => {

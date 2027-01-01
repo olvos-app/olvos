@@ -268,16 +268,21 @@
   animation: float-in 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Discard confirmation at the dialog's foot, the safe choice first. */
+/* Discard confirmation at the dialog's foot, the safe choice first. It takes the place of the pinned actions, which
+   stay where the form ends. */
+.dialog:has(> .dialog-discard) .form-actions:last-child {
+  position: static;
+}
 .dialog-discard {
   position: sticky;
-  bottom: 0;
+  bottom: calc(-1 * var(--space-6));
+  z-index: 3;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
-  margin: var(--space-4) calc(-1 * var(--space-5)) calc(-1 * var(--space-5));
-  padding: var(--space-3) var(--space-5);
+  margin: var(--space-4) calc(-1 * var(--space-6)) calc(-1 * var(--space-6));
+  padding: var(--space-3) var(--space-6);
   border-top: 1px solid var(--border);
   background: var(--surface);
 }
@@ -288,6 +293,15 @@
 }
 
 @media (max-width: 600px) {
+  .dialog-discard {
+    bottom: calc(-24px - env(safe-area-inset-bottom));
+    margin-bottom: calc(-24px - env(safe-area-inset-bottom));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  /* An error brought into view stops above the pinned actions. */
+  .dialog [role='alert'] {
+    scroll-margin-bottom: 88px;
+  }
   .menu-sheet .menu-item {
     min-height: 52px;
     gap: var(--space-3);

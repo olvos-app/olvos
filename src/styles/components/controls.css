@@ -56,6 +56,11 @@
   font-weight: var(--weight-medium);
   white-space: nowrap;
 }
+/* A chip that is pressed is a button: none of the browser's own frame. */
+:where(button).chip {
+  border: 0;
+  cursor: pointer;
+}
 .chip.on {
   background: var(--positive-soft);
   color: var(--positive);

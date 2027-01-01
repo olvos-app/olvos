@@ -246,6 +246,9 @@ export function BudgetsCard({ onCategory }: { onCategory: (name: string) => void
   );
 }
 
+/** Typed text that isn't an amount of zero or more; an empty field is no budget, not a mistake. */
+const unreadable = (text: string) => Boolean(text.trim()) && !(Number(amountText(text)) >= 0);
+
 function BudgetDialog({
   data,
   currency,
@@ -256,6 +259,7 @@ function BudgetDialog({
   onClose: (saved: boolean) => void;
 }) {
   const { t } = useTranslation('budgets');
+  const { t: common } = useTranslation();
   const { format } = usePreferences();
   const compact = (n: number) => format(n, undefined, { compact: true });
   const rounded = (n: number) => String(Math.round(n * 100) / 100);
@@ -270,12 +274,22 @@ function BudgetDialog({
   );
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  // Marked once a save was tried: text that isn't an amount, said at its own field.
+  const [tried, setTried] = useState(false);
+  const wrong = (text = '') => tried && unreadable(text);
   // Categories you spend on first, then the rest.
   const order = [...data.categories].sort((a, b) => (data.suggested[b] ?? 0) - (data.suggested[a] ?? 0));
   const total = Object.values(limits).reduce((s, v) => s + (Number(amountText(v)) || 0), 0);
-  async function save() {
-    setSaving(true);
+  async function save(form: Element | null) {
     setError('');
+    const typed = model === 'flexible' ? [flexible] : Object.values(limits);
+    if (typed.some(unreadable)) {
+      setTried(true);
+      // After the marks are drawn, also when the same field is refused again.
+      requestAnimationFrame(() => form?.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus());
+      return;
+    }
+    setSaving(true);
     try {
       // The fields keep their text as typed; it is read once, here.
       await saveBudgets({
@@ -321,11 +335,18 @@ function BudgetDialog({
                 inputMode="decimal"
                 aria-label={t('monthlySpending')}
                 value={flexible}
+                aria-invalid={wrong(flexible) || undefined}
+                aria-describedby={wrong(flexible) ? 'budget-error' : undefined}
                 onChange={e => setFlexible(e.target.value)}
               />
               <span>{currency}</span>
             </span>
           </label>
+          {wrong(flexible) && (
+            <small className="form-error" id="budget-error" role="alert">
+              {common('notNumber')}
+            </small>
+          )}
           <RolloverSwitch
             category={t('monthlySpending')}
             checked={flexibleRollover.rollover}
@@ -355,11 +376,20 @@ function BudgetDialog({
                       inputMode="decimal"
                       aria-label={t('categoryBudget', { category: categoryName(category) })}
                       value={limits[category] ?? ''}
+                      aria-invalid={wrong(limits[category]) || undefined}
+                      aria-describedby={
+                        wrong(limits[category]) ? `budget-error-${category.replace(/\W+/g, '-')}` : undefined
+                      }
                       onChange={e => setLimits({ ...limits, [category]: e.target.value })}
                     />
                     <span>{currency}</span>
                   </span>
                 </label>
+                {wrong(limits[category]) && (
+                  <small className="form-error" id={`budget-error-${category.replace(/\W+/g, '-')}`} role="alert">
+                    {common('notNumber')}
+                  </small>
+                )}
                 <RolloverSwitch
                   category={categoryName(category)}
                   checked={rollovers[category]?.rollover ?? false}
@@ -380,7 +410,7 @@ function BudgetDialog({
         <Button variant="secondary" onClick={() => onClose(false)}>
           {t('cancel')}
         </Button>
-        <Button variant="primary" disabled={saving} onClick={() => void save()}>
+        <Button variant="primary" disabled={saving} onClick={e => void save(e.currentTarget.closest('.dialog'))}>
           {saving ? t('saving') : t('save')}
         </Button>
       </div>
