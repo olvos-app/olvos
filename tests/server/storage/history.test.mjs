@@ -48,3 +48,25 @@ test('a corporate action once unknown is replaced whole when it can be read, wit
       [split, plain],
     );
   }));
+
+test('a day’s balance is the last one read that day; a statement’s and a known one are never lost to it', () =>
+  withStore(store => {
+    const id = store.history.ensure('synthetic', 'account-1', 'Example');
+    const balance = (total, date = '2026-10-01') => ({ date, accounts: [{ currency: 'EUR', total }] });
+    const read = (fetchedAt, ...balances) => store.history.ingest(id, { fetchedAt, balances });
+    const kept = () => store.history.compose(id).balances;
+    // One kept before the time it was read was noted.
+    store.history.put(id, 'balance', balance('90.00'));
+    read('2026-10-01T08:00:00+02:00', balance('100.00'));
+    assert.deepEqual(kept(), [balance('100.00')]);
+    read('2026-10-01T18:00:00Z', balance('120.00'));
+    read('2026-10-01T09:00:00Z', balance('110.00'));
+    assert.deepEqual(kept(), [balance('120.00')], 'an older read changes nothing');
+    read('2026-10-01T19:00:00Z', balance(null));
+    assert.deepEqual(kept(), [balance('120.00')], 'nor one that doesn’t know it');
+    const statement = { type: 'statement', batchId: 'b1' };
+    assert.equal(store.history.put(id, 'balance', balance('125.00'), statement), 'conflict');
+    store.history.put(id, 'balance', balance('50.00', '2026-10-02'), statement);
+    read('2026-10-03T08:00:00Z', balance('55.00', '2026-10-02'));
+    assert.deepEqual(kept().at(-1), balance('50.00', '2026-10-02'), 'a statement’s own balance stays');
+  }));

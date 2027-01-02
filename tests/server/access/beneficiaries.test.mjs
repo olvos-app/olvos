@@ -367,6 +367,48 @@ test('a member names their own: their list, wait, Stop and summary are theirs al
   });
 });
 
+test('a joint account shows the person’s own part, and an unknown balance stays unknown', () =>
+  withStore(async store => {
+    const member = { id: 'synthetic-member', role: 'member', mode: 'me' };
+    const joint = (id, kind, amount, more = {}) => ({
+      id,
+      kind,
+      amount,
+      name: id,
+      institution: 'Synthetic Bank',
+      currency: 'EUR',
+      asOf: '2026-03-01',
+      fx: '1',
+      fxDate: '2026-03-01',
+      owners: { admin: 75, 'synthetic-member': 25 },
+      ...more,
+    });
+    store.save({
+      ...emptyWorkspace(),
+      accounts: [
+        joint('cash', 'Cash', '1000.00'),
+        joint('unread', 'Cash', '0.00', { balanceUnknown: true }),
+        joint('loan', 'Debt', '4000.00'),
+      ],
+    });
+    const { service, later } = setUp(store, { members: [{ id: member.id, name: 'Synthetic Member' }] });
+    const { code } = asViewer(member, () => {
+      service.save({ waitDays: 7 });
+      return service.add({ name: 'Synthetic Beneficiary', sees: ['accounts', 'debts'] });
+    });
+    await service.request({ code });
+    later(8 * DAY);
+    const { summary } = await service.request({ code });
+    assert.deepEqual(
+      summary.accounts.map(a => [a.name, a.balance]),
+      [
+        ['cash', '250.00'],
+        ['unread', null],
+      ],
+    );
+    assert.equal(summary.debts[0].balance, '1000.00');
+  }));
+
 test('a code kept before its digest still works once, and gains the digest', async () => {
   await withStore(async store => {
     const { service } = setUp(store);

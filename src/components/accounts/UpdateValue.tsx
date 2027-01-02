@@ -4,7 +4,7 @@
 import '../../i18n/text/accounts';
 
 import { Trash2 } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { history, recordedOn } from '../../../shared/accounts/valuations.mjs';
@@ -33,7 +33,7 @@ export function UpdateValue({ account, onClose }: { account: Account; onClose: (
   const today = localDate();
   // As the server keeps them, with what the account says today in its place: what is shown is what a delete names.
   const entries = [...history(current)].reverse();
-  async function run(action: () => ReturnType<typeof saveValuation>) {
+  async function change(action: () => ReturnType<typeof saveValuation>) {
     setError('');
     try {
       setWorkspace((await action()).workspace);
@@ -44,12 +44,25 @@ export function UpdateValue({ account, onClose }: { account: Account; onClose: (
       return false;
     }
   }
+  // One change at a time: each names the value it replaces, so the next waits for the one before it.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const [busy, setBusy] = useState(false);
+  async function run(action: () => ReturnType<typeof saveValuation>) {
+    const turn = queue.current.then(() => change(action));
+    queue.current = turn;
+    setBusy(true);
+    const done = await turn;
+    if (queue.current === turn) setBusy(false);
+    return done;
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     const form = new FormData(event.currentTarget);
     const element = event.currentTarget;
     const date = String(form.get('date'));
-    const amount = amountText(String(form.get('amount')));
+    const typed = String(form.get('amount'));
+    const amount = amountText(typed);
     // Not a number: said beside the field, before anything is sent.
     setBadAmount(amount === 'NaN');
     if (amount === 'NaN') return;
@@ -61,11 +74,13 @@ export function UpdateValue({ account, onClose }: { account: Account; onClose: (
         was: recordedOn(current, date),
       }),
     );
-    if (saved) {
-      element.reset();
-      setSavedCount(n => n + 1);
-      setLast({ date, amount });
-    }
+    if (!saved) return;
+    setLast({ date, amount });
+    // The next value may be typed already: it stays, unsaved.
+    const left = new FormData(element);
+    if (left.get('amount') !== typed || left.get('date') !== date) return;
+    element.reset();
+    setSavedCount(n => n + 1);
   }
   return (
     // Guarded: a value typed and not saved is asked about before an outside tap or Back throws it away.
@@ -145,6 +160,7 @@ export function UpdateValue({ account, onClose }: { account: Account; onClose: (
                   <button
                     type="button"
                     className="text-button"
+                    disabled={busy}
                     aria-label={t('update.deleteValue', { date: shortDate(entry.date) })}
                     onClick={() =>
                       void run(() =>
@@ -165,7 +181,9 @@ export function UpdateValue({ account, onClose }: { account: Account; onClose: (
           <Button variant="secondary" type="button" onClick={onClose}>
             {t('update.done')}
           </Button>
-          <Button variant="primary">{t('update.save')}</Button>
+          <Button variant="primary" disabled={busy}>
+            {t('update.save')}
+          </Button>
         </div>
       </form>
     </Dialog>

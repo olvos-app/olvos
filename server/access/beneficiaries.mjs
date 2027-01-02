@@ -299,7 +299,8 @@ export function createBeneficiaries(
         name: account.name,
         kind: account.kind,
         currency: account.currency,
-        balance: account.balance,
+        // Their part of a joint account, as everywhere in Olvos.
+        balance: account.ownedBalance,
         asOf: byId.get(account.id)?.asOf ?? null,
       });
       if (sees.has('accounts')) out.accounts = listed.filter(a => a.kind !== 'Debt').map(row);

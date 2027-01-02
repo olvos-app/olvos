@@ -52,7 +52,7 @@ server/              index and cli start it, config reads the environment, servi
                      The rest is one module per job, by area; each file's first comment says what it does:
   http/              handler (the pipeline), routes (every API route and who may call it), body, static
   access/            auth, oidc, people, household, viewer, accesstokens, agreement, beneficiaries, sharingpack
-  storage/           store (SQLite), migrations, transactions, history, readcache, workspaceedits, changes, vault,
+  storage/           store (SQLite), migrations, transactions, history, readcache, workspaceedits, changes, vault, sealed,
                      backup, scheduledbackups, export, evidence, coverage
   sources/           sources (the engine: connect, sync, configure, remove), sourcecore (what its parts share),
                      sourceread (preview, details), sourceapply (saving), filesources (from files or by hand),

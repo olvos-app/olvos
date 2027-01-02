@@ -143,6 +143,12 @@ test('a payment matched, split or brought by a source isn’t changed under what
     categories.set({ id, category: 'Internal transfer' });
     assert.equal(store.transactions.get(back).refundWas, id);
     assert.throws(() => hand.remove({ id }), /matched with another/);
+    // Nor the money back, which would return as more than the purchase cost once the purchase counts again.
+    assert.throws(
+      () => hand.change({ ...base, id: back, date: '2026-03-19', kind: 'Income', amount: '300' }),
+      /matched with another/,
+    );
+    assert.throws(() => hand.remove({ id: back }), /matched with another/);
     categories.set({ id, category: 'Groceries' });
     categories.unpayBack({ id: back });
     categories.details({
@@ -159,6 +165,27 @@ test('a payment matched, split or brought by a source isn’t changed under what
     // Someone who doesn't see the account doesn't reach its payments.
     store.save({ ...store.getAll(), accounts: store.getAll().accounts.map(a => ({ ...a, owners: { other: 1 } })) });
     assert.throws(() => asViewer({ id: 'member', role: 'member' }, () => hand.remove({ id: back })), /not found/);
+  }));
+
+test('a category chosen in the form stays, whatever the rules say of its words', () =>
+  withStore(async store => {
+    const categories = createCategorization(store);
+    categories.saveRules([{ text: 'market', category: 'Travel' }]);
+    const hand = createHandEntry(store, categories, { today });
+    const base = {
+      accountId: 'wallet',
+      date: '2026-03-18',
+      amount: '25',
+      kind: 'Expense',
+      description: 'Market stall',
+    };
+    const chosen = hand.add({ ...base, category: 'Groceries' }).id;
+    const sorted = hand.add(base).id;
+    const of = id => store.transactions.get(id).category;
+    assert.deepEqual([of(chosen), of(sorted)], ['Groceries', 'Travel']);
+    hand.change({ ...base, id: chosen, description: 'Market stall, Saturday' });
+    categories.apply();
+    assert.equal(of(chosen), 'Groceries');
   }));
 
 test('the sample workspace takes no payments by hand', () =>

@@ -6,7 +6,7 @@ import '../../i18n/text/category';
 import * as Popover from '@radix-ui/react-popover';
 import type { TFunction } from 'i18next';
 import { Check, Pencil } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useIsMember } from '../../app/auth';
@@ -55,23 +55,31 @@ export function CategoryEditor({
   const [similar, setSimilar] = useState<Similar | null>(null);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  // Chosen or typed since it was opened: a suggestion that comes later never changes it.
+  const touched = useRef(false);
 
   useEffect(() => {
     if (!open) return;
+    let live = true;
+    touched.current = false;
     setCategory(t.category);
     setError('');
     loadCategories()
-      .then(setCategories)
-      .catch(e => setError((e as Error).message));
+      .then(found => live && setCategories(found))
+      .catch(e => live && setError((e as Error).message));
     setSimilar(null);
     // The server suggests the merchant's name (without bank prefixes or card numbers) shared by similar ones.
     api<Similar>('categories/similar', { id: t.id })
       .then(s => {
+        if (!live || touched.current) return;
         setMatch(s.match);
         setSimilar(s);
         setRemember(s.count > 1);
       })
-      .catch(() => setMatch(''));
+      .catch(() => live && !touched.current && setMatch(''));
+    return () => {
+      live = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- starts from the payment as it was when opened
   }, [open]);
 
@@ -135,7 +143,14 @@ export function CategoryEditor({
             options={categoryOptions(categories.filter(c => c !== 'Uncategorized'))}
           />
           <label className="check">
-            <input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={e => {
+                touched.current = true;
+                setRemember(e.target.checked);
+              }}
+            />
             {/* In a household, rules are the admin's: a member sorts the similar ones they have now. */}
             <span>{text(member ? 'rememberNow' : 'remember')}</span>
           </label>
@@ -146,7 +161,10 @@ export function CategoryEditor({
                 <input
                   aria-label={text('textToMatch')}
                   value={match}
-                  onChange={e => setMatch(e.target.value)}
+                  onChange={e => {
+                    touched.current = true;
+                    setMatch(e.target.value);
+                  }}
                   maxLength={80}
                 />
               </label>

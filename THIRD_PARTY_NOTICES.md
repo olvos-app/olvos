@@ -9,7 +9,7 @@ The interface components in `src/components/ui/primitives/` are adapted from [sh
 
 | Package | Version | Licence |
 | ------- | ------- | ------- |
-| @anthropic-ai/sdk | 1.24.0 | Apache-2.0 |
+| @anthropic-ai/sdk | 1.25.0 | Apache-2.0 |
 | @babel/runtime | 7.29.13 | MIT |
 | @fast-csv/format | 4.3.5 | MIT |
 | @fast-csv/parse | 4.3.6 | MIT |
@@ -17,7 +17,7 @@ The interface components in `src/components/ui/primitives/` are adapted from [sh
 | @floating-ui/dom | 1.8.0 | MIT |
 | @floating-ui/react-dom | 2.1.9 | MIT |
 | @floating-ui/utils | 0.2.12 | MIT |
-| @fontsource-variable/manrope | 5.3.2 | OFL-1.1 |
+| @fontsource-variable/manrope | 6.0.0 | OFL-1.1 |
 | @isaacs/nonrecursive-glob-match | 1.1.15 | BlueOak-1.0.0 |
 | @nodable/entities | 3.1.0 | MIT |
 | @opentelemetry/api | 1.10.0 | Apache-2.0 |
@@ -86,19 +86,19 @@ The interface components in `src/components/ui/primitives/` are adapted from [sh
 | exceljs | 4.4.0 | MIT |
 | fast-csv | 4.3.6 | MIT |
 | fast-sha256 | 1.3.0 | Unlicense |
-| fast-xml-builder | 1.3.2 | MIT |
-| fast-xml-parser | 5.12.1 | MIT |
+| fast-xml-builder | 1.3.4 | MIT |
+| fast-xml-parser | 5.12.2 | MIT |
 | fs-constants | 1.0.0 | MIT |
 | fs-extra | 11.3.1 | MIT |
 | get-nonce | 1.0.1 | MIT |
 | glob | 15.0.17 | BlueOak-1.0.0 |
 | graceful-fs | 4.2.11 | ISC |
 | html-parse-stringify | 4.0.1 | MIT |
-| i18next | 27.2.16 | MIT |
+| i18next | 27.2.17 | MIT |
 | ieee754 | 1.2.1 | BSD-3-Clause |
 | immediate | 3.0.6 | MIT |
 | inherits | 2.0.4 | ISC |
-| is-unsafe | 2.0.3 | MIT |
+| is-unsafe | 2.0.4 | MIT |
 | isarray | 1.0.0 | MIT |
 | js-tokens | 4.0.0 | MIT |
 | json-schema-to-ts | 3.1.1 | MIT |
@@ -124,9 +124,9 @@ The interface components in `src/components/ui/primitives/` are adapted from [sh
 | lucide-react | 1.96.0 | ISC |
 | minimatch | 11.0.33 | BlueOak-1.0.0 |
 | minimatch | 5.1.9 | ISC |
-| node-html-parser | 9.0.22 | MIT |
+| node-html-parser | 9.0.23 | MIT |
 | node-int64 | 0.4.0 | MIT |
-| nodemailer | 10.6.10 | MIT-0 |
+| nodemailer | 11.2.0 | MIT-0 |
 | normalize-path | 3.0.0 | MIT |
 | nth-check | 3.0.1 | BSD-2-Clause |
 | object-assign | 4.1.1 | MIT |
@@ -141,7 +141,7 @@ The interface components in `src/components/ui/primitives/` are adapted from [sh
 | react-draggable | 4.7.2 | MIT |
 | react-draggable | 5.0.0 | MIT |
 | react-grid-layout | 3.1.0 | MIT |
-| react-i18next | 18.0.4 | MIT |
+| react-i18next | 18.0.5 | MIT |
 | react-is | 16.13.1 | MIT |
 | react-remove-scroll | 2.7.2 | MIT |
 | react-remove-scroll-bar | 2.3.8 | MIT |
@@ -175,14 +175,14 @@ The interface components in `src/components/ui/primitives/` are adapted from [sh
 | uuid | 11.1.1 | MIT |
 | wrappy | 1.0.2 | ISC |
 | xlsx | 0.20.3 | Apache-2.0 |
-| xml-naming | 0.3.0 | MIT |
+| xml-naming | 0.3.1 | MIT |
 | xmlchars | 2.2.0 | MIT |
 | zip-stream | 4.1.1 | MIT |
 | zod | 4.6.7 | MIT |
 
 ## Licence texts
 
-### @anthropic-ai/sdk 1.24.0
+### @anthropic-ai/sdk 1.25.0
 
 Licence: Apache-2.0 · github:anthropics/anthropic-sdk-typescript
 
@@ -597,12 +597,12 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### @fontsource-variable/manrope 5.3.2
+### @fontsource-variable/manrope 6.0.0
 
 Licence: OFL-1.1 · https://fontsource.org/fonts/manrope
 
 ```text
-Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope)
+Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
@@ -622,7 +622,7 @@ with others.
 
 The OFL allows the licensed fonts to be used, studied, modified and
 redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded,
+fonts, including any derivative works, can be bundled, embedded, 
 redistributed and/or sold with any software provided that any reserved
 names are not used by derivative works. The fonts and derivatives,
 however, cannot be released under any other type of license. The
@@ -3041,7 +3041,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 For more information, please refer to <http://unlicense.org>
 ```
 
-### fast-xml-builder 1.3.2
+### fast-xml-builder 1.3.4
 
 Licence: MIT · https://github.com/NaturalIntelligence/fast-xml-builder.git
 
@@ -3069,7 +3069,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### fast-xml-parser 5.12.1
+### fast-xml-parser 5.12.2
 
 Licence: MIT · https://github.com/NaturalIntelligence/fast-xml-parser.git
 
@@ -3296,7 +3296,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### i18next 27.2.16
+### i18next 27.2.17
 
 Licence: MIT · https://www.i18next.com
 
@@ -3391,7 +3391,7 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 ```
 
-### is-unsafe 2.0.3
+### is-unsafe 2.0.4
 
 Licence: MIT · https://github.com/NaturalIntelligence/is-unsafe
 
@@ -5209,7 +5209,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
 IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
-### node-html-parser 9.0.22
+### node-html-parser 9.0.23
 
 Licence: MIT · https://github.com/taoqf/node-html-parser
 
@@ -5249,7 +5249,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### nodemailer 10.6.10
+### nodemailer 11.2.0
 
 Licence: MIT-0 · https://nodemailer.com/
 
@@ -5680,7 +5680,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### react-i18next 18.0.4
+### react-i18next 18.0.5
 
 Licence: MIT · https://www.i18next.com/react
 
@@ -7009,7 +7009,7 @@ Apache License
    limitations under the License.
 ```
 
-### xml-naming 0.3.0
+### xml-naming 0.3.1
 
 Licence: MIT · https://github.com/NaturalIntelligence/xml-naming
 
