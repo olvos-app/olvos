@@ -400,7 +400,9 @@ export function createStore(directory, { migrations = MIGRATIONS, log } = {}) {
           .prepare('SELECT id,payload FROM cache ORDER BY id')
           .all()
           .filter(r => !isFetched(r.id))
-          .map(r => ({ id: r.id, value: asKept(r.payload) }));
+          .map(r => ({ id: r.id, value: asKept(r.payload) }))
+          // That no price was found is asked again, and is one more for each symbol anyone tried.
+          .filter(r => !(r.id.startsWith('price:') && r.value?.missing));
         return {
           workspace: { ...meta(), transactions: transactions.all() },
           connections: db

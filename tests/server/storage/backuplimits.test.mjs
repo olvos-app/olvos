@@ -149,3 +149,44 @@ test('a ticker longer than any is refused, and a real one read', () =>
     assert.equal(store.backup.snapshot().imports.length, 1);
     assert.match(JSON.stringify(await read(row('S'.repeat(300)))), /ticker is too long/);
   }));
+
+test('text sent along with a past value is not kept', () =>
+  workspace(async ({ store, post }) => {
+    const [was] = store.accounts().accounts;
+    const now = { ...was, valuations: [{ date: '2026-01-01', amount: '1.00', note: 'x'.repeat(100_000) }] };
+    assert.equal((await post('/api/workspace/change', { demo: false, change: [{ was, now }] })).status, 200);
+    assert.deepEqual(store.accounts().accounts[0].valuations, [{ date: '2026-01-01', amount: '1.00' }]);
+  }));
+
+test('symbols no price was found for stay out of a backup', () =>
+  workspace(async ({ store, backsUp }) => {
+    const fetchedAt = '2026-10-01T00:00:00.000Z';
+    store.transaction(() => {
+      for (let i = 0; i < 20_001; i++) store.cache.put(`price:v2:NONE${i}:USD`, { missing: true, fetchedAt });
+    });
+    store.cache.put('price:v2:KEPT:USD', { symbol: 'KEPT', price: 1, currency: 'USD', date: '2026-10-01', fetchedAt });
+    const kept = store.backup.snapshot().cache.filter(row => row.id.startsWith('price:'));
+    assert.deepEqual(
+      kept.map(row => row.id),
+      ['price:v2:KEPT:USD'],
+    );
+    await backsUp();
+  }));
+
+test('a source with more holdings than one file lists is backed up', () =>
+  workspace(async ({ store, post, backsUp }) => {
+    const source = { providerId: 'manual', label: 'By hand', currency: 'EUR' };
+    const { connection, id } = (await post('/api/sources/connect', source)).json;
+    const connectionId = connection?.id ?? id;
+    const details = store.sources.details(connectionId) ?? {
+      ...{ trades: [], balances: [], copies: [], warnings: [] },
+      fetchedAt: '2026-10-28T09:00:00.000Z',
+      coverage: { from: '2026-10-01', to: '2026-10-28' },
+    };
+    const position = i => ({ id: `p${i}`, symbol: `S${i}`, units: '1', value: '1.00', currency: 'EUR' });
+    store.sources.putDetails(connectionId, {
+      ...details,
+      positions: Array.from({ length: 50_001 }, (_, i) => position(i)),
+    });
+    await backsUp();
+  }));

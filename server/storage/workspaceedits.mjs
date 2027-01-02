@@ -37,8 +37,11 @@ const GIVEN = new Set([
  * overdraft of. Both decide whose history and ownership it follows, so a page never gives them.
  */
 function asLinked(given, stored) {
+  const { valuations } = given;
   return {
     ...Object.fromEntries(Object.entries(given).filter(([key]) => GIVEN.has(key))),
+    // A past value is a day and an amount, and nothing else a page sends with it.
+    ...(Array.isArray(valuations) ? { valuations: valuations.map(v => ({ date: v?.date, amount: v?.amount })) } : {}),
     ...(stored?.source === undefined ? {} : { source: stored.source }),
     ...(stored?.overdraftOf === undefined ? {} : { overdraftOf: stored.overdraftOf }),
   };
