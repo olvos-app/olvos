@@ -16,6 +16,7 @@ import { categoryName, categoryOptions } from '../../lib/categoryName';
 import { colorFor } from '../../lib/model';
 import { Button, buttonVariants } from '../ui/primitives/button';
 import { SelectField } from '../ui/SelectField';
+import { Segmented } from '../ui/ui';
 
 let categoryList: Promise<string[]> | null = null;
 export const loadCategories = () =>
@@ -122,6 +123,8 @@ export function CategoryEditor({
   // A split has several categories: the chip says so, and the transaction's details change it.
   if (t.splits) return <span className="chip category-chip">{text('split', { count: t.splits.length })}</span>;
   const tooShort = remember && match.trim().length < 3;
+  // What the text as it stands matches; nothing while it is counted again.
+  const counted = similar?.match === match.trim() ? similar : null;
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
@@ -133,7 +136,13 @@ export function CategoryEditor({
         <Pencil size={11} className="chip-edit" />
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content className="category-pop" side="bottom" align="start" sideOffset={6} collisionPadding={12}>
+        <Popover.Content
+          className="category-pop category-edit"
+          side="bottom"
+          align="start"
+          sideOffset={6}
+          collisionPadding={12}
+        >
           <strong>{text('category')}</strong>
           <SelectField
             label={text('category')}
@@ -142,18 +151,18 @@ export function CategoryEditor({
             placeholder={text('choose')}
             options={categoryOptions(categories.filter(c => c !== 'Uncategorized'))}
           />
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={remember}
-              onChange={e => {
-                touched.current = true;
-                setRemember(e.target.checked);
-              }}
-            />
-            {/* In a household, rules are the admin's: a member sorts the similar ones they have now. */}
-            <span>{text(member ? 'rememberNow' : 'remember')}</span>
-          </label>
+          <Segmented
+            label={text('scope')}
+            value={remember ? 'similar' : 'one'}
+            options={[
+              { value: 'one', label: text('onlyThis') },
+              { value: 'similar', label: text('similar') },
+            ]}
+            onChange={scope => {
+              touched.current = true;
+              setRemember(scope === 'similar');
+            }}
+          />
           {remember && (
             <div className="similar-box">
               <label>
@@ -171,32 +180,32 @@ export function CategoryEditor({
               {tooShort ? (
                 <p className="form-hint">{text('tooShort')}</p>
               ) : (
-                similar &&
-                similar.match === match.trim() && (
-                  <>
-                    <p className="similar-count" role="status">
-                      {similarSummary(text, similar, member)}
-                    </p>
-                    {similar.examples.length > 1 && (
-                      <ul className="similar-examples" aria-label={text('examples')}>
-                        {similar.examples.slice(0, 3).map(x => (
-                          <li key={x}>{x}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </>
+                counted &&
+                counted.examples.length > 1 && (
+                  <ul className="similar-examples" aria-label={text('examples')}>
+                    {counted.examples.slice(0, 3).map(x => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
                 )
               )}
+              {/* In a household, rules are the admin's: a member sorts the similar ones they have now. */}
+              <p className="form-hint">{text(member ? 'rememberNow' : 'remember')}</p>
             </div>
           )}
           {error && <p className="form-error">{error}</p>}
           <div className="form-actions">
+            {/* Beside Save, so what it covers is in sight even where the panel scrolls. */}
+            {remember && !tooShort && counted && (
+              <p className="similar-count" role="status">
+                {similarSummary(text, counted, member)}
+              </p>
+            )}
             <Popover.Close className={buttonVariants({ variant: 'secondary' })} data-variant="secondary">
               {text('cancel')}
             </Popover.Close>
             <Button
               variant="primary"
-
               disabled={saving || category === 'Uncategorized' || !categories.includes(category) || tooShort}
               onClick={() => void save()}
             >

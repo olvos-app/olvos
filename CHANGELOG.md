@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Changing a category asks whether it is for only this payment or for similar ones too, and says how many beside Save.
+
 ### Fixed
 
 - Backups also keep working with a source of more than 50,000 holdings, or after thousands of symbols no price was found
@@ -14,6 +18,7 @@ All notable changes to this project are documented here. The format follows
   holding's price chart, and spending habits that are shown from before.
 - A source's settings ask before closing when you changed something.
 - Settings → Data & backups leads to the checks of your data, also in Simple.
+- In a low window the category panel scrolls, with Save always in sight.
 
 ## [0.1.7] - 2027-01-02
 
