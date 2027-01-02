@@ -21,33 +21,33 @@ The interface components in `src/components/ui/primitives/` are adapted from [sh
 | @isaacs/nonrecursive-glob-match | 1.1.15 | BlueOak-1.0.0 |
 | @nodable/entities | 3.1.0 | MIT |
 | @opentelemetry/api | 1.10.0 | Apache-2.0 |
-| @radix-ui/react-arrow | 1.1.21 | MIT |
-| @radix-ui/react-collection | 1.2.4 | MIT |
+| @radix-ui/react-arrow | 1.1.22 | MIT |
+| @radix-ui/react-collection | 1.2.5 | MIT |
 | @radix-ui/react-compose-refs | 1.1.7 | MIT |
 | @radix-ui/react-context | 1.3.2 | MIT |
 | @radix-ui/react-direction | 1.2.2 | MIT |
-| @radix-ui/react-dismissable-layer | 1.2.5 | MIT |
-| @radix-ui/react-dropdown-menu | 2.3.1 | MIT |
-| @radix-ui/react-focus-guards | 1.2.2 | MIT |
-| @radix-ui/react-focus-scope | 1.3.5 | MIT |
-| @radix-ui/react-id | 1.1.7 | MIT |
-| @radix-ui/react-menu | 2.3.1 | MIT |
-| @radix-ui/react-popover | 1.4.1 | MIT |
-| @radix-ui/react-popper | 1.5.1 | MIT |
-| @radix-ui/react-portal | 1.3.1 | MIT |
-| @radix-ui/react-presence | 1.1.15 | MIT |
-| @radix-ui/react-primitive | 2.2.4 | MIT |
-| @radix-ui/react-roving-focus | 1.2.6 | MIT |
-| @radix-ui/react-select | 2.5.1 | MIT |
-| @radix-ui/react-slot | 1.5.4 | MIT |
-| @radix-ui/react-use-callback-ref | 1.1.7 | MIT |
-| @radix-ui/react-use-controllable-state | 1.3.4 | MIT |
-| @radix-ui/react-use-effect-event | 0.0.7 | MIT |
+| @radix-ui/react-dismissable-layer | 1.3.0 | MIT |
+| @radix-ui/react-dropdown-menu | 2.3.2 | MIT |
+| @radix-ui/react-focus-guards | 1.2.3 | MIT |
+| @radix-ui/react-focus-scope | 1.4.0 | MIT |
+| @radix-ui/react-id | 1.1.8 | MIT |
+| @radix-ui/react-menu | 2.3.2 | MIT |
+| @radix-ui/react-popover | 1.5.0 | MIT |
+| @radix-ui/react-popper | 1.5.2 | MIT |
+| @radix-ui/react-portal | 1.3.2 | MIT |
+| @radix-ui/react-presence | 1.1.16 | MIT |
+| @radix-ui/react-primitive | 2.2.5 | MIT |
+| @radix-ui/react-roving-focus | 1.3.0 | MIT |
+| @radix-ui/react-select | 2.5.2 | MIT |
+| @radix-ui/react-slot | 1.5.5 | MIT |
+| @radix-ui/react-use-callback-ref | 1.1.8 | MIT |
+| @radix-ui/react-use-controllable-state | 1.3.5 | MIT |
+| @radix-ui/react-use-effect-event | 0.0.8 | MIT |
 | @radix-ui/react-use-is-hydrated | 0.1.5 | MIT |
-| @radix-ui/react-use-layout-effect | 1.1.6 | MIT |
-| @radix-ui/react-use-size | 1.1.8 | MIT |
-| @radix-ui/react-visually-hidden | 1.2.17 | MIT |
-| @radix-ui/utils | 0.0.6 | MIT |
+| @radix-ui/react-use-layout-effect | 1.1.7 | MIT |
+| @radix-ui/react-use-size | 1.1.9 | MIT |
+| @radix-ui/react-visually-hidden | 1.2.18 | MIT |
+| @radix-ui/utils | 0.0.7 | MIT |
 | @stablelib/base64 | 1.0.1 | MIT |
 | @types/node | 14.18.63 | MIT |
 | anynum | 1.0.1 | MIT |
@@ -126,7 +126,7 @@ The interface components in `src/components/ui/primitives/` are adapted from [sh
 | minimatch | 5.1.9 | ISC |
 | node-html-parser | 9.0.23 | MIT |
 | node-int64 | 0.4.0 | MIT |
-| nodemailer | 11.2.0 | MIT-0 |
+| nodemailer | 11.3.0 | MIT-0 |
 | normalize-path | 3.0.0 | MIT |
 | nth-check | 3.0.1 | BSD-2-Clause |
 | object-assign | 4.1.1 | MIT |
@@ -973,7 +973,7 @@ Apache License
    limitations under the License.
 ```
 
-### @radix-ui/react-arrow 1.1.21
+### @radix-ui/react-arrow 1.1.22
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1001,7 +1001,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-collection 1.2.4
+### @radix-ui/react-collection 1.2.5
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1113,7 +1113,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-dismissable-layer 1.2.5
+### @radix-ui/react-dismissable-layer 1.3.0
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1141,7 +1141,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-dropdown-menu 2.3.1
+### @radix-ui/react-dropdown-menu 2.3.2
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1169,7 +1169,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-focus-guards 1.2.2
+### @radix-ui/react-focus-guards 1.2.3
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1197,7 +1197,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-focus-scope 1.3.5
+### @radix-ui/react-focus-scope 1.4.0
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1225,7 +1225,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-id 1.1.7
+### @radix-ui/react-id 1.1.8
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1253,7 +1253,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-menu 2.3.1
+### @radix-ui/react-menu 2.3.2
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1281,7 +1281,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-popover 1.4.1
+### @radix-ui/react-popover 1.5.0
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1309,7 +1309,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-popper 1.5.1
+### @radix-ui/react-popper 1.5.2
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1337,7 +1337,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-portal 1.3.1
+### @radix-ui/react-portal 1.3.2
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1365,7 +1365,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-presence 1.1.15
+### @radix-ui/react-presence 1.1.16
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1393,7 +1393,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-primitive 2.2.4
+### @radix-ui/react-primitive 2.2.5
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1421,7 +1421,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-roving-focus 1.2.6
+### @radix-ui/react-roving-focus 1.3.0
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1449,7 +1449,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-select 2.5.1
+### @radix-ui/react-select 2.5.2
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1477,7 +1477,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-slot 1.5.4
+### @radix-ui/react-slot 1.5.5
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1505,7 +1505,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-use-callback-ref 1.1.7
+### @radix-ui/react-use-callback-ref 1.1.8
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1533,7 +1533,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-use-controllable-state 1.3.4
+### @radix-ui/react-use-controllable-state 1.3.5
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1561,7 +1561,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-use-effect-event 0.0.7
+### @radix-ui/react-use-effect-event 0.0.8
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1617,7 +1617,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-use-layout-effect 1.1.6
+### @radix-ui/react-use-layout-effect 1.1.7
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1645,7 +1645,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-use-size 1.1.8
+### @radix-ui/react-use-size 1.1.9
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1673,7 +1673,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/react-visually-hidden 1.2.17
+### @radix-ui/react-visually-hidden 1.2.18
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -1701,7 +1701,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### @radix-ui/utils 0.0.6
+### @radix-ui/utils 0.0.7
 
 Licence: MIT · https://radix-ui.com/primitives
 
@@ -5249,7 +5249,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-### nodemailer 11.2.0
+### nodemailer 11.3.0
 
 Licence: MIT-0 · https://nodemailer.com/
 
