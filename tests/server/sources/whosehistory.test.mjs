@@ -21,7 +21,7 @@ const SIGN_IN = {
   etoro: { apiKey: 'synthetic-public-secret-123', userKey: 'synthetic-user-secret-456' },
 };
 const fetchImpl = (url, options) =>
-  String(url).includes('kraken.com') ? kraken.fetch(url, options) : syntheticFetch(url, options);
+  new URL(url).hostname === 'api.kraken.com' ? kraken.fetch(url, options) : syntheticFetch(url, options);
 
 const household = fn =>
   withStore(async store => {
