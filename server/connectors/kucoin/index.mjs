@@ -15,10 +15,11 @@ import {
   windowedLedger,
 } from '../lib/crypto.mjs';
 import { plainNumber } from '../lib/numbers.mjs';
-import { toAmount } from '../sdk.mjs';
+import { ConnectorError, toAmount } from '../sdk.mjs';
 
 const API = 'https://api.kucoin.com';
 const WINDOWS = 30;
+const MAX_PAGES = 60; // of 500 rows, for one day
 const CASH = new Set(['USD']);
 
 // Its own codes (docs-new, error codes): anything but 200000 is a refusal, one not listed here a passing error.
@@ -175,6 +176,9 @@ export default defineExchange({
           );
           items.push(...listOf(data?.items, 'KuCoin'));
           pages = Number(data.totalPage) || 0;
+          if (page >= MAX_PAGES && page < pages) {
+            throw new ConnectorError('invalid-response', 'KuCoin reported more history than one sync can read.');
+          }
         }
       },
     });

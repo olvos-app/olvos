@@ -4,13 +4,12 @@
 // isn't a refund). Nothing changes until a person confirms it.
 import { refundText } from '../../shared/cashflow/categories.mjs';
 import { currencies, minor } from '../../shared/core/domain.mjs';
-import { daysBetween } from '../../shared/core/period.mjs';
 import { merchantWords } from './merchants.mjs';
+import { byDay } from './nearest.mjs';
 
 const TRANSFER_DAYS = 3;
 const textOf = t => `${t.counterparty ?? ''} ${t.description ?? ''}`;
 const REFUND_DAYS = 60;
-const days = (a, b) => Math.abs(daysBetween(a, b));
 const words = t => new Set(merchantWords(t.counterparty || t.description).filter(w => w.length >= 3));
 export const matchKey = (type, a, b) => `${type}:${a}:${b}`;
 
@@ -30,29 +29,33 @@ export function findTransfers(transactions, accounts) {
       return null;
     }
   };
-  const bankTransfers = transactions.filter(t => t.kind === 'Transfer' && !debt.has(t.accountId) && !t.pending);
-  const answered = t => bankTransfers.some(b => key(b) === key(t) && days(b.date, t.date) <= TRANSFER_DAYS);
-  const incoming = new Map();
-  for (const t of transactions) {
+  const bankTransfers = byDay(
+    t => [`${key(t)}`],
+    transactions.filter(t => t.kind === 'Transfer' && !debt.has(t.accountId) && !t.pending),
+  );
+  // By amount, then by account and kind: a payment never answers itself, and some answer only to income.
+  const places = new Map();
+  const groupOf = t => `${key(t)}|${t.kind === 'Income'}|${t.accountId}`;
+  const incoming = transactions.filter(t => {
     // Money back onto a card from a shop says so; that's a refund, not a repayment.
     const repaid = t.kind === 'Transfer' && debt.has(t.accountId) && !t.linkedTo && !refundText(textOf(t));
-    if ((t.kind !== 'Income' && !repaid) || t.categoryManual || t.pending) continue;
-    if (repaid && answered(t)) continue;
-    const k = key(t);
-    if (k) incoming.set(k, [...(incoming.get(k) ?? []), t]);
-  }
-  const used = new Set();
+    if ((t.kind !== 'Income' && !repaid) || t.categoryManual || t.pending) return false;
+    if (repaid && bankTransfers.some(t.date, `${key(t)}`, TRANSFER_DAYS)) return false;
+    if (!key(t)) return false;
+    if (!places.has(key(t))) places.set(key(t), new Map());
+    places.get(key(t)).set(groupOf(t), { accountId: t.accountId, income: t.kind === 'Income' });
+    return true;
+  });
+  const waiting = byDay(t => [groupOf(t)], incoming);
   const pairs = [];
   for (const out of transactions) {
     if (out.kind !== 'Expense' || out.categoryManual || out.pending) continue;
     const bankSide = !debt.has(out.accountId) && (!out.category || out.category === 'Uncategorized');
-    const match = (incoming.get(key(out)) ?? [])
-      .filter(t => t.accountId !== out.accountId && !used.has(t.id) && days(t.date, out.date) <= TRANSFER_DAYS)
-      .filter(t => t.kind === 'Income' || bankSide)
-      .sort((a, b) => days(a.date, out.date) - days(b.date, out.date))[0];
-    if (!match) continue;
-    used.add(match.id);
-    pairs.push({ type: 'transfer', out, in: match });
+    const groups = [...(places.get(key(out)) ?? [])]
+      .filter(([, from]) => from.accountId !== out.accountId && (from.income || bankSide))
+      .map(([group]) => group);
+    const match = groups.length ? waiting.nearest(out.date, groups, TRANSFER_DAYS) : null;
+    if (match) pairs.push({ type: 'transfer', out, in: match });
   }
   return pairs;
 }
@@ -64,30 +67,19 @@ export function findTransfers(transactions, accounts) {
 export function findRefunds(transactions, repaid = new Set()) {
   const pairs = [];
   const purchases = transactions.filter(t => t.kind === 'Expense' && !t.pending && t.category !== 'Payments to people');
-  // By account and amount first, so a long history isn't gone through again for every payment that came in.
-  const wordsOf = new Map();
-  const named = t => {
-    if (!wordsOf.has(t)) wordsOf.set(t, words(t));
-    return wordsOf.get(t);
-  };
   // '40' and '40.00' are the same money.
   const keyOf = t => `${t.accountId}\n${minor(t.amount, 12)}`;
-  const byAmount = Map.groupBy(purchases, keyOf);
-  const used = new Set(repaid);
+  const groupsOf = t => [...words(t)].map(word => `${keyOf(t)}\n${word}`);
+  const waiting = byDay(
+    groupsOf,
+    purchases.filter(t => !repaid.has(t.id)),
+  );
   for (const back of transactions) {
     if (back.kind !== 'Income' || back.refundOf || back.categoryManual || back.pending || back.category === 'Salary') {
       continue;
     }
-    const candidates = byAmount.get(keyOf(back));
-    if (!candidates) continue;
-    const names = named(back);
-    const match = candidates
-      .filter(o => !used.has(o.id) && o.date <= back.date && days(o.date, back.date) <= REFUND_DAYS)
-      .filter(o => [...named(o)].some(w => names.has(w)))
-      .sort((a, b) => b.date.localeCompare(a.date))[0];
-    if (!match) continue;
-    used.add(match.id);
-    pairs.push({ type: 'refund', out: match, in: back });
+    const match = waiting.nearest(back.date, groupsOf(back), REFUND_DAYS, { back: true });
+    if (match) pairs.push({ type: 'refund', out: match, in: back });
   }
   return pairs;
 }

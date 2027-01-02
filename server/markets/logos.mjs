@@ -63,6 +63,7 @@ const suffixFor = exchange => SUFFIX[String(exchange || '').toUpperCase()] ?? ''
 export function normalTicker(symbol) {
   const s = String(symbol || '')
     .trim()
+    .slice(0, 100) // longer than any, and short enough for the patterns below
     .toUpperCase()
     .replace(/_/g, '-');
   return s
@@ -259,7 +260,14 @@ export function createLogos(
 
   async function resolve(type, id, extra) {
     // Bump the version to retry cached misses after a change to where logos are looked for.
-    const key = `v5:${type}:${type === 'url' ? String(id) : String(id).toLowerCase()}${extra.isin ? `:${extra.isin}` : ''}${extra.exchange ? `@${String(extra.exchange).toLowerCase()}` : ''}`;
+    // One found at a broker's own address is kept under it, so only who holds it there is shown it.
+    const broker =
+      type === 'security'
+        ? brokerLogos(id)
+            .map(address => `~${address}`)
+            .join('')
+        : '';
+    const key = `v5:${type}:${type === 'url' ? String(id) : String(id).toLowerCase()}${extra.isin ? `:${extra.isin}` : ''}${extra.exchange ? `@${String(extra.exchange).toLowerCase()}` : ''}${broker}`;
     const cached = store.logos.get(key);
     if (cached && now() - cached.fetchedAt < (cached.type ? FOUND_MS : MISSING_MS)) return cached.type ? cached : null;
     if (!enabled()) return cached?.type ? cached : null;

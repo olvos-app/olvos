@@ -4,6 +4,7 @@
 import { lookup } from 'node:dns/promises';
 import { request } from 'node:https';
 import { isIP } from 'node:net';
+import { Worker } from 'node:worker_threads';
 
 import { parse as parseHTML } from 'node-html-parser';
 
@@ -272,7 +273,39 @@ export function validateFeedStore(value) {
   return value;
 }
 
-export function parseFeed(text, definition, today) {
+/** The text a web page shows at a link's selectors; null where nothing matches. */
+export function selected(text, feed) {
+  const page = parseHTML(text);
+  return {
+    price: page.querySelector(feed.selector)?.text ?? null,
+    date: feed.dateSelector ? (page.querySelector(feed.dateSelector)?.text.trim() ?? null) : null,
+  };
+}
+
+/**
+ * The same, read in a worker of its own with a memory cap and a time limit: a page or selector made to take too much of
+ * either stops there, never in the server that answers requests.
+ */
+export function readPage(text, feed, { timeout = 10_000 } = {}) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('./pagereader-worker.mjs', import.meta.url), {
+      workerData: { text, feed: { selector: feed.selector, dateSelector: feed.dateSelector } },
+      resourceLimits: { maxOldGenerationSizeMb: 256, maxYoungGenerationSizeMb: 32 },
+    });
+    const end = (settle, value) => {
+      clearTimeout(timer);
+      void worker.terminate();
+      settle(value);
+    };
+    const unread = () => end(reject, fail('The link did not return a readable web page.'));
+    const timer = setTimeout(() => end(reject, fail('That web page takes too long to read.')), timeout);
+    worker.once('message', message => (message?.found ? end(resolve, message.found) : unread()));
+    worker.once('error', unread);
+  });
+}
+
+/** `page`: what `readPage` found, for a web page read beforehand. */
+export function parseFeed(text, definition, today, page = null) {
   const feed = validateFeed(definition);
   const point = (price, date) => {
     if (typeof date !== 'string' || !dateValid(date) || date > today) {
@@ -282,12 +315,11 @@ export function parseFeed(text, definition, today) {
   };
   try {
     if (feed.format === 'html') {
-      const page = parseHTML(text);
-      const found = page.querySelector(feed.selector);
-      if (!found) throw fail('Nothing on the page matches that selector.');
-      const shown = feed.dateSelector ? page.querySelector(feed.dateSelector)?.text.trim() : null;
+      const found = page ?? selected(text, feed);
+      if (found.price === null) throw fail('Nothing on the page matches that selector.');
+      const shown = found.date;
       if (feed.dateSelector && !dateValid(shown ?? '')) throw fail('The date on the page must read YYYY-MM-DD.');
-      return point(pageNumber(found.text), shown || today);
+      return point(pageNumber(found.price), shown || today);
     }
     if (feed.format === 'json') {
       const body = JSON.parse(text);
@@ -436,7 +468,7 @@ export function createPriceFeeds(
     const text = await readText(feed.url, { headers: headersFor(feed, entry) });
     requireEnabled();
     if (generation !== store.generation()) throw fail('The workspace changed. Try again.');
-    return parseFeed(text, feed, utcDay(now()));
+    return parseFeed(text, feed, utcDay(now()), feed.format === 'html' ? await readPage(text, feed) : null);
   }
   async function check(input, force = true) {
     requireEnabled();
@@ -496,8 +528,9 @@ export function createPriceFeeds(
         sealedHeaders = store.auth.seal(headers, purpose(symbol, currency));
         feed.headerNames = headers.map(h => h.name);
       } else if (feed.headerNames?.length) {
-        // Reuse sealed values only when the header names match.
+        // Sealed values go only where they were given for: the same address, under the same names.
         if (
+          previous?.feed.url !== feed.url ||
           JSON.stringify(previous?.feed.headerNames) !== JSON.stringify(feed.headerNames) ||
           !openHeaders(previous)?.length
         ) {

@@ -1048,3 +1048,17 @@ test('an unaffected position still rebuilds, and only known days have a value', 
     [null, '100.00', '100.00'],
   );
 });
+
+test('hundreds of listings traded in recent years are drawn for the longest period too', () => {
+  const activities = Array.from({ length: 400 }, (_, i) => [
+    { ...buy('2024-02-01', '1'), symbol: `S${i}` },
+    { ...sell('2024-03-01', '1'), symbol: `S${i}` },
+  ]).flat();
+  const options = { to: '2026-01-01', currency: 'USD', steady: new Set(activities.map(a => a.symbol)) };
+  const close = Object.fromEntries(activities.map(a => [a.symbol, [{ date: '2024-01-01', close: '10' }]]));
+  const { status, series } = rebuildKnownLots(activities, close, { ...options, from: '1996-01-01' });
+  assert.equal(status, 'partial');
+  assert.equal(series.find(row => row.date === '2024-02-10').value, '4000.00');
+  const since = activities.map(a => (a.kind === 'TradeOpen' ? { ...a, date: '1996-02-01' } : a));
+  assert.match(rebuildKnownLots(since, close, { ...options, from: '1996-01-01' }).reason, /Too many holdings/);
+});

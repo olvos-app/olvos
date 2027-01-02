@@ -25,7 +25,18 @@ import { correctLegs, migrate, MIGRATIONS, refuseNewer } from './migrations.mjs'
 import { openSealed, resealed } from './sealed.mjs';
 import { createTransactions } from './transactions.mjs';
 import { createVault } from './vault.mjs';
+const LOGOS_KEPT = 5000;
 const ACTIVITY_KEPT = 1000;
+/** What can happen over and over, by anyone at the door or by a token: kept apart, and each to this many. */
+const ROUTINE = new Set([
+  'sign-in-failed',
+  'release_refused',
+  'release_read',
+  'mcp_tool_called',
+  'api_read',
+  'notification_failed',
+]);
+const PART_KEPT = 300;
 
 /** `log(event, fields)` is told when a saved value can't be read, by its kind alone. */
 export function createStore(directory, { migrations = MIGRATIONS, log } = {}) {
@@ -183,7 +194,7 @@ export function createStore(directory, { migrations = MIGRATIONS, log } = {}) {
   const APART = ['market-chart:', 'market-spark:', 'market-search:', 'market-details:', 'news:v1:', 'news-tone:'];
   const APART_KEYS = new Set(['news-tones-v1', 'update-check-v1', 'chart-drawings-v1']);
   // Asked for again when a page needs them, and one more for each search or listing looked at: never worth backing up.
-  const isFetched = id => [...APART, 'isin-name:'].some(prefix => id.startsWith(prefix));
+  const isFetched = id => [...APART, 'isin-name:', 'market-listing:'].some(prefix => id.startsWith(prefix));
   const isApart = id => APART_KEYS.has(id) || APART.some(prefix => id.startsWith(prefix));
   const written = () => db.prepare('SELECT total_changes() AS changes').get().changes;
   let setApart = 0;
@@ -226,13 +237,24 @@ export function createStore(directory, { migrations = MIGRATIONS, log } = {}) {
   try {
     for (const c of list('source_connections')) {
       if (c.providerId !== 'etoro' || c.externalAccountIds?.length !== 1) continue;
-      const archiveId = history.ensure(c.providerId, c.externalAccountIds[0], c.label);
-      const row = db.prepare('SELECT payload FROM source_details WHERE connection_id=?').get(c.id);
-      if (row) history.ingest(archiveId, JSON.parse(row.payload));
-      for (const v of list('source_valuations', c.id)) history.put(archiveId, 'valuation', v, { type: 'api' });
-      if (c.archiveId !== archiveId) {
-        db.prepare('UPDATE source_connections SET payload=? WHERE id=?').run(JSON.stringify({ ...c, archiveId }), c.id);
+      // One with a record that can't be read is left as it was: the server still starts.
+      db.exec('SAVEPOINT one_source');
+      try {
+        const archiveId = history.ensure(c.providerId, c.externalAccountIds[0], c.label);
+        const row = db.prepare('SELECT payload FROM source_details WHERE connection_id=?').get(c.id);
+        if (row) history.ingest(archiveId, JSON.parse(row.payload));
+        for (const v of list('source_valuations', c.id)) history.put(archiveId, 'valuation', v, { type: 'api' });
+        if (c.archiveId !== archiveId) {
+          db.prepare('UPDATE source_connections SET payload=? WHERE id=?').run(
+            JSON.stringify({ ...c, archiveId }),
+            c.id,
+          );
+        }
+      } catch (error) {
+        db.exec('ROLLBACK TO one_source');
+        log?.('source_history_unreadable', { provider: c.providerId, error });
       }
+      db.exec('RELEASE one_source');
     }
     db.exec('COMMIT');
   } catch (error) {
@@ -325,8 +347,15 @@ export function createStore(directory, { migrations = MIGRATIONS, log } = {}) {
     // Details not split by account belong to the whole connection: a member gets none when it holds an account of
     // someone else's.
     if (!value.accounts) {
-      const on = accounts => accounts.filter(a => a.source?.connectionId === id).length;
-      return on(meta().accounts) > on(scopedMeta().accounts) ? null : value;
+      const on = accounts => accounts.filter(a => a.source?.connectionId === id);
+      const seen = on(scopedMeta().accounts);
+      if (on(meta().accounts).length > seen.length) return null;
+      // On someone else's source, an account left out of Olvos, or removed since, is still theirs alone.
+      const row = db.prepare('SELECT payload FROM source_connections WHERE id=?').get(id);
+      const source = row && JSON.parse(row.payload);
+      if (!source || source.person === currentViewer().id) return value;
+      const known = new Set(seen.map(a => a.source.externalAccountId));
+      return (source.externalAccountIds ?? []).every(external => known.has(external)) ? value : null;
     }
     const own = new Set(
       scopedMeta().accounts.flatMap(a => (a.source?.connectionId === id ? [a.source.externalAccountId] : [])),
@@ -565,12 +594,24 @@ export function createStore(directory, { migrations = MIGRATIONS, log } = {}) {
      * `remove`: leaving one out of the list keeps it.
      */
     saveAccounts(w, { remove = [] } = {}) {
+      // Someone else's loan, that this person can't see, never keeps them from removing what it is linked to.
+      const visible = seen();
+      const withoutHiddenLinks = list => {
+        const there = new Set(list.map(a => a?.id));
+        return list.map(a => {
+          const linked = a?.loan?.linkedAssetId;
+          if (!visible || visible.has(a?.id) || linked === undefined || there.has(linked)) return a;
+          const { linkedAssetId: _gone, ...loan } = a.loan;
+          return { ...a, loan };
+        });
+      };
       const merged = mergeSeen(w.accounts, new Set(remove));
       // The owners hold the shares: a share beside them only reflects someone's view.
       const mine = Array.isArray(merged) ? merged.map(a => (a?.owners ? withoutViewShare(a) : a)) : merged;
       // An overdraft goes with its account, and is owned, hidden and closed as it is.
       const gone = id => remove.includes(id) && !mine.some(a => a?.id === id);
-      const accounts = Array.isArray(mine) ? overdraftsFollow(mine.filter(a => !gone(a?.overdraftOf))) : mine;
+      const saved = Array.isArray(mine) ? overdraftsFollow(mine.filter(a => !gone(a?.overdraftOf))) : mine;
+      const accounts = Array.isArray(saved) ? withoutHiddenLinks(saved) : saved;
       // Whether this is the sample never changes by saving accounts.
       const next = { version: 1, demo: meta().demo, accounts, transactions: [] };
       validateWorkspace(next);
@@ -674,7 +715,24 @@ export function createStore(directory, { migrations = MIGRATIONS, log } = {}) {
           kind,
           JSON.stringify(detail),
         );
-        db.prepare('DELETE FROM activity WHERE seq <= (SELECT MAX(seq) FROM activity) - ?').run(ACTIVITY_KEPT);
+        // Each part is kept to its own length, so what anyone can repeat (a wrong password, a read by a token, a member's
+        // own changes) never pushes out the rest.
+        const part = ROUTINE.has(kind)
+          ? ['kind=?', kind]
+          : detail.personId
+            ? ["json_extract(payload,'$.personId')=?", detail.personId]
+            : null;
+        if (part) {
+          const [where, value] = part;
+          db.prepare(
+            `DELETE FROM activity WHERE ${where} AND seq <= (SELECT seq FROM activity WHERE ${where} ORDER BY seq DESC LIMIT 1 OFFSET ?)`,
+          ).run(value, value, PART_KEPT);
+        } else {
+          const own = `kind NOT IN (${[...ROUTINE].map(() => '?').join()}) AND json_extract(payload,'$.personId') IS NULL`;
+          db.prepare(
+            `DELETE FROM activity WHERE ${own} AND seq <= (SELECT seq FROM activity WHERE ${own} ORDER BY seq DESC LIMIT 1 OFFSET ?)`,
+          ).run(...ROUTINE, ...ROUTINE, ACTIVITY_KEPT);
+        }
       },
       /** Newest first. */
       list(limit = 200) {
@@ -700,6 +758,10 @@ export function createStore(directory, { migrations = MIGRATIONS, log } = {}) {
             )
             .run(id, type, bytes, fetchedAt),
         );
+        // Re-downloadable, so the ones fetched longest ago go first.
+        db.prepare(
+          'DELETE FROM logos WHERE id IN (SELECT id FROM logos ORDER BY fetched_at DESC LIMIT -1 OFFSET ?)',
+        ).run(LOGOS_KEPT);
       },
     },
     cache: {

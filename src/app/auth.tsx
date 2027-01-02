@@ -90,6 +90,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
         window.location.reload();
         return;
       }
+      // Signed out while this page wasn't looking: whoever signs in next never finds the last person's typing.
+      if (answer.enabled && !answer.signedIn) clearDrafts();
       // The planning figures and choices kept here are read only for the person they were kept for.
       await keptFor(id, answer.enabled);
       if (ticket !== asking.current) return;

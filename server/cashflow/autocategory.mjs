@@ -4,6 +4,8 @@
 // kept as learnt merchants below all rules.
 // Only merchant names leave the server (no word with a digit, never an amount, date, account or balance), and never
 // for money in, transfers to people, members' or hidden accounts, or the sample.
+import { createHash } from 'node:crypto';
+
 import { SPENDING_CATEGORIES, TRANSFER_CATEGORIES } from '../../shared/cashflow/categories.mjs';
 import { localDate } from '../../shared/core/period.mjs';
 import { asServer } from '../access/viewer.mjs';
@@ -40,7 +42,13 @@ export function parseAnswer(text) {
 }
 
 /** Where names would go, as one value: the provider, its address and its model. A change of any is a new place. */
-const destinationKey = to => JSON.stringify([to.id, to.base ?? null, to.model ?? null]);
+const destinationKey = to =>
+  createHash('sha256')
+    .update(JSON.stringify([to.id, to.base ?? null, to.model ?? null]))
+    .digest('base64url');
+/** Whether a saved yes is for this destination; an earlier version saved it unhashed. */
+const allows = (saved, to) =>
+  saved === to.key || createHash('sha256').update(String(saved)).digest('base64url') === to.key;
 
 export function createAutoCategory({ store, categories, assistant, now = () => new Date() }) {
   // `allowedFor`: the destination the person said yes to, saved by the switch alone. A saved `enabled` isn't a yes.
@@ -62,7 +70,7 @@ export function createAutoCategory({ store, categories, assistant, now = () => n
     const state = read();
     if (state.allowedFor === null) return false;
     const to = destination();
-    if (to && state.allowedFor === to.key) return true;
+    if (to && allows(state.allowedFor, to)) return true;
     store.cache.put(KEY, { ...state, allowedFor: null });
     sending?.abort();
     return false;

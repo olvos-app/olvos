@@ -204,7 +204,7 @@ function checkParts(data, at) {
     if (!text(id) || typeof purpose !== 'string' || !value || JSON.stringify(value).length > 20_000) throw bad();
   }
   at('sources');
-  const archives = list(data.archives, 1000),
+  const archives = list(data.archives, 50000),
     archiveIds = new Set();
   for (const a of archives) {
     if (
@@ -227,7 +227,7 @@ function checkParts(data, at) {
   }
   at('history');
   unique(
-    list(data.records).map(row => {
+    list(data.records, 1_000_000).map(row => {
       if (
         !archiveIds.has(row.archiveId) ||
         !Array.isArray(row.origins) ||
@@ -244,7 +244,7 @@ function checkParts(data, at) {
     }),
   );
   at('imports');
-  const imports = list(data.imports, 10000);
+  const imports = list(data.imports, 100_000);
   for (const row of imports) if (!text(row.id) || !archiveIds.has(row.archiveId)) throw bad();
   unique(imports.map(r => r.id));
   at('readings');

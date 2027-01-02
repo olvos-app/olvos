@@ -4,6 +4,7 @@
 // plain text: XML is matched, never run through a parser that could fetch anything.
 import { dateValid } from '../../shared/core/domain.mjs';
 import { groupsValid, spacedValid } from '../../shared/core/grouping.mjs';
+import { fail } from '../lib/errors.mjs';
 
 const YNAB = ['account', 'date', 'payee', 'outflow', 'inflow'];
 const ACTUAL = ['account', 'date', 'payee', 'notes', 'category', 'amount'];
@@ -68,7 +69,13 @@ const ALIASES = {
   id: ['external_id', 'id', 'transaction id', 'reference number'],
 };
 
+/** The parts of a payment a column can hold. */
+export const COLUMN_NAMES = Object.keys(ALIASES);
+export const DATE_ORDERS = ['dmy', 'mdy', 'ymd'];
 const MAX_COLUMNS = 500;
+/** The most rows one file brings in: decades of an account's payments. */
+export const MAX_ROWS = 50_000;
+export const TOO_LONG = `This file has more than ${MAX_ROWS.toLocaleString('en')} rows. Split it and import each part.`;
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 const decode = text =>
   text
@@ -83,6 +90,11 @@ function delimited(text, delimiter) {
   let row = [];
   let field = '';
   let quoted = false;
+  const keep = () => {
+    if (!row.some(f => f.trim())) return;
+    if (rows.length > MAX_ROWS) throw fail(TOO_LONG);
+    rows.push(row);
+  };
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (quoted) {
@@ -97,11 +109,12 @@ function delimited(text, delimiter) {
     } else if (c === '"') {
       quoted = true;
     } else if (c === delimiter) {
+      if (row.length >= MAX_COLUMNS) throw fail('This file has too many columns.');
       row.push(field);
       field = '';
     } else if (c === '\n') {
       row.push(field);
-      if (row.some(f => f.trim())) rows.push(row);
+      keep();
       row = [];
       field = '';
     } else if (c !== '\r') {
@@ -109,7 +122,7 @@ function delimited(text, delimiter) {
     }
   }
   row.push(field);
-  if (row.some(f => f.trim())) rows.push(row);
+  keep();
   return rows;
 }
 
@@ -245,13 +258,9 @@ export function readDate(text, order) {
 }
 
 function headerRow(rows) {
-  const known = Object.values(ALIASES).flat();
-  const score = row => row.filter(c => known.includes(c.trim().toLowerCase())).length;
-  let best = 0;
-  rows.slice(0, 15).forEach((row, i) => {
-    if (score(row) > score(rows[best])) best = i;
-  });
-  return best;
+  const known = new Set(Object.values(ALIASES).flat());
+  const scores = rows.slice(0, 15).map(row => row.filter(c => known.has(c.trim().toLowerCase())).length);
+  return Math.max(0, scores.indexOf(Math.max(...scores)));
 }
 const pick = (headers, names) => headers.find(h => names.includes(h.toLowerCase())) ?? null;
 
@@ -272,8 +281,10 @@ function headerless(rows) {
 /** Numbered columns: the date is the one that holds dates, the amount the one of numbers, the text the wordiest. */
 function guessByContent(headers, rows) {
   const values = i => rows.map(r => (r[i] ?? '').trim()).filter(Boolean);
+  const sample = rows.slice(0, 500); // enough to tell a column by
+  const sampled = i => sample.map(r => (r[i] ?? '').trim()).filter(Boolean);
   const mostly = (i, test) => {
-    const list = values(i);
+    const list = sampled(i);
     return list.length > 0 && list.filter(test).length / list.length >= 0.7;
   };
   const indexes = headers.map((_, i) => i);
@@ -288,8 +299,10 @@ function guessByContent(headers, rows) {
     (/^(?:[A-Z]{3})?[\s\p{Sc}]*[-−–+(]|[-−–)]$|\p{Sc}/u.test(value) ||
       /\d[.,]\d{1,2}(?!\d)|\d[.,']\d{3}(?:[.,']\d{3})*(?:[.,]\d+)?$/u.test(value));
   const amount = indexes.find(i => i !== date && mostly(i, money));
-  const letters = i => values(i).reduce((sum, v) => sum + (v.match(/\p{L}/gu)?.length ?? 0), 0);
-  const description = indexes.filter(i => i !== date && i !== amount).sort((a, b) => letters(b) - letters(a))[0];
+  const letters = headers.map((_, i) =>
+    sampled(i).reduce((sum, v) => sum + (v.slice(0, 200).match(/\p{L}/gu)?.length ?? 0), 0),
+  );
+  const description = indexes.filter(i => i !== date && i !== amount).sort((a, b) => letters[b] - letters[a])[0];
   const name = i => (i === undefined ? null : headers[i]);
   const mapping = { ...Object.fromEntries(Object.keys(ALIASES).map(key => [key, null])) };
   Object.assign(mapping, { date: name(date), amount: name(amount), description: name(description) });
@@ -483,6 +496,13 @@ function fromCsv(text, saved) {
   };
 }
 
+/** Labels as they are, each that stands more than once with its place. */
+function toldApart(labels) {
+  const times = new Map();
+  for (const label of labels) times.set(label, (times.get(label) ?? 0) + 1);
+  return labels.map((label, i) => (times.get(label) === 1 ? label : `${label} (${i + 1})`));
+}
+
 function fromOfx(text) {
   const tag = (block, name) => decode(block.match(new RegExp(`<${name}>([^<\\r\\n]*)`, 'i'))?.[1] ?? '');
   // A download can hold several statements, each with its own account and CURDEF.
@@ -507,9 +527,7 @@ function fromOfx(text) {
     const labels = statements.map(s =>
       s.statement.identity ? masked(s.statement.identity) : s.statement.institution || '?',
     );
-    const unique = labels.map((label, i) =>
-      labels.indexOf(label) === labels.lastIndexOf(label) ? label : `${label} (${i + 1})`,
-    );
+    const unique = toldApart(labels);
     return {
       format: 'ofx',
       rows: statements.flatMap((s, i) => s.rows.map(row => ({ ...row, account: unique[i], currency: s.currency }))),
@@ -672,9 +690,7 @@ function fromCamt(text) {
     // Several accounts in one file: each row says which, as the last characters of its identifier, and goes where chosen.
     const label = s => (s.statement.identity ? `••${s.statement.identity.slice(-4)}` : s.statement.institution || '?');
     const labels = statements.map(label);
-    const unique = statements.map((s, i) =>
-      labels.indexOf(labels[i]) === labels.lastIndexOf(labels[i]) ? labels[i] : `${labels[i]} (${i + 1})`,
-    );
+    const unique = toldApart(labels);
     return {
       format: 'camt',
       // Each row keeps its own statement's currency: the accounts in one file need not share one.

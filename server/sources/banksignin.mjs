@@ -77,6 +77,8 @@ export function createBankSignIn(core) {
         );
       } catch (error) {
         const message = userMessage(error, 'The bank sign-in could not be completed. Try again.');
+        // Without the one-time state it may not be the person's own return, so it ends nothing.
+        if (!query.state) return { connectionId: connection.id, error: message };
         store.sources.put({ ...waiting(), status: 'error', pendingAuth: null, lastError: message });
         run(connection.id, 'authorize', 'error', timestamp(), message);
         return { connectionId: connection.id, error: message };

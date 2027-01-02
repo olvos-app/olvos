@@ -29,6 +29,14 @@ export function activityOf(store, path, input) {
       return { kind: 'exported', detail: { what: 'transactions' } };
     case '/api/export/all':
       return { kind: 'exported', detail: { what: 'everything' } };
+    case '/api/export/pack':
+      return { kind: 'exported', detail: { what: 'pack' } };
+    case '/api/export/tax':
+      return { kind: 'exported', detail: { what: 'tax' } };
+    case '/api/backups/latest':
+      return { kind: 'exported', detail: { what: 'backup', credentials: true } };
+    case '/api/workspace/reset':
+      return { kind: 'workspace-replaced' };
     case '/api/backups/export':
       return { kind: 'exported', detail: { what: 'backup', credentials: input.includeCredentials !== false } };
     case '/api/backups/restore':

@@ -16,7 +16,9 @@ export async function memo(ctx, key, fn) {
     .digest('hex');
   const hit = cache.get(id);
   if (hit && Date.now() - hit.at < KEEP_MS) return hit.value;
-  const entry = { at: Date.now(), value: await fn() };
+  const value = await fn();
+  // Counted from when it was read: a long read would otherwise be too old at once, and done twice.
+  const entry = { at: Date.now(), value };
   cache.set(id, entry);
   // It holds balances, so it goes by itself, without keeping the process open.
   setTimeout(() => cache.get(id) === entry && cache.delete(id), KEEP_MS).unref();

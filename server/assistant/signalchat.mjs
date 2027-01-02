@@ -88,10 +88,26 @@ export function plainAnswer(text, { locale = 'en', chart = 'A chart is in Olvos.
   // someone else's site. Olvos's answers never need one.
   const joined = out
     .join('\n')
-    .replace(/\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\/\S*/gi, '[link left out]')
+    .slice(0, MAX_REPLY * 4)
+    .replace(/\S+/g, withoutLink)
     .replace(/\n{3,}/g, '\n\n')
     .trim();
   return joined.length > MAX_REPLY ? `${joined.slice(0, MAX_REPLY - 1)}…` : joined;
+}
+
+/**
+ * A word with its link taken out. A bare name with a dot (SAP.DE) stays readable, with an invisible joiner after the dot
+ * so that no phone takes it for an address.
+ */
+function withoutLink(word) {
+  if (!word.includes('.') && !word.includes('://')) return word;
+  if (word.length > 500) return '[link left out]';
+  return word
+    .replace(
+      /\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?:\/\S*|[:?#][^\s.,;:!?)]\S*)/gi,
+      '[link left out]',
+    )
+    .replace(/(?<=[\p{L}\p{N}-])\.(?=\p{L}{2})/gu, '.\u2060');
 }
 
 export function createSignalChat(

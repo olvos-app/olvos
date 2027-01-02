@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Positions, closed trades, cash and value rebuilt from an account's saved activity, for sources without a connection.
 import { currencies, minor, plainAmount, toAmount } from '../../../shared/core/domain.mjs';
-import { reinvestmentPair } from '../../../shared/investments/lots.mjs';
+import { reinvestmentPairs } from '../../../shared/investments/lots.mjs';
+import { fail } from '../../lib/errors.mjs';
 import { completeCashPeriod } from '../../storage/coverage.mjs';
 
 // Money at ten decimals, in whole numbers: binary fractions would lose a cent on quotes like 1.005.
@@ -23,6 +24,9 @@ function money(value, currency) {
 /** A value as `money` shows it, still at ten decimals: what a sale takes from a lot is what the lot loses. */
 const rounded = (value, currency) => scaled(money(value, currency));
 
+/** Lots changed by splits in one history: far more than any real one, and about a second's work. */
+const MAX_SPLIT_LOTS = 2_000_000;
+
 /**
  * Positions and closed trades rebuilt FIFO from the archive's activity, with cash and value. `prices`
  * ({ SYMBOL: { price, date } } in the account's currency) value holdings; without one they count at cost.
@@ -34,10 +38,13 @@ export function fromHistory(history, { currency, now = new Date(), prices = {}, 
     (a, b) => a.date.localeCompare(b.date) || (a.kind === 'TradeClose') - (b.kind === 'TradeClose'),
   );
   const lots = new Map(); // symbol → [{ quantity, cost, openedAt }]
+  const soldOut = new Map(); // symbol → how many of its lots, from the first, are sold
+  let splitLots = 0;
   const trades = [];
   const missingBuys = new Set();
   const unknownReinvestments = new Set();
   const reinvestedBuys = new Set();
+  const pairOf = reinvestmentPairs(activities);
   // Names and classes entered by hand (statements only have the ticker): the latest entry's wins.
   const names = new Map();
   const classes = new Map();
@@ -51,7 +58,7 @@ export function fromHistory(history, { currency, now = new Date(), prices = {}, 
     if (!symbol || quantity === null) continue;
     const open = lots.get(symbol) || [];
     if (a.kind === 'Dividend' && a.corporateAction?.type === 'reinvestment') {
-      const pair = reinvestmentPair(a, activities);
+      const pair = pairOf(a);
       if (pair.invalid || (pair.buy && reinvestedBuys.has(pair.buy)) || quantity <= 0n || !(Number(a.price) > 0)) {
         unknownReinvestments.add(symbol);
         continue;
@@ -69,16 +76,23 @@ export function fromHistory(history, { currency, now = new Date(), prices = {}, 
       lots.set(symbol, open);
     } else if (a.split) {
       // Same cost, more (or fewer) shares: scale every lot by the change.
-      const held = open.reduce((s, l) => s + l.quantity, 0n);
+      const from = soldOut.get(symbol) ?? 0;
+      splitLots += open.length - from;
+      if (splitLots > MAX_SPLIT_LOTS) throw fail('This history has too many splits to work out what is held.');
+      let held = 0n;
+      for (let i = from; i < open.length; i++) held += open[i].quantity;
       if (held > 0n && held + quantity > 0n) {
-        for (const l of open) l.quantity = divide(l.quantity * (held + quantity), held);
+        for (let i = from; i < open.length; i++) {
+          open[i].quantity = divide(open[i].quantity * (held + quantity), held);
+        }
       }
     } else if (a.kind === 'TradeClose') {
       let left = quantity;
       let cost = 0n;
       let openedAt = a.date;
-      while (left > 0n && open.length) {
-        const lot = open[0];
+      let first = soldOut.get(symbol) ?? 0;
+      while (left > 0n && first < open.length) {
+        const lot = open[first];
         const take = lot.quantity < left ? lot.quantity : left;
         const part = take === lot.quantity ? lot.cost : rounded(divide(lot.cost * take, lot.quantity), currency);
         cost += part;
@@ -86,8 +100,9 @@ export function fromHistory(history, { currency, now = new Date(), prices = {}, 
         lot.quantity -= take;
         lot.cost -= part;
         left -= take;
-        if (lot.quantity <= 0n) open.shift();
+        if (lot.quantity <= 0n) first++;
       }
+      soldOut.set(symbol, first);
       const sold = quantity - left;
       if (left > 0n) missingBuys.add(symbol); // sold more than was bought: an earlier statement is missing
       if (sold > 0n) {
@@ -114,7 +129,8 @@ export function fromHistory(history, { currency, now = new Date(), prices = {}, 
   let worth = 0n;
   let unpriced = 0;
   const priceDates = [];
-  for (const [symbol, open] of lots) {
+  for (const [symbol, bought] of lots) {
+    const open = bought.slice(soldOut.get(symbol) ?? 0);
     const quantity = open.reduce((s, l) => s + l.quantity, 0n);
     if (quantity <= 0n) continue;
     const cost = open.reduce((s, l) => s + l.cost, 0n);

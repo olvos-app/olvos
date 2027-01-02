@@ -57,7 +57,7 @@ export function normalizeRules(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw Error('Invalid rule settings.');
   const result = structuredClone(RULE_DEFAULTS);
   for (const [id, value] of Object.entries(input)) {
-    const rule = RULES[id];
+    const rule = Object.hasOwn(RULES, id) && RULES[id];
     if (!rule || !value || typeof value !== 'object' || Array.isArray(value)) throw Error('Invalid rule settings.');
     for (const key of Object.keys(value)) {
       if (!['enabled', 'threshold'].includes(key)) throw Error('Invalid rule settings.');

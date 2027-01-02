@@ -5,7 +5,7 @@ import { counts, locked } from '../../shared/accounts/accountstatus.mjs';
 import { netOfOverdrafts } from '../../shared/accounts/overdraft.mjs';
 import { demoDetails } from '../../shared/app/seed.mjs';
 import { fitted } from '../../shared/core/currency.mjs';
-import { balanceMinor, currencies } from '../../shared/core/domain.mjs';
+import { balanceMinor, currencies, dateValid } from '../../shared/core/domain.mjs';
 import { isIsin } from '../../shared/core/identifiers.mjs';
 import { addDays, localDate } from '../../shared/core/period.mjs';
 import { decodeEntities } from '../../shared/core/text.mjs';
@@ -62,6 +62,8 @@ function factsKey(position, accountId) {
 
 /** A row by its full name, which is what tells a fund that is cash in all but name; its ticker can't. */
 export const fullyNamed = row => ({ ...row, name: row.title });
+
+const MAX_DAYS = 30 * 366;
 
 export function createAnalytics(store, { today = () => localDate() } = {}) {
   const derived = createDerivedHistory(store);
@@ -510,6 +512,9 @@ export function createAnalytics(store, { today = () => localDate() } = {}) {
       return [...codes];
     },
     insights({ from, to, currency: report = null, ratesOn = null }) {
+      if (!dateValid(from) || !dateValid(to)) throw fail('Choose a period.');
+      // Days are worked out one by one, for as long back as a broker's or bank's history goes.
+      const drawnFrom = [from, addDays(to, -MAX_DAYS)].sort().at(-1);
       const accounts = store.accounts().accounts.filter(a => a.source?.connectionId);
       const result = {};
       for (const a of accounts) {
@@ -529,7 +534,7 @@ export function createAnalytics(store, { today = () => localDate() } = {}) {
           report: report && Object.hasOwn(currencies, report) ? report : null,
           // A closed account's flows stop the day before it was closed, as the journal and dividends do.
           changeTo: until(a, to),
-          estimate: derived.estimate(a, details, { from, to }),
+          estimate: derived.estimate(a, details, { from: drawnFrom, to }),
         });
       }
       // Synced cash accounts (banks): every sync is a verified balance, and days between or before syncs roll back
@@ -551,7 +556,7 @@ export function createAnalytics(store, { today = () => localDate() } = {}) {
           ledger: composed.ledger,
           coverage: composed.transactionCoverage,
           currency: a.currency,
-          from,
+          from: drawnFrom,
           to,
         });
         if (!series.length) continue;

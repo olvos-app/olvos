@@ -156,7 +156,8 @@ test('choices and a rate typed by hand survive a refused save too', async ({ pag
 });
 
 test('choices made in another page show after a refused save, and stay when it is saved', async ({ page }) => {
-  await load(page);
+  // With no payments: their currency would hold the account's.
+  await loadWorkspace(page, { version: 1, demo: false, accounts: [account('a'), account('b')], transactions: [] });
   await page.goto('/#/assets');
   await accountAction(page, 'Synthetic a', 'Edit');
   const dialog = dialogOf(page);
@@ -599,10 +600,12 @@ test('removing a source with its accounts doesn’t take one it gained meanwhile
   await page.getByRole('menuitem', { name: /^Remove/ }).click();
   const dialog = dialogOf(page);
   const [first] = (await read(page)).accounts;
-  await add(page, {
+  // As a sync leaves it: a page can't link an account to a source.
+  const gained = {
     ...account('gained', { kind: 'Investments' }),
     source: { ...(first.source as object), externalAccountId: 'another' },
-  });
+  };
+  await loadWorkspace(page, { version: 1, demo: false, accounts: [first, gained], transactions: [] });
   await dialog.getByRole('checkbox', { name: /the 1 linked account,/ }).check();
   await dialog.getByRole('button', { name: 'Remove source', exact: true }).click();
   await expect(dialog.getByRole('alert')).toHaveText(CHANGED);

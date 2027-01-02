@@ -214,9 +214,9 @@ async function fixture(context, overrides = {}, env = {}) {
   };
   let clock = Date.now();
   const oidc = createOidc(config, auth, logger, { fetch: fetcher, now: () => clock });
-  const invoke = async (path, cookie = '') => {
+  const invoke = async (path, cookie = '', address = '127.0.0.1') => {
     const res = response();
-    await oidc.handle(request(path, cookie), res, new URL(path, config.appUrl));
+    await oidc.handle(request(path, cookie, { socket: { remoteAddress: address } }), res, new URL(path, config.appUrl));
     return res;
   };
   const start = async () => {
@@ -391,6 +391,31 @@ test('OIDC start and callback both have bounded attempt rates', async context =>
   value.logs.length = 0;
   assert.equal((await value.invoke('/api/auth/oidc/callback')).headers.location, '/?oidc=failed');
   assert.ok(value.logs.some(entry => entry.reason === 'rate_limited'));
+});
+
+test('a flood of strangers never stops a browser that signed in here, or one on its way back', async context => {
+  const value = await fixture(context);
+  const signedIn = await value.finish(await value.start());
+  const device = [signedIn.headers['set-cookie']]
+    .flat()
+    .find(c => c.startsWith('olvos_device='))
+    .split(';')[0];
+  const begun = await value.start();
+  const startFrom = (address, cookie) => value.invoke('/api/auth/oidc/start', cookie, address);
+  for (let i = 0; i < 80; i++) await startFrom(`198.51.100.${i}`);
+  assert.equal((await startFrom('203.0.113.9')).headers.location, '/?oidc=failed', 'a stranger waits');
+  assert.notEqual((await startFrom('203.0.113.9', device)).headers.location, '/?oidc=failed');
+  assert.equal((await value.finish(begun)).headers.location, '/');
+});
+
+test('one IPv6 network counts as one address, and a page elsewhere can’t fail sign-ins for its visitor', async context => {
+  const value = await fixture(context);
+  const startFrom = address => value.invoke('/api/auth/oidc/start', '', address);
+  for (let i = 1; i <= 10; i++) await startFrom(`2001:db8:1:1::${i}`);
+  assert.equal((await startFrom('2001:db8:1:1::99')).headers.location, '/?oidc=failed');
+  assert.notEqual((await startFrom('2001:db8:1:2::1')).headers.location, '/?oidc=failed');
+  for (let i = 0; i < 6; i++) await value.invoke('/api/auth/oidc/callback?state=x&code=y', '', '192.0.2.7');
+  assert.notEqual((await startFrom('192.0.2.7')).headers.location, '/?oidc=failed');
 });
 
 test('a provider that answers badly is nobody’s failed try; a wrong identity is', async context => {

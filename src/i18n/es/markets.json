@@ -54,7 +54,8 @@
     "toneNoteAssistant": "El tono es la puntuación que da el proveedor de noticias a este activo en cada noticia o, donde se indica, la lectura que hace tu asistente del titular, que puede ser errónea. No es una previsión ni asesoramiento financiero.",
     "more_one": "{{count}} titular más",
     "more_many": "{{count}} de titulares más",
-    "more_other": "{{count}} titulares más"
+    "more_other": "{{count}} titulares más",
+    "limited": "Has usado tu parte de noticias de hoy. Mañana podrás consultar más."
   },
   "similar": {
     "title": "Otros también miran",

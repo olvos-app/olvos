@@ -32,12 +32,12 @@ export async function askUnlock(reason: string, cancel: string): Promise<boolean
   }
 }
 
-const KEY = 'olvos-app-lock';
+export const LOCK_KEY = 'olvos-app-lock';
 const listeners = new Set<() => void>();
 function read(): boolean {
   if (!APP) return false;
   try {
-    return localStorage.getItem(KEY) === 'on'; // convention: allow storage
+    return localStorage.getItem(LOCK_KEY) === 'on'; // convention: allow storage
   } catch {
     return false;
   }
@@ -46,9 +46,9 @@ function read(): boolean {
 export function setAppLock(on: boolean) {
   try {
     if (on) {
-      localStorage.setItem(KEY, 'on'); // convention: allow storage
+      localStorage.setItem(LOCK_KEY, 'on'); // convention: allow storage
     } else {
-      localStorage.removeItem(KEY); // convention: allow storage
+      localStorage.removeItem(LOCK_KEY); // convention: allow storage
     }
   } catch {
     // Storage refused: the lock stays as it was.

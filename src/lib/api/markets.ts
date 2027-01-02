@@ -170,6 +170,8 @@ export type MarketDetails = {
   /** The tone of the last week's scored headlines, when there are enough to say anything. */
   tone?: { score: number; count: number; lean: 'positive' | 'mixed' | 'negative' } | null;
   similar: string[] | null;
+  /** News providers with a key weren't asked: this person used their share for today. */
+  newsLimited?: boolean;
 };
 export const getMarketDetails = (symbol: string) => api<MarketDetails>('markets/details', { symbol });
 export const getMarketQuotes = (symbols: string[]) =>

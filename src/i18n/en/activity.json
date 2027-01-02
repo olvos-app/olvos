@@ -56,6 +56,8 @@
       "backupDownloadedCredentials": "Backup downloaded, with source credentials",
       "transactionsExported": "Transactions exported",
       "everythingExported": "Everything exported",
+      "packExported": "Sharing pack downloaded",
+      "taxExported": "Tax report downloaded",
       "restored": "A backup was restored",
       "workspaceReplaced": "The workspace was replaced",
       "erased": "Everything was erased",

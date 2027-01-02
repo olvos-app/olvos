@@ -22,6 +22,9 @@ const KNOWN = {
   J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn: 'JitoSOL',
 };
 
+const MINT = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const MAX_TOKENS = 1_000;
+
 async function load(ctx) {
   return memo(ctx, 'solana', async () => {
     const http = createHttp({ provider: 'Solana', fetchImpl: ctx.fetch });
@@ -44,11 +47,13 @@ async function load(ctx) {
         for (const a of accounts) {
           const info = a.account?.data?.parsed?.info;
           const amount = Number(info?.tokenAmount?.uiAmount || 0);
-          if (info?.mint && amount > 0) amounts.set(info.mint, (amounts.get(info.mint) || 0) + amount);
+          if (MINT.test(info?.mint) && amount > 0) amounts.set(info.mint, (amounts.get(info.mint) || 0) + amount);
         }
       }
     }
-    const mints = [...amounts.keys()];
+    // The ones known by name first, then in the order the chain lists them.
+    const held = [...amounts.keys()].sort((a, b) => (b === SOL || b in KNOWN) - (a === SOL || a in KNOWN));
+    const mints = held.slice(0, MAX_TOKENS);
     const prices = createHttp({ provider: 'Jupiter', fetchImpl: ctx.fetch });
     const quotes = {};
     for (let at = 0; at < mints.length; at += PRICES_A_CALL) {
@@ -72,7 +77,12 @@ async function load(ctx) {
       accountId: `solana:${walletId(ctx.credentials)}`,
       name: 'Solana wallet',
       holdings,
-      warnings: ['Staked SOL and DeFi positions are not included yet; tokens without a price are left out.'],
+      warnings: [
+        'Staked SOL and DeFi positions are not included yet; tokens without a price are left out.',
+        ...(held.length > mints.length
+          ? [`Only ${MAX_TOKENS} of this wallet’s ${held.length} tokens were read; the others are not counted.`]
+          : []),
+      ],
     });
   });
 }

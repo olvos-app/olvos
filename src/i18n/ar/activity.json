@@ -60,6 +60,8 @@
       "backupDownloadedCredentials": "تنزيل نسخة احتياطية مع بيانات اعتماد المصادر",
       "transactionsExported": "تصدير المعاملات",
       "everythingExported": "تصدير كل شيء",
+      "packExported": "تم تنزيل حزمة المشاركة",
+      "taxExported": "تم تنزيل التقرير الضريبي",
       "restored": "استعادة نسخة احتياطية",
       "workspaceReplaced": "استبدال مساحة العمل",
       "erased": "محو كل شيء",

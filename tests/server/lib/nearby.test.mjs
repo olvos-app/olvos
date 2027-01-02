@@ -6,7 +6,7 @@ import { test } from 'node:test';
 
 import { loadConfig } from '../../../server/config.mjs';
 import { createHandler } from '../../../server/http/handler.mjs';
-import { fromHere } from '../../../server/lib/nearby.mjs';
+import { answeredWithoutSignIn, fromHere } from '../../../server/lib/nearby.mjs';
 import { createFX } from '../../../server/markets/fx.mjs';
 import { createSources } from '../../../server/sources/sources.mjs';
 import { client } from '../../lib/http.mjs';
@@ -21,6 +21,21 @@ test('loopback and the machine’s own addresses are here; others are not', () =
   for (const address of ['192.168.1.20', '192.168.1.1', '::ffff:10.0.0.5', '', undefined]) {
     assert.equal(fromHere(address, interfaces), false, String(address));
   }
+});
+
+test('in Docker with no password the computer itself is answered, a neighbouring container is not', () => {
+  const routes = () =>
+    'Iface\tDestination\tGateway\tFlags\neth0\t00000000\t010011AC\t0003\neth0\t000011AC\t00000000\t0001\n';
+  const ask = (address, rest) =>
+    answeredWithoutSignIn(address, { interfaces, docker: () => true, podman: () => false, routes, ...rest });
+  assert.equal(ask('172.17.0.1'), true, 'the published port');
+  assert.equal(ask('::ffff:172.17.0.1'), true);
+  assert.equal(ask('127.0.0.1'), true, 'the health check');
+  assert.equal(ask('172.17.0.3'), false, 'another container');
+  assert.equal(ask('0.0.0.0'), false);
+  assert.equal(ask('172.17.0.1', { routes: () => '' }), false, 'a network with no gateway');
+  assert.equal(ask('172.17.0.3', { docker: () => false, podman: () => true }), true);
+  assert.equal(ask('172.17.0.1', { docker: () => false }), false, 'outside a container');
 });
 
 test('open to the network with no password, a request claiming to be local is refused', async () => {

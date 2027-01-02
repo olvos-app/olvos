@@ -6,6 +6,7 @@ import { test } from 'node:test';
 
 import { createHandler } from '../../../server/http/handler.mjs';
 import { fields } from '../../connectors/enablebanking.fixture.mjs';
+import { fields as mono } from '../../connectors/mono.fixture.mjs';
 import { client } from '../../lib/http.mjs';
 import { withStore } from '../../lib/store.mjs';
 
@@ -67,6 +68,23 @@ test('a bank sign-in that failed says only that in the address, and why on the c
     const { hash } = new URL(back.headers.location);
     assert.equal(hash, `#/sources?error=sign-in&connection=${connection.id}`);
     assert.match(store.sources.get(connection.id).lastError, /did not grant access/);
+  });
+});
+
+test('a return with no one-time state ends nothing: the sign-in still waits for the real one', async () => {
+  await withStore(async store => {
+    const handler = createHandler(store);
+    const ask = (path, options) => client(handler)(path, { host: '127.0.0.1:5173', ip: '127.0.0.1', ...options });
+    const { json: connection } = await ask('/api/sources/connect', {
+      body: { providerId: 'mono', label: 'Example Bank', credentials: mono },
+    });
+    assert.ok(connection?.id, 'connected');
+    const pendingAuth = { state: 'synthetic-state', pending: null, startedAt: new Date().toISOString() };
+    store.sources.put({ ...store.sources.get(connection.id), status: 'authorizing', pendingAuth });
+    await ask('/api/sources/callback?status=failed', {});
+    const after = store.sources.get(connection.id);
+    assert.equal(after.status, 'authorizing');
+    assert.equal(after.pendingAuth.state, 'synthetic-state');
   });
 });
 

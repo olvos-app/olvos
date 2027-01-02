@@ -216,5 +216,7 @@ export function createChanges(store, { now = () => new Date(), today = () => loc
     store.cache.remove(CHANGES_KEY);
   }
 
-  return { around, list, markSeen, forget };
+  /** Whether an account of this id, here now or not, is in anyone's changes. */
+  const knows = id => saved().some(change => change.accounts.some(entry => entry.id === id));
+  return { around, list, markSeen, forget, knows };
 }

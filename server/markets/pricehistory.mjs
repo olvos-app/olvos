@@ -3,7 +3,7 @@
 // Daily closing prices per listing, filled in the background so no page waits on them. Re-fetchable, so they stay out
 // of backups; one failure ends a run and keeps what's saved.
 import { MINOR_QUOTES } from '../../shared/core/currency.mjs';
-import { currencies } from '../../shared/core/domain.mjs';
+import { currencies, dateValid } from '../../shared/core/domain.mjs';
 import { DAY } from '../../shared/core/period.mjs';
 import { splitRatio } from '../../shared/investments/splits.mjs';
 import { readText } from '../lib/http.mjs';
@@ -27,6 +27,10 @@ export function createPriceStore(db) {
    filled_from TEXT, first_date TEXT, last_date TEXT, checked_at INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'waiting', PRIMARY KEY(symbol,currency));
  CREATE TABLE IF NOT EXISTS price_history (listing TEXT NOT NULL, date TEXT NOT NULL, close TEXT NOT NULL, adj_close TEXT NOT NULL, PRIMARY KEY(listing,date)) WITHOUT ROWID;`);
   createSplitTables(db);
+  // A start that is no day would never be fetched: five years, asked anew.
+  db.exec(
+    "UPDATE price_series SET wanted_from=date('now','-5 years'),checked_at=0 WHERE date(wanted_from) IS NOT wanted_from",
+  );
   const put = db.prepare(
     'INSERT INTO price_history VALUES(?,?,?,?) ON CONFLICT(listing,date) DO UPDATE SET close=excluded.close,adj_close=excluded.adj_close',
   );
@@ -42,6 +46,9 @@ export function createPriceStore(db) {
     /** Stops following a symbol in a currency: its row goes, its closes stay with their listing. */
     forget: (symbol, currency) =>
       db.prepare('DELETE FROM price_series WHERE symbol=? AND currency=?').run(symbol, currency),
+    /** The earliest day any series read from this listing asks for: its closes are kept once, for all of them. */
+    earliest: listing =>
+      db.prepare('SELECT MIN(wanted_from) AS "from" FROM price_series WHERE listing=?').get(listing)?.from ?? null,
     get: (symbol, currency) =>
       db.prepare('SELECT * FROM price_series WHERE symbol=? AND currency=?').get(symbol, currency),
     update(symbol, currency, values) {
@@ -216,7 +223,11 @@ export function createPriceHistory(
   async function update(series, today) {
     const yesterday = iso(Date.parse(today) - DAY); // today's close isn't final yet
     const oldest = iso(Date.parse(today) - MAX_YEARS * 365.25 * DAY);
-    const from = series.wanted_from < oldest ? oldest : series.wanted_from;
+    const within = date => (date < oldest ? oldest : date);
+    // A listing's closes are kept once and replaced whole, so they reach back as far as any series read from it asks.
+    const reach = listing =>
+      within([series.wanted_from, store.prices.earliest(listing) ?? series.wanted_from].sort()[0]);
+    let from = reach(series.listing);
     // Checked as of now, unless track() moved `wanted_from` back during the fetch: then the series stays due.
     const stamp = () => ({
       checked_at:
@@ -226,7 +237,13 @@ export function createPriceHistory(
     });
     if (from > yesterday) return store.prices.update(series.symbol, series.currency, { ...stamp(), status: 'ready' });
     const generation = store.generation();
-    const { listing, result } = await findListing(series, from, today);
+    const found = await findListing(series, from, today);
+    const { listing } = found;
+    let { result } = found;
+    if (listing && reach(listing) < from) {
+      from = reach(listing);
+      result = await fetchRange(listing, from, today);
+    }
     if (generation !== store.generation()) return undefined; // restored or erased meanwhile: don't bring this back
     if (result === 'unread') {
       store.prices.update(series.symbol, series.currency, stamp());
@@ -314,7 +331,7 @@ export function createPriceHistory(
     sync,
     /** Ask for a symbol's history from a date. Saved prices are reused. */
     track(symbol, currency, from) {
-      if (listings(symbol, currency).length && !treasuryCusip(symbol)) {
+      if (dateValid(from) && listings(symbol, currency).length && !treasuryCusip(symbol)) {
         store.prices.track(String(symbol).toUpperCase(), currency, from);
       }
     },

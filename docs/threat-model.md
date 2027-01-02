@@ -32,9 +32,11 @@ They can read whatever you can.
 ## Boundaries and controls
 
 **Network (1).** Olvos answers only the computer it runs on until `OLVOS_URL` names another address, and then it refuses
-to start without sign-in. Run directly, it checks where each connection comes from, not what the request says. A
-container can't tell, so there the published port decides: every example without a password publishes it on `127.0.0.1`,
-and Olvos warns in its log. Requests for any other host name are refused, also through a public tunnel, which reaches
+to start without sign-in. It checks where each connection comes from, not what the request says. In Docker that is the
+container network's gateway, which is how the computer itself arrives, so other containers on the network are refused;
+Docker Desktop shows everyone who reaches the published port that way, and Podman's addresses can't be told apart, so
+there the published port decides. Every example without a password publishes it on `127.0.0.1`, and Olvos warns in its
+log. Requests for any other host name are refused, also through a public tunnel, which reaches
 only the one-time bank callback. Without a session, only sign-in and a [beneficiary's](beneficiaries.md) release code
 are answered, each with its own limits. [Who can get in](security-model.md#who-can-get-in) has the details. Outside a
 home network, put it behind HTTPS.

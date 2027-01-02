@@ -148,6 +148,18 @@ says so rather than guessing.
 - A beneficiary's summary is what Olvos holds when it is read; it can't help if the server is off or unreachable.
   Notices about a member's beneficiaries go to the household's channels, which the admin set up.
 
+## Households
+
+- A member can use 200 questions to the assistant, 60 news reads and 100 price reads a day from services that need a key.
+  After that they see what is saved. The admin has no such limit.
+- History saved before version 0.1.7 doesn't say whose source read it. If a member connects that account again, Olvos asks
+  for the admin to connect it and share it, since it may be someone else's.
+- Prices, charts, facts and news about listings are kept once for the whole server. Someone in the household can tell from
+  how recent an answer is, or from what search finds at once, that a listing was looked up before, never by whom or why.
+- On a network it can't trust, use the phone app with an `https://` address: over `http://` the session can be read.
+- Behind Render or Railway the sign-in limit may count visitors together, so a flood of wrong passwords can keep
+  everyone from signing in for a while. Who is signed in already is not affected.
+
 ## Deployment
 
 - **Offline,** the installed app opens and keeps what was on screen, but shows no figures it hadn't loaded and saves

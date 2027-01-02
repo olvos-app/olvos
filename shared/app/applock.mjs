@@ -13,5 +13,6 @@ export const AWAY_MS = 30_000;
 export function shouldLock({ enabled, opening = false, hiddenAt = null, now = Date.now() }) {
   if (!enabled) return false;
   if (opening) return true;
-  return hiddenAt !== null && now - hiddenAt >= AWAY_MS;
+  // A clock set back while away says nothing about how long it was: it asks.
+  return hiddenAt !== null && (now < hiddenAt || now - hiddenAt >= AWAY_MS);
 }

@@ -52,7 +52,8 @@
     },
     "toneNoteAssistant": "Tone is the news provider’s score for this listing in each story or, where marked, your assistant’s reading of the headline, which can be wrong. Not a forecast or financial advice.",
     "more_one": "{{count}} more headline",
-    "more_other": "{{count}} more headlines"
+    "more_other": "{{count}} more headlines",
+    "limited": "You’ve looked up today’s share of news. More can be looked up tomorrow."
   },
   "similar": {
     "title": "People also look at",

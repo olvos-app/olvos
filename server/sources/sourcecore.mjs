@@ -4,13 +4,16 @@
 // given, and how a person may see it.
 import { randomUUID } from 'node:crypto';
 
-import { currentViewer } from '../access/viewer.mjs';
+import { ownersOf } from '../../shared/core/ownership.mjs';
+import { asServer, currentViewer } from '../access/viewer.mjs';
 import { ConnectorError } from '../connectors/sdk.mjs';
 import { fail } from '../lib/errors.mjs';
 import { publicFetch } from '../lib/netguard.mjs';
 
 // An account the person removed: the source keeps syncing its other accounts and never adds this one back.
 export const SKIP = 'skip';
+/** The most sources a workspace holds, everyone's together: a backup takes no more. */
+export const MAX_SOURCES = 50;
 /** A source with no failed read behind it. */
 export const NO_RETRY = { failedReads: 0, retryAt: null };
 
@@ -58,6 +61,8 @@ export function createSourceCore(store, options) {
   const userMessage = (error, fallback) => (error instanceof ConnectorError || error.status ? error.message : fallback);
   const context = (connection, extra = {}) => ({
     credentials: store.sources.credentials(connection.id),
+    // For a provider that gives its accounts no name of their own, when someone else here has one with it too.
+    accountKey: connection.accountKey,
     fetch: sourceFetch,
     fetchImpl: sourceFetch,
     now,
@@ -86,6 +91,30 @@ export function createSourceCore(store, options) {
   const whose = connection => connection.person ?? 'admin';
   const archivesOf = connection =>
     [connection.archiveId, ...Object.values(connection.archiveIds || {})].filter(Boolean);
+  /**
+   * Whether an account at the provider is another person's here: it fills an account that isn't this source's owner's,
+   * their source reads it, or its saved history was kept from a source that wasn't this person's. Looked up over the
+   * whole household: a member's own view would hide exactly what has to be found.
+   */
+  const anothers = (connection, externalId) =>
+    asServer(() => {
+      const me = whose(connection);
+      const archiveId = store.history.idOf(connection.providerId, externalId);
+      const filled = store
+        .allAccounts()
+        .accounts.filter(
+          a => a.source?.providerId === connection.providerId && a.source.externalAccountId === externalId,
+        );
+      // What this source itself already fills stays readable to it, whoever the account was given to since.
+      if (connection.accountMappings?.[externalId] && filled.every(a => a.source.connectionId === connection.id)) {
+        return false;
+      }
+      if (filled.length) return !filled.some(a => ownersOf(a)[me] > 0);
+      const readers = store.sources.list().filter(c => archivesOf(c).includes(archiveId));
+      if (readers.some(c => whose(c) !== me)) return true;
+      const saved = store.history.get(archiveId);
+      return Boolean(saved) && !readers.length && (saved.person ?? 'admin') !== me;
+    });
   function view(c) {
     const status = c.status !== 'disconnected' && consentExpired(c) ? 'expired' : c.status;
     const { pendingAuth: _pendingAuth, transactionsSynced: _synced, transactionsUnread: _unread, ...rest } = c;
@@ -106,12 +135,16 @@ export function createSourceCore(store, options) {
     // An account since deleted is no one's to hide: on their own connection its history stays theirs.
     const shown = id =>
       mapped[id] === undefined || mapped[id] === SKIP || !exists.has(mapped[id]) ? mine : seen.has(mapped[id]);
-    const externals = [...new Set([...(c.externalAccountIds ?? []), ...Object.keys(mapped)])].filter(shown);
+    const all = [...new Set([...(c.externalAccountIds ?? []), ...Object.keys(mapped)])];
+    const externals = all.filter(shown);
     const pick = record =>
       record && Object.fromEntries(Object.entries(record).filter(([id]) => externals.includes(id)));
     const archives = pick(c.archiveIds);
+    // Where nothing says whose the one history is, it is theirs only when every account is.
     const own =
-      c.archiveId && (Object.values(archives ?? {}).includes(c.archiveId) || (!c.archiveIds && externals.length));
+      c.archiveId &&
+      (Object.values(archives ?? {}).includes(c.archiveId) ||
+        (!c.archiveIds && all.length && externals.length === all.length));
     const { archiveId: _archive, archiveIds: _archives, ...rest } = c;
     return {
       ...rest,
@@ -153,6 +186,8 @@ export function createSourceCore(store, options) {
     syncedAccounts,
     whose,
     archivesOf,
+    anothers,
+    forViewer,
     view,
     markMaturities,
   };

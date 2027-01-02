@@ -205,3 +205,43 @@ test('a currency named like something every object has is refused as unknown', (
     assert.throws(() => buildLots([], { currency }), /supported lot currency/);
   }
 });
+
+test('tens of thousands of trades of one listing are matched in a moment, or left unknown', () => {
+  const trade = (kind, date) => (_, i) => ({
+    symbol: 'A',
+    date,
+    currency: 'EUR',
+    quantity: '1',
+    price: '1',
+    fees: '0',
+    externalId: `${kind}${i}`,
+    kind,
+  });
+  const activities = [
+    ...Array.from({ length: 20_000 }, trade('TradeOpen', '2026-01-01')),
+    ...Array.from({ length: 20_000 }, trade('TradeClose', '2026-02-01')),
+  ];
+  const start = performance.now();
+  const status = method => buildLots(activities, { method, currency: 'EUR' })[0];
+  assert.equal(status('fifo').status, 'complete');
+  assert.equal(status('lifo').status, 'complete');
+  assert.equal(status('average').reason, 'too many trades');
+  assert.ok(performance.now() - start < 20_000);
+});
+
+test('fifteen years of daily buys are matched under every method', () => {
+  const day = i => new Date(Date.UTC(2011, 0, 1) + i * 86_400_000).toISOString().slice(0, 10);
+  const buys = Array.from({ length: 5_500 }, (_, i) => ({
+    symbol: 'A',
+    date: day(i),
+    currency: 'EUR',
+    quantity: '0.001',
+    price: String(20_000 + i),
+    externalId: `b${i}`,
+    kind: 'TradeOpen',
+  }));
+  const sale = { ...buys[0], date: day(5_500), quantity: '0.5', price: '30000', externalId: 's', kind: 'TradeClose' };
+  for (const method of ['fifo', 'lifo', 'hifo', 'average']) {
+    assert.equal(buildLots([...buys, sale], { method, currency: 'EUR' })[0].status, 'complete', method);
+  }
+});

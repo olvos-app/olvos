@@ -46,7 +46,7 @@ contributions.
 ```sh
 git clone https://github.com/<you>/olvos && cd olvos
 nvm use      # Node 26 from .nvmrc (minimum 22.13)
-npm ci       # also installs the git hooks in .githooks/
+npm ci       # also copies the git hooks in .githooks/ into .git/hooks
 DATA_DIR=data/dev npm run dev  # http://127.0.0.1:5173 with sample data, in a folder of its own
 ```
 

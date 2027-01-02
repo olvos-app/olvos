@@ -7,6 +7,7 @@ import { overdraftId } from '../../shared/accounts/overdraft.mjs';
 import { currencies, dateValid, minor, RATE_DIGITS, validateWorkspace } from '../../shared/core/domain.mjs';
 import { fail } from '../lib/errors.mjs';
 import { ledgerDigest, ledgerRow } from '../storage/evidence.mjs';
+import { hash } from '../storage/history.mjs';
 import { cardName, direction, kindFor, startingCategory, unnamed } from './cardrows.mjs';
 import { SKIP } from './sourcecore.mjs';
 
@@ -217,8 +218,10 @@ export function createSourceApply(core) {
 
   /** Saves an account's value in its history, and says which history that is. */
   function keepValuation(connection, source, account) {
+    const id = JSON.stringify([connection.providerId, source.externalId, source.asOf]);
     const valuation = {
-      id: JSON.stringify([connection.providerId, source.externalId, source.asOf]),
+      // A name full of quotes grows when written out: past what a backup takes, its hash stands for it.
+      id: id.length > 240 ? hash(id) : id,
       connectionId: connection.id,
       accountId: account.id,
       amount: source.amount,
@@ -228,7 +231,7 @@ export function createSourceApply(core) {
       ...(source.balanceEvidence ? { balanceEvidence: source.balanceEvidence } : {}),
     };
     store.sources.putValuation(valuation);
-    const archive = store.history.ensure(connection.providerId, source.externalId, connection.label);
+    const archive = store.history.ensure(connection.providerId, source.externalId, connection.label, connection.person);
     store.history.put(archive, 'valuation', valuation, { type: 'api' });
     return archive;
   }
@@ -247,6 +250,14 @@ export function createSourceApply(core) {
         accountId: input.accountId,
       },
     ];
+    // Each account once: a list that repeats one would save it again and again.
+    if (
+      !Array.isArray(mappings) ||
+      mappings.length > snapshot.accounts.length ||
+      new Set(mappings.map(m => m?.externalAccountId)).size !== mappings.length
+    ) {
+      throw fail('Choose each source account once.');
+    }
     const chosen = mappings.map(m => ({
       ...m,
       source: snapshot.accounts.find(a => a.externalId === m.externalAccountId),

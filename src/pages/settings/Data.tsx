@@ -21,6 +21,7 @@ import { Button } from '../../components/ui/primitives/button';
 import { SelectField } from '../../components/ui/SelectField';
 import { ReadFailed } from '../../components/ui/ui';
 import { api, exportAll, saveFile } from '../../lib/api';
+import { LOCK_KEY } from '../../lib/applock';
 import { personal } from '../../lib/keptfor.mjs';
 import { intervalLabel } from '../sources/shared';
 import { Row } from './Row';
@@ -122,9 +123,11 @@ export function Data() {
   );
 }
 
-/** Everything this browser keeps for Olvos, gone: preferences, copies and what was being typed. */
+/** Everything this browser keeps for Olvos, gone: preferences, copies and what was being typed. The phone's lock stays on. */
 function forgetBrowser() {
-  for (const key of Object.keys(localStorage).filter(k => k.startsWith('olvos-'))) localStorage.removeItem(key);
+  for (const key of Object.keys(localStorage).filter(k => k.startsWith('olvos-') && k !== LOCK_KEY)) {
+    localStorage.removeItem(key);
+  }
   clearDrafts();
 }
 

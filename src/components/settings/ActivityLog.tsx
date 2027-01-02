@@ -33,7 +33,7 @@ type ActivityEntry = {
   recoveryCode?: boolean;
   source?: string;
   provider?: string;
-  what?: 'transactions' | 'everything' | 'backup';
+  what?: 'transactions' | 'everything' | 'backup' | 'pack' | 'tax';
   credentials?: boolean;
   name?: string;
   tool?: string;
@@ -118,7 +118,11 @@ function what(t: TFunction<'activity'>, e: ActivityEntry): { icon: LucideIcon; t
               : t('log.kinds.backupDownloaded')
             : e.what === 'transactions'
               ? t('log.kinds.transactionsExported')
-              : t('log.kinds.everythingExported'),
+              : e.what === 'pack'
+                ? t('log.kinds.packExported')
+                : e.what === 'tax'
+                  ? t('log.kinds.taxExported')
+                  : t('log.kinds.everythingExported'),
       };
     case 'restored':
       return { icon: RotateCcw, text: t('log.kinds.restored') };

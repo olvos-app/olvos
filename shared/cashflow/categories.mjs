@@ -577,18 +577,27 @@ export function ruleConditionsMet(t, rule) {
   if (rule.max !== undefined && !(amount <= Number(rule.max))) return false;
   return true;
 }
+/** A rule's text as it is looked for, kept with the rule: every transaction asks for it. */
+const needles = new WeakMap();
+const needleOf = rule => {
+  const kept = needles.get(rule);
+  if (kept?.text === rule.text) return kept.needle;
+  const needle = normalise(rule.text).trim();
+  needles.set(rule, { text: rule.text, needle });
+  return needle;
+};
 /** Does a rule (its text, or the whole rule with its conditions) match this transaction, as categorize() would? */
 export const ruleMatches = (t, rule) => {
-  const { text, ...conditions } = typeof rule === 'string' ? { text: rule } : rule;
-  const needle = normalise(text).trim();
-  return Boolean(needle) && ruleHaystack(t).includes(needle) && ruleConditionsMet(t, conditions);
+  const whole = typeof rule === 'string' ? { text: rule } : rule;
+  const needle = needleOf(whole);
+  return Boolean(needle) && ruleConditionsMet(t, whole) && ruleHaystack(t).includes(needle);
 };
 export { normaliseText };
 
 /** The first user rule whose text is in the description or counterparty and whose conditions hold. */
 function byRules(haystack, rules, t) {
   for (const rule of rules || []) {
-    const needle = normalise(rule.text).trim();
+    const needle = needleOf(rule);
     if (needle && haystack.includes(needle) && CATEGORIES.includes(rule.category) && ruleConditionsMet(t, rule)) {
       return rule.category;
     }

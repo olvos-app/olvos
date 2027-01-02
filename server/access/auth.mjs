@@ -16,6 +16,8 @@ const COOKIE = 'olvos_session';
 const DEVICE = 'olvos_device';
 const DEVICE_MS = 365 * DAY;
 const MAX_DEVICES = 5;
+/** What signs the admin in, sealed, to see when it changed. */
+const ADMIN_SIGN_IN = 'admin-sign-in';
 const PENDING_MS = 10 * 60_000; // password accepted, second factor not yet given
 const RECOVERY_CODES = 10;
 // Where the phone app's screens load from (iOS, Android). A request from one of these is the app.
@@ -151,10 +153,9 @@ export function createAuth(store, config, { now = () => Date.now() } = {}) {
     const id = deviceId(req);
     const device = id && store.auth.get(id);
     if (!device) return null;
-    if (device.person && device.person !== ADMIN) {
-      const member = people.get(device.person);
-      if (!member?.password || (device.gen ?? 0) !== (member.gen ?? 0)) return null;
-    }
+    const person = device.person || ADMIN;
+    if (person !== ADMIN && !people.get(person)?.password) return null;
+    if ((device.gen ?? 0) !== genOf(person)) return null;
     return id;
   };
   const triesOf = req => {
@@ -208,20 +209,52 @@ export function createAuth(store, config, { now = () => Date.now() } = {}) {
   };
   const secretOf = f => store.auth.open(f.secret, 'totp');
   const epoch = () => store.auth.get('epoch')?.value || 0;
+  // The admin's generation, as a member's: it moves on when the password changed or an identity was taken off the
+  // list, so a session opened with what no longer signs in ends. Read once, as the settings are.
+  const adminGen = (() => {
+    if (!enabled) return 0;
+    const signsIn = {
+      password: config.password ? hashId(config.password) : null,
+      allowed: config.oidc?.allowed ?? [],
+    };
+    const saved = store.auth.get(ADMIN_SIGN_IN);
+    let before = null;
+    try {
+      before = saved && JSON.parse(store.auth.open(saved.sealed, ADMIN_SIGN_IN));
+    } catch {
+      // The key it was sealed with is gone (deleted after a leak, or left behind in a move): taken as changed.
+    }
+    const ended =
+      (saved && !before) ||
+      (before &&
+        ((before.password && before.password !== signsIn.password) ||
+          before.allowed.some(identity => !signsIn.allowed.includes(identity))));
+    const gen = (saved?.gen ?? 0) + (ended ? 1 : 0);
+    if (!before || JSON.stringify(before) !== JSON.stringify(signsIn)) {
+      store.auth.put(ADMIN_SIGN_IN, { gen, sealed: store.auth.seal(JSON.stringify(signsIn), ADMIN_SIGN_IN) });
+    }
+    return gen;
+  })();
+  const genOf = person => (person === ADMIN ? adminGen : (people.get(person)?.gen ?? 0));
 
+  const typed = code => String(code || '').replace(/\s/g, '');
+  /** The time step a code of this sealed secret belongs to, after the last one used; null when it isn't one. */
+  function codeStep(secret, code, lastCounter = -1) {
+    const step = Math.floor(now() / 30_000);
+    const opened = secretOf({ secret });
+    const at = [step - 1, step, step + 1].find(
+      counter => counter > lastCounter && same(totp(opened, counter), typed(code)),
+    );
+    return at ?? null;
+  }
   function checkCode(person, code) {
     const f = factorOf(person);
-    const input = String(code || '').replace(/\s/g, '');
+    const input = typed(code);
     if (/^\d{6}$/.test(input)) {
-      const secret = secretOf(f);
-      const step = Math.floor(now() / 30_000);
-      for (const counter of [step - 1, step, step + 1]) {
-        if (counter > (f.lastCounter ?? -1) && same(totp(secret, counter), input)) {
-          setFactorOf(person, { ...f, lastCounter: counter });
-          return 'code';
-        }
-      }
-      return false;
+      const lastCounter = codeStep(f.secret, input, f.lastCounter);
+      if (lastCounter === null) return false;
+      setFactorOf(person, { ...f, lastCounter });
+      return 'code';
     }
     // Recovery codes: single use.
     const hash = hashId(input.toLowerCase().replace(/[^a-z0-9]/g, ''));
@@ -252,8 +285,8 @@ export function createAuth(store, config, { now = () => Date.now() } = {}) {
         step,
         person,
         epoch: epoch(),
-        // A member's sessions end when they are invited again: their generation moves on.
-        ...(person !== ADMIN ? { gen: people.get(person)?.gen ?? 0 } : {}),
+        // Sessions end when their person is invited again, or the admin's password changes: the generation moves on.
+        gen: genOf(person),
         createdAt: now(),
         usedAt: now(),
         ...(app ? { app: true } : {}),
@@ -267,7 +300,7 @@ export function createAuth(store, config, { now = () => Date.now() } = {}) {
     if (step === 'done') {
       const record = {
         person,
-        ...(person !== ADMIN ? { gen: people.get(person)?.gen ?? 0 } : {}),
+        gen: genOf(person),
         at: now(),
         until: now() + DEVICE_MS,
       };
@@ -314,10 +347,8 @@ export function createAuth(store, config, { now = () => Date.now() } = {}) {
     // A session without a person is the admin's. A member removed or invited again is signed out, and stays signed out
     // after setting a new password: the session was from before.
     const person = session.person ?? ADMIN;
-    if (person !== ADMIN) {
-      const member = people.get(person);
-      if (!member?.password || (session.gen ?? 0) !== (member.gen ?? 0)) return null;
-    }
+    if (person !== ADMIN && !people.get(person)?.password) return null;
+    if ((session.gen ?? 0) !== genOf(person)) return null;
     // When it was last used, noted at most hourly. A phone's session lasts from its last use; a browser's from sign-in.
     if (session.step === 'done' && now() - (session.usedAt ?? 0) >= HOUR) {
       session.usedAt = now();
@@ -407,12 +438,13 @@ export function createAuth(store, config, { now = () => Date.now() } = {}) {
     enrollStart(req) {
       const session = current(req);
       if (!session || session.step !== 'enroll') throw fail('Sign in with your password first.', 401);
-      let f = factorOf(session.person);
-      if (!f || f.confirmed) {
-        f = { secret: store.auth.seal(base32(randomBytes(20)), 'totp'), confirmed: false };
-        setFactorOf(session.person, f);
-      }
-      const secret = secretOf(f);
+      // Set up meanwhile from another sign-in: this one never puts another app in its place.
+      if (factorOf(session.person)?.confirmed) throw fail('Sign in with your password first.', 401);
+      // The secret is this sign-in's alone, gone with it: someone else with the password is never shown the same one.
+      const { id, ...kept } = session;
+      const sealed = kept.enrolling ?? store.auth.seal(base32(randomBytes(20)), 'totp');
+      if (!kept.enrolling) store.auth.put(id, { ...kept, enrolling: sealed }, kept.createdAt + PENDING_MS);
+      const secret = secretOf({ secret: sealed });
       const label = encodeURIComponent(config.appName || 'Olvos');
       return {
         secret,
@@ -421,16 +453,19 @@ export function createAuth(store, config, { now = () => Date.now() } = {}) {
     },
     enrollConfirm(req, res, { code }) {
       const session = current(req);
-      const f = session && factorOf(session.person);
-      if (!session || session.step !== 'enroll' || !f || f.confirmed) throw fail('Start the setup again.', 400);
+      if (session?.step !== 'enroll' || !session.enrolling || factorOf(session.person)?.confirmed) {
+        throw fail('Start the setup again.', 400);
+      }
       checkThrottle(req);
-      if (!checkCode(session.person, code)) {
+      const lastCounter = codeStep(session.enrolling, code);
+      if (lastCounter === null) {
         recordFailure(req, 'code');
         throw fail('That code is not correct. Check the time on your phone and try the newest code.', 401);
       }
       const { codes, hashes } = newRecoveryCodes();
       setFactorOf(session.person, {
-        ...factorOf(session.person),
+        secret: session.enrolling,
+        lastCounter,
         confirmed: true,
         recovery: hashes,
         confirmedAt: now(),
@@ -545,7 +580,11 @@ export function createAuth(store, config, { now = () => Date.now() } = {}) {
     },
     /** The address a request comes from, as sign-in limits see it. */
     clientOf,
+    /** The member an entry of the activity record is about; nothing for the admin. */
+    named,
     checkThrottle,
+    addressOf: triesKey,
+    isKnown: req => Boolean(knownDevice(req)),
     oidcFailure(req) {
       recordFailure(req, 'oidc');
     },

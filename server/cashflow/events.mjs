@@ -17,7 +17,8 @@ const MAX_DAYS = 366;
 const USUAL_DAYS = 90;
 const TOP = 5;
 const daysInclusive = (from, to) => daysBetween(from, to) + 1;
-const sameTag = (a, b) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
+const tagKey = tag => tag.trim().toLocaleLowerCase();
+const sameTag = (a, b) => tagKey(a) === tagKey(b);
 
 /** Spending transactions in the window (and the chosen accounts), in the reporting currency, summed by category. */
 function sumSpending(transactions, accounts, { from, to, accountIds, tag, exclude = null, currency, rates }) {
@@ -44,7 +45,7 @@ function sumSpending(transactions, accounts, { from, to, accountIds, tag, exclud
       continue;
     }
     for (const part of parts) {
-      let value = Number(part.value) / scale;
+      let value = Number(part.value);
       if (t.refundOf) value = -value; // a refund is less spending
       total += value;
       categories.set(part.category, (categories.get(part.category) || 0) + value);
@@ -52,7 +53,41 @@ function sumSpending(transactions, accounts, { from, to, accountIds, tag, exclud
     }
     if (counted) count++;
   }
-  return { total, count, unconverted, categories };
+  for (const [category, value] of categories) categories.set(category, value / scale);
+  return { total: total / scale, count, unconverted, categories };
+}
+
+/** What every event is measured on, worked out once for all: the rows that count, by day and by tag, and each account's first spending. */
+export function countedSpending(transactions, accounts) {
+  const rows = ownedTransactions(transactions, accounts).sort((a, b) =>
+    a.date < b.date ? -1 : a.date > b.date ? 1 : 0,
+  );
+  const firstOf = new Map();
+  const tagged = new Map();
+  for (const t of rows) {
+    for (const tag of new Set(tagsOf(t).map(tagKey))) {
+      if (!tagged.has(tag)) tagged.set(tag, []);
+      tagged.get(tag).push(t);
+    }
+    if ((t.kind === 'Expense' || t.refundOf) && !firstOf.has(t.accountId)) firstOf.set(t.accountId, t.date);
+  }
+  return { rows, firstOf, tagged };
+}
+/** The rows from one day to another, of rows by day. */
+function between(rows, from, to) {
+  const at = before => {
+    let [low, high] = [0, rows.length];
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (before(rows[middle].date)) low = middle + 1;
+      else high = middle;
+    }
+    return low;
+  };
+  return rows.slice(
+    at(date => date < from),
+    at(date => date <= to),
+  );
 }
 
 /**
@@ -63,11 +98,16 @@ export function eventSpending(
   event,
   transactions,
   accounts,
-  { currency = 'EUR', rates = null, today = localDate() } = {},
+  { currency = 'EUR', rates = null, today = localDate(), known = countedSpending(transactions, accounts) } = {},
 ) {
   const accountIds = event.accountIds ?? [];
-  const counted = ownedTransactions(transactions, accounts);
-  const own = sumSpending(counted, accounts, {
+  const windowStart = addDays(event.start, -USUAL_DAYS);
+  const counted = between(known.rows, windowStart, event.end);
+  // Tagged with its name counts whenever it was paid.
+  const elsewhere = (known.tagged.get(tagKey(event.name)) ?? []).filter(
+    t => t.date < windowStart || t.date > event.end,
+  );
+  const own = sumSpending([...counted, ...elsewhere], accounts, {
     from: event.start,
     to: event.end,
     accountIds,
@@ -76,7 +116,7 @@ export function eventSpending(
     rates,
   });
   const before = sumSpending(counted, accounts, {
-    from: addDays(event.start, -USUAL_DAYS),
+    from: windowStart,
     to: addDays(event.start, -1),
     accountIds,
     tag: null,
@@ -84,17 +124,10 @@ export function eventSpending(
     currency,
     rates,
   });
-  const windowStart = addDays(event.start, -USUAL_DAYS);
-  const firstKnown = counted.reduce(
-    (first, t) =>
-      t.date < event.start &&
-      (t.kind === 'Expense' || t.refundOf) &&
-      (!accountIds.length || accountIds.includes(t.accountId)) &&
-      (!first || t.date < first)
-        ? t.date
-        : first,
-    null,
-  );
+  const first = (accountIds.length ? accountIds.map(id => known.firstOf.get(id)) : [...known.firstOf.values()])
+    .filter(Boolean)
+    .sort()[0];
+  const firstKnown = first < event.start ? first : null;
   const usualDays = firstKnown
     ? daysInclusive(firstKnown > windowStart ? firstKnown : windowStart, addDays(event.start, -1))
     : 0;
@@ -129,8 +162,12 @@ export function createEvents(store, { today = () => localDate() } = {}) {
       if (!Object.hasOwn(currencies, currency)) throw fail('Choose a supported currency.');
       const { accounts } = store.accounts();
       const now = today();
+      const known = countedSpending(transactions, accounts);
       const events = saved()
-        .map(event => ({ ...event, ...eventSpending(event, transactions, accounts, { currency, rates, today: now }) }))
+        .map(event => ({
+          ...event,
+          ...eventSpending(event, transactions, accounts, { currency, rates, today: now, known }),
+        }))
         .sort((a, b) => (a.start < b.start ? 1 : a.start > b.start ? -1 : a.name.localeCompare(b.name)));
       return { currency, events };
     },

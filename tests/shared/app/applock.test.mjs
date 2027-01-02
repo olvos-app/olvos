@@ -12,5 +12,6 @@ test('the app lock asks on opening and after a while away, and never when it is 
   assert.equal(shouldLock({ enabled: true, hiddenAt: 1_000, now: 1_000 + AWAY_MS - 1 }), false);
   assert.equal(shouldLock({ enabled: true, hiddenAt: 1_000, now: 1_000 + AWAY_MS }), true);
   assert.equal(shouldLock({ enabled: false, hiddenAt: 1_000, now: 1_000 + AWAY_MS * 10 }), false);
+  assert.equal(shouldLock({ enabled: true, hiddenAt: 9_000, now: 5_000 }), true, 'the clock was set back');
   assert.equal(shouldLock({ enabled: true, hiddenAt: null, now: 5_000 }), false);
 });

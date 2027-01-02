@@ -148,6 +148,9 @@ export function createSnapshots(store, seriesOf) {
       ];
       let month = ([...dates, ...snapshots.map(s => `${s.month}-01`)].sort()[0] ?? today).slice(0, 7);
       const last = today.slice(0, 7);
+      // A value from long ago is kept with its account; the months are worked out for as long as they are saved.
+      const first = shiftMonth(last, -MAX);
+      if (month < first) month = first;
       const months = [];
       let bases = null; // each account's balance basis in the month before
       let partialBefore = false; // the month before was taken before its end

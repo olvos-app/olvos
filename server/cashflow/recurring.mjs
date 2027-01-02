@@ -12,6 +12,7 @@ import { addDays, addMonthsClamped, daysBetween, monthsBetween } from '../../sha
 import { titleCase } from '../../shared/core/text.mjs';
 import { fail } from '../lib/errors.mjs';
 import { isObject, isRecords, kept } from '../lib/kept.mjs';
+import { dayOf as chosenDay } from '../lib/validate.mjs';
 import { AMOUNT_TOLERANCE, CADENCES, recurringPayments } from './spending.mjs';
 
 const KEY = kept('recurringEdits', 'recurring', v => isObject(v) && isObject(v.edits) && isRecords(v.manual));
@@ -19,6 +20,7 @@ const MAX_MANUAL = 200;
 const DAYS_AHEAD = 30;
 const MAX_REJECTED = 50; // payments a person said did not pay a bill, kept per bill
 const CANDIDATES = 5;
+const MAX_PAIRS = 5_000; // payments weighed for one bill
 // A payment naming only part of a bill (a "rent" of someone else's) must be this near its amount too.
 const PART_TOLERANCE = 0.1;
 const cadenceById = id => CADENCES.find(c => c.id === id);
@@ -38,6 +40,10 @@ const step = (date, cadence, day = null) => {
   return day ? onDay(next, day) : next;
 };
 const dayOf = date => Number(date.slice(8, 10));
+/** Whether a date has come by `end`. One past the year 9999 is written longer, and would never pass it. */
+const by = (date, end) => date.length === 10 && date <= end;
+/** A bill's first due date, or for one saved long before any real one the first worth going through. */
+const firstOf = m => (m.start < '1970-01-01' ? onDay('1970-01-01', dayOf(m.start)) : m.start);
 
 /**
  * The next due date once a person picks another day: the same period on that day, unless that lands so soon after the
@@ -73,7 +79,7 @@ export function namesBill(name, text) {
 /** A hand-added bill's due dates, from its first until `until`. */
 function dueDates(m, cadence, until) {
   const dates = [];
-  for (let date = m.start; date <= until; date = step(date, cadence, dayOf(m.start))) dates.push(date);
+  for (let date = firstOf(m); by(date, until); date = step(date, cadence, dayOf(m.start))) dates.push(date);
   return dates;
 }
 
@@ -90,11 +96,28 @@ function nearest(dates, date) {
   return Math.abs(daysBetween(before, date)) <= Math.abs(daysBetween(dates[low], date)) ? before : dates[low];
 }
 
+/** What a payment is in a bill's currency, worked out once for all bills in it; null without a rate. */
+function conversions(rates) {
+  const known = new Map();
+  return (t, from, to) => {
+    if (!known.has(to)) known.set(to, new Map());
+    const amounts = known.get(to);
+    if (!amounts.has(t)) {
+      try {
+        amounts.set(t, convertMinor(t.amount, from, to, rates));
+      } catch {
+        amounts.set(t, null);
+      }
+    }
+    return amounts.get(t);
+  };
+}
+
 /**
  * Payments that could have paid one of the bill's due dates: within the amount tolerance (in the bill's currency) and
  * within the cadence's slack of that date, times `widen`.
  */
-function pairsFor(m, rows, byId, { rates, today, used, widen = 1 }) {
+function pairsFor(m, rows, byId, { converted, today, used, widen = 1 }) {
   const cadence = cadenceById(m.cadence);
   const slack = cadence.slack * widen;
   const dates = dueDates(m, cadence, addDays(today, slack));
@@ -105,13 +128,11 @@ function pairsFor(m, rows, byId, { rates, today, used, widen = 1 }) {
   const pairs = [];
   for (const t of rows) {
     if (t.date < from || used.has(t.id) || rejected.has(t.id)) continue;
+    // No bill has as many payments near its amount; the newest come first.
+    if (pairs.length >= MAX_PAIRS) break;
     const account = byId.get(t.accountId);
-    let paid;
-    try {
-      paid = convertMinor(t.amount, account.currency, m.currency, rates);
-    } catch {
-      continue; // no exchange rate for this payment's currency
-    }
+    const paid = converted(t, account.currency, m.currency);
+    if (paid === null) continue; // no exchange rate for this payment's currency
     const gap = paid > amount ? paid - amount : amount - paid;
     if (gap * 100n > amount * BigInt(Math.round(AMOUNT_TOLERANCE * 100))) continue;
     const date = nearest(dates, t.date);
@@ -155,7 +176,8 @@ export function matchBills(manual, transactions, accounts, { rates = null, today
       paid.get(m.id).set(date, { t, linked: true });
     }
   }
-  const pairs = manual.flatMap(m => pairsFor(m, rows, byId, { rates, today, used }));
+  const converted = conversions(rates);
+  const pairs = manual.flatMap(m => pairsFor(m, rows, byId, { converted, today, used }));
   const fits = pairs.filter(p => p.named === 2 || (p.named === 1 && p.gap <= PART_TOLERANCE)).sort(closest);
   for (const p of fits) {
     const dates = paid.get(p.bill.id);
@@ -178,9 +200,12 @@ export function billCandidates(m, transactions, accounts, { rates = null, today 
   const cadence = cadenceById(m.cadence);
   const since = addDays(today, -Math.round(cadence.days) - cadence.slack * 2);
   const seen = new Set();
-  const pairs = pairsFor(m, spending(transactions, accounts, byId), byId, { rates, today, used, widen: 2 }).filter(
-    p => p.date >= since && !matched.has(p.date),
-  );
+  const pairs = pairsFor(m, spending(transactions, accounts, byId), byId, {
+    converted: conversions(rates),
+    today,
+    used,
+    widen: 2,
+  }).filter(p => p.date >= since && !matched.has(p.date));
   const exact = Map.groupBy(
     pairs.filter(p => p.exact),
     p => p.date,
@@ -208,8 +233,8 @@ export function billCandidates(m, transactions, accounts, { rates = null, today 
 function standing(m, cadence, paid, today) {
   const dates = [...paid.keys()].sort();
   const roll = () => {
-    let date = m.start;
-    while (date < today) date = step(date, cadence, dayOf(m.start));
+    let date = firstOf(m);
+    while (by(date, today) && date < today) date = step(date, cadence, dayOf(m.start));
     return date;
   };
   if (!dates.length) return { next: roll(), paid: null };
@@ -277,7 +302,7 @@ export function upcomingBills(items, today, days = DAYS_AHEAD) {
     const cadence = cadenceById(item.cadence);
     // The day picked for it, else a hand-added bill's own first day.
     const day = item.day ?? (item.manual && item.first ? dayOf(item.first) : null);
-    for (let date = item.next; date <= end; date = step(date, cadence, day)) {
+    for (let date = item.next; by(date, end); date = step(date, cadence, day)) {
       bills.push({
         id: `${item.id}:${date}`,
         // The payment it is a date of, so a bill due can open that payment's own details.
@@ -581,7 +606,7 @@ export function createRecurring(store) {
       const currency = input.currency;
       if (!Object.hasOwn(currencies, currency)) throw fail('Choose a currency.');
       if (!cadenceById(input.cadence)) throw fail('Choose how often it’s paid.');
-      if (!dateValid(input.start)) throw fail('Choose the next payment date.');
+      const start = chosenDay(input.start, 'Choose the next payment date.');
       const category = SPENDING_CATEGORIES.includes(input.category) ? input.category : null;
       let cents;
       try {
@@ -596,7 +621,7 @@ export function createRecurring(store) {
         amount: String(input.amount).trim(),
         currency,
         cadence: input.cadence,
-        start: input.start,
+        start,
         category,
       };
       store.cache.put(KEY, { ...data, manual: [...data.manual, item] });

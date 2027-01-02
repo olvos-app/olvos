@@ -286,7 +286,8 @@ transactions. Allow 30 minutes if you need a new server, and [test it yourself](
 3. Change `OLVOS_PASSWORD` and `OLVOS_BACKUP_PASSWORD`, plus any host secrets.
 4. End all sessions with `npm run auth:sign-out-all` (in Docker, `docker exec olvos node server/cli.mjs sign-out-all`),
    and revoke every token in **Settings → Access tokens**.
-5. While the server is stopped, delete `DATA_DIR/source-key`, so saved keys can't be read. A new one is made on start.
+5. While the server is stopped, delete `DATA_DIR/source-key`, so saved keys can't be read. A new one is made on start,
+   and the admin signs in again.
 6. That key also protects two-factor, so run `npm run auth:reset-2fa` (in Docker,
    `docker exec olvos node server/cli.mjs reset-2fa`) and enrol again. Household members need new invite links. Then
    reconnect each source with its new keys.

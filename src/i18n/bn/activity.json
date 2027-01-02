@@ -56,6 +56,8 @@
       "backupDownloadedCredentials": "ব্যাকআপ ডাউনলোড হয়েছে, উৎসের লগইন তথ্যসহ",
       "transactionsExported": "লেনদেন এক্সপোর্ট হয়েছে",
       "everythingExported": "সবকিছু এক্সপোর্ট হয়েছে",
+      "packExported": "শেয়ার করার প্যাক ডাউনলোড হয়েছে",
+      "taxExported": "কর প্রতিবেদন ডাউনলোড হয়েছে",
       "restored": "একটি ব্যাকআপ ফিরিয়ে আনা হয়েছে",
       "workspaceReplaced": "ওয়ার্কস্পেস বদলে দেওয়া হয়েছে",
       "erased": "সবকিছু মুছে ফেলা হয়েছে",
