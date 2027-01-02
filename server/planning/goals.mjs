@@ -229,10 +229,15 @@ export function createGoals(store) {
       const transactions = store.transactions.all();
       const list = goals();
       const amounts = goalAmounts(list, accounts, rates, { ordered: true });
+      // Every goal in a currency is measured against the same monthly saving.
+      const keptIn = new Map();
       const claims = []; // what the goals above already need a month, each in its own currency
       return {
         goals: list.map(g => {
-          const kept = averageKept(transactions, accounts, { currency: g.currency, rates });
+          if (!keptIn.has(g.currency)) {
+            keptIn.set(g.currency, averageKept(transactions, accounts, { currency: g.currency, rates }));
+          }
+          const kept = keptIn.get(g.currency);
           const ahead = neededBefore(claims, g.currency, rates);
           const sure = neededBefore(
             claims.filter(claim => claim.known),

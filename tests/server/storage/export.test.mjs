@@ -53,6 +53,8 @@ test('csv: a description can’t run as a spreadsheet formula', () => {
   const csv = transactionsCsv([row('=HYPERLINK("http://x")'), row('@SUM(A1)'), row('+1'), row('-1+1')], [account]);
   const [, link, ...rest] = csv.trim().split('\n');
   assert.match(link, /,"'=HYPERLINK/);
+  // Opened where a semicolon parts the columns, the text after one is a cell too.
+  assert.match(transactionsCsv([row('Shop;=1+1')], [account]), /Shop;'=1\+1/);
   assert.deepEqual(
     rest.map(line => line.split(',')[1]),
     ["'@SUM(A1)", "'+1", "'-1+1"],

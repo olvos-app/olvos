@@ -309,7 +309,7 @@ export function createManualHoldings(
       if (fromFeed) record.unitPrice = input.price;
       // The price is the fund's, not one account's: it is kept in every one of the viewer's accounts that holds it (the
       // "Added by hand" one and any pension pot), each valued from its own records.
-      const holders = candidates.filter(c => whose(c) === whose(connection));
+      const holders = candidates.filter(c => fromFeed || whose(c) === whose(connection));
       for (const holder of holders) {
         if (fromFeed) {
           const previous = store.history
@@ -451,6 +451,10 @@ export function createManualHoldings(
       for (const connection of manualSources()) {
         const found = store.history.compose(connection.archiveId).activities.find(a => a.externalId === id);
         if (!found) continue;
+        // In a joint account too, a member takes back only what they added.
+        if (currentViewer()?.role === 'member' && whose(connection) !== currentViewer().id) {
+          throw fail('Only the person who added this, or the household’s admin, can remove it.', 403);
+        }
         if (found.kind === 'TradeOpen') {
           const entries = entriesOf(accountOf(connection), found.symbol, found.currency);
           if (fallsShort(entries.filter(e => e.id !== id)) && !fallsShort(entries)) {
@@ -471,7 +475,8 @@ export function createManualHoldings(
     enabled: () => prices?.enabled() === true && switchedOn(store, 'prices'),
     held: (symbol, currency) =>
       holdings.entries().some(entry => entry.symbol === symbol && entry.currency === currency),
-    applyPrice: input => holdings.setPrice(input, { fromFeed: true }),
+    // Whoever asks for the check, the price is everyone's who holds it.
+    applyPrice: input => asServer(() => holdings.setPrice(input, { fromFeed: true })),
   });
   // Typed prices are read from the account that holds the fund, never from a shared price history: any shared history
   // of them (listing MANUAL:...) is cleared, and the typed records themselves stay.

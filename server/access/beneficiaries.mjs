@@ -269,7 +269,8 @@ export function createBeneficiaries(
     }
     // The limits are for wrong codes: a right one always gets through, however many wrong ones are tried meanwhile.
     // (Whether it matched shows in the answer anyway, so skipping them for it tells no one anything.)
-    if (found && checkPassword(plain, found.person.code)) return found;
+    // A digest of a code this long is proof enough: the slow check would only let a holder keep the server busy.
+    if (found) return found;
     checkTries(address);
     // Codes made before the digest was kept are checked the slow way, each time, and gain their digest once matched.
     for (const holder of holders()) {

@@ -92,8 +92,12 @@ export function heldListing(item) {
     .toUpperCase();
   const exchange = clean(item?.exchange).toUpperCase().slice(0, 12);
   const currency = /^[A-Z]{3}$/i.test(item?.currency ?? '') ? item.currency.toUpperCase() : '';
+  // What decides the match is in its key, so one person's holding never settles which listing another's is.
+  const name = clean(item?.name).slice(0, 120);
+  const named = name.toUpperCase() === symbol ? '' : name.toUpperCase();
+  const kind = item?.crypto === true ? 'crypto' : '';
   // Bump the version to find every listing again after a change to how listings are matched.
-  return { exchange, currency, key: `market-listing:v2:${symbol}:${exchange}:${currency}` };
+  return { exchange, currency, key: `market-listing:v3:${symbol}:${exchange}:${currency}:${kind}:${named}` };
 }
 
 // Words that say what kind of thing a listing is, not which one: two names sharing only these are not the same.
@@ -397,9 +401,15 @@ export function createMarkets(store, { fetchImpl = fetch, now = () => new Date()
       xetra: async () => {
         // The file's address changes now and then; the downloads page always links the current one.
         const page = await text(LISTS.xetraPage);
-        const href = page.match(/href="([^"]*t7-xetr-allTradableInstruments\.csv)"/i)?.[1];
+        const href = [...page.matchAll(/href="([^"]{1,2000})"/gi)]
+          .map(match => match[1])
+          .find(link => /t7-xetr-allTradableInstruments\.csv$/i.test(link));
         if (!href) throw Error('Xetra list link not found');
-        return parseXetraList(await text(new URL(href, LISTS.xetraPage).href));
+        const file = new URL(href, LISTS.xetraPage);
+        if (file.protocol !== 'https:' || !file.hostname.endsWith('.deutsche-boerse.com')) {
+          throw Error('Xetra list link not found');
+        }
+        return parseXetraList(await text(file.href));
       },
     };
     for (const [name, job] of Object.entries(jobs)) {

@@ -61,3 +61,11 @@ test('a short history that crosses no round amount gets finer steps sized to how
     [125_000, 130_000, 135_000],
   );
 });
+
+test('a start in a debt far larger than anything owned since gives a readable list', () => {
+  const rows = [
+    { month: '2026-01', netWorth: -900_000_000_000 },
+    { month: '2026-02', netWorth: 20 },
+  ];
+  assert.ok(milestones(rows).reached.length <= 201);
+});

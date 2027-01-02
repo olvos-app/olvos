@@ -34,11 +34,11 @@ const farApart = (quantity, price, total) => {
 
 /** What a statement row means for cash and holdings. */
 function classify(type) {
-  const t = type.toUpperCase();
+  const t = type.slice(0, 100).toUpperCase();
   if (t.startsWith('BUY')) return 'TradeOpen';
   if (t.startsWith('SELL')) return 'TradeClose';
   if (/DIVIDEND TAX|WITHHOLDING/.test(t)) return 'Tax';
-  if (/DIVIDEND.*REINVEST|REINVEST.*DIVIDEND/.test(t)) return 'Reinvestment';
+  if (t.includes('DIVIDEND') && t.includes('REINVEST')) return 'Reinvestment';
   if (/CASH IN LIEU/.test(t)) return 'CashInLieu';
   if (t.startsWith('DIVIDEND')) return 'Dividend';
   if (/TOP-?UP|DEPOSIT|TRANSFER FROM REVOLUT BANK/.test(t)) return 'Deposit';
@@ -102,6 +102,9 @@ export function parseRevolutStatement(file, { archive } = {}) {
         String(row[col.ticker] ?? '')
           .trim()
           .toUpperCase() || null;
+      if (ticker && ticker.length > 40) {
+        return void errors.push({ sheet: sheet.name, row: line, message: 'The ticker is too long.' });
+      }
       const quantity = revolutNumber(row[col.quantity]);
       const price = revolutNumber(row[col.price]);
       let total = revolutNumber(row[col.total]);

@@ -142,9 +142,11 @@ export function createDecisions(store, { cashNow, now = () => new Date() }) {
     if (!decision) throw fail('That decision is gone.', 404);
     return decision;
   };
+  /** Today where the person is: a day or so from the server's. */
+  const isNow = day => isDay(day) && Math.abs(Date.parse(day) - now().getTime()) <= 2 * 86_400_000;
   const baseline = async (currency, today) => {
     if (!CURRENCY.test(currency ?? '')) throw fail('Choose a currency.');
-    if (!isDay(today)) throw fail('Send the day.');
+    if (!isNow(today)) throw fail('Send the day.');
     const b = baselineOf({ ...(await cashNow({ currency, today })), today, currency });
     if (!b) throw fail('A decision needs cash and some history of income or spending to weigh against.');
     return b;
@@ -199,7 +201,7 @@ export function createDecisions(store, { cashNow, now = () => new Date() }) {
     /** Looked at again on its day: it leaves the inbox until another day is set. */
     reviewed({ id, today } = {}) {
       // The person's own day, which can only be a day either side of the server's.
-      if (!isDay(today) || Math.abs(Date.parse(today) - now().getTime()) > 2 * 86_400_000) throw fail('Send the day.');
+      if (!isNow(today)) throw fail('Send the day.');
       const before = find(id);
       write(read().map(d => (d.id === id ? { ...before, reviewedOn: today } : d)));
       return { decisions: read() };

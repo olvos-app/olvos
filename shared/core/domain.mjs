@@ -89,6 +89,18 @@ export function dateValid(date) {
 function text(value, max = 120) {
   return typeof value === 'string' && value.trim().length > 0 && value.length <= max;
 }
+/**
+ * Dated values of a hand-valued asset: at most a thousand, each a day and a plain amount. Whether the amount fits the
+ * currency is checked where it is written (server/storage/workspaceedits.mjs): one saved before its asset's currency
+ * changed would otherwise refuse every later change to the whole workspace.
+ */
+const valuationsValid = ({ valuations }) =>
+  Array.isArray(valuations) &&
+  valuations.length <= 1000 &&
+  valuations.every(
+    v => v && dateValid(v.date) && typeof v.amount === 'string' && /^\d{1,12}(\.\d{1,18})?$/.test(v.amount),
+  );
+
 export function validateWorkspace(w) {
   if (
     !w ||
@@ -106,6 +118,7 @@ export function validateWorkspace(w) {
   for (const a of w.accounts) {
     if (
       !text(a.id) ||
+      a.id === '__proto__' ||
       ids.has(a.id) ||
       !text(a.name) ||
       !text(a.institution) ||
@@ -211,6 +224,7 @@ export function validateWorkspace(w) {
     ) {
       throw Error('Invalid balance state.');
     }
+    if (a.valuations !== undefined && !valuationsValid(a)) throw Error('Invalid past values.');
     if (a.status !== undefined && !ACCOUNT_STATUSES.includes(a.status)) throw Error('Choose a valid account status.');
     if (
       (a.status === 'archived') !== (a.archivedOn !== undefined) ||
@@ -645,6 +659,10 @@ export function metrics(w, month, options = {}) {
     transactions,
   };
 }
+/** More than any statement or list has: past it a file is refused while it is read, before it fills the memory. */
+const CSV_ROWS = 100_000;
+const CSV_CELLS = 3_000_000;
+
 /**
  * Rows of a CSV, without empty lines; `lines` receives each kept row's file line, for error messages.
  * @param {string} input
@@ -658,9 +676,11 @@ export function parseCSV(input, delimiter = ',', lines = null) {
     field = '',
     quoted = false,
     line = 1,
-    start = 1;
+    start = 1,
+    cells = 0;
   const keep = () => {
     if (!row.some(Boolean)) return;
+    if (rows.length >= CSV_ROWS) throw Error('This file has too many rows.');
     rows.push(row);
     lines?.push(start);
   };
@@ -678,6 +698,7 @@ export function parseCSV(input, delimiter = ',', lines = null) {
         throw Error('Unexpected quote in CSV.');
       }
     } else if (c === delimiter && !quoted) {
+      if (++cells > CSV_CELLS) throw Error('This file has too many columns.');
       row.push(field);
       field = '';
     } else if ((c === '\n' || c === '\r') && !quoted) {

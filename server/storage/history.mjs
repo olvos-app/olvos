@@ -221,6 +221,8 @@ const sameNumber = (a, b) => {
   const places = Math.min(...[a, b].map(v => String(v).split('.')[1]?.length ?? 0));
   return Number(a).toFixed(places) === Number(b).toFixed(places);
 };
+/** How many of a record's origins are kept: the first, and the latest ones. */
+const MAX_ORIGINS = 100;
 /**
  * Whether `read` is `saved` put right, so it replaces it instead of standing against it. IBKR: an amount without a rate
  * was filed under the account's currency. Revolut: income or a deposit taken back was filed as received.
@@ -256,12 +258,21 @@ export function createHistory(db) {
       .get(id, kind, identity);
     return row ? JSON.parse(row.payload) : null;
   };
-  function ensure(providerId, externalAccountId, label) {
-    const id = hash([providerId, externalAccountId]);
+  const idOf = (providerId, externalAccountId) => hash([providerId, externalAccountId]);
+  /** The history of a source's account, made when there is none. `person`: the member whose source first read it. */
+  function ensure(providerId, externalAccountId, label, person) {
+    const id = idOf(providerId, externalAccountId);
     if (!get(id)) {
       db.prepare('INSERT INTO source_archives VALUES(?,?)').run(
         id,
-        JSON.stringify({ id, providerId, externalAccountId, label, createdAt: new Date().toISOString() }),
+        JSON.stringify({
+          id,
+          providerId,
+          externalAccountId,
+          label,
+          createdAt: new Date().toISOString(),
+          ...(person ? { person } : {}),
+        }),
       );
     }
     return id;
@@ -279,6 +290,7 @@ export function createHistory(db) {
     }
     const origins = [...(previous?.origins || [])];
     if (!origins.some(o => o.type === origin.type && o.batchId === origin.batchId)) origins.push(origin);
+    if (origins.length > MAX_ORIGINS) origins.splice(1, origins.length - MAX_ORIGINS);
     const normalized =
       kind === 'trade'
         ? { ...previous?.record, ...record, positionId: tradePositionId(record), externalId: identity }
@@ -396,8 +408,17 @@ export function createHistory(db) {
         .map(r => JSON.parse(r.payload)),
     };
   }
+  /** Notes whose a history is, kept after its last source is gone, when nothing says so yet (`admin` or a member). */
+  function keepFor(id, person) {
+    const archive = get(id);
+    if (!archive || archive.person || !person) return;
+    db.prepare('UPDATE source_archives SET payload=? WHERE id=?').run(JSON.stringify({ ...archive, person }), id);
+  }
+
   return {
     get,
+    idOf,
+    keepFor,
     ensure,
     find,
     put,

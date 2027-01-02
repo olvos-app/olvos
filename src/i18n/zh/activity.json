@@ -55,6 +55,8 @@
       "backupDownloadedCredentials": "下载了备份，含来源凭据",
       "transactionsExported": "导出了交易记录",
       "everythingExported": "导出了全部数据",
+      "packExported": "已下载分享资料包",
+      "taxExported": "已下载税务报告",
       "restored": "恢复了备份",
       "workspaceReplaced": "替换了整个工作区",
       "erased": "清除了所有数据",

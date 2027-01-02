@@ -70,6 +70,7 @@ export function defineConnector(spec) {
   }
   check(auth.type !== 'none' || (s.importers || []).length > 0, 'file-only sources need at least one importer');
   check(s.datesDeposits === undefined || typeof s.datesDeposits === 'boolean', 'datesDeposits is true or false');
+  check(s.unnamedAccounts === undefined || typeof s.unnamedAccounts === 'boolean', 'unnamedAccounts is true or false');
   const reach = s.reach || {};
   const whole = n => n === undefined || (Number.isInteger(n) && n > 0);
   check(
@@ -123,6 +124,8 @@ export function defineConnector(spec) {
     datedBalances: s.datedBalances === true,
     // Closed positions come with their open and close, not as separate trades.
     pairedTrades: s.pairedTrades === true,
+    // Its provider gives accounts no name, so everyone's is called the same: `accountKey` tells a second person's apart.
+    unnamedAccounts: s.unnamedAccounts === true,
     importers: s.importers || [],
     // File-only sources: rebuild positions and value from imported history.
     fromHistory: s.fromHistory,

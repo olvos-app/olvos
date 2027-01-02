@@ -58,6 +58,8 @@
       "backupDownloadedCredentials": "Скачана резервная копия с ключами источников",
       "transactionsExported": "Экспортированы операции",
       "everythingExported": "Экспортированы все данные",
+      "packExported": "Скачан пакет для передачи",
+      "taxExported": "Скачан налоговый отчёт",
       "restored": "Восстановлена резервная копия",
       "workspaceReplaced": "Все данные заменены",
       "erased": "Всё стёрто",

@@ -165,26 +165,41 @@ export function createOidc(config, auth, logger, { fetch: fetcher = globalThis.f
       reject('identity_not_allowed');
     }
   }
+  /** The sign-in this browser began here, by the cookie it was given; none for anyone else's request. */
+  const begun = req => {
+    const binding = String(req.headers.cookie || '')
+      .split(';')
+      .map(part => part.trim())
+      .find(part => part.startsWith(`${COOKIE}=`))
+      ?.slice(COOKIE.length + 1);
+    const id = binding ? digest(binding) : '';
+    return { id, transaction: pending.get(id) };
+  };
+  // Strangers together are slowed down; a browser that signed in here before, or is coming back from the sign-in it
+  // began, never waits for them.
   function throttle(req) {
     auth.checkThrottle(req);
+    const known = auth.isKnown(req) || Boolean(begun(req).transaction);
     const cutoff = now() - 60_000;
     for (const [client, record] of attempts) if (record.at <= cutoff) attempts.delete(client);
     globalAttempts = globalAttempts.filter(at => at > cutoff);
-    const client = auth.clientOf(req);
+    const client = auth.addressOf(req);
     const record = attempts.get(client) || { at: now(), count: 0 };
-    if (record.count >= 10 || globalAttempts.length >= 60) reject('rate_limited');
+    if (record.count >= 10 || (!known && globalAttempts.length >= 60)) reject('rate_limited');
     record.count++;
     attempts.set(client, record);
-    globalAttempts.push(now());
+    if (!known) globalAttempts.push(now());
   }
   return {
     async handle(req, res, url) {
       let phase = 'start';
+      // Only who began a sign-in here can fail one: any page can send a browser to the return address.
+      let began = false;
       try {
         throttle(req);
         for (const [id, transaction] of pending) if (transaction.until <= now()) pending.delete(id);
         if (url.pathname.endsWith('/start')) {
-          if (pending.size >= 1000) reject('pending_limit');
+          if (pending.size >= 1000 && !auth.isKnown(req)) reject('pending_limit');
           const metadata = await discovery();
           const binding = random(),
             state = random(),
@@ -214,13 +229,8 @@ export function createOidc(config, auth, logger, { fetch: fetcher = globalThis.f
           res.writeHead(302, { Location: target.href });
         } else {
           phase = 'callback';
-          const binding = String(req.headers.cookie || '')
-            .split(';')
-            .map(part => part.trim())
-            .find(part => part.startsWith(`${COOKIE}=`))
-            ?.slice(COOKIE.length + 1);
-          const id = binding ? digest(binding) : '';
-          const transaction = pending.get(id);
+          const { id, transaction } = begun(req);
+          began = Boolean(transaction);
           pending.delete(id);
           res.setHeader('Set-Cookie', cookie('', 0));
           if (
@@ -270,7 +280,7 @@ export function createOidc(config, auth, logger, { fetch: fetcher = globalThis.f
           res.writeHead(302, { Location: '/' });
         }
       } catch (error) {
-        if (PERSONS_FAULT.has(error.message)) auth.oidcFailure(req);
+        if (began && PERSONS_FAULT.has(error.message)) auth.oidcFailure(req);
         const reasons = new Set([
           ...PERSONS_FAULT,
           'http_status',

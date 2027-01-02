@@ -9,6 +9,7 @@ import { test } from 'node:test';
 
 import { budgetStatus } from '../../../server/cashflow/budgets.mjs';
 import { createHandler } from '../../../server/http/handler.mjs';
+import { heldListing } from '../../../server/markets/markets.mjs';
 import {
   alertInputs,
   ALERTS_KEY,
@@ -473,9 +474,18 @@ test('news tones reach alerts only for listings held or watched, found by their 
     },
     budgets: { currency: 'EUR' },
     // What the listing lookup found for each holding (kept by markets.held): the broker's symbol is not the listing's.
-    'market-listing:v2:HELD:XETR:EUR': { symbol: 'HELD.DE', fetchedAt: '2026-11-05T08:00:00.000Z' },
-    'market-listing:v2:BTC::EUR': { symbol: 'BTC-EUR', fetchedAt: '2026-11-05T08:00:00.000Z' },
-    'market-listing:v2:FUND::EUR': { symbol: null, fetchedAt: '2026-11-05T08:00:00.000Z' },
+    [heldListing({ symbol: 'HELD', name: 'Held Synthetic', exchange: 'XETR', currency: 'EUR' }).key]: {
+      symbol: 'HELD.DE',
+      fetchedAt: '2026-11-05T08:00:00.000Z',
+    },
+    [heldListing({ symbol: 'BTC', name: 'Synthetic coin', currency: 'EUR', crypto: true }).key]: {
+      symbol: 'BTC-EUR',
+      fetchedAt: '2026-11-05T08:00:00.000Z',
+    },
+    [heldListing({ symbol: 'FUND', name: 'A fund with no listing', currency: 'EUR' }).key]: {
+      symbol: null,
+      fetchedAt: '2026-11-05T08:00:00.000Z',
+    },
   };
   const store = {
     cache: { get: key => kept[key] ?? null },

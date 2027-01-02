@@ -59,14 +59,14 @@ server/              index and cli start it, config reads the environment, servi
                      sourceprices, banksignin, manualholdings, handentry, statements, files, fileformats, fileimport,
                      cardrows
   accounts/          accountinsights, valuations, snapshots, networthchanges, timelinenotes, cashhistory
-  cashflow/          categorization, autocategory, merchants, matching, oneoffs, spending, recurring, budgets, cards,
+  cashflow/          categorization, autocategory, merchants, matching, nearest, oneoffs, spending, recurring, budgets, cards,
                      paybacks, plannedtransfers, events, receipts, forecast, reports, monthreview
   investments/       analytics, allocation, strategies, lots, derivedhistory, fundoverlap, fundissuers, holdingnotes,
                      holdingkeys, rules, limits, tax, instruments, classifications, providerfacts (kept), factsrun
                      (asking), factformats
   planning/          goals, monthlyplan, planningprofile, planningscenarios, projection, lifeevents, decisions,
                      marketyears, marketyears-worker
-  markets/           markets, marketformats, catalogue, marketfacts, watchlist, live, prices, pricehistory, pricefeeds,
+  markets/           markets, marketformats, catalogue, marketfacts, watchlist, live, prices, pricehistory, pricefeeds, pagereader-worker,
                      providers, quoteproviders, treasuries, fx, pastrates, news, newsproviders, logos
   assistant/         assistant, readtools (the one read-only set of tools they share), readprojections and
                      insightprojections (what each answers), api (REST), mcp, signalchat

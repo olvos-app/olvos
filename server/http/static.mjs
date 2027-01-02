@@ -55,8 +55,9 @@ export function compressed(file, req, res) {
   if (!COMPRESSIBLE.has(extname(file))) return readFileSync(file);
   res.setHeader('Vary', 'Accept-Encoding');
   if (!encoding) return readFileSync(file);
-  const { size, mtimeMs } = statSync(file);
-  const key = `${encoding}:${file}:${size}:${mtimeMs}`;
+  // By the file itself: some disks open it under many spellings of its name.
+  const { dev, ino, size, mtimeMs } = statSync(file);
+  const key = `${encoding}:${dev}:${ino}:${size}:${mtimeMs}`;
   if (!compressedFiles.has(key)) {
     const bytes = readFileSync(file);
     compressedFiles.set(
@@ -71,8 +72,8 @@ export function compressed(file, req, res) {
 const tags = new Map();
 /** A weak tag from the file's contents, worked out once per version on disk. */
 function tagOf(file) {
-  const { size, mtimeMs } = statSync(file);
-  const key = `${file}:${size}:${mtimeMs}`;
+  const { dev, ino, size, mtimeMs } = statSync(file);
+  const key = `${dev}:${ino}:${size}:${mtimeMs}`;
   if (!tags.has(key)) {
     tags.set(key, `W/"${createHash('sha256').update(readFileSync(file)).digest('base64url').slice(0, 22)}"`);
   }

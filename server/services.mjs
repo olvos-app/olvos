@@ -6,7 +6,7 @@ import { countedTransactions } from '../shared/accounts/accountstatus.mjs';
 import { PREFERENCES_KEY } from '../shared/app/preferences.mjs';
 import { SYNC_INTERVALS } from '../shared/app/sourcehealth.mjs';
 import { keptSplit, usualOf } from '../shared/cashflow/monthplan.mjs';
-import { metrics, ownedTransactions } from '../shared/core/domain.mjs';
+import { currencies, metrics, ownedTransactions } from '../shared/core/domain.mjs';
 import { localDate, monthEnd } from '../shared/core/period.mjs';
 import { monthsBack, planFollowed } from '../shared/planning/planfollowed.mjs';
 import { createAgreement } from './access/agreement.mjs';
@@ -146,6 +146,7 @@ export function createServices(
   let rateNeeds = { revision: null, codes: [], from: '' };
   /** `strict`: a day before a currency's first stored rate has no rate for it, rather than the earliest one. */
   async function pastRates(currency, { strict = false } = {}) {
+    if (!Object.hasOwn(currencies, currency)) throw fail('Choose a supported currency.');
     if (!fx.history) return undefined;
     const revision = `${store.dataRevision()}\n${viewerKey()}`;
     if (rateNeeds.revision !== revision) {
@@ -167,7 +168,12 @@ export function createServices(
   const reports = createReports(store);
   const valuations = createValuations(store);
   const importer = createImporter(store, categories, fx);
-  categories.apply(); // existing transactions, e.g. after an upgrade or new merchant data
+  try {
+    categories.apply(); // existing transactions, e.g. after an upgrade or new merchant data
+  } catch (error) {
+    // Saved rules that can't be used leave the categories as they were, never the server stopped.
+    logger.error('categories_not_applied', { error });
+  }
 
   const scheduler = createScheduler({
     store,
@@ -579,7 +585,7 @@ export function createServices(
       return found;
     },
   });
-  const describeHoldings = () => providerFacts.refresh(analytics.instrumentsToDescribe());
+  const describeHoldings = async () => providerFacts.refresh(analytics.instrumentsToDescribe());
   // The followed listings, each holding's own listing found first (and kept), as on Markets: a broker's symbol is often
   // not the listing's. None once the workspace was erased or restored meanwhile.
   const listingsToRead = async () => {

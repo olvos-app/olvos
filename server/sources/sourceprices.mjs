@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Olvos Authors
 // SPDX-License-Identifier: AGPL-3.0-only
 // Daily prices of what is held or was sold: the price service's, or the ones typed by hand in the account that holds it.
-import { currencies } from '../../shared/core/domain.mjs';
-import { addDays } from '../../shared/core/period.mjs';
+import { currencies, dateValid } from '../../shared/core/domain.mjs';
+import { addDays, DAY } from '../../shared/core/period.mjs';
+import { currentViewer } from '../access/viewer.mjs';
 import { typedCloses } from '../connectors/manual/index.mjs';
 import { fail } from '../lib/errors.mjs';
 
@@ -24,6 +25,24 @@ export function createSourcePrices(core) {
   };
   /** Whether a symbol's daily prices are the ones a person entered (no price service is asked for those). */
   const byHand = ({ accountId, symbol, currency }) => typedFor(accountId, symbol, currency) !== null;
+
+  // Prices are kept once for the household, so an answer that is there at once would tell a member what others hold or
+  // held: the first time they ask for one, they wait as long as it takes to fetch it.
+  const asked = new Map();
+  const firstAsked = (symbol, currency) => {
+    const viewer = currentViewer();
+    if (viewer?.role !== 'member') return false;
+    const key = JSON.stringify([viewer.id, symbol.trim().toUpperCase(), currency]);
+    if (!asked.has(key)) {
+      const theirs = JSON.stringify([viewer.id]).slice(0, -1);
+      if ([...asked.keys()].filter(k => k.startsWith(theirs)).length >= 100) {
+        throw fail('That’s the most things to compare with for now. Try again tomorrow.', 429);
+      }
+      asked.set(key, Date.now());
+      setTimeout(() => asked.delete(key), DAY).unref();
+    }
+    return Date.now() - asked.get(key) < 3000;
+  };
 
   return {
     /** Daily closes; for a fund priced by hand in `accountId`, that account's own typed prices. */
@@ -84,14 +103,18 @@ export function createSourcePrices(core) {
         throw fail('Choose something to compare with.');
       }
       if (!Object.hasOwn(currencies, currency)) throw fail('Choose the currency it trades in.');
+      if (!dateValid(from) || !dateValid(to)) throw fail('Choose the dates to compare.');
+      const waits = firstAsked(symbol, currency);
       // Five years at once, so changing the period doesn't mean fetching again.
       const year = Number(timestamp().slice(0, 4));
       const start = [from, `${year - 5}-01-01`].sort()[0];
       priceHistory.track(symbol, currency, start);
       const rows = priceHistory.prices(symbol, currency, from, to);
       const status = priceHistory.status(symbol, currency);
-      if (status === 'missing') return { status, rows: [] };
-      if (rows.length >= 2 && !(whole && priceHistory.pending(symbol, currency))) return { status: 'ready', rows };
+      if (status === 'missing' && !waits) return { status, rows: [] };
+      if (!waits && rows.length >= 2 && !(whole && priceHistory.pending(symbol, currency))) {
+        return { status: 'ready', rows };
+      }
       void priceHistory.sync().catch(() => {});
       return { status: 'loading', rows: [] };
     },

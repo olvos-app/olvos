@@ -20,10 +20,12 @@ export function milestones(rows, { step = null } = {}) {
   if (step) return milestonesAt(known, step);
   // A short history crossing fewer than two steps gets steps sized to how far it moved.
   const peak = Math.max(...known.map(r => r.netWorth));
-  const wide = milestoneStep(peak);
-  if (!wide) return null;
-  const result = milestonesAt(known, wide);
   const moved = peak - Math.min(...known.map(r => r.netWorth));
+  const usual = milestoneStep(peak);
+  if (!usual) return null;
+  // From a debt far larger than what is owned since, the usual step would count a great many.
+  const wide = Math.max(usual, milestoneStep(moved, { most: 200 }) ?? 0);
+  const result = milestonesAt(known, wide);
   const fine = milestoneStep(moved, { most: 6 });
   if (result.reached.length >= 2 || !fine || fine >= wide) return result;
   const closer = milestonesAt(known, fine);

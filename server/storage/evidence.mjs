@@ -26,9 +26,9 @@ export function ledgerDigest(rows) {
     .digest('hex');
 }
 
-/** Require an intact, fully paged observation covering every day, without newer contradictory observations. */
-export function coveredLedger(ledger, coverage, from, to, currency) {
-  const verified = coverage
+/** The observations that are intact, fully paged and not contradicted by a newer one, oldest first. */
+export function verifiedCoverage(ledger, coverage, currency) {
+  return coverage
     .filter(c => {
       if (c.status !== 'complete' || c.dateBasis !== 'booking') return false;
       if (
@@ -47,13 +47,23 @@ export function coveredLedger(ledger, coverage, from, to, currency) {
       );
     })
     .sort((a, b) => a.from.localeCompare(b.from));
+}
+
+/** Which of those observations cover every day from `from` to `to` between them, or null. */
+export function coveringDays(verified, from, to) {
   let next = from;
   const used = [];
   for (const c of verified) {
     if (c.from > next || c.to < next) continue;
     used.push(c);
-    if (c.to >= to) return { rows: ledger.filter(r => r.date >= from && r.date <= to), coverage: used };
+    if (c.to >= to) return used;
     next = addDays(c.to, 1);
   }
   return null;
+}
+
+/** Require an intact, fully paged observation covering every day, without newer contradictory observations. */
+export function coveredLedger(ledger, coverage, from, to, currency) {
+  const used = coveringDays(verifiedCoverage(ledger, coverage, currency), from, to);
+  return used && { rows: ledger.filter(r => r.date >= from && r.date <= to), coverage: used };
 }

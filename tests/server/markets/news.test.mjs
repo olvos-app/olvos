@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { asViewer } from '../../../server/access/viewer.mjs';
 import { createNews, readScores, toneOf } from '../../../server/markets/news.mjs';
 import { headline, NEWS_ADAPTERS } from '../../../server/markets/newsproviders.mjs';
 import { createProviders } from '../../../server/markets/providers.mjs';
@@ -666,3 +667,27 @@ test('the news view is one list across followed listings from what is kept: noth
     assert.deepEqual(await plain.refresh(listings, details, { budget: 2, patient: false, anyNews: true }), { read: 2 });
     assert.equal(looked, 2);
   }));
+
+test('a member past today’s share is told so, and a listing not asked about keeps its tone and stays due', async () => {
+  await setup(async store => {
+    let asked = 0;
+    const providers = { active: () => [{ id: 'marketaux', name: 'Marketaux', apiKey: 'synthetic' }], record: () => {} };
+    const fetchImpl = async () => {
+      asked++;
+      return answer({ data: [] });
+    };
+    const news = createNews(store, { providers, fetchImpl, now: () => new Date(NOW) });
+    const before = { LAST: { score: -0.5, lean: 'negative', count: 3, date: '2026-11-16', at: ago(20) } };
+    store.cache.put('news-tones-v1', before);
+    await asViewer({ id: 'sam', role: 'member' }, async () => {
+      for (let i = 0; i < 60; i++) {
+        assert.equal((await news.merge({ symbol: `S${i}`, news: null })).newsLimited, undefined);
+      }
+      assert.equal((await news.merge({ symbol: 'LAST', news: null })).newsLimited, true);
+    });
+    assert.equal(asked, 60);
+    assert.deepEqual(store.cache.get('news-tones-v1').LAST, before.LAST);
+    await asViewer({ id: 'admin', role: 'admin' }, () => news.merge({ symbol: 'LAST', news: null }));
+    assert.equal(asked, 61);
+  });
+});

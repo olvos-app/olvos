@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 
 import { currencies, minor, plainAmount, toAmount as amountText } from '../../../shared/core/domain.mjs';
 import { DAY } from '../../../shared/core/period.mjs';
-import { buildLots, reinvestmentPair } from '../../../shared/investments/lots.mjs';
+import { buildLots, reinvestmentPairs } from '../../../shared/investments/lots.mjs';
 import { ConnectorError, toAmount } from '../sdk.mjs';
 
 const quantity = value => {
@@ -81,6 +81,7 @@ const undated = what =>
     'invalid_response',
     `Interactive Brokers sent ${what === 'execution' ? 'a trade' : 'a corporate action'} without a valid date. Nothing was imported.`,
   );
+const MAX_ACTIONS = 2_000;
 /** A trade as it was carried out, not a lot, an order or a summary of several. */
 const isExecution = row => !row.levelOfDetail || row.levelOfDetail === 'EXECUTION';
 /** A row that takes back an earlier trade: "BUY (Ca.)", "SELL (Ca.)". */
@@ -94,23 +95,23 @@ export const isCancellation = row =>
 export function standingExecutions(statement, saved) {
   const executions = [].concat(statement.Trades?.Trade || []).filter(isExecution);
   const gone = new Set();
+  const standing = executions.filter(row => !isCancellation(row));
+  const byId = Map.groupBy(standing, row => String(row.tradeID));
+  const byContents = Map.groupBy(standing, row =>
+    [row.conid, row.symbol, row.tradePrice, absolute(row.quantity)].join('|'),
+  );
   for (const row of executions.filter(isCancellation)) {
     // Saved as a trade before cancellations were read: the saved pair cancels out.
     if (saved.has(id(row, 'execution'))) {
       gone.add(row);
       continue;
     }
-    const matches = executions.filter(
-      other =>
-        !isCancellation(other) &&
-        !gone.has(other) &&
-        (row.origTradeID && Number(row.origTradeID)
-          ? String(other.tradeID) === String(row.origTradeID)
-          : other.conid === row.conid &&
-            other.symbol === row.symbol &&
-            other.tradePrice === row.tradePrice &&
-            String(row.buySell).startsWith(other.buySell) &&
-            absolute(other.quantity) === absolute(row.quantity)),
+    const original = row.origTradeID && Number(row.origTradeID);
+    const alike = original
+      ? byId.get(String(row.origTradeID))
+      : byContents.get([row.conid, row.symbol, row.tradePrice, absolute(row.quantity)].join('|'));
+    const matches = (alike ?? []).filter(
+      other => !gone.has(other) && (original || String(row.buySell).startsWith(other.buySell)),
     );
     if (matches.length !== 1 || saved.has(id(matches[0], 'execution'))) continue;
     gone.add(row).add(matches[0]);
@@ -189,19 +190,23 @@ export function flexActivities(statement, cashActivities, { date, decode, curren
       : unsupported(disposal, 'Cash in lieu needs a reported disposed quantity and positive proceeds.');
   });
   const claimed = new Set();
+  const pairOf = reinvestmentPairs(trades);
+  const placeOf = new Map(trades.map((trade, index) => [trade, index]));
+  const named = Map.groupBy(
+    trades.flatMap((trade, index) =>
+      [...new Set([String(executions[index].tradeID), String(trade.externalId)])].map(name => ({ name, trade })),
+    ),
+    row => row.name,
+  );
   for (let index = 0; index < cash.length; index++) {
     const row = rawCash[index];
     if (cash[index].kind !== 'Dividend') continue;
     const nativeCurrency = row.currency || currency;
     const reference = row.tradeID || row.tradeExternalId;
-    const linked = trades.filter(
-      (trade, tradeIndex) =>
-        sameInstrument(trade, { ...identity(row), currency: nativeCurrency }) &&
-        (reference
-          ? String(executions[tradeIndex].tradeID) === String(reference) || trade.externalId === reference
-          : false),
-    );
-    const marked = reinvestment(row) || linked.some(trade => reinvestment(executions[trades.indexOf(trade)]));
+    const linked = (reference ? (named.get(String(reference)) ?? []) : [])
+      .map(found => found.trade)
+      .filter(trade => sameInstrument(trade, { ...identity(row), currency: nativeCurrency }));
+    const marked = reinvestment(row) || linked.some(trade => reinvestment(executions[placeOf.get(trade)]));
     const event = {
       ...cash[index],
       currency: nativeCurrency,
@@ -214,12 +219,12 @@ export function flexActivities(statement, cashActivities, { date, decode, curren
       },
     };
     if (!marked && !positive(row.quantity)) continue;
-    const pair = reinvestmentPair(event, trades);
+    const pair = pairOf(event);
     if (
       !pair.invalid &&
       pair.buy &&
       !claimed.has(pair.buy) &&
-      (reference ? linked.length === 1 : reinvestment(executions[trades.indexOf(pair.buy)]) || reinvestment(row))
+      (reference ? linked.length === 1 : reinvestment(executions[placeOf.get(pair.buy)]) || reinvestment(row))
     ) {
       claimed.add(pair.buy);
       cash[index] = event;
@@ -239,6 +244,10 @@ export function flexActivities(statement, cashActivities, { date, decode, curren
     .sort((left, right) =>
       String(date(left.dateTime || left.reportDate)).localeCompare(String(date(right.dateTime || right.reportDate))),
     );
+  // Each is weighed against the others; no account has as many.
+  if (rows.length > MAX_ACTIONS) {
+    throw new ConnectorError('invalid_response', 'Interactive Brokers sent too many corporate actions to read.');
+  }
   const actions = [];
   const consumed = new Set();
   const duplicateCash = new Set();
@@ -289,7 +298,7 @@ export function flexActivities(statement, cashActivities, { date, decode, curren
         candidate => quantity(candidate.quantity) !== null && minor(candidate.quantity, 12) < 0n,
       );
       const received = siblings.filter(candidate => positive(candidate.quantity));
-      const description = decode(row.actionDescription || row.description || '');
+      const description = decode(String(row.actionDescription || row.description || '').slice(0, 1000));
       const ratio = SPLIT.exec(description);
       let numerator, denominator, previousQuantity;
       if (siblings.length === 2 && old.length === 1 && received.length === 1) {
@@ -297,10 +306,15 @@ export function flexActivities(statement, cashActivities, { date, decode, curren
         denominator = absolute(old[0].quantity);
         previousQuantity = denominator;
         for (const sibling of siblings) {
-          const text = decode(sibling.actionDescription || sibling.description || '');
+          const text = decode(String(sibling.actionDescription || sibling.description || '').slice(0, 1000));
           const stated = SPLIT.exec(text);
           if (
-            /\bSPLIT\b.*\bFOR\b/.test(text) &&
+            /\bFOR\b/.test(
+              text
+                .split(/\bSPLIT\b/)
+                .slice(1)
+                .join(' '),
+            ) &&
             (!stated ||
               !positive(stated[1]) ||
               !positive(stated[2]) ||
@@ -375,6 +389,7 @@ export function flexActivities(statement, cashActivities, { date, decode, curren
           candidate.actionID === row.actionID &&
           date(candidate.dateTime || candidate.reportDate) === actionDate,
       );
+      const parts = new Set(legs);
       // Every part counts: shares plus warrants or rights is not a plain exchange of shares.
       const allStock = legs.every(leg => !leg.assetCategory || leg.assetCategory === 'STK');
       // Cash in lieu of a fraction means the reported quantities are rounded: the ratio can't be read from them.
@@ -382,14 +397,14 @@ export function flexActivities(statement, cashActivities, { date, decode, curren
       const symbols = new Set(legs.map(leg => String(leg.symbol)));
       const fractions = [...rows, ...rawCash].some(
         other =>
-          !legs.includes(other) &&
+          !parts.has(other) &&
           /\bCASH IN LIEU\b/i.test(other.actionDescription || other.description || '') &&
           symbols.has(String(other.symbol)) &&
           Math.abs(Date.parse(String(date(other.dateTime || other.reportDate)).slice(0, 10)) - Date.parse(day)) <=
             7 * DAY,
       );
       // Another row of the same action on another day may carry part of it, such as the cash.
-      const elsewhere = [...rows, ...rawCash].some(other => other.actionID === row.actionID && !legs.includes(other));
+      const elsewhere = [...rows, ...rawCash].some(other => other.actionID === row.actionID && !parts.has(other));
       const out = legs.filter(leg => quantity(leg.quantity) !== null && minor(leg.quantity, 12) < 0n);
       const into = legs.filter(leg => positive(leg.quantity));
       // Amounts in one currency only: legs in two are left unknown, never summed.

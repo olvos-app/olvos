@@ -15,7 +15,7 @@ import { createChanges } from '../storage/changes.mjs';
 import { createBankSignIn } from './banksignin.mjs';
 import { createFileSources } from './filesources.mjs';
 import { createSourceApply } from './sourceapply.mjs';
-import { createSourceCore, NO_RETRY, requireName, SKIP } from './sourcecore.mjs';
+import { createSourceCore, MAX_SOURCES, NO_RETRY, requireName, SKIP } from './sourcecore.mjs';
 import { createSourcePrices } from './sourceprices.mjs';
 import { createSourceReading } from './sourceread.mjs';
 
@@ -26,6 +26,9 @@ export const INTERVAL_MS = {
   daily: DAY,
   weekly: 7 * DAY,
 };
+
+/** Longer than any key, certificate or list of wallet addresses. */
+const MAX_CREDENTIALS = 50_000;
 
 export function createSources(
   store,
@@ -151,7 +154,9 @@ export function createSources(
       const connector = connectors.get(input.providerId);
       if (!connector) throw fail('Unsupported provider.');
       if (connector.manifest.auth.type === 'none') return connectFile(connector, input);
-      const entered = connector.validate(input.credentials ?? input.fields);
+      const typed = input.credentials ?? input.fields;
+      if (JSON.stringify(typed ?? null).length > MAX_CREDENTIALS) throw fail('What was entered is too long.');
+      const entered = connector.validate(typed);
       requireName(input.label);
       const existing = input.connectionId ? get(input.connectionId) : null;
       if (existing && existing.providerId !== input.providerId) throw fail('A source cannot change its provider.');
@@ -162,7 +167,7 @@ export function createSources(
           ? store.sources.credentials(existing.id)
           : null;
       const credentials = before ? connector.reconnect(entered, before) : entered;
-      if (!existing && store.sources.list().length >= 50) {
+      if (!existing && asServer(() => store.sources.list()).length >= MAX_SOURCES) {
         throw fail('Source limit reached. Reconnect an existing source.');
       }
       const redirect = connector.manifest.auth.type === 'redirect';
@@ -345,6 +350,11 @@ export function createSources(
             );
           });
           store.sources.remove(connection.id);
+          // One that another source still reads isn't this person's alone, so it isn't noted as theirs.
+          const inUse = new Set(asServer(() => store.sources.list()).flatMap(archivesOf));
+          for (const archiveId of archivesOf(connection)) {
+            if (!inUse.has(archiveId)) store.history.keepFor(archiveId, whose(connection));
+          }
           return shown.length - going.size;
         });
         const workspace = { ...store.accounts(), transactionCount: store.transactions.count() };

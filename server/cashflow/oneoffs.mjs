@@ -13,6 +13,16 @@ const upperMedian = list => {
   const sorted = [...list].sort((a, b) => a - b);
   return sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
 };
+/** The first place in an ordered list where `test` holds, which it then does for every later one. */
+const lowest = (list, test) => {
+  let [from, to] = [0, list.length];
+  while (from < to) {
+    const middle = (from + to) >> 1;
+    if (test(list[middle])) to = middle;
+    else from = middle + 1;
+  }
+  return from;
+};
 const nameOf = t => (t.counterparty || t.description || '').toLowerCase().trim();
 
 /** Transactions unusually large for this person, largest first, in the reporting currency. */
@@ -36,10 +46,20 @@ export function findOneOffs(all, accounts, { currency = 'EUR', rates = null } = 
   const threshold = upperMedian([...months.values()]) * MONTHS_OF_SPENDING;
   if (!(threshold > 0)) return { threshold: 0, items: [] };
   const sameBill = new Map();
-  for (const t of transactions) sameBill.set(nameOf(t), [...(sameBill.get(nameOf(t)) ?? []), Number(t.amount)]);
-  const repeats = t =>
-    (sameBill.get(nameOf(t)) ?? []).filter(a => Math.abs(a - Number(t.amount)) <= Number(t.amount) * SIMILAR).length >=
-    REPEATS;
+  for (const t of transactions) {
+    const name = nameOf(t);
+    if (!sameBill.has(name)) sameBill.set(name, []);
+    sameBill.get(name).push(Number(t.amount));
+  }
+  for (const amounts of sameBill.values()) amounts.sort((a, b) => a - b);
+  const repeats = t => {
+    const amount = Number(t.amount);
+    const amounts = sameBill.get(nameOf(t));
+    // In order of size, so those alike stand together: the third one from the first alike tells.
+    const first = lowest(amounts, a => amount - a <= amount * SIMILAR);
+    const last = amounts[first + REPEATS - 1];
+    return last !== undefined && last - amount <= amount * SIMILAR;
+  };
   const items = transactions
     .filter(
       t =>

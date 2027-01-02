@@ -27,7 +27,8 @@ export function createStatements(store, { connectors = defaultConnectors } = {})
     const rows = [],
       seen = new Map(),
       provider = store.history.get(archiveId)?.providerId,
-      existingTrades = store.history.records(archiveId, 'trade');
+      closing = trade => `${tradePositionId(trade)}|${trade.closedAt.slice(0, 10)}`,
+      closed = new Set(store.history.records(archiveId, 'trade').map(old => closing(old.record)));
     for (const entry of parsed.entries) {
       const identity = recordIdentity(entry.kind, entry.record),
         saved = store.history.find(archiveId, entry.kind, identity),
@@ -42,15 +43,7 @@ export function createStatements(store, { connectors = defaultConnectors } = {})
             ? 'duplicate'
             : 'conflict'
           : 'new';
-      if (
-        status === 'new' &&
-        entry.kind === 'trade' &&
-        existingTrades.some(
-          old =>
-            tradePositionId(old.record) === tradePositionId(entry.record) &&
-            old.record.closedAt.slice(0, 10) === entry.record.closedAt.slice(0, 10),
-        )
-      ) {
+      if (status === 'new' && entry.kind === 'trade' && closed.has(closing(entry.record))) {
         status = 'conflict';
       }
       seen.set(`${entry.kind}:${identity}`, entry.record);

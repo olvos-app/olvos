@@ -4,12 +4,12 @@
 import { randomUUID } from 'node:crypto';
 
 import { currencies, validateWorkspace } from '../../shared/core/domain.mjs';
-import { currentViewer } from '../access/viewer.mjs';
+import { asServer, currentViewer } from '../access/viewer.mjs';
 import { fail } from '../lib/errors.mjs';
 import { createTurns } from '../lib/turns.mjs';
 import { treasuryCusip } from '../markets/treasuries.mjs';
 import { createManualHoldings } from './manualholdings.mjs';
-import { requireName } from './sourcecore.mjs';
+import { MAX_SOURCES, requireName } from './sourcecore.mjs';
 
 /**
  * What a value rebuilt from history rests on, dated by the evidence itself: the oldest market price (`quotedAt`), the
@@ -59,7 +59,9 @@ export function createFileSources(core) {
         'Start an empty workspace before importing real financial data. Export any changes you want to keep first.',
       );
     }
-    if (store.sources.list().length >= 50) throw fail('Source limit reached. Reconnect an existing source.');
+    if (asServer(() => store.sources.list()).length >= MAX_SOURCES) {
+      throw fail('Source limit reached. Reconnect an existing source.');
+    }
     // There is no manual rate here: a currency without a daily rate can't start a source yet.
     const rate = await fx.toEUR(currency).catch(error => {
       if (!error.noRate) throw error;
@@ -74,7 +76,12 @@ export function createFileSources(core) {
     // Each file-only source gets its own history, so two Revolut accounts never mix.
     const externalId = `${id}:${currency}`;
     return store.transaction(() => {
-      const archiveId = store.history.ensure(connector.manifest.id, externalId, label);
+      const archiveId = store.history.ensure(
+        connector.manifest.id,
+        externalId,
+        label,
+        currentViewer()?.role === 'member' ? currentViewer().id : undefined,
+      );
       const w = store.accounts();
       const account = {
         id: randomUUID(),

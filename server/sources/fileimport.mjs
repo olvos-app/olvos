@@ -7,17 +7,22 @@ import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { history, withValuation } from '../../shared/accounts/valuations.mjs';
 import { CATEGORIES, MAX_SPLITS, SPENDING_CATEGORIES } from '../../shared/cashflow/categories.mjs';
 import { currencies, dateValid, minor, toAmount } from '../../shared/core/domain.mjs';
-import { DAY, localDate } from '../../shared/core/period.mjs';
+import { ADMIN_ID as ADMIN, ownersOf } from '../../shared/core/ownership.mjs';
+import { addDays, localDate } from '../../shared/core/period.mjs';
+import { currentViewer } from '../access/viewer.mjs';
 import { fail } from '../lib/errors.mjs';
 import { isObject, kept, putQuietly } from '../lib/kept.mjs';
 import { createChanges } from '../storage/changes.mjs';
 import { hash } from '../storage/history.mjs';
 import { signature } from '../storage/transactions.mjs';
 import { kindFor, startingCategory } from './cardrows.mjs';
-import { FORMAT_NAMES, readFile } from './fileformats.mjs';
+import { COLUMN_NAMES, DATE_ORDERS, FORMAT_NAMES, MAX_ROWS, readFile, TOO_LONG } from './fileformats.mjs';
 
 const KEY = kept('importMappings', 'imports', isObject);
 const SAMPLE = 5;
+/** How many kinds of file are remembered, and the longest header row one is known by. */
+const MAX_MAPPINGS = 200;
+const MAX_HEADERS = 4000;
 const MAX_PROBLEMS = 5;
 const OVERLAP_DAYS = 3; // a bank and a statement can date one payment a few days apart
 const MOSTLY = 0.7;
@@ -72,6 +77,23 @@ function splitOf(row, decimals) {
 export function createImporter(store, categories, fx, { changes = createChanges(store) } = {}) {
   const mappings = () => store.cache.get(KEY) ?? {};
   const keyOf = headers => headers.join('|').toLowerCase();
+  /** Keeps how this kind of file was read: only what was chosen among its own columns, for the latest files. */
+  function remembered(headers, { dates, decimal, ...columns }) {
+    const key = keyOf(headers);
+    if (key.length > MAX_HEADERS) return;
+    const chosen = Object.entries(columns).filter(
+      ([name, column]) => COLUMN_NAMES.includes(name) && (column === null || headers.includes(column)),
+    );
+    const { [key]: _was, ...others } = mappings();
+    putQuietly(store, KEY, {
+      ...Object.fromEntries(Object.entries(others).slice(1 - MAX_MAPPINGS)),
+      [key]: {
+        ...Object.fromEntries(chosen),
+        ...(DATE_ORDERS.includes(dates) ? { dates } : {}),
+        ...(['.', ','].includes(decimal) ? { decimal } : {}),
+      },
+    });
+  }
 
   /**
    * Payments the account already has from another source: same direction and amount within a few days. Each stored
@@ -97,22 +119,32 @@ export function createImporter(store, categories, fx, { changes = createChanges(
       // format, reworded) overlap, but the last days of the statement before, next to this one's first, don't.
       const dates = rows.map(t => t.date).sort();
       const within = t => t.sourceEvidence?.origin !== 'file' || (t.date >= dates[0] && t.date <= dates.at(-1));
-      const free = store.transactions
+      // By direction, amount and day; each list ends with the first of them, as the ledger has them.
+      const key = (direction, amount, date) => `${direction}|${Number(amount)}|${date}`;
+      const free = new Map();
+      store.transactions
         .forAccount(accountId)
-        .filter(t => !t.pending && within(t) && !taken.has(signature(t)));
+        .filter(t => !t.pending && within(t) && !taken.has(signature(t)))
+        .forEach((t, i) => {
+          const at = key(directionOf(t), t.amount, t.date);
+          if (!free.has(at)) free.set(at, []);
+          free.get(at).push(i);
+        });
+      for (const places of free.values()) places.reverse();
       for (const t of rows) {
         if (store.transactions.exists(t)) continue;
         const direction = directionOf(t);
         // The nearest in date answers, so a reworded export can't pair one payment with its neighbour's twin.
-        const gap = s => Math.abs(Date.parse(s.date) - Date.parse(t.date));
-        let at = -1;
-        free.forEach((s, i) => {
-          if (directionOf(s) !== direction || Number(s.amount) !== Number(t.amount)) return;
-          if (gap(s) <= OVERLAP_DAYS * DAY && (at === -1 || gap(s) < gap(free[at]))) at = i;
-        });
-        if (at === -1) continue;
-        free.splice(at, 1);
-        found.add(t);
+        for (let gap = 0; gap <= OVERLAP_DAYS; gap++) {
+          const near = [addDays(t.date, -gap), addDays(t.date, gap)]
+            .map(date => free.get(key(direction, t.amount, date)))
+            .filter(places => places?.length)
+            .sort((a, b) => a.at(-1) - b.at(-1));
+          if (!near.length) continue;
+          near[0].pop();
+          found.add(t);
+          break;
+        }
       }
     }
     return found;
@@ -125,6 +157,9 @@ export function createImporter(store, categories, fx, { changes = createChanges(
     const file = saved ? readFile(name, text, saved) : peek;
     const used = { ...file.mapping, ...mapping };
     const read = file.read ? file.read(used) : file.rows;
+    if (read.length > MAX_ROWS) {
+      throw fail(TOO_LONG);
+    }
     // Card statements often show purchases as positive. On a card, that reads as money in, so it's offered the other way.
     const destination = known.find(a => a.id === accountId);
     const signed = read.filter(r => !r.kind && r.amount);
@@ -178,7 +213,9 @@ export function createImporter(store, categories, fx, { changes = createChanges(
       let repeat = nth > 1 ? `file:${r.date}:${r.amount}:${nth}` : undefined;
       if (repeat && repeats.has(repeat)) repeat = `${repeat}:${hash([r.description])}`;
       if (repeat) repeats.add(repeat);
-      const externalId = r.externalId ?? repeat;
+      // A bank's own reference can be longer than a row keeps: its hash stands for it, the same each time.
+      const given = r.externalId ?? repeat;
+      const externalId = given?.length > 160 ? `file:${hash([given])}` : given;
       const kind = r.kind ?? kindFor(r.amount < 0, account);
       const row = {
         id: randomUUID(),
@@ -264,15 +301,21 @@ export function createImporter(store, categories, fx, { changes = createChanges(
   const links = () => store.cache.get(LINKS) ?? {};
   /** The account a key belongs to, across the household; `seen`: whether the viewer can see it. */
   function linkedTo(key) {
-    const id = key ? links()[key] : null;
-    if (!id || !store.allAccounts().accounts.some(a => a.id === id)) return null;
+    const saved = key ? links()[key] : null;
+    const id = saved?.id ?? saved;
+    const account = id && store.allAccounts().accounts.find(a => a.id === id);
+    if (!account) return null;
+    // Whoever imports a file can write any account number in it, so someone else's link never leads the admin's
+    // statement into an account that isn't partly theirs.
+    const viewer = currentViewer();
+    if (viewer?.role !== 'member' && !ownersOf(account)[ADMIN] && saved?.by !== ADMIN) return null;
     return { id, seen: store.accounts().accounts.some(a => a.id === id) };
   }
   function link(key, accountId) {
     if (!key) return;
     const kept = new Set(store.allAccounts().accounts.map(a => a.id));
-    const next = Object.fromEntries(Object.entries(links()).filter(([, id]) => kept.has(id)));
-    store.cache.put(LINKS, { ...next, [key]: accountId });
+    const next = Object.fromEntries(Object.entries(links()).filter(([, saved]) => kept.has(saved?.id ?? saved)));
+    store.cache.put(LINKS, { ...next, [key]: { id: accountId, by: currentViewer()?.id ?? ADMIN } });
   }
   const currencyOf = file => (Object.hasOwn(currencies, file.currency ?? '') ? file.currency : null);
   /** A currency the file names that Olvos can't keep: no account can take its amounts. */
@@ -290,7 +333,7 @@ export function createImporter(store, categories, fx, { changes = createChanges(
    */
   function nextBalance(file, account, key) {
     const balance = file.statement?.balance;
-    if (!balance || !key || account.source || links()[key] !== account.id) return null;
+    if (!balance || !key || account.source || linkedTo(key)?.id !== account.id) return null;
     if (currencyOf(file) !== account.currency) return null;
     const amount = amountOf(balance, account.kind, account.currency);
     if (!account.balanceUnknown) return balance.date > account.asOf ? { amount, date: balance.date } : null;
@@ -540,7 +583,7 @@ export function createImporter(store, categories, fx, { changes = createChanges(
         }),
       );
       categories.apply();
-      if (file.needsMapping) putQuietly(store, KEY, { ...mappings(), [keyOf(file.headers)]: used });
+      if (file.needsMapping) remembered(file.headers, used);
       return { added, skipped: skipped + overlap.size };
     },
     /**
@@ -598,7 +641,7 @@ export function createImporter(store, categories, fx, { changes = createChanges(
       );
       categories.apply();
       const { file, used, ...answer } = result;
-      if (file.needsMapping) putQuietly(store, KEY, { ...mappings(), [keyOf(file.headers)]: used });
+      if (file.needsMapping) remembered(file.headers, used);
       return answer;
     },
   };

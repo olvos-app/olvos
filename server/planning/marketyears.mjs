@@ -35,7 +35,8 @@ const COMPOUND_FILE = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe
 
 /** The data file's address on the page, only on the expected file host over HTTPS, or null. */
 export function fileLink(html) {
-  for (const match of String(html).matchAll(/href="([^"]*ie_data\.xls[^"]*)"/gi)) {
+  for (const match of String(html).matchAll(/href="([^"]{1,2000})"/gi)) {
+    if (!/ie_data\.xls/i.test(match[1])) continue;
     const raw = match[1].replace(/&amp;/g, '&');
     try {
       const url = new URL(raw.startsWith('//') ? `https:${raw}` : raw);

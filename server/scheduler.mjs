@@ -6,6 +6,8 @@
 import { INTERVAL_MS } from './sources/sources.mjs';
 
 export const DEFAULT_SYNC = 'daily';
+/** How long one source may hold up the others, and the backups and alerts after them. */
+const PATIENCE_MS = 10 * 60_000;
 
 export function createScheduler({
   store,
@@ -15,6 +17,7 @@ export function createScheduler({
   report = () => {},
   now = () => Date.now(),
   log = () => {},
+  patience = PATIENCE_MS,
 }) {
   const globalInterval = () => store.cache.get('settings')?.syncEvery || DEFAULT_SYNC;
   const intervalOf = connection => {
@@ -46,6 +49,33 @@ export function createScheduler({
       log('background_work_failed', { error });
     }
   }
+  const underWay = new Set(); // sources whose last sync outlasted its pass and is still going
+  /** A source's sync, or 'slow' once it has taken too long: it goes on by itself while the others get their turn. */
+  async function syncInTurn(id) {
+    let timer;
+    let slow = false;
+    const going = sources.sync({ connectionId: id });
+    underWay.add(id);
+    void going
+      .then(
+        result => slow && result.status === 'synced' && step(afterSync),
+        error => slow && log('background_sync_failed', { provider: store.sources.get(id)?.providerId, error }),
+      )
+      .finally(() => underWay.delete(id));
+    try {
+      return await Promise.race([
+        going,
+        new Promise(resolve => {
+          timer = setTimeout(() => {
+            slow = true;
+            resolve({ status: 'slow' });
+          }, patience);
+        }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   /** One pass: sync every source that is due. Returns what happened, for tests and logs. */
   async function tick() {
     if (running) return [];
@@ -54,9 +84,9 @@ export function createScheduler({
     try {
       for (const connection of store.sources.list()) {
         const due = nextSync(connection);
-        if (!due || Date.parse(due) > now()) continue;
+        if (!due || Date.parse(due) > now() || underWay.has(connection.id)) continue;
         try {
-          const result = await sources.sync({ connectionId: connection.id });
+          const result = await syncInTurn(connection.id);
           results.push({ id: connection.id, status: result.status });
           report({ provider: connection.providerId, result: result.status });
         } catch (error) {

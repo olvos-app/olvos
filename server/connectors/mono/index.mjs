@@ -60,7 +60,9 @@ export default defineConnector({
     if (!/^(live|test)_sk_[A-Za-z0-9]{10,}$/.test(secretKey)) {
       throw new ConnectorError('credentials', 'Enter the Mono secret key (starts with live_sk_).');
     }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new ConnectorError('credentials', 'Enter your email address.');
+    if (email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      throw new ConnectorError('credentials', 'Enter your email address.');
+    }
     return { secretKey, email };
   },
   async authorize(ctx) {

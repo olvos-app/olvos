@@ -21,6 +21,7 @@ export const CADENCES = [
 ];
 // A payment within 35% of a bill's latest amount continues it (prices rise, exchange rates move).
 export const AMOUNT_TOLERANCE = 0.35;
+const MAX_BILLS = 500;
 
 /**
  * Payments of one merchant split into bills (one merchant can bill several things): in date order, each
@@ -30,12 +31,16 @@ function bills(items) {
   const groups = [];
   for (const t of [...items].sort((a, b) => a.date.localeCompare(b.date))) {
     const amount = Number(t.amount);
-    const near = groups
-      .map(g => ({ g, gap: Math.abs(amount - Number(g.at(-1).amount)) / Number(g.at(-1).amount) }))
-      .filter(x => x.gap <= AMOUNT_TOLERANCE)
-      .sort((a, b) => a.gap - b.gap)[0];
-    if (near) near.g.push(t);
-    else groups.push([t]);
+    let near = null;
+    let closest = Infinity;
+    for (const group of groups) {
+      const last = Number(group.at(-1).amount);
+      const gap = Math.abs(amount - last) / last;
+      if (gap <= AMOUNT_TOLERANCE && gap < closest) [near, closest] = [group, gap];
+    }
+    if (near) near.push(t);
+    // Nobody is billed this many things by one merchant: what comes after is no bill.
+    else if (groups.length < MAX_BILLS) groups.push([t]);
   }
   return groups;
 }

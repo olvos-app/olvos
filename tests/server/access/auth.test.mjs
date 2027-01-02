@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Opt-in sign-in with an authenticator app: setup, codes, replay protection, recovery codes, reset.
 import assert from 'node:assert/strict';
+import { rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { base32, resetTwoFactor, totp } from '../../../server/access/auth.mjs';
@@ -9,8 +11,9 @@ import { loadConfig } from '../../../server/config.mjs';
 import { createHandler } from '../../../server/http/handler.mjs';
 import { createFX } from '../../../server/markets/fx.mjs';
 import { createSources } from '../../../server/sources/sources.mjs';
+import { createStore } from '../../../server/storage/store.mjs';
 import { client } from '../../lib/http.mjs';
-import { withStore } from '../../lib/store.mjs';
+import { withFolder, withStore } from '../../lib/store.mjs';
 
 test('TOTP matches the RFC 6238 reference values', () => {
   const secret = base32(Buffer.from('12345678901234567890'));
@@ -111,6 +114,77 @@ test('authenticator setup, sign-in with codes, no replays, recovery codes and re
     assert.equal(JSON.stringify(activity).includes(recovery[0]), false);
   });
 });
+
+test('a second sign-in with the password never sees or replaces the authenticator another one sets up', async () => {
+  await withStore(async store => {
+    const config = loadConfig({
+      OLVOS_URL: 'https://olvos.example.com',
+      OLVOS_PASSWORD: 'synthetic horse battery',
+      OLVOS_2FA: 'totp',
+    });
+    const fx = createFX(store);
+    const call = client(createHandler(store, null, createSources(store, { fx }), fx, config));
+    const signIn = async ip =>
+      (await call('/api/auth/login', { body: { password: 'synthetic horse battery' }, ip })).cookie.split(';')[0];
+    const mine = await signIn('10.0.0.3');
+    const theirs = await signIn('10.0.0.4');
+    const enroll = cookie => call('/api/auth/enroll', { body: {}, cookie });
+    const confirm = (cookie, secret) =>
+      call('/api/auth/enroll/confirm', { body: { code: totp(secret, Math.floor(Date.now() / 30_000)) }, cookie });
+    const seen = (await enroll(theirs)).json.secret;
+    const { secret } = (await enroll(mine)).json;
+    assert.notEqual(secret, seen);
+    assert.equal((await enroll(mine)).json.secret, secret, 'the same one while this sign-in lasts');
+    assert.equal((await confirm(mine, seen)).status, 401);
+    assert.equal((await confirm(mine, secret)).status, 200);
+    assert.equal((await enroll(theirs)).status, 401, 'set up already');
+    assert.equal((await confirm(theirs, seen)).status, 400);
+    assert.equal((await signIn('10.0.0.5')).length > 0, true);
+    assert.deepEqual(
+      (await call('/api/auth/login', { body: { password: 'synthetic horse battery' }, ip: '10.0.0.6' })).json,
+      { step: 'code' },
+    );
+  });
+});
+
+test('a changed password or a removed identity ends the sessions it opened, and a restart alone ends none', async () => {
+  await withStore(async store => {
+    const start = env => {
+      const fx = createFX(store);
+      const config = loadConfig({ OLVOS_URL: 'https://olvos.example.com', ...env });
+      return client(createHandler(store, null, createSources(store, { fx }), fx, config));
+    };
+    const old = { OLVOS_PASSWORD: 'synthetic horse battery' };
+    const signed = await start(old)('/api/auth/login', { body: { password: old.OLVOS_PASSWORD } });
+    const cookie = signed.cookie.split(';')[0];
+    const reads = async env => (await start(env)('/api/workspace', { cookie })).status;
+    assert.equal(await reads(old), 200, 'restarted with the same password');
+    assert.equal(JSON.stringify(store.backup.snapshot(true)).includes('admin-sign-in'), false);
+    assert.equal(await reads({ OLVOS_PASSWORD: 'another horse battery' }), 401);
+    assert.equal(await reads(old), 401, 'and putting the old one back revives nothing');
+  });
+});
+
+test('with the key of saved secrets deleted after a leak, the server starts, and earlier sign-ins have ended', () =>
+  withFolder(async folder => {
+    const env = { OLVOS_URL: 'https://olvos.example.com', OLVOS_PASSWORD: 'synthetic horse battery' };
+    const during = async run => {
+      const store = createStore(folder);
+      try {
+        const fx = createFX(store);
+        return await run(client(createHandler(store, null, createSources(store, { fx }), fx, loadConfig(env))));
+      } finally {
+        store.close();
+      }
+    };
+    const signIn = call => call('/api/auth/login', { body: { password: env.OLVOS_PASSWORD } });
+    const cookie = (await during(signIn)).cookie.split(';')[0];
+    rmSync(join(folder, 'source-key'));
+    for (let times = 0; times < 2; times++) {
+      await during(async call => assert.equal((await call('/api/workspace', { cookie })).status, 401));
+    }
+    assert.equal((await during(signIn)).status, 200);
+  }));
 
 test('knowing the password buys no extra tries at the code: signing in again doesn’t clear the wrong ones', async () => {
   await withStore(async store => {

@@ -5,6 +5,8 @@ import { currencies, dateValid, LOT_METHODS, minor, plainAmount, toAmount } from
 import { DAY } from '../core/period.mjs';
 
 const UNIT = 10n ** 12n;
+/** How much matching one listing may take: far more than any person's trades, and a moment's work. */
+const MAX_STEPS = 20_000_000;
 const DECIMAL = /^\d{1,12}(?:\.\d{1,12})?$/;
 const rounded = (value, divisor) => (value + divisor / 2n) / divisor;
 const quantityText = value => plainAmount(value, 12);
@@ -31,22 +33,33 @@ const relevant = event =>
   event.corporateAction ||
   isReinvestment(event);
 const positive = value => typeof value === 'string' && DECIMAL.test(value) && minor(value, 12) > 0n;
+function* fromEnd(list) {
+  for (let i = list.length - 1; i >= 0; i--) yield list[i];
+}
 const gcd = (left, right) => (right ? gcd(right, left % right) : left);
 
-export function reinvestmentPair(event, events) {
+/** Finds the buy a reinvested dividend paid for among `events`, which are gone through once for all of them. */
+export function reinvestmentPairs(events) {
+  const buys = new Map();
+  const add = (key, event) => buys.set(key, [...(buys.get(key) ?? []), event].slice(0, 2)); // two already settle nothing
+  const contents = e =>
+    positive(e.quantity) && positive(e.price)
+      ? ['same', e.symbol, e.date?.slice(0, 10), e.currency, minor(e.quantity, 12), minor(e.price, 12)].join('|')
+      : null;
+  for (const event of events) {
+    if (event.kind !== 'TradeOpen') continue;
+    if (event.externalId) add(`id|${event.symbol}|${event.externalId}`, event);
+    if (contents(event)) add(contents(event), event);
+  }
+  return event => {
+    const reference = event.corporateAction?.tradeExternalId;
+    return paired(event, buys.get(reference ? `id|${event.symbol}|${reference}` : contents(event)) ?? []);
+  };
+}
+
+function paired(event, candidates) {
   const reference = event.corporateAction?.tradeExternalId;
   const sameDecimal = (left, right) => positive(left) && positive(right) && minor(left, 12) === minor(right, 12);
-  const candidates = events.filter(
-    candidate =>
-      candidate.kind === 'TradeOpen' &&
-      candidate.symbol === event.symbol &&
-      (reference
-        ? candidate.externalId === reference
-        : candidate.date?.slice(0, 10) === event.date.slice(0, 10) &&
-          candidate.currency === event.currency &&
-          sameDecimal(candidate.quantity, event.quantity) &&
-          sameDecimal(candidate.price, event.price)),
-  );
   if (candidates.length > 1 || (reference && candidates.length !== 1)) return { invalid: true };
   const buy = candidates[0];
   if (
@@ -82,7 +95,7 @@ const isFraction = event =>
  */
 function roundedExchanges(events) {
   const near = (left, right) => left !== null && right !== null && Math.abs(left - right) <= 7;
-  const fractions = events.filter(isFraction);
+  const fractions = Map.groupBy(events.filter(isFraction), event => event.symbol);
   const legs = events
     .filter(event => ['exchange', 'exchangeIn'].includes(actionType(event)))
     .map(event => ({
@@ -92,32 +105,41 @@ function roundedExchanges(events) {
       day: dayNumber(event.date),
     }));
   // A fraction left by a split of the same listing, split and cash both before the exchange, is that split's own.
-  const splits = events.filter(event => actionType(event) === 'split');
+  const splits = Map.groupBy(
+    events.filter(event => actionType(event) === 'split'),
+    event => event.symbol,
+  );
+  const next = Map.groupBy(legs, leg => leg.from);
+  let steps = 0;
   const explained = (fraction, day) => {
     const paid = dayNumber(fraction.date);
     return (
       paid < day &&
-      splits.some(split => {
+      (splits.get(fraction.symbol) ?? []).some(split => {
         const done = dayNumber(split.date);
-        return split.symbol === fraction.symbol && done !== null && done <= paid && near(done, paid);
+        steps++;
+        return done !== null && done <= paid && near(done, paid);
       })
     );
   };
   const refused = new Set();
-  for (const leg of fractions.length ? legs : []) {
+  for (const leg of fractions.size ? legs : []) {
+    // More than can be followed: not one of them is trusted.
+    if (steps > MAX_STEPS) return new Set(legs.map(each => each.key));
     const later = new Set([leg.to]);
     // A set also visits what is added to it on the way, so a chain is followed to its end.
     for (const symbol of later) {
-      for (const next of legs) {
-        if (next.from === symbol && next.day >= leg.day && near(next.day, leg.day)) later.add(next.to);
+      for (const on of next.get(symbol) ?? []) {
+        steps++;
+        if (on.day >= leg.day && near(on.day, leg.day)) later.add(on.to);
       }
     }
     if (
-      fractions.some(
-        event =>
-          (event.symbol === leg.from || later.has(event.symbol)) &&
-          near(dayNumber(event.date), leg.day) &&
-          !explained(event, leg.day),
+      [...later.add(leg.from)].some(symbol =>
+        (fractions.get(symbol) ?? []).some(event => {
+          steps++;
+          return near(dayNumber(event.date), leg.day) && !explained(event, leg.day);
+        }),
       )
     ) {
       refused.add(leg.key);
@@ -137,14 +159,45 @@ function calculate(events, symbol, currency, method, refused, incoming = new Map
   const unitCost = (cost, quantity) =>
     plainAmount(rounded(cost * UNIT * UNIT, quantity * 10n ** BigInt(precision)), 12);
   const open = [];
+  // Kept as it goes, so a sale doesn't count every open lot again; null when an action changed the lots.
+  let units = 0n;
+  const heldNow = () => (units ??= open.reduce((sum, lot) => sum + lot.quantity, 0n));
+  // Under average, every lot's cost is its share of one pool. The shares follow from the pool and the quantities alone,
+  // so they are worked out when something needs them, not again at every buy.
+  let unspread = false;
+  const spread = () => {
+    if (!unspread) return;
+    unspread = false;
+    let totalCost = open.reduce((sum, lot) => sum + lot.cost, 0n);
+    let totalQuantity = open.reduce((sum, lot) => sum + lot.quantity, 0n);
+    for (const lot of open) {
+      lot.cost = (totalCost * lot.quantity) / totalQuantity;
+      totalCost -= lot.cost;
+      totalQuantity -= lot.quantity;
+    }
+    // An open question in part of the pool is in all of it.
+    if (open.some(lot => lot.basisPending)) for (const lot of open) lot.basisPending = true;
+  };
+  let anyPending = false;
+  let pairOf = null;
+  let steps = 0;
   // Shares sold short and not yet bought back: what each sale brought in is its basis.
   const shorts = [];
   const disposals = [];
   const corporateActions = [];
   const reinvestedBuys = new Set();
-  for (const saved of events) {
+  for (const [place, saved] of events.entries()) {
     let event = saved;
     const type = actionType(event);
+    // First in, first out and last in, first out stop at the lots a sale takes; a sale under the others weighs every one.
+    const weighsAll = type || (event.kind === 'TradeClose' && ['average', 'hifo'].includes(method));
+    steps += weighsAll ? open.length * 4 + 1 : 1;
+    if (shorts.length) steps += shorts.length * 2;
+    if (steps > MAX_STEPS) return unknown(symbol, currency, 'too many trades');
+    if (type) {
+      units = null;
+      spread();
+    }
     if (event.corporateAction && !type) return unknown(symbol, currency, 'corporate action');
     if (type === 'unknown' && event.corporateAction.reason) {
       return unknown(symbol, currency, event.corporateAction.reason);
@@ -190,7 +243,7 @@ function calculate(events, symbol, currency, method, refused, incoming = new Map
     if (short && method === 'hifo') {
       return unknown(symbol, currency, 'highest-cost matching has no meaning for short sales');
     }
-    const action = { id: event.externalId ?? `action:${events.indexOf(saved)}`, date: event.date, type };
+    const action = { id: event.externalId ?? `action:${place}`, date: event.date, type };
     let allocatedBasis = null;
     let cashProceeds = null;
     if (type === 'exchange' || type === 'exchangeIn') {
@@ -266,19 +319,11 @@ function calculate(events, symbol, currency, method, refused, incoming = new Map
       }
       incoming.delete(exchangeKey(event));
       // Oldest first, as bought: matching a later sale follows the original acquisition dates.
-      open.push(...arriving);
+      for (const lot of arriving) open.push(lot);
+      if (arriving.some(lot => lot.basisPending)) anyPending = true;
       open.sort((left, right) => String(left.date).localeCompare(String(right.date)));
-      if (method === 'average') {
-        let totalCost = open.reduce((sum, lot) => sum + lot.cost, 0n);
-        let totalQuantity = open.reduce((sum, lot) => sum + lot.quantity, 0n);
-        for (const lot of open) {
-          lot.cost = (totalCost * lot.quantity) / totalQuantity;
-          totalCost -= lot.cost;
-          totalQuantity -= lot.quantity;
-        }
-        // One pooled cost: an open question in part of it is in all of it.
-        if (open.some(lot => lot.basisPending)) for (const lot of open) lot.basisPending = true;
-      }
+      unspread = method === 'average';
+      spread();
       corporateActions.push({
         ...action,
         other: reported.fromSymbol,
@@ -334,7 +379,8 @@ function calculate(events, symbol, currency, method, refused, incoming = new Map
       if (type && type !== 'reinvestment') return unknown(symbol, currency, 'unsupported dividend action');
       if (!positive(event.quantity)) return unknown(symbol, currency, 'unknown reinvestment quantity');
       if (!positive(event.price)) return unknown(symbol, currency, 'unknown reinvestment price');
-      const pair = reinvestmentPair(event, events);
+      pairOf ??= reinvestmentPairs(events);
+      const pair = pairOf(event);
       if (pair.invalid) return unknown(symbol, currency, 'ambiguous reinvestment buy');
       corporateActions.push({ ...action, type: 'reinvestment', label: 'Dividend reinvestment' });
       if (pair.buy) {
@@ -416,7 +462,7 @@ function calculate(events, symbol, currency, method, refused, incoming = new Map
       const proceeds = principal - fees;
       shorts.push({
         date: event.date,
-        id: event.externalId ?? `${symbol}:${events.indexOf(saved)}`,
+        id: event.externalId ?? `${symbol}:${place}`,
         quantity,
         proceeds,
         originalQuantity: quantity,
@@ -490,31 +536,22 @@ function calculate(events, symbol, currency, method, refused, incoming = new Map
       const cost = allocatedBasis ?? principal + fees;
       open.push({
         date: event.date,
-        id: event.externalId ?? String(events.indexOf(saved)),
+        id: event.externalId ?? String(place),
         quantity,
         cost,
         originalCost: cost,
         originalQuantity: quantity,
       });
-      if (method === 'average') {
-        let totalCost = open.reduce((sum, lot) => sum + lot.cost, 0n);
-        let totalQuantity = open.reduce((sum, lot) => sum + lot.quantity, 0n);
-        for (const lot of open) {
-          lot.cost = (totalCost * lot.quantity) / totalQuantity;
-          totalCost -= lot.cost;
-          totalQuantity -= lot.quantity;
-        }
-        if (open.some(lot => lot.basisPending)) for (const lot of open) lot.basisPending = true;
-      }
+      if (units !== null) units += quantity;
+      unspread = method === 'average';
       continue;
     }
-    const held = open.reduce((sum, lot) => sum + lot.quantity, 0n);
+    const held = heldNow();
     if (quantity > held) return unknown(symbol, currency, 'missing opening position');
     if (principal < fees) return unknown(symbol, currency, 'fees exceed proceeds');
-    const poolCost = open.reduce((sum, lot) => sum + lot.cost, 0n);
+    const poolCost = method === 'average' ? open.reduce((sum, lot) => sum + lot.cost, 0n) : 0n;
     const costBasis = method === 'average' ? rounded(poolCost * quantity, held) : null;
-    const ordered = [...open];
-    if (method === 'lifo') ordered.reverse();
+    const ordered = method === 'hifo' ? [...open] : method === 'lifo' ? fromEnd(open) : open;
     if (method === 'hifo') {
       ordered.sort((left, right) => {
         const difference = right.originalCost * left.originalQuantity - left.originalCost * right.originalQuantity;
@@ -529,7 +566,7 @@ function calculate(events, symbol, currency, method, refused, incoming = new Map
     const matched = [];
     // Which lots a sale takes can itself depend on a merger lot's open cost or date, except first in, first out: while
     // any is held, the whole sale shares the question.
-    const pendingSale = method !== 'fifo' && open.some(lot => lot.basisPending);
+    const pendingSale = anyPending && method !== 'fifo' && open.some(lot => lot.basisPending);
     for (const lot of ordered) {
       if (!left) break;
       const take =
@@ -561,8 +598,19 @@ function calculate(events, symbol, currency, method, refused, incoming = new Map
         remainingCost -= lot.cost;
         remainingQuantity -= lot.quantity;
       }
+      unspread = false;
     }
-    for (let index = open.length - 1; index >= 0; index--) if (!open[index].quantity) open.splice(index, 1);
+    if (method === 'fifo') {
+      const kept = open.findIndex(lot => lot.quantity);
+      open.splice(0, kept < 0 ? open.length : kept);
+    } else if (method === 'lifo') {
+      while (open.length && !open.at(-1).quantity) open.pop();
+    } else {
+      const kept = open.filter(lot => lot.quantity);
+      open.length = 0;
+      for (const lot of kept) open.push(lot);
+    }
+    units = held - quantity;
     // Which lots are left is then part of the same question, until none are.
     if (pendingSale) for (const lot of open) lot.basisPending = true;
     disposals.push({
@@ -577,6 +625,7 @@ function calculate(events, symbol, currency, method, refused, incoming = new Map
       lots: matched,
     });
   }
+  spread();
   const quantity = open.reduce((sum, lot) => sum + lot.quantity, 0n);
   const cost = open.reduce((sum, lot) => sum + lot.cost, 0n);
   const shortQuantity = shorts.reduce((sum, lot) => sum + lot.quantity, 0n);

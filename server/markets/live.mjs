@@ -7,6 +7,8 @@ const FEED = 'wss://ws-feed.exchange.coinbase.com';
 export const PAIR = /^[A-Z0-9]{2,10}-(USD|EUR|GBP|USDC|USDT)$/;
 const MAX_PAIRS = 20;
 const MAX_CLIENTS = 50;
+/** Open at once for one person: a page or two on each of their devices. */
+const MAX_EACH = 8;
 const HEARTBEAT_MS = 25_000;
 /** A last price older than this isn't given to a page that opens: it would pass for live. */
 const LAST_FOR_MS = 60_000;
@@ -34,6 +36,7 @@ export function createLive({
   now = () => Date.now(),
   throttle = 1000,
 } = {}) {
+  const each = new Map(); // person → how many streams they have open
   const pairs = new Map(); // pair → { clients: Set<res>, last, sentAt }
   let socket = null;
   let open = false;
@@ -116,7 +119,7 @@ export function createLive({
   }
 
   /** Server-sent events for one pair: `price` as it changes, `unavailable` when the feed doesn't trade it. */
-  function stream(req, res, symbol) {
+  function stream(req, res, symbol, person = null) {
     const pair = String(symbol ?? '').toUpperCase();
     const refuse = (status, error) => {
       res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
@@ -128,6 +131,8 @@ export function createLive({
     if (clients >= MAX_CLIENTS || (!pairs.has(pair) && pairs.size >= MAX_PAIRS)) {
       return refuse(429, 'Too many live prices open.');
     }
+    if ((each.get(person) ?? 0) >= MAX_EACH) return refuse(429, 'Too many live prices open.');
+    each.set(person, (each.get(person) ?? 0) + 1);
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
     res.write(': live\n\n');
     let entry = pairs.get(pair);
@@ -139,12 +144,24 @@ export function createLive({
     entry.clients.add(res);
     if (entry.last && now() - Date.parse(entry.last.at) < LAST_FOR_MS) send(res, 'price', entry.last);
     connect();
-    const heartbeat = setInterval(() => res.write(': ping\n\n'), HEARTBEAT_MS);
-    heartbeat.unref?.();
-    req.on('close', () => {
+    let left = false;
+    const gone = () => {
+      if (left) return;
+      left = true;
       clearInterval(heartbeat);
+      if (each.get(person) > 1) each.set(person, each.get(person) - 1);
+      else each.delete(person);
       leave(pair, res);
-    });
+    };
+    // Written only while the page still listens: a write after the end would stop the server.
+    const heartbeat = setInterval(
+      () => (res.writableEnded || res.destroyed ? gone() : res.write(': ping\n\n')),
+      HEARTBEAT_MS,
+    );
+    heartbeat.unref?.();
+    req.on('close', gone);
+    res.on?.('close', gone);
+    res.on?.('error', gone);
   }
 
   return { stream, watching: () => [...pairs.keys()] };

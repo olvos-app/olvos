@@ -309,6 +309,7 @@ export function createMonthlyPlan(
       const plan = saved();
       const month = today().slice(0, 7);
       const current = new Map(rebase(plan.lines, plan.log, month).map(l => [l.id, l]));
+      const known = new Set(store.accounts().accounts.map(account => account.id));
       const clean = lines.map(input => {
         const name = String(input.name ?? '').trim();
         if (!name || name.length > 80) throw fail('Give each line a name (up to 80 characters).');
@@ -317,10 +318,7 @@ export function createMonthlyPlan(
         }
         const before = current.get(input.id);
         const accountIds = input.accountIds ?? before?.accountIds ?? [];
-        if (
-          !Array.isArray(accountIds) ||
-          accountIds.some(id => !store.accounts().accounts.some(account => account.id === id))
-        ) {
+        if (!Array.isArray(accountIds) || accountIds.length > known.size || accountIds.some(id => !known.has(id))) {
           throw fail('Choose existing accounts for each plan line.');
         }
         const isin = input.isin ? String(input.isin).toUpperCase() : undefined;

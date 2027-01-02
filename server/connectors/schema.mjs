@@ -24,13 +24,15 @@ function amountValid(value, currency, { signed = false } = {}) {
 
 /** Leaves out accounts in a currency Olvos can't count, with their rows and a warning, so the others still sync. */
 function supported(snapshot) {
+  if (snapshot.accounts.length > 5_000) return snapshot; // refused below
   const other = snapshot.accounts.filter(a => /^[A-Z]{3}$/.test(a?.currency) && !Object.hasOwn(currencies, a.currency));
   if (!other.length || other.length === snapshot.accounts.length) return snapshot;
+  const unsupported = new Set(other);
   const left = new Set(other.map(a => a.externalId));
   const ours = row => !left.has(row.accountExternalId);
   return {
     ...snapshot,
-    accounts: snapshot.accounts.filter(a => !other.includes(a)),
+    accounts: snapshot.accounts.filter(a => !unsupported.has(a)),
     ...(Array.isArray(snapshot.transactions) ? { transactions: snapshot.transactions.filter(ours) } : {}),
     ...(Array.isArray(snapshot.transactionCoverage)
       ? { transactionCoverage: snapshot.transactionCoverage.filter(ours) }

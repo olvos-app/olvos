@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 
 import { isOverdraftId } from '../../shared/accounts/overdraft.mjs';
 import { DAY } from '../../shared/core/period.mjs';
-import { currentViewer } from '../access/viewer.mjs';
+import { asServer, currentViewer } from '../access/viewer.mjs';
 import { validateSnapshot } from '../connectors/schema.mjs';
 import { fail } from '../lib/errors.mjs';
 import { NO_RETRY, SKIP } from './sourcecore.mjs';
@@ -47,7 +47,45 @@ export function createSourceReading(core) {
     mappedIn,
     syncedAccounts,
     markMaturities,
+    anothers,
+    forViewer,
   } = core;
+  /**
+   * Reads a connection's accounts, and refuses what isn't its owner's to read into: an account another source already
+   * reads, and for a member one that is another person's here, whose saved history this would open. An exchange that
+   * gives its accounts no name calls everyone's the same: a second person's is read again under a name of its own.
+   */
+  async function readAccounts(connection, extra) {
+    const connector = connectorFor(connection);
+    const read = async from => validateSnapshot(await connector.read(context(from, extra)));
+    const taken = snapshot => snapshot.accounts.some(a => anothers(connection, a.externalId));
+    let own = connection;
+    let snapshot = await read(own);
+    const linked = Object.keys(own.accountMappings ?? {}).length > 0;
+    if (connector.unnamedAccounts && !own.accountKey && !linked && taken(snapshot)) {
+      own = { ...own, accountKey: randomUUID().slice(0, 8) };
+      snapshot = await read(own);
+    }
+    const names = snapshot.accounts.map(a => a.externalId);
+    const readElsewhere = asServer(() => store.sources.list()).some(
+      c =>
+        c.id !== own.id &&
+        c.providerId === own.providerId &&
+        c.status !== 'disconnected' &&
+        c.externalAccountIds?.some(id => names.includes(id)),
+    );
+    if (readElsewhere) {
+      throw fail(
+        'This account is already connected through another source. Use that source to avoid counting it twice.',
+      );
+    }
+    if (own.person && taken(snapshot)) {
+      throw fail(
+        'This account, or history saved from it, is already in this household. Ask its admin to connect it and share it with you.',
+      );
+    }
+    return { snapshot, connection: own };
+  }
   /** When to read again after a fault that can pass: later each time, and never more often than the source allows. */
   function retryLater(connection, connector) {
     const failedReads = (connection.failedReads ?? 0) + 1;
@@ -106,7 +144,7 @@ export function createSourceReading(core) {
 
   async function preview(input) {
     return locked(input.connectionId, async () => {
-      const connection = get(input.connectionId);
+      let connection = get(input.connectionId);
       const connector = connectorFor(connection);
       const generation = store.generation();
       if (connection.status === 'disconnected') throw fail('Reconnect this source before refreshing.');
@@ -117,38 +155,22 @@ export function createSourceReading(core) {
       }
       const startedAt = timestamp();
       try {
-        const snapshot = validateSnapshot(
-          await connector.read(
-            context(connection, {
-              // With what was saved of its history: a connector that reads balances and history together does it here,
-              // and stops at, or goes on from, where the last sync got to.
-              previous: {
-                ...(connector.details ? store.sources.details(connection.id) : null),
-                ...readSoFar(connection),
-              },
-              savedActivities: () => savedActivities(connection),
-              psu: input.psu,
-            }),
-          ),
-        );
+        const found = await readAccounts(connection, {
+          // With what was saved of its history: a connector that reads balances and history together does it here,
+          // and stops at, or goes on from, where the last sync got to.
+          previous: {
+            ...(connector.details ? store.sources.details(connection.id) : null),
+            ...readSoFar(connection),
+          },
+          savedActivities: () => savedActivities(connection),
+          psu: input.psu,
+        });
+        const { snapshot } = found;
         if (generation !== store.generation()) {
           throw fail('The workspace was restored during this read. Refresh again.', 409);
         }
+        connection = found.connection;
         const externalIds = snapshot.accounts.map(a => a.externalId);
-        const duplicate = store.sources
-          .list()
-          .some(
-            c =>
-              c.id !== connection.id &&
-              c.providerId === connection.providerId &&
-              c.status !== 'disconnected' &&
-              c.externalAccountIds?.some(id => externalIds.includes(id)),
-          );
-        if (duplicate) {
-          throw fail(
-            'This account is already connected through another source. Use that source to avoid counting it twice.',
-          );
-        }
         const result = {
           id: randomUUID(),
           connectionId: connection.id,
@@ -161,7 +183,7 @@ export function createSourceReading(core) {
           const archiveIds = Object.fromEntries(
             snapshot.accounts.map(a => [
               a.externalId,
-              store.history.ensure(connection.providerId, a.externalId, connection.label),
+              store.history.ensure(connection.providerId, a.externalId, connection.label, connection.person),
             ]),
           );
           store.sources.putPreview(result);
@@ -210,10 +232,20 @@ export function createSourceReading(core) {
     return locked(input.connectionId, async () => {
       let connection = get(input.connectionId);
       const connector = connectorFor(connection);
+      // Linked before histories had an owner: nothing is read from it, or into it, until its accounts are read anew.
+      if (connection.person && (connection.externalAccountIds ?? []).some(id => anothers(connection, id))) {
+        throw fail('Sync this source first.', 409);
+      }
       const generation = store.generation();
       const cached = store.sources.details(connection.id);
       // A connection shared with others whose details aren't split by account: a member has none to see, and asking
       // the provider again wouldn't change that.
+      const viewer = currentViewer();
+      // Someone else's source: what is saved of an account they share, and the provider is never asked for them.
+      if (viewer?.role === 'member' && connection.person !== viewer.id) {
+        const { archiveId } = forViewer(connection);
+        return archiveId ? store.history.compose(archiveId, cached) : cached?.accounts ? cached : null;
+      }
       const on = accounts => accounts.filter(a => a.source?.connectionId === connection.id).length;
       if (
         !cached &&
@@ -232,13 +264,13 @@ export function createSourceReading(core) {
       const startedAt = timestamp();
       try {
         if (!connection.identityVerified || !connection.archiveId) {
-          const snapshot = validateSnapshot(await connector.read(context(connection)));
+          const { snapshot, connection: own } = await readAccounts(connection);
           if (generation !== store.generation()) throw fail('The workspace was restored. Refresh again.', 409);
           if (snapshot.accounts.length !== 1) throw fail('Choose a source account before reading details.');
           const externalId = snapshot.accounts[0].externalId;
           connection = {
-            ...connection,
-            archiveId: store.history.ensure(connection.providerId, externalId, connection.label),
+            ...own,
+            archiveId: store.history.ensure(own.providerId, externalId, own.label, own.person),
             externalAccountIds: [externalId],
             identityVerified: true,
           };
