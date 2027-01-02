@@ -164,7 +164,7 @@ If the server runs out, **Settings → Data & backups** says so, and it waits 12
 - **A saved list or setting this version can't read** never stops a backup: it stays in the file, everything else is
   restored without it. Settings names what it is after a backup by hand, beside the last test restore and in the restore
   review. The log says `backup_values_unread`.
-- **They include saved provider keys**, encrypted like the rest.
+- **They include saved keys** (sources, the AI assistant, market data and price links), encrypted like the rest.
 
 By default they sit on the same disk as the data, so they protect against mistakes and bad upgrades, not a lost disk.
 Keep `DATA_DIR` out of folders that sync software uploads: it holds the live data unencrypted.

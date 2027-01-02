@@ -377,22 +377,8 @@ function CashFlowPage() {
           }}
         />
       )}
-      {dialog === 'oneoffs' && (
-        <ReviewOneOffs
-          onClose={changed => {
-            setDialog('');
-            if (changed) void reload();
-          }}
-        />
-      )}
-      {dialog === 'matches' && (
-        <ReviewMatches
-          onClose={changed => {
-            setDialog('');
-            if (changed) void reload();
-          }}
-        />
-      )}
+      {dialog === 'oneoffs' && <ReviewOneOffs onClose={() => setDialog('')} onChanged={() => void reload()} />}
+      {dialog === 'matches' && <ReviewMatches onClose={() => setDialog('')} onChanged={() => void reload()} />}
       {dialog === 'sort' && <SortUncategorized onClose={() => setDialog('')} onChanged={() => void reload()} />}
       {explaining && (
         <FlowExplain

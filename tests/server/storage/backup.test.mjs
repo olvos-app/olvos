@@ -9,6 +9,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+import { createAssistant } from '../../../server/assistant/assistant.mjs';
+import { createPriceFeeds } from '../../../server/markets/pricefeeds.mjs';
+import { createProviders } from '../../../server/markets/providers.mjs';
 import { createSources } from '../../../server/sources/sources.mjs';
 import { createBackups, validateBackup } from '../../../server/storage/backup.mjs';
 import { ledgerDigest } from '../../../server/storage/evidence.mjs';
@@ -89,6 +92,56 @@ test('a bank’s keys, with the accounts its sign-in shared beside them, come ba
       assert.deepEqual(target.sources.credentials(c.id), kept);
     });
   }));
+test('the assistant’s, market data and price link keys work on the server a complete backup is restored to', async () =>
+  setup(source =>
+    setup(async target => {
+      source.save(emptyWorkspace());
+      target.save(emptyWorkspace());
+      createAssistant(source).configure({ id: 'openai', key: 'synthetic-ai-key', model: 'synthetic', active: true });
+      createProviders(source).setKey({ id: 'finnhub', key: 'synthetic-market-key' });
+      const link = { symbol: 'SYNFUND', currency: 'EUR' };
+      const sent = [];
+      const feedsOf = store =>
+        createPriceFeeds(store, {
+          enabled: () => true,
+          held: () => true,
+          applyPrice: async () => {},
+          readText: async (_url, { headers }) => {
+            sent.push(headers[0].value);
+            return '{"nav":"12.34"}';
+          },
+        });
+      feedsOf(source).save({
+        ...link,
+        feed: {
+          url: 'https://fund.example.com/nav.json',
+          format: 'json',
+          pricePath: 'nav',
+          currency: 'EUR',
+          multiplier: '1',
+          headers: [{ name: 'X-Api-Key', value: 'synthetic-link-key' }],
+        },
+      });
+      const moved = async includeCredentials => {
+        const backup = await createBackups(source).export({ password, includeCredentials });
+        const backups = createBackups(target);
+        await backups.restore({ backup, password, ...(await backups.inspect({ backup, password })) });
+        return {
+          assistant: createAssistant(target).providers().active,
+          market: createProviders(target)
+            .list()
+            .find(p => p.id === 'finnhub').hasKey,
+        };
+      };
+      assert.deepEqual(await moved(false), { assistant: null, market: false }, 'left out when keys are');
+      assert.deepEqual(await moved(true), { assistant: 'openai', market: true });
+      assert.equal((await feedsOf(target).check(link)).price, '12.34');
+      assert.deepEqual(sent, ['synthetic-link-key'], 'a price link keeps its header');
+      const kept = JSON.stringify(target.backup.snapshot());
+      assert.ok(!/synthetic-(ai|market|link)-key/.test(kept), 'sealed again');
+    }),
+  ));
+
 test('a backup that would be refused names the part, in the message and the log', async () =>
   setup(async store => {
     const { connection: c } = await populated(store);

@@ -102,6 +102,20 @@ test('regular income counts, a one-off windfall does not, and one-offs leave usu
   assert.ok(Math.abs(r.end.balance - (1000 + 2000 - 304.4 * (30 / 30.44))) < 0.01);
 });
 
+test('money paid back every month is less spending, never pay', () => {
+  const transactions = ['HOTEL', 'AIRLINE', 'CINEMA', 'GARAGE', 'FLORIST'].flatMap((shop, i) => {
+    const bought = row(`${months[i]}-04`, shop, '100.00');
+    return [bought, { ...row(`${months[i]}-05`, 'ALEX', '100.00', 'Income'), refundOf: bought.id }];
+  });
+  const input = { meta: { accounts: [account()] }, transactions, currency: 'EUR', today };
+  assert.equal(payDays(input), null);
+  // Someone's pay beside it is still found.
+  const pay = months.map(m => row(`${m}-25`, 'ACME PAY', '2000.00', 'Income', 'Salary'));
+  assert.equal(payDays({ ...input, transactions: [...transactions, ...pay] }).name, 'Acme Pay');
+  const r = cashForecast({ ...input, transactions: [...transactions, ...pay], recurring: empty });
+  assert.equal(r.assumes.income, 2000);
+});
+
 test('bills already in usual spending aren’t counted twice', () => {
   const transactions = months.map(m => row(`${m}-08`, 'SHOP', '1000.00'));
   const recurring = {

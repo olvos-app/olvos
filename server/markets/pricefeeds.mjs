@@ -13,6 +13,7 @@ import { fail } from '../lib/errors.mjs';
 import { holds, kept } from '../lib/kept.mjs';
 import { publicAddress } from '../lib/netguard.mjs';
 import { UA } from '../operations/useragent.mjs';
+import { sealedFor } from '../storage/sealed.mjs';
 
 export const PRICE_FEEDS_KEY = kept('manual-price-feeds-v1', 'priceLinks', holds('feeds'));
 const MAX_BODY = 512 * 1024;
@@ -394,7 +395,7 @@ export function createPriceFeeds(
   const all = () => store.cache.get(PRICE_FEEDS_KEY)?.feeds ?? [];
   // Header values (API keys) are sealed and never leave the server: the list names them only.
   const list = () => all().map(({ sealedHeaders: _sealed, ...entry }) => entry);
-  const purpose = (symbol, currency) => `price-feed:${currency}:${symbol}`;
+  const purpose = sealedFor.priceFeed;
   const openHeaders = entry => {
     if (!entry?.sealedHeaders) return [];
     try {

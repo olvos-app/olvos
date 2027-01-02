@@ -196,8 +196,24 @@ export function recordsAgree(kind, a, b) {
       )
     );
   }
+  if (kind === 'balance') {
+    // When it was read says nothing about the balance.
+    const { observedAt: _a, ...one } = a;
+    const { observedAt: _b, ...other } = b;
+    return JSON.stringify(one) === JSON.stringify(other);
+  }
   return JSON.stringify(a) === JSON.stringify(b);
 }
+
+/**
+ * Whether a day's balance read from the source replaces the one kept: a later read of the same day does, as the day
+ * goes on. A statement's balance stays, and one that isn't known never takes the place of one that is.
+ */
+const laterBalance = (kept, record) =>
+  Boolean(record.observedAt) &&
+  !(kept.record.observedAt >= record.observedAt) &&
+  kept.origins.every(o => o.type === 'api') &&
+  !(record.accounts.some(a => a.total === null) && kept.record.accounts.every(a => a.total !== null));
 
 /** Two amounts that are one number, rounded to the coarser one's decimals. */
 const sameNumber = (a, b) => {
@@ -258,7 +274,8 @@ export function createHistory(db) {
     if (kind === 'copy' && previous && previous.record.observedAt >= record.observedAt) return 'duplicate';
     const agrees = Boolean(previous) && recordsAgree(kind, previous.record, record);
     if (kind !== 'copy' && previous && !agrees) {
-      if (!corrects(get(id)?.providerId, kind, previous.record, record)) return 'conflict';
+      const later = kind === 'balance' && laterBalance(previous, record);
+      if (!later && !corrects(get(id)?.providerId, kind, previous.record, record)) return 'conflict';
     }
     const origins = [...(previous?.origins || [])];
     if (!origins.some(o => o.type === origin.type && o.batchId === origin.batchId)) origins.push(origin);
@@ -266,6 +283,10 @@ export function createHistory(db) {
       kind === 'trade'
         ? { ...previous?.record, ...record, positionId: tradePositionId(record), externalId: identity }
         : { ...record };
+    // The latest time it was read stays with it, also when a statement or an older read says the same.
+    if (kind === 'balance' && previous?.record.observedAt > (record.observedAt ?? '')) {
+      normalized.observedAt = previous.record.observedAt;
+    }
     // The same row read again with less in it loses nothing saved. One saved as unknown and read now is replaced whole.
     const reread = previous?.record.corporateAction?.type === 'unknown' && record.corporateAction?.type !== 'unknown';
     if (kind === 'activity' && agrees && !reread) {
@@ -291,13 +312,14 @@ export function createHistory(db) {
   function ingest(id, details) {
     let conflicts = 0;
     for (const trade of details.trades || []) if (put(id, 'trade', trade, { type: 'api' }) === 'conflict') conflicts++;
-    for (const balance of details.balances || []) put(id, 'balance', balance, { type: 'api' });
     for (const activity of details.activities || []) {
       if (put(id, 'activity', activity, { type: 'api' }) === 'conflict') conflicts++;
     }
+    const read = Date.parse(details.fetchedAt);
+    const observed = Number.isFinite(read) ? { observedAt: new Date(read).toISOString() } : {};
+    for (const balance of details.balances || []) put(id, 'balance', { ...balance, ...observed }, { type: 'api' });
     // A provider that reports only each copy's totals so far, not when money moved: keeping a dated reading of them
     // each time lets later months be told apart.
-    const read = Date.parse(details.fetchedAt);
     for (const copy of details.copies || []) {
       if (copy.deposited == null || !Number.isFinite(read)) continue;
       // A reading is extra evidence: one this read can't express is left out, never failing the rest of the read.
@@ -324,7 +346,7 @@ export function createHistory(db) {
         (a, b) => b.closedAt.localeCompare(a.closedAt),
       ),
       balances = records(id, 'balance')
-        .map(r => r.record)
+        .map(({ record: { observedAt: _read, ...balance } }) => balance)
         .sort((a, b) => a.date.localeCompare(b.date)),
       activities = records(id, 'activity')
         .map(r => r.record)

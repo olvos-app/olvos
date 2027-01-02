@@ -114,6 +114,7 @@ export function Overview() {
   const gapUntil =
     !estimateHistory &&
     !history.loading &&
+    !history.behind &&
     history.from &&
     history.series[0] &&
     // More than a week in: a line drawn from its first weekly point isn't a gap.
@@ -298,7 +299,12 @@ export function Overview() {
                   <ReadFailed what={t('page.historyWhat')} onRetry={history.retry} />
                 </div>
               ) : history.series.length >= 2 ? (
-                <div className="hero-chart">
+                <div className="hero-chart" aria-busy={history.behind}>
+                  {history.behind && (
+                    <span className="sr-only" role="status">
+                      {tc('shell.loadingNamed', { label: t('page.history') })}
+                    </span>
+                  )}
                   <AreaChart
                     points={history.series}
                     format={n => format(n)}
