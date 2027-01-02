@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Backups also keep working with a source of more than 50,000 holdings, or after thousands of symbols no price was found
+  for. Only the day and amount of a past value are kept.
+
 ## [0.1.7] - 2027-01-02
 
 ### Added

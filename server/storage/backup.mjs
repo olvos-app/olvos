@@ -44,6 +44,8 @@ const pack = promisify(gzip);
 const unpack = promisify(gunzip);
 /** The most a backup may hold once unpacked: about 150,000 transactions with their evidence. */
 const MAX_BYTES = 160_000_000;
+/** The most saved records, and holdings worked out from them, a backup lists. */
+const MAX_RECORDS = 1_000_000;
 /** The most a packed backup may hold, as base64: refused when made, as it would be when read. */
 const MAX_ENVELOPE = 54_000_000;
 const derive = promisify(scrypt),
@@ -227,7 +229,7 @@ function checkParts(data, at) {
   }
   at('history');
   unique(
-    list(data.records, 1_000_000).map(row => {
+    list(data.records, MAX_RECORDS).map(row => {
       if (
         !archiveIds.has(row.archiveId) ||
         !Array.isArray(row.origins) ||
@@ -262,11 +264,11 @@ function checkParts(data, at) {
     ) {
       throw bad();
     }
-    list(v.positions, 50000);
-    list(v.copies, 50000);
+    list(v.positions, MAX_RECORDS);
+    list(v.copies, MAX_RECORDS);
     if (list(v.warnings, 1000).some(w => typeof w !== 'string')) throw bad();
-    for (const t of list(v.trades, 50000)) validateRecord('trade', t);
-    for (const b of list(v.balances, 50000)) validateRecord('balance', b);
+    for (const t of list(v.trades, MAX_RECORDS)) validateRecord('trade', t);
+    for (const b of list(v.balances, MAX_RECORDS)) validateRecord('balance', b);
   }
   unique(details.map(d => d.connectionId));
   for (const key of ['runs', 'valuations']) {
