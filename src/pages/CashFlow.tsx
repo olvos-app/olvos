@@ -500,28 +500,31 @@ function CashFlowPage() {
                         {tx.merchant ?? tx.description}
                       </button>
                       <span className="secondary-text">
-                        {shortDate(tx.date)}
-                        {/* Spending is most rows and its sign says so: only the other kinds are named. */}
-                        {tx.kind === 'Expense' ? (
-                          <span className="sr-only">, {continued(t('kinds.Expense'))}</span>
-                        ) : (
-                          <>
-                            {', '}
-                            {(KINDS as readonly string[]).includes(tx.kind) ? (
-                              <>
-                                <span className="kind-long">{t(`kinds.${tx.kind as (typeof KINDS)[number]}`)}</span>
-                                <span className="kind-short">
-                                  {t(`kindsShort.${tx.kind as (typeof KINDS)[number]}`)}
-                                </span>
-                              </>
-                            ) : (
-                              tx.kind
-                            )}
-                          </>
-                        )}
-                        {tx.pending && <span className="pending-tag">{t('pending')}</span>}
-                        {/* Phones hide the account column; across all accounts its name joins the date line. */}
-                        {!selected && account && <span className="show-sm-inline">, {account.name}</span>}
+                        {/* One run of text, so its commas keep their side in a right-to-left language. */}
+                        <bdi>
+                          {shortDate(tx.date)}
+                          {/* Spending is most rows and its sign says so: only the other kinds are named. */}
+                          {tx.kind === 'Expense' ? (
+                            <span className="sr-only">, {continued(t('kinds.Expense'))}</span>
+                          ) : (
+                            <>
+                              {', '}
+                              {(KINDS as readonly string[]).includes(tx.kind) ? (
+                                <>
+                                  <span className="kind-long">{t(`kinds.${tx.kind as (typeof KINDS)[number]}`)}</span>
+                                  <span className="kind-short">
+                                    {t(`kindsShort.${tx.kind as (typeof KINDS)[number]}`)}
+                                  </span>
+                                </>
+                              ) : (
+                                tx.kind
+                              )}
+                            </>
+                          )}
+                          {tx.pending && <span className="pending-tag">{t('pending')}</span>}
+                          {/* Phones hide the account column; across all accounts its name joins the date line. */}
+                          {!selected && account && <span className="show-sm-inline">, {account.name}</span>}
+                        </bdi>
                       </span>
                       {tx.note && <span className="secondary-text row-note">{tx.note}</span>}
                       {tagsOf(tx).length > 0 && (

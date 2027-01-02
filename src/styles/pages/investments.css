@@ -456,7 +456,8 @@ tr:has(> td .row-open, > td .holding-name) :is(button, a, input, select, summary
 .holdings-scroll thead {
   position: sticky;
   top: 0;
-  z-index: 1;
+  /* Above the buttons in the rows (1). */
+  z-index: 2;
   background: var(--surface);
 }
 @media (max-width: 600px) {

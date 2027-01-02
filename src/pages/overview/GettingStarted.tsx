@@ -114,6 +114,9 @@ export function Welcome() {
     setError('');
     try {
       await loadSample();
+      // The pressed button is gone with the welcome: start at the top of what took its place.
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      document.getElementById('main-content')?.focus({ preventScroll: true });
     } catch (e) {
       setError((e as Error).message);
     } finally {

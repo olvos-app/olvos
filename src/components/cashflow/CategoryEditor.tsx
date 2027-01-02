@@ -117,7 +117,7 @@ export function CategoryEditor({
 
   // Real transfers and investment contributions are not spending; ones Olvos classified can be changed back.
   if ((t.kind === 'Transfer' || t.kind === 'Contribution') && !t.originalKind) {
-    return <span className="chip">{t.category}</span>;
+    return <span className="chip">{categoryName(t.category)}</span>;
   }
   // A split has several categories: the chip says so, and the transaction's details change it.
   if (t.splits) return <span className="chip category-chip">{text('split', { count: t.splits.length })}</span>;

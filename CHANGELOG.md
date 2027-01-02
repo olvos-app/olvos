@@ -14,6 +14,11 @@ All notable changes to this project are documented here. The format follows
   holding's price chart, and spending habits that are shown from before.
 - A source's settings ask before closing when you changed something.
 - Settings → Data & backups leads to the checks of your data, also in Simple.
+- Investments: the table's headings stay above the rows' buttons while you scroll, and the Portfolios table fits its card.
+- Starting the sample shows it from the top.
+- After deleting an account from its page, the address is the list's, so a reload works.
+- "Card repayment", "Internal transfer" and "Investing" are translated in the transactions list.
+- In Arabic and Urdu, the names beside a donut sit by their colours, and commas are on the right side.
 
 ## [0.1.7] - 2027-01-02
 

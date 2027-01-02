@@ -421,7 +421,7 @@ export function Donut({
                   key={i}
                   className={`legend-row${parts.active === i ? ' is-on' : ''}`}
                   onPointerEnter={parts.part(i).onPointerEnter}
-                  style={{ border: 0, background: 'none', padding: 0, textAlign: 'left', color: 'inherit' }}
+                  style={{ border: 0, background: 'none', padding: 0, textAlign: 'start', color: 'inherit' }}
                   onClick={() => onSelect(slice)}
                 >
                   {row}

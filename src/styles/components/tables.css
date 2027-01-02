@@ -6,7 +6,8 @@
   position: sticky;
   top: 0;
   background: var(--surface);
-  z-index: 1;
+  /* Above the buttons in the rows, which sit at 1 over each row's own link. */
+  z-index: 2;
 }
 /* A full-length list with sticky headings on a wide screen. */
 .table-wrap.full-length {
@@ -17,7 +18,7 @@
 .table-wrap.full-length thead {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
   background: var(--surface);
 }
 /* A note under a table keeps room from the last row. */
@@ -537,7 +538,7 @@ td .secondary-text {
   font-variant-numeric: tabular-nums;
 }
 
-@container (max-width: 560px) {
+@container (max-width: 640px) {
   .fits-card td:first-child,
   .fits-card td:first-child .secondary-text {
     white-space: normal;

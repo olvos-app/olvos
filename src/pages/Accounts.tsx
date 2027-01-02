@@ -148,6 +148,12 @@ export function Accounts() {
   useShareFilter(query);
   const data = useData();
   const all = model.allAccounts;
+  // Removed while its page was open, the list takes its place, address included.
+  const gone = Boolean(sub) && seen.current === sub && !all.some(a => a.id === sub);
+  useEffect(() => {
+    if (gone) navigate('assets', '', {}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the account goes
+  }, [gone]);
   const counted = model.workspace.accounts;
   const byStatus: Record<Status, Account[]> = {
     active: counted,
