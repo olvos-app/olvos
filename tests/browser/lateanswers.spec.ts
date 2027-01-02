@@ -56,15 +56,15 @@ test('a category kept to one payment stays that way when the suggestion for simi
     .getByRole('button', { name: /^Category: .* Change$/ })
     .first()
     .click();
-  const choice = page.getByRole('checkbox');
-  await choice.uncheck();
+  const choice = page.getByRole('button', { name: 'Only this one' });
+  await choice.click();
   await expect.poll(() => similar.asked).toBeGreaterThan(0);
   const answered = page.waitForResponse('**/api/categories/similar');
   similar.release();
   await (await answered).finished();
   await page.getByRole('combobox', { name: 'Category' }).last().click();
   await page.getByRole('option', { name: 'Groceries' }).click();
-  await expect(choice).not.toBeChecked();
+  await expect(choice).toHaveAttribute('aria-pressed', 'true');
   const saved = page.waitForRequest('**/api/transactions/category');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   expect((await saved).postDataJSON()).toMatchObject({ match: '' });
