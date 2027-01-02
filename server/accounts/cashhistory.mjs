@@ -4,7 +4,7 @@
 // only where the ledger is proven complete for the stretch; anything else stays unknown rather than guessed.
 import { currencies, minor, toAmount } from '../../shared/core/domain.mjs';
 import { addDays, DAY } from '../../shared/core/period.mjs';
-import { coveredLedger } from '../storage/evidence.mjs';
+import { coveringDays, verifiedCoverage } from '../storage/evidence.mjs';
 
 const day = value => String(value).slice(0, 10);
 
@@ -32,29 +32,41 @@ export function cashAccountSeries({ valuations, overdrafts = [], ledger, coverag
   const anchorDays = [...verified.keys()].sort();
   const movements = ledger
     .filter(r => r.currency === currency && r.dateBasis === 'booking' && typeof r.amount === 'string')
-    .map(r => ({ date: r.date, amount: minor(r.amount, precision) }));
-  const sumBetween = (after, through) =>
-    movements.filter(m => m.date > after && m.date <= through).reduce((s, m) => s + m.amount, 0n);
-  // A proven stretch is reused for every day it covers: the ledger check is the expensive part.
-  const provenThrough = new Map();
-  const proven = (start, end) => {
-    const key = `${start}|${end}`;
-    if (!provenThrough.has(key)) provenThrough.set(key, Boolean(coveredLedger(ledger, coverage, start, end, currency)));
-    return provenThrough.get(key);
-  };
+    .map(r => ({ date: r.date, amount: minor(r.amount, precision) }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  // Checked against the ledger once for every day: that is the expensive part.
+  const verifiedStretches = verifiedCoverage(ledger, coverage, currency);
   const points = [];
   const last = anchorDays.at(-1);
-  for (let time = Date.parse(`${from}T12:00:00Z`); time <= Date.parse(`${to}T12:00:00Z`); time += DAY) {
+  // Nothing is known before the first balance or stretch, however early the period starts.
+  const known = [anchorDays[0], ...verifiedStretches.map(c => addDays(c.from, -1))].sort()[0];
+  let anchorAt = 0;
+  let through = 0; // how many movements are on or before the day
+  let sum = 0n; // and what they add up to
+  const sums = new Map(); // the same, on each anchor's day
+  let moved = 0n;
+  let counted = 0;
+  for (const anchor of anchorDays) {
+    while (counted < movements.length && movements[counted].date <= anchor) moved += movements[counted++].amount;
+    sums.set(anchor, moved);
+  }
+  for (
+    let time = Date.parse(`${from > known ? from : known}T12:00:00Z`);
+    time <= Date.parse(`${to}T12:00:00Z`);
+    time += DAY
+  ) {
     const date = new Date(time).toISOString().slice(0, 10);
+    while (through < movements.length && movements[through].date <= date) sum += movements[through++].amount;
     if (verified.has(date)) {
       points.push({ date, total: toAmount(verified.get(date), precision) });
       continue;
     }
     if (date > last) continue; // after the latest sync nothing is verified yet: the account's current value stands
-    const anchor = anchorDays.find(d => d > date);
-    if (!proven(addDays(date, 1), anchor)) continue;
+    while (anchorDays[anchorAt] <= date) anchorAt++;
+    const anchor = anchorDays[anchorAt];
+    if (!coveringDays(verifiedStretches, addDays(date, 1), anchor)) continue;
     // Worked out from records proven complete, not guessed: drawn as recorded, and said to be derived.
-    points.push({ date, total: toAmount(verified.get(anchor) - sumBetween(date, anchor), precision), derived: true });
+    points.push({ date, total: toAmount(verified.get(anchor) - (sums.get(anchor) - sum), precision), derived: true });
   }
   return points;
 }

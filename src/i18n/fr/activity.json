@@ -57,6 +57,8 @@
       "backupDownloadedCredentials": "Sauvegarde téléchargée, avec les identifiants des sources",
       "transactionsExported": "Opérations exportées",
       "everythingExported": "Tout a été exporté",
+      "packExported": "Dossier à partager téléchargé",
+      "taxExported": "Rapport fiscal téléchargé",
       "restored": "Une sauvegarde a été restaurée",
       "workspaceReplaced": "L’espace de travail a été remplacé",
       "erased": "Tout a été effacé",

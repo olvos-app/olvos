@@ -57,6 +57,8 @@
       "backupDownloadedCredentials": "Copia de seguridad descargada, con credenciales de las fuentes",
       "transactionsExported": "Movimientos exportados",
       "everythingExported": "Todo exportado",
+      "packExported": "Paquete para compartir descargado",
+      "taxExported": "Informe fiscal descargado",
       "restored": "Se restauró una copia de seguridad",
       "workspaceReplaced": "Se sustituyó el espacio de trabajo",
       "erased": "Se borró todo",

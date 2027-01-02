@@ -56,6 +56,8 @@
       "backupDownloadedCredentials": "Sicherung mit Zugangsdaten der Quellen heruntergeladen",
       "transactionsExported": "Umsätze exportiert",
       "everythingExported": "Alles exportiert",
+      "packExported": "Paket zum Teilen heruntergeladen",
+      "taxExported": "Steuerbericht heruntergeladen",
       "restored": "Eine Sicherung wurde wiederhergestellt",
       "workspaceReplaced": "Der Arbeitsbereich wurde ersetzt",
       "erased": "Alles wurde gelöscht",

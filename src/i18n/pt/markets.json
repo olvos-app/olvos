@@ -54,7 +54,8 @@
     "toneNoteAssistant": "O tom é a nota do provedor de notícias para este ativo em cada matéria ou, onde indicado, a leitura da manchete feita pelo seu assistente, que pode errar. Não é previsão nem recomendação financeira.",
     "more_one": "Mais {{count}} manchete",
     "more_many": "Mais {{count}} de manchetes",
-    "more_other": "Mais {{count}} manchetes"
+    "more_other": "Mais {{count}} manchetes",
+    "limited": "Você usou sua parte de notícias de hoje. Amanhã será possível consultar mais."
   },
   "similar": {
     "title": "Quem viu este também vê",

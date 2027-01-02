@@ -6,7 +6,8 @@ import { createHash, randomUUID } from 'node:crypto';
 
 import { changedSince, merged } from '../../shared/accounts/accountchanges.mjs';
 import { demoWorkspace } from '../../shared/app/seed.mjs';
-import { currentViewer } from '../access/viewer.mjs';
+import { currencies, minor } from '../../shared/core/domain.mjs';
+import { asServer, currentViewer } from '../access/viewer.mjs';
 import { fail, refuse } from '../lib/errors.mjs';
 import { createChanges } from './changes.mjs';
 
@@ -22,6 +23,46 @@ const list = value => {
   if (!Array.isArray(value) || value.some(item => !item || typeof item !== 'object')) throw fail('Invalid change.');
   return value;
 };
+
+/** What a page may set on an account (src/types.ts); anything else it sends is left out. */
+const GIVEN = new Set([
+  ...['id', 'name', 'institution', 'kind', 'type', 'currency', 'amount', 'asOf', 'fx', 'fxDate', 'fxProvider', 'logo'],
+  ...['costBasisMethod', 'balanceBasis', 'loan', 'lockedUntil', 'availableOn', 'paidFrom', 'purchasesAsCredits'],
+  ...['reserve', 'repaymentDay', 'creditLimit', 'unnamedCategory', 'share', 'owners', 'status', 'archivedOn'],
+  ...['valuations', 'balanceUnknown', 'unknownFrom'],
+]);
+
+/**
+ * What the server alone sets on an account stays as it is stored: which source fills it, and which account it is the
+ * overdraft of. Both decide whose history and ownership it follows, so a page never gives them.
+ */
+function asLinked(given, stored) {
+  return {
+    ...Object.fromEntries(Object.entries(given).filter(([key]) => GIVEN.has(key))),
+    ...(stored?.source === undefined ? {} : { source: stored.source }),
+    ...(stored?.overdraftOf === undefined ? {} : { overdraftOf: stored.overdraftOf }),
+  };
+}
+
+const fits = (amount, currency) => {
+  try {
+    return minor(amount, currencies[currency]) >= 0n;
+  } catch {
+    return false;
+  }
+};
+/** Past values a page adds or changes, or puts under another currency, are amounts of the account's currency. */
+function checkPastValues(account, stored) {
+  const { valuations, currency } = account;
+  if (!Array.isArray(valuations)) return;
+  const before = stored?.currency === currency ? new Set((stored.valuations ?? []).map(v => v.amount)) : new Set();
+  if (valuations.every(v => typeof v?.amount !== 'string' || before.has(v.amount) || fits(v.amount, currency))) return;
+  throw fail(
+    stored && stored.currency !== currency
+      ? `Its past values are in ${stored.currency} and don’t fit ${currency}. Remove them first, or add another account.`
+      : 'Enter a valid amount with the correct currency precision.',
+  );
+}
 
 /** An account kept when the sample goes no longer names one of its accounts as what its loan pays for. */
 const withoutLinkTo = (account, ids) => {
@@ -50,7 +91,7 @@ export function createWorkspaceEdits(store, { now = () => Date.now(), changes = 
    * refuses it. Everything is checked first; what it returns writes it.
    */
   function check(input) {
-    const add = list(input?.add);
+    const add = list(input?.add).map(account => asLinked(account));
     const change = list(input?.change);
     const remove = list(input?.remove);
     list(change.flatMap(c => [c.was, c.now]));
@@ -66,7 +107,13 @@ export function createWorkspaceEdits(store, { now = () => Date.now(), changes = 
       if (!current) throw gone();
       const account = merged(was, now, current);
       if (!account) throw changed();
-      next.set(was.id, account);
+      // Its rows are in the currency it had: under another they would be relabelled, not converted.
+      if (account.currency !== current.currency && store.transactions.forAccount(was.id).length) {
+        throw fail(
+          `This account has payments in ${current.currency}, so its currency can’t change. Add another account.`,
+        );
+      }
+      next.set(was.id, asLinked(account, current));
     }
     // One already removed elsewhere needs nothing more.
     const removed = remove.filter(was => seen.has(was.id));
@@ -85,6 +132,18 @@ export function createWorkspaceEdits(store, { now = () => Date.now(), changes = 
       throw fail('Start with your own data first: the sample workspace can’t hold real entries.', 409);
     }
     if (add.some(a => storedIds.has(a.id))) throw changed();
+    const filled = new Set(asServer(() => store.sources.list()).flatMap(c => Object.values(c.accountMappings ?? {})));
+    // An id of its own: what is kept about an account since removed would otherwise come to this one.
+    if (add.some(a => !/^[\w-]{1,120}$/.test(String(a.id)) || changes.knows(a.id) || filled.has(a.id))) {
+      throw fail('Invalid change.');
+    }
+    for (const account of [...add, ...next.values()]) checkPastValues(account, seen.get(account.id));
+    // A loan names an account its owner can see; one they can't is answered as one that isn't there.
+    for (const account of [...add, ...next.values()]) {
+      const linked = account.loan?.linkedAssetId;
+      if (linked === undefined || linked === seen.get(account.id)?.loan?.linkedAssetId) continue;
+      if (!seen.has(linked) && !add.some(a => a.id === linked)) throw fail('Choose an account you have for this loan.');
+    }
     if (input.all === true && removed.length !== seen.size) throw changed();
     if (
       !rowsSeen(

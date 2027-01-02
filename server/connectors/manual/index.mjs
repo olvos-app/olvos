@@ -88,8 +88,11 @@ export function parseHoldingsList(file, { archive, saved = [] } = {}) {
   const before = new Map();
   for (const row of saved) {
     if (!/^manual:[0-9a-f]{32}$/.test(row.externalId ?? '')) continue; // typed one by one: never a list's row
-    before.set(contentsOf(row), [...(before.get(contentsOf(row)) ?? []), row.externalId].sort());
+    const key = contentsOf(row);
+    if (!before.has(key)) before.set(key, []);
+    before.get(key).push(row.externalId);
   }
+  for (const ids of before.values()) ids.sort();
   const seen = new Map();
   for (const sheet of file.sheets) {
     const header = sheet.rows.findIndex(

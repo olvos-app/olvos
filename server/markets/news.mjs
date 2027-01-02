@@ -5,10 +5,13 @@
 //
 // Answers are kept two hours per listing (free plans allow few requests), failures ten minutes. An opt-in `reader`
 // (the assistant's model) may score unscored headlines from titles and the symbol only; it waits a few seconds at most.
-import { DAY } from '../../shared/core/period.mjs';
+import { DAY, localDate } from '../../shared/core/period.mjs';
+import { createAllowance } from '../lib/allowance.mjs';
 import { dueSymbols, markAsked } from '../lib/due.mjs';
 import { NEWS_ADAPTERS } from './newsproviders.mjs';
 
+/** Questions to providers with a key that one household member's pages may cause in a day. */
+const KEYED_A_DAY = 60;
 const FRESH = 2 * 3_600_000;
 const RETRY = 10 * 60_000;
 const WEEK = 7 * DAY;
@@ -89,9 +92,10 @@ export function createNews(
 ) {
   // One request at a time per provider and listing: pages opened together share its answer (and its allowance).
   const asking = new Map();
+  const keyed = createAllowance(KEYED_A_DAY, () => localDate(now()));
   function from(provider, symbol, keptOnly = false) {
     const key = `news:v1:${provider.id}:${symbol}`;
-    if (keptOnly) return store.cache.get(key)?.items ?? [];
+    if (keptOnly) return { items: store.cache.get(key)?.items ?? [] };
     const running = asking.get(key);
     if (running) return running;
     const job = ask(provider, symbol, key).finally(() => asking.delete(key));
@@ -101,7 +105,8 @@ export function createNews(
   async function ask(provider, symbol, key) {
     const kept = store.cache.get(key);
     const age = kept ? now().getTime() - Date.parse(kept.fetchedAt) : Infinity;
-    if (!enabled() || (kept && age < (kept.failed ? RETRY : FRESH))) return kept?.items ?? [];
+    if (!enabled() || (kept && age < (kept.failed ? RETRY : FRESH))) return { items: kept?.items ?? [] };
+    if (provider.apiKey && !keyed.take()) return { items: kept?.items ?? [], limited: true };
     const generation = store.generation();
     try {
       const items = await NEWS_ADAPTERS[provider.id]({
@@ -110,16 +115,16 @@ export function createNews(
         fetchImpl,
         now: now().getTime(),
       });
-      if (generation !== store.generation()) return [];
+      if (generation !== store.generation()) return { items: [] };
       store.cache.put(key, { items, fetchedAt: now().toISOString() });
       providers.record(provider.id, true);
-      return items;
+      return { items };
     } catch (error) {
-      if (generation !== store.generation()) return [];
+      if (generation !== store.generation()) return { items: [] };
       // What was kept still answers; the provider's status says what went wrong (never the key).
       store.cache.put(key, { items: kept?.items ?? [], failed: true, fetchedAt: now().toISOString() });
       providers.record(provider.id, false, error.message);
-      return kept?.items ?? [];
+      return { items: kept?.items ?? [] };
     }
   }
   // The assistant's reading of unscored headlines: link → score, kept per listing. One reading at a time per listing.
@@ -245,20 +250,28 @@ export function createNews(
       const generation = store.generation();
       const merged = await mergeNews(details, patient);
       // Nothing read for an earlier workspace is written into the one restored or started since.
-      if (generation === store.generation()) remember(details.symbol, merged.tone);
+      // One not asked about for want of a person's daily share keeps its tone, and stays due for the alerts' own read.
+      if (generation === store.generation() && !merged.newsLimited) remember(details.symbol, merged.tone);
       return merged;
     },
   };
-  async function mergeNews(details, patient, keptOnly = false) {
+  async function mergeNews(listing, patient, keptOnly = false) {
     const active = providers?.active() ?? [];
     const asked = active.filter(provider => NEWS_ADAPTERS[provider.id]);
     const reader = active.some(provider => provider.reader);
-    const base = (details.news ?? []).map(item => ({ ...item, tone: null, via: null }));
+    const base = (listing.news ?? []).map(item => ({ ...item, tone: null, via: null }));
+    let limited = false;
     const more = (
       await Promise.all(
-        asked.map(async p => (await from(p, details.symbol, keptOnly)).map(item => ({ ...item, via: p.name }))),
+        asked.map(async p => {
+          const answer = await from(p, listing.symbol, keptOnly);
+          if (answer.limited) limited = true;
+          return answer.items.map(item => ({ ...item, via: p.name }));
+        }),
       )
     ).flat();
+    // Not asked is not "no news": the page says so.
+    const details = limited ? { ...listing, newsLimited: true } : listing;
     if (!more.length && !reader) return { ...details, news: details.news ? base : null, tone: null };
     if (!more.length) {
       const readBase = details.news ? await read(details.symbol, base, patient, keptOnly) : null;

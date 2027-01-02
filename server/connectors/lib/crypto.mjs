@@ -255,7 +255,7 @@ export function defineExchange({
   reach,
 }) {
   async function load(ctx) {
-    return memo(ctx, id, async () => {
+    return memo(ctx, `${id}:${ctx.accountKey ?? ''}`, async () => {
       const http = createHttp({ provider: name, fetchImpl: ctx.fetch });
       const result = await holdings(ctx, http);
       if (!result || !Array.isArray(result.holdings)) {
@@ -263,7 +263,7 @@ export function defineExchange({
       }
       return cryptoSnapshot(ctx, {
         institution: name,
-        accountId: `${id}:${result.accountId || 'main'}`,
+        accountId: `${id}:${result.accountId || ctx.accountKey || 'main'}`,
         name,
         holdings: result.holdings,
         warnings: result.warnings,
@@ -287,6 +287,7 @@ export function defineExchange({
     docs,
     provides: ['balances', 'positions', ...(activity ? ['activity'] : []), 'history'],
     ...(reach ? { reach } : {}),
+    unnamedAccounts: true,
     auth: { type: 'api-keys', steps, fields },
     validate,
     read: async ctx => (await load(ctx)).snapshot,

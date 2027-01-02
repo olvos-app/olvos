@@ -7,7 +7,7 @@ import { addDays, DAY, localDate } from '../core/period.mjs';
 import { dividendTax } from './dividends.mjs';
 import { logoIdentity } from './instruments.mjs';
 import { limitAmount, limitYear } from './limits.mjs';
-import { buildLots, reinvestmentPair } from './lots.mjs';
+import { buildLots, reinvestmentPairs } from './lots.mjs';
 
 const FIELDS = [
   'gains',
@@ -439,6 +439,7 @@ export function taxReport(
           }
         }
       }
+      const pairOf = reinvestmentPairs(events);
       // `cost`: 'charge' for a tax or fee activity, saved negative, so a refund (saved positive) lowers the total;
       // 'absolute' for a trade's fee field, saved as a plain amount.
       const addIncome = (activity, kind, amount, cost = null) => {
@@ -513,7 +514,7 @@ export function taxReport(
             );
           }
         }
-        const paired = activity.kind === 'Dividend' && activity.quantity && reinvestmentPair(activity, events).buy;
+        const paired = activity.kind === 'Dividend' && activity.quantity && pairOf(activity).buy;
         if (activity.fees !== undefined && activity.kind !== 'Fee' && !paired) {
           addIncome(activity, 'fees', activity.fees, 'absolute');
         }

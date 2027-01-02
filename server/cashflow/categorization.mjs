@@ -119,6 +119,7 @@ export function ruleTagsFor(t, rules) {
   const out = [];
   for (const rule of rules) {
     if (
+      typeof rule.tag === 'string' &&
       rule.tag &&
       !out.some(tag => tag.toLocaleLowerCase() === rule.tag.toLocaleLowerCase()) &&
       ruleMatches(t, rule)
@@ -148,6 +149,12 @@ export function createCategorization(store) {
         throw fail('Transaction not found.', 404);
       }
     }
+  };
+  /** The row another is joined to, by what is stored: someone who can't see that one never undoes or replaces it. */
+  const seesPartner = (t, ...named) => {
+    const id = t.linkedTo ?? t.refundOf;
+    if (!id || !asServer(() => store.transactions.get(id))) return;
+    if (!store.transactions.get(id) || (named.length && !named.includes(id))) throw fail('Transaction not found.', 404);
   };
   // Every pay-back of the purchase counts, also those into accounts this viewer doesn't see.
   const checkPayBack = (back, purchase, currency) => {
@@ -307,6 +314,7 @@ export function createCategorization(store) {
   // What a member's sorting replaced, by a token that lives a while in memory only, so Undo restores exactly that.
   const sorted = new Map();
   const UNDO_MS = 30 * 60_000;
+  const UNDO_KEPT = 10; // for each person
   function sortLike(text, category) {
     const before = store.transactions
       .all()
@@ -318,7 +326,20 @@ export function createCategorization(store) {
     update(changed);
     for (const [key, entry] of sorted) if (Date.now() - entry.at > UNDO_MS) sorted.delete(key);
     const token = randomUUID();
-    sorted.set(token, { at: Date.now(), viewer: currentViewer()?.id ?? null, category, before });
+    const viewer = currentViewer()?.id ?? null;
+    const mine = [...sorted].filter(([, entry]) => entry.viewer === viewer).map(([key]) => key);
+    for (const key of mine.slice(0, Math.max(0, mine.length - UNDO_KEPT + 1))) sorted.delete(key);
+    // Only what Undo gives back, not the whole transactions.
+    const was = before.map(t => ({
+      id: t.id,
+      category: t.category,
+      kind: t.kind,
+      originalKind: t.originalKind,
+      splits: t.splits,
+      refundOf: t.refundOf,
+      linkedTo: t.linkedTo,
+    }));
+    sorted.set(token, { at: Date.now(), viewer, category, before: was });
     return { ids: changed.map(t => t.id), token };
   }
 
@@ -369,16 +390,18 @@ export function createCategorization(store) {
     matches() {
       const all = shown();
       const dismissed = new Set(store.cache.get(DISMISSED)?.keys ?? []);
-      const names = new Map(store.accounts().accounts.map(a => [a.id, a.name]));
+      const { accounts } = store.accounts();
+      const names = new Map(accounts.map(a => [a.id, a.name]));
+      const currencyOf = new Map(accounts.map(a => [a.id, a.currency]));
       const repaid = new Set(asServer(() => store.transactions.all()).flatMap(t => t.refundOf ?? []));
-      const items = [...findTransfers(all, store.accounts().accounts), ...findRefunds(all, repaid)]
+      const items = [...findTransfers(all, accounts), ...findRefunds(all, repaid)]
         .filter(m => !dismissed.has(matchKey(m.type, m.out.id, m.in.id)))
         .map(m => ({
           type: m.type,
           outId: m.out.id,
           inId: m.in.id,
           amount: m.out.amount,
-          currency: store.accounts().accounts.find(a => a.id === m.out.accountId)?.currency ?? 'EUR',
+          currency: currencyOf.get(m.out.accountId) ?? 'EUR',
           out: { date: m.out.date, description: m.out.description, account: names.get(m.out.accountId) },
           in: { date: m.in.date, description: m.in.description, account: names.get(m.in.accountId) },
         }));
@@ -395,6 +418,7 @@ export function createCategorization(store) {
         throw refuse('One of these is already matched with another payment. Nothing was changed.', 'changed');
       }
       if (type === 'refund') {
+        seesPartner(back);
         const currency = store.accounts().accounts.find(a => a.id === out.accountId)?.currency;
         checkPayBack(back, out, currency);
         update([{ ...sortedAs(back, out, currencies[currency] ?? 2), categoryBefore: back.category }]);
@@ -458,6 +482,7 @@ export function createCategorization(store) {
       const back = store.transactions.get(String(id));
       const purchase = store.transactions.get(String(purchaseId));
       if (!back || !purchase) throw fail('Transaction not found.', 404);
+      seesPartner(back);
       if (back.kind !== 'Income') throw fail('Only money in can pay back a purchase.');
       if (purchase.kind !== 'Expense') throw fail('Choose a purchase: money that went out.');
       if (purchase.date > back.date) throw fail('Money can only pay back a purchase made before it came in.');
@@ -480,6 +505,7 @@ export function createCategorization(store) {
       const back = store.transactions.get(String(id));
       if (!back) throw fail('Transaction not found.', 404);
       if (!back.refundOf) return { saved: true };
+      seesPartner(back);
       const { refundOf: _refundOf, splits: _parts, categoryManual: _manual, categoryBefore: before, ...rest } = back;
       update([{ ...rest, category: before ?? rest.category }]);
       apply();
@@ -488,6 +514,7 @@ export function createCategorization(store) {
     undoMatch({ type, outId, inId }) {
       seesBoth(outId, inId);
       const rows = [outId, inId].map(id => store.transactions.get(String(id))).filter(Boolean);
+      for (const t of rows) seesPartner(t, String(outId), String(inId));
       const restore = t => {
         const {
           refundOf: _refundOf,
@@ -907,6 +934,7 @@ export function createCategorization(store) {
       if (!t) throw fail('Transaction not found.', 404);
       const next = { ...t };
       if (tags !== undefined) {
+        if (Array.isArray(tags) && tags.length > 100) throw fail('Use up to 10 tags.');
         const clean = [];
         for (const tag of Array.isArray(tags) ? tags : []) {
           const text = String(tag).trim().slice(0, 40);

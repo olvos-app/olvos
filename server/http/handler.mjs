@@ -12,7 +12,7 @@ import { activityOf } from '../endpoints/activity.mjs';
 import { endpointsFor } from '../endpoints/index.mjs';
 import { fail } from '../lib/errors.mjs';
 import { keptAs } from '../lib/kept.mjs';
-import { fromHere, inContainer } from '../lib/nearby.mjs';
+import { answeredWithoutSignIn } from '../lib/nearby.mjs';
 import { createFX } from '../markets/fx.mjs';
 import { newsPicture } from '../markets/marketformats.mjs';
 import { createLogger } from '../operations/log.mjs';
@@ -65,7 +65,7 @@ const SESSION_STEPS = new Set([
   '/api/auth/invite',
 ]);
 const bodyLimit = url =>
-  url.startsWith('/api/backups/')
+  url === '/api/backups/inspect' || url === '/api/backups/restore'
     ? 60_000_000
     : url.startsWith('/api/statements/') || url.startsWith('/api/import/') || url === '/api/receipts/read'
       ? 12_000_000
@@ -124,7 +124,7 @@ export function createHandler(
     if (knownRoutes.has(path)) return path;
     return path.startsWith('/api/') ? '/api/other' : 'static';
   };
-  const contained = inContainer();
+  let toldWaitingAt = 0;
   const handle = async (req, res) => {
     const started = performance.now();
     const given = String(req.headers['x-request-id'] ?? '');
@@ -134,7 +134,12 @@ export function createHandler(
       const route = routeOf(req);
       const ms = Math.round(performance.now() - started);
       meter.request({ method: req.method, route, status: res.statusCode, seconds: ms / 1000 });
-      const refused = route === '/api/auth/login' && res.statusCode >= 400;
+      // A wrong password or code, each time; that someone is asked to wait, at most once a minute.
+      let refused = route === '/api/auth/login' && [400, 401, 403].includes(res.statusCode);
+      if (route === '/api/auth/login' && res.statusCode === 429 && Date.now() - toldWaitingAt > 60_000) {
+        toldWaitingAt = Date.now();
+        refused = true;
+      }
       const fields = { requestId, method: req.method, route, status: res.statusCode, ms };
       if (res.statusCode >= 500) logger.error('request', fields);
       else if (refused) logger.warn('sign_in_refused', fields);
@@ -209,7 +214,7 @@ export function createHandler(
         return;
       }
       // With no sign-in, only this machine is answered. A name in the request proves nothing about where it is from.
-      if (config.openToNetwork && !contained && !fromHere(req.socket?.remoteAddress)) {
+      if (config.openToNetwork && !answeredWithoutSignIn(req.socket?.remoteAddress)) {
         logger.warn('refused_without_sign_in', { requestId });
         res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
         res.end('Olvos answers only the computer it runs on until you set OLVOS_URL and OLVOS_PASSWORD.');
@@ -257,6 +262,17 @@ export function createHandler(
           return;
         }
         if (!host || (origin && !app && ![`http://${host}`, `https://${host}`].includes(origin))) {
+          res.writeHead(403);
+          res.end('Local requests only');
+          return;
+        }
+        // A page elsewhere can't read an answer, but could tell from a picture or script whether there was one. Following a
+        // link, or coming back from a sign-in, is someone's own doing.
+        if (
+          !app &&
+          ['cross-site', 'same-site'].includes(req.headers['sec-fetch-site']) &&
+          req.headers['sec-fetch-mode'] !== 'navigate'
+        ) {
           res.writeHead(403);
           res.end('Local requests only');
           return;
@@ -399,7 +415,7 @@ export function createHandler(
           }
           // A long-lived stream of a coin's live price (server-sent events), not a JSON reply.
           if (req.method === 'GET' && url.pathname === '/api/markets/live') {
-            live.stream(req, res, url.searchParams.get('symbol'));
+            live.stream(req, res, url.searchParams.get('symbol'), viewer.id);
             return;
           }
           if (req.method === 'GET') {
@@ -448,6 +464,13 @@ export function createHandler(
             return;
           }
           if (!req.headers['content-type']?.startsWith('application/json')) throw Error('JSON content type required.');
+          // Nothing is read for an address that doesn't exist.
+          const handler = post[url.pathname];
+          if (!handler) {
+            res.writeHead(404);
+            res.end('{}');
+            return;
+          }
           const body = await readBody(req, bodyLimit(url.pathname));
           // A question to the assistant can be answered as it's written: one JSON object per line, progress first
           // ({ type: 'tool' | 'text' }), then { type: 'done', threadId, reply } or { type: 'error', error }.
@@ -491,12 +514,6 @@ export function createHandler(
             res.end();
             return;
           }
-          const handler = post[url.pathname];
-          if (!handler) {
-            res.writeHead(404);
-            res.end('{}');
-            return;
-          }
           const respond = async () => {
             const input = JSON.parse(body);
             // A member changes only connections they made; a new one is always theirs.
@@ -508,7 +525,13 @@ export function createHandler(
             // Read before the action: a removed source no longer has a name afterwards.
             const event = activityOf(store, url.pathname, input);
             const result = await handler(input, req);
-            if (event) store.activity.record(event.kind, { from: auth.clientOf(req), ...event.detail });
+            if (event) {
+              store.activity.record(event.kind, {
+                from: auth.clientOf(req),
+                ...auth.named(viewer.id),
+                ...event.detail,
+              });
+            }
             return JSON.stringify(result);
           };
           res.end(

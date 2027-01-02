@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Enable Banking: PSD2 aggregator for European banks, via the self-hoster's own free "restricted" application.
 // Sign-in happens at the bank; Olvos never sees bank passwords. API: https://enablebanking.com/docs/api/reference
-import { createHash, createPrivateKey, createSign } from 'node:crypto';
+import { createHash, createSign } from 'node:crypto';
 import { isIP } from 'node:net';
 
 import { cleanPlace } from '../../../shared/cashflow/place.mjs';
@@ -10,6 +10,7 @@ import { DAY } from '../../../shared/core/period.mjs';
 import { readText } from '../../lib/http.mjs';
 import { publicAddress } from '../../lib/netguard.mjs';
 import { syncedAtOf, unreadDays, unreadOf } from '../lib/bank.mjs';
+import { signingKey } from '../lib/signingkey.mjs';
 import { absAmount, ConnectorError, createHttp, defineConnector, toAmount } from '../sdk.mjs';
 
 const API = 'https://api.enablebanking.com';
@@ -48,7 +49,7 @@ export function bankLogo({ country, bank }) {
 export function applicationToken({ appId, privateKey }, now = new Date()) {
   const iat = Math.floor(now.getTime() / 1000);
   const unsigned = `${base64url({ typ: 'JWT', alg: 'RS256', kid: appId })}.${base64url({ iss: 'enablebanking.com', aud: 'api.enablebanking.com', iat, exp: iat + 3600 })}`;
-  const signature = createSign('RSA-SHA256').update(unsigned).sign(createPrivateKey(privateKey)).toString('base64url');
+  const signature = createSign('RSA-SHA256').update(unsigned).sign(signingKey(privateKey, 'rsa')).toString('base64url');
   return `${unsigned}.${signature}`;
 }
 
@@ -543,7 +544,7 @@ export default defineConnector({
       throw new ConnectorError('credentials', 'Enter the application ID from the Enable Banking Control Panel.');
     }
     try {
-      createPrivateKey(privateKey);
+      signingKey(privateKey, 'rsa');
     } catch {
       throw new ConnectorError(
         'credentials',

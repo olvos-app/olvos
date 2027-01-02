@@ -52,7 +52,8 @@
     },
     "toneNoteAssistant": "Die Tonlage ist die Bewertung des Nachrichtenanbieters für diesen Titel in jeder Meldung oder, wo vermerkt, die Lesart der Schlagzeile durch deinen Assistenten, die falsch sein kann. Keine Prognose und keine Finanzberatung.",
     "more_one": "{{count}} weitere Schlagzeile",
-    "more_other": "{{count}} weitere Schlagzeilen"
+    "more_other": "{{count}} weitere Schlagzeilen",
+    "limited": "Dein heutiger Anteil an Nachrichtenabrufen ist aufgebraucht. Morgen sind wieder welche möglich."
   },
   "similar": {
     "title": "Andere sehen sich auch an",

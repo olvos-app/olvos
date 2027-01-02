@@ -7,6 +7,7 @@ import { createPrivateKey, randomBytes, sign } from 'node:crypto';
 import { readInParts } from '../lib/broker.mjs';
 import { defineExchange, dollarPriced, listOf, pricesOf, qty, readOnlyStep, valueWith } from '../lib/crypto.mjs';
 import { plainNumber } from '../lib/numbers.mjs';
+import { signingKey } from '../lib/signingkey.mjs';
 import { ConnectorError } from '../sdk.mjs';
 
 const HOST = 'api.coinbase.com';
@@ -17,7 +18,7 @@ function privateKey(secret) {
   const text = secret.replace(/\\n/g, '\n').trim();
   if (text.includes('BEGIN')) {
     try {
-      return { key: createPrivateKey(text), alg: 'ES256' };
+      return { key: signingKey(text, 'ec'), alg: 'ES256' };
     } catch {
       throw badKey();
     }

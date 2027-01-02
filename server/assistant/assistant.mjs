@@ -12,6 +12,7 @@ import { currencies, dateValid } from '../../shared/core/domain.mjs';
 import { localDate } from '../../shared/core/period.mjs';
 import { escapeRegExp } from '../../shared/core/text.mjs';
 import { currentViewer } from '../access/viewer.mjs';
+import { createAllowance } from '../lib/allowance.mjs';
 import { fail, refuse } from '../lib/errors.mjs';
 import { readText } from '../lib/http.mjs';
 import { holds, isObject, kept, orNone } from '../lib/kept.mjs';
@@ -30,6 +31,11 @@ const MAX_CALLS = 10; // tool calls run in one round; more are answered with a n
 const TOO_LONG = 'Stopped: this took too long. Ask for less at once, or ask again.';
 const TOO_MANY_CALLS = `Not run: at most ${MAX_CALLS} tools at once. Ask for fewer, or for a wider period in one call.`;
 const NOT_RUN = 'Not run: the answer had ended.';
+/** Questions one household member may ask in a day, on the household's key. */
+const QUESTIONS_A_DAY = 200;
+/** A whole answer, read no further than the longest one streamed could be. */
+const readJson = async response => JSON.parse(await readText(response, MAX_STREAM * 4));
+const MAX_STREAM_CALLS = 200;
 const MAX_STREAM = 2_000_000; // characters of one streamed answer, its tool calls included
 const MAX_RESULT = 60_000; // characters of one tool result sent back to the model
 const TIMEOUT = 120_000; // without a word from the provider; one still writing or thinking is left to go on
@@ -533,6 +539,15 @@ export function createAssistant(
     );
   };
 
+  // An address can carry a key in its path: a member, who can't change it, sees only the site.
+  const shownAddress = base => {
+    if (currentViewer()?.role !== 'member' || !base) return base;
+    try {
+      return new URL(base).origin;
+    } catch {
+      return '';
+    }
+  };
   function providers() {
     const state = read();
     return {
@@ -545,7 +560,7 @@ export function createAssistant(
         model: state.providers[id]?.model || p.model || '',
         defaultModel: p.model || '',
         // A custom provider always shows its address field, empty until one is typed; others have a fixed address.
-        base: p.custom ? (addressOf(id, state) ?? '') : null,
+        base: p.custom ? shownAddress(addressOf(id, state) ?? '') : null,
         // Runs on the person's own machine or at an address they give: the one kind whose model may be typed.
         local: Boolean(p.custom),
         keyUrl: p.keyUrl ?? null,
@@ -557,6 +572,7 @@ export function createAssistant(
   // The models a provider lists with the saved key, kept ten minutes per provider, address and key.
   const listed = new Map();
   const LIST_MINUTES = 10;
+  const questions = createAllowance(QUESTIONS_A_DAY, () => localDate(now()));
   const MODEL_NAME = /^[\w.:/@-]{1,160}$/;
   // OpenAI models that call tools only through the Responses API, not Chat Completions: its model list doesn't say
   // which, so they're named here (a name can still be typed in Settings).
@@ -931,10 +947,12 @@ export function createAssistant(
     let buffer = '';
     let size = 0;
     const take = part => {
+      if (typeof part !== 'string') return '';
       size += part.length;
       if (size > MAX_STREAM) throw fail('The provider’s answer was too long.', 502);
       return part;
     };
+    let received = 0;
     const line = raw => {
       const data = raw.startsWith('data:') ? raw.slice(5).trim() : '';
       if (!data || data === '[DONE]') return;
@@ -950,19 +968,23 @@ export function createAssistant(
         emit({ type: 'text', delta: delta.content });
       }
       for (const part of Array.isArray(delta.tool_calls) ? delta.tool_calls : []) {
-        const index = Number.isInteger(part.index) ? part.index : message.tool_calls.length;
+        const index = Number.isInteger(part?.index) ? part.index : message.tool_calls.length;
+        if (index < 0 || index > MAX_STREAM_CALLS) throw fail('The provider’s answer was too long.', 502);
         const call = (message.tool_calls[index] ??= {
           id: '',
           type: 'function',
           function: { name: '', arguments: '' },
         });
-        if (part.id) call.id = part.id;
+        if (part.id) call.id = take(part.id);
         if (part.function?.name) call.function.name += take(part.function.name);
         if (part.function?.arguments) call.function.arguments += take(part.function.arguments);
       }
     };
     for await (const bytes of response.body) {
       heard();
+      // Everything sent counts, also what the answer doesn't use: a few words can come wrapped in a lot more.
+      received += bytes.length;
+      if (received > MAX_STREAM * 50) throw fail('The provider’s answer was too long.', 502);
       buffer += decoder.decode(bytes, { stream: true });
       const lines = buffer.split('\n');
       buffer = lines.pop();
@@ -1000,12 +1022,12 @@ export function createAssistant(
           stream: true,
         }),
       });
-      if (!response.ok) throw providerError(response.status, await response.json().catch(() => null), { key, base });
+      if (!response.ok) throw providerError(response.status, await readJson(response).catch(() => null), { key, base });
       // Servers that ignore `stream` answer with one JSON body instead.
       const streamed = response.headers.get('content-type')?.includes('text/event-stream');
       const message = streamed
         ? await readStream(response, emit, quiet.heard)
-        : (await response.json())?.choices?.[0]?.message;
+        : (await readJson(response))?.choices?.[0]?.message;
       if (!message) throw fail('The provider gave no answer.', 502);
       if (!streamed && message.content) emit({ type: 'text', delta: message.content });
       // Smaller models now and then stop without a word after reading: asked once more, they usually answer.
@@ -1155,8 +1177,8 @@ export function createAssistant(
         ],
       }),
     });
-    if (!response.ok) throw providerError(response.status, await response.json().catch(() => null), { key, base });
-    const content = (await response.json().catch(() => null))?.choices?.[0]?.message?.content;
+    if (!response.ok) throw providerError(response.status, await readJson(response).catch(() => null), { key, base });
+    const content = (await readJson(response).catch(() => null))?.choices?.[0]?.message?.content;
     return typeof content === 'string' ? content.trim() : '';
   }
   /** Whether a provider is set up to answer (for features that only switch on with one). */
@@ -1242,6 +1264,9 @@ export function createAssistant(
       context: { provider: id, messages: [] },
       person: currentViewer()?.id ?? 'admin',
     };
+    if (!questions.take()) {
+      throw fail('You have asked as many questions as one person can in a day. Try again tomorrow.', 429);
+    }
     answering.add(conversation.id);
     // Everything erased or restored while it is answered: nothing more is asked with the old words, and nothing is saved.
     const generation = store.generation();

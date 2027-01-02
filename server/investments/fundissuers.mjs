@@ -182,6 +182,10 @@ export function spdrFile(list, isin) {
       .split(',')
       .some(word => word.trim() === isin),
   );
+  return spdrPath(fund);
+}
+/** The daily holdings file of one fund on the list, or null. */
+function spdrPath(fund) {
   const docs = (Array.isArray(fund?.documentPdf) ? fund.documentPdf : []).find(
     d => d?.docType === 'Holdings-daily',
   )?.docs;
@@ -511,7 +515,7 @@ const BY_TICKER = [
           .map(word => word.trim().toUpperCase());
         if (!words.includes(ticker)) continue;
         const isin = words.find(word => ISIN.test(word));
-        const path = isin ? spdrFile(list, isin) : null;
+        const path = isin ? spdrPath(fund) : null;
         if (path) return { ref: { path }, isin };
       }
       return null;

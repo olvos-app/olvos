@@ -22,6 +22,7 @@ const QUOTES = ['USDT', 'USDC', 'FDUSD', 'BTC', 'ETH', 'BNB', 'EUR', 'USD'];
 const WINDOWS_BACK = 8; // 90-day windows of deposits and withdrawals: about two years a sync
 
 const TRADE_PAGES = 3;
+const MAX_HALVINGS = 200; // windows read again in halves, in one sync
 
 /** Trades of one symbol by id from `fromId` on, up to three pages; `next` is where the following sync goes on. */
 async function symbolTrades(signed, symbol, fromId) {
@@ -174,10 +175,12 @@ export default defineExchange({
     ].filter(r => r.amount > 0);
     const now = ctx.now().getTime();
     // A window with as many rows as one answer holds is read again in halves.
+    let halvings = MAX_HALVINGS;
     const window = async (path, limit, key, startTime, endTime) => {
       const answer = await signed(path, `startTime=${startTime}&endTime=${endTime}&limit=${limit}`);
       const items = listOf(key ? answer?.[key] : answer, 'Binance');
       if (items.length < limit || endTime - startTime < 60_000) return items;
+      if (--halvings < 0) throw new ConnectorError('invalid-response', 'more history than one sync can read.');
       const middle = Math.floor((startTime + endTime) / 2);
       return [
         ...(await window(path, limit, key, startTime, middle)),

@@ -75,7 +75,9 @@ export default defineConnector({
     const apiKey = String(input?.apiKey ?? '').trim();
     const email = String(input?.email ?? '').trim();
     if (apiKey.length < 20) throw new ConnectorError('credentials', 'Enter the Basiq API key.');
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new ConnectorError('credentials', 'Enter your email address.');
+    if (email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      throw new ConnectorError('credentials', 'Enter your email address.');
+    }
     return { apiKey, email };
   },
   async authorize(ctx) {

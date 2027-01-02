@@ -4,7 +4,8 @@
 // amounts; OLVOS_PRICES=off or Settings turns it off.
 import { MINOR_QUOTES } from '../../shared/core/currency.mjs';
 import { currencies } from '../../shared/core/domain.mjs';
-import { DAY } from '../../shared/core/period.mjs';
+import { DAY, localDate } from '../../shared/core/period.mjs';
+import { createAllowance } from '../lib/allowance.mjs';
 import { getJSON } from '../lib/http.mjs';
 import { isObject, kept } from '../lib/kept.mjs';
 import { BROWSER_UA } from '../operations/useragent.mjs';
@@ -14,6 +15,8 @@ import { ADAPTERS } from './quoteproviders.mjs';
 const ENDPOINT = 'https://query1.finance.yahoo.com/v8/finance/chart/';
 const FRESH_MS = 12 * 3_600_000; // prices move daily; twice a day is plenty for a net-worth tracker
 const MISSING_MS = 7 * DAY; // unknown symbols are retried weekly
+/** Prices from providers with a key that one household member may cause to be asked for in a day. */
+const KEYED_A_DAY = 100;
 const MAX_ASKED = 100; // symbols looked up in one batch; the rest keep their last price until the next
 // Where else a symbol may trade, by the currency it is held in (bare symbols are US listings).
 const SUFFIXES = {
@@ -110,6 +113,7 @@ export function createPrices(
     return 'missing';
   }
 
+  const keyed = createAllowance(KEYED_A_DAY, () => localDate(now()));
   const chain = () => providers?.active() ?? [{ id: 'yahoo' }];
 
   /** The latest price of `symbol` in `currency`, or null when unknown (off, not found, or offline). */
@@ -132,6 +136,10 @@ export function createPrices(
       const ask =
         provider.id === 'yahoo' ? ({ symbol, currency }) => fromYahoo(symbol, currency) : ADAPTERS[provider.id];
       if (!ask) continue;
+      if (provider.apiKey && !keyed.take()) {
+        failed = true;
+        continue;
+      }
       try {
         const generation = store.generation();
         const found = await ask({ symbol, currency, apiKey: provider.apiKey, fetchImpl });

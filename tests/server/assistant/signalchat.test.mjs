@@ -199,6 +199,13 @@ test('plain answers keep the words and drop the marks', () => {
   for (const link of ['https://x.example/?v=630227', 'www.x.example/a', 'x.example/?v=1']) {
     assert.equal(plainAnswer(`Net worth is 630227. See ${link}`), 'Net worth is 630227. See [link left out]');
   }
+  assert.equal(plainAnswer('See 630227.evil.example:80 now'), 'See [link left out] now');
+  assert.equal(plainAnswer('See evil.example?n=630227'), 'See [link left out]');
+  // A bare name stays readable and can't be tapped.
+  assert.equal(plainAnswer('SAP.DE: up. 630227.evil.example'), 'SAP.\u2060DE: up. 630227.\u2060evil.\u2060example');
+  const started = Date.now();
+  plainAnswer('a-'.repeat(500_000));
+  assert.ok(Date.now() - started < 1000);
   assert.equal(plainAnswer('Spent 1.5% more, about 12.50.'), 'Spent 1.5% more, about 12.50.');
   assert.equal(plainAnswer('x'.repeat(5000)).length, 4000);
 });

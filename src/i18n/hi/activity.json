@@ -56,6 +56,8 @@
       "backupDownloadedCredentials": "बैकअप डाउनलोड हुआ, स्रोतों की कुंजियों के साथ",
       "transactionsExported": "लेनदेन एक्सपोर्ट हुए",
       "everythingExported": "सब कुछ एक्सपोर्ट हुआ",
+      "packExported": "साझा करने का पैक डाउनलोड किया गया",
+      "taxExported": "कर रिपोर्ट डाउनलोड की गई",
       "restored": "एक बैकअप वापस लाया गया",
       "workspaceReplaced": "सारा डेटा बदला गया",
       "erased": "सब कुछ मिटाया गया",

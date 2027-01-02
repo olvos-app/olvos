@@ -54,7 +54,8 @@
     "toneNoteAssistant": "Le ton est la note que le fournisseur d’actualités donne à ce titre coté dans chaque article ou, quand c’est indiqué, la lecture qu’en fait ton assistant, qui peut se tromper. Ce n’est ni une prévision ni un conseil financier.",
     "more_one": "{{count}} article de plus",
     "more_many": "{{count}} articles de plus",
-    "more_other": "{{count}} articles de plus"
+    "more_other": "{{count}} articles de plus",
+    "limited": "Tu as utilisé ta part d’actualités pour aujourd’hui. Tu pourras en consulter d’autres demain."
   },
   "similar": {
     "title": "Souvent consultés aussi",

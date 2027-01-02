@@ -13,6 +13,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Backups keep working whatever is imported or saved: a very long bank reference, the same statement taken in
+  hundreds of times or many looked-up listings no longer stop them. A file may hold up to 50,000 rows.
+- The currency of an account with payments can't be changed any more: its payments would have been relabelled, not
+  converted.
+- In a household, a member's own source no longer reads into saved history that isn't theirs, and two people can each
+  connect the same exchange. Which source fills an account, and whose overdraft it is, can't be set from a page.
 - Money paid back follows its purchase: sort the purchase again, split it or mark it as moved between your accounts, and
   the money back counts there too. Before, one category could show too much spending and another too little.
 - Confirming the same transfer twice, as from two tabs, can be undone.
@@ -49,6 +55,26 @@ All notable changes to this project are documented here. The format follows
 - Phone app lock: a form left open can no longer be reached with a keyboard while Olvos is locked. It is as you left it
   once unlocked.
 - In the phone app, headlines on Markets show their picture.
+- Changing `OLVOS_PASSWORD`, or taking someone off the single sign-on list, now signs out every browser and phone signed
+  in with the old one. If you change it in the same restart as this update, also run `npm run auth:sign-out-all`.
+- Setting up an authenticator app is safe from someone else who knows the password, and strangers can no longer hold up
+  single sign-on for the household or end a bank sign-in under way.
+- In a household, someone can no longer undo half of a pair with a payment they can't see, take back holdings another
+  person added to a joint account, or learn from Compare with, a loan or a shared source what others have. A statement is
+  led only into an account its importer chose or owns.
+- A price link's secret headers are sent only to the address they were given for.
+- A statement or bank file made to be far larger than any real one is refused while it is read, and no longer fills the
+  server's memory or stops it for everyone.
+- One very large or odd request, price page, source or saved date no longer makes the server slow or stops it for everyone
+  else. A source that doesn't answer no longer holds up the other syncs, the backups and the alerts.
+- Activity in Settings also lists sharing packs, tax reports, downloads of the latest backup and starting over, and says
+  which member did it. Repeated wrong passwords no longer push older entries out.
+- In a household, each member has a daily share of the questions and prices asked with the household's keys, and a price
+  link checked by anyone updates everyone who holds the fund.
+- The phone app's lock stays on after restoring a backup or erasing everything.
+- Answers over Signal can't hold an address that opens with a tap.
+- In Docker with no password, other containers on the same network are refused. Podman still relies on the published port.
+- `npm ci` copies the git hooks instead of running them from the checkout.
 
 ## [0.1.6] - 2027-01-01
 

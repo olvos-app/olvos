@@ -3,6 +3,8 @@
 // Reading a receipt: a photo goes to the AI provider the household set up, only after this person said yes for that
 // provider, address and model, and comes back as a draft (who, when, how much) for them to check before anything is
 // saved. Olvos keeps no copy of the photo: it is held in memory for the one request and never written or logged.
+import { createHash } from 'node:crypto';
+
 import { currencies, dateValid, minor, toAmount } from '../../shared/core/domain.mjs';
 import { addDays, localDate } from '../../shared/core/period.mjs';
 import { fail } from '../lib/errors.mjs';
@@ -91,7 +93,13 @@ export function parseReceipt(text, today = localDate()) {
 }
 
 /** Where a photo would go, as one value: the provider, its address and its model. A change of any needs a new yes. */
-const destinationKey = to => JSON.stringify([to.id, to.base ?? null, to.model ?? null]);
+const destinationKey = to =>
+  createHash('sha256')
+    .update(JSON.stringify([to.id, to.base ?? null, to.model ?? null]))
+    .digest('base64url');
+/** Whether a saved yes is for this destination; an earlier version saved it unhashed. */
+const allows = (saved, to) =>
+  saved === to.key || createHash('sha256').update(String(saved)).digest('base64url') === to.key;
 
 export function createReceipts(store, { assistant, logger = null, today = () => localDate() }) {
   // Each person's own: their yes, and how many photos they sent today.
@@ -103,7 +111,7 @@ export function createReceipts(store, { assistant, logger = null, today = () => 
   const allowed = () => {
     const state = read();
     const to = destination();
-    return Boolean(to && state.allowedFor && state.allowedFor === to.key);
+    return Boolean(to && state.allowedFor && allows(state.allowedFor, to));
   };
   // A restored backup brings back whatever yes it held: it starts off again.
   store.onRestore?.(() => store.cache.removeForEveryone(RECEIPTS_KEY));

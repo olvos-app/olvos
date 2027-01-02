@@ -5,6 +5,8 @@ import { counts } from '../accounts/accountstatus.mjs';
 import { reportParts, spendingParts } from '../core/domain.mjs';
 import { addDays, periodRange, shiftMonth } from '../core/period.mjs';
 
+const MAX_MONTHS = 600;
+
 /** Carry in integer minor units. Absent and null months are unknown, not zero spending. */
 export function budgetCarry(base, spending, month, rolloverFrom) {
   if (month <= rolloverFrom) return 0n;
@@ -34,7 +36,10 @@ export function rolloverSpending(
   );
   const byId = new Map(accounts.map(account => [account.id, account]));
   const spending = new Map();
-  for (let date = from; date <= month; date = shiftMonth(date, 1)) {
+  // A month not over yet isn't complete, nor is any after it; and no carry goes back further than this.
+  const now = today.slice(0, 7);
+  const first = [from, shiftMonth(now, -MAX_MONTHS)].sort().at(-1);
+  for (let date = first; date <= month && date <= now; date = shiftMonth(date, 1)) {
     const { start, end } = periodRange('month', `${date}-01`);
     // Every account counting that month must be complete (a closed one up to the day before closing).
     const open = relevant.filter(account => counts(account, start));

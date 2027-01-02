@@ -167,10 +167,12 @@ function untrusted(events, { currency, splitHistory, anchor, from }) {
     openings,
   };
 }
+const MAX_POINTS = 4_000_000;
 const WITHHELD = {
   'corporate action': 'an unsupported corporate action or adjustment',
   'missing opening position': 'an unknown opening position or more shares sold than the statements bought',
   'different currency': 'activity in another currency',
+  'too many trades': 'more trades than can be matched this way',
   'unknown quantity': 'a quantity that could not be read',
   'unknown split ratio': 'a split without a readable positive ratio',
   'split exceeds quantity precision': 'a split exceeding 12-decimal quantity precision',
@@ -221,6 +223,19 @@ export function rebuildKnownLots(
   for (let time = Date.parse(from); time <= Date.parse(to); time += DAY) {
     dates.push(new Date(time).toISOString().slice(0, 10));
   }
+  // So many holdings over so many days is more than one answer can draw. Each counts from its first activity, or from
+  // the first covered day where what was held before the statements is known.
+  const firstDays = new Map();
+  for (const { symbol, date } of events) if (!firstDays.has(symbol)) firstDays.set(symbol, date.slice(0, 10));
+  const coveredFrom = anchor ? (anchor.coveredFrom ?? from) : null;
+  let points = 0;
+  for (const first of firstDays.values()) {
+    const start = [coveredFrom && coveredFrom < first ? coveredFrom : first, from].sort().at(-1);
+    points += Math.max(0, (Date.parse(to) - Date.parse(start)) / DAY + 1);
+  }
+  if (points > MAX_POINTS) {
+    return { status: 'unknown', series: [], everyRange: false, reason: 'Too many holdings for a period this long.' };
+  }
   const audit = untrusted(events, { currency, splitHistory, anchor, from });
   const withheld = unscopedAction
     ? [...new Set(events.map(event => event.symbol))].sort().map(symbol => ({ symbol, reason: 'corporate action' }))
@@ -240,6 +255,15 @@ export function rebuildKnownLots(
   const precision = currencies[currency];
   let at = 0;
   const series = [];
+  // Each symbol's prices are gone through once, as the days go by.
+  const placeOf = new Map();
+  const latest = (symbol, date) => {
+    const rows = prices[symbol] ?? [];
+    let place = placeOf.get(symbol) ?? -1;
+    while (place + 1 < rows.length && rows[place + 1].date <= date) place++;
+    placeOf.set(symbol, place);
+    return rows[place];
+  };
   const uncovered = anchor?.coveredFrom && from < anchor.coveredFrom ? { before: anchor.coveredFrom } : null;
   const cashOn = cash && !only ? cashLine(cash, precision) : null;
   for (const date of dates) {
@@ -262,7 +286,7 @@ export function rebuildKnownLots(
         known = false;
         gaps.push({ symbol, date, reason });
       };
-      const row = (prices[symbol] || []).filter(p => p.date <= date).at(-1);
+      const row = latest(symbol, date);
       if (!row || (!steady.has(symbol) && Date.parse(date) - Date.parse(row.date) > 7 * DAY)) {
         gap(!row ? 'missing price' : 'price older than seven days');
         continue;
@@ -456,10 +480,11 @@ export function createDerivedHistory(store) {
   function inputs(a, details, from, to, typedIn = []) {
     const symbols = [...new Set(details.activities.map(x => x.symbol).filter(Boolean))];
     const handKept = a.source?.providerId === 'manual';
+    const typedBy = Map.groupBy(handKept ? typedIn : [], x => x.symbol);
     const typed = new Map(
       handKept
         ? symbols.flatMap(symbol => {
-            const rows = typedCloses(typedIn, symbol, a.currency, to);
+            const rows = typedCloses(typedBy.get(symbol), symbol, a.currency, to);
             return rows.length ? [[symbol, rows]] : [];
           })
         : [],

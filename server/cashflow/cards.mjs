@@ -8,6 +8,7 @@ import { reportMinor } from '../../shared/core/currency.mjs';
 import { currencies, metrics, minor, owned, settled } from '../../shared/core/domain.mjs';
 import { DAY } from '../../shared/core/period.mjs';
 import { median } from '../../shared/core/stats.mjs';
+import { byDay } from './nearest.mjs';
 import { withoutOneOffs } from './oneoffs.mjs';
 
 const MONTHS = 6;
@@ -16,6 +17,10 @@ const DAY_SPREAD = 5; // repayments within five days of each other share one day
 const ROUGH_DAYS = 7; // a slow bank side of a loan repayment
 const ROUGH_SHARE = 0.03; // and a fee on top of it
 const PAIR_DAYS = 4; // the bank's side and the card's side of one repayment land within days of each other
+
+// More repayments or possible bank sides than any household's loans have.
+const MOST_REPAYMENTS = 1_000;
+const MOST_OPTIONS = 5_000;
 
 const lastDay = (year, month) => new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
 const iso = d => d.toISOString().slice(0, 10);
@@ -47,9 +52,11 @@ export function dueDates(from, until, day) {
 /** The middle of days of the month that may sit across a month's end: the 30th and the 2nd meet at the 1st. */
 function middleDay(days) {
   // Seen from each day in turn, the others within half a month of it; the closest view is the one to take.
-  const views = days.map(from => {
-    const near = days.map(d => from + ((((d - from + 15) % 31) + 31) % 31) - 15);
-    return { near, spread: Math.max(...near) - Math.min(...near) };
+  const each = [...new Set(days)];
+  const views = each.map(from => {
+    const seen = d => from + ((((d - from + 15) % 31) + 31) % 31) - 15;
+    const places = each.map(seen);
+    return { near: days.map(seen), spread: Math.max(...places) - Math.min(...places) };
   });
   const { near } = views.reduce((best, view) => (view.spread < best.spread ? view : best));
   return ((Math.round(median(near)) + 30) % 31) + 1;
@@ -80,17 +87,16 @@ export function learnRepayments(payments, today) {
  */
 function eachOnce(payments, scale) {
   const cents = p => Math.round(p.amount * scale);
-  const apart = (a, b) => Math.abs(Date.parse(a.date) - Date.parse(b.date)) / DAY;
   const bank = payments.filter(p => p.bank);
   const card = payments.filter(p => !p.bank);
-  const pairs = bank
-    .flatMap(b => card.filter(c => cents(c) === cents(b)).map(c => ({ b, c, days: apart(b, c) })))
-    .filter(pair => pair.days <= PAIR_DAYS)
-    .sort((x, y) => x.days - y.days);
+  const waiting = byDay(c => [`${cents(c)}`], card);
   const matched = new Set();
-  for (const { b, c } of pairs) {
-    if (matched.has(b) || matched.has(c)) continue;
-    matched.add(b).add(c);
+  for (let gap = 0; gap <= PAIR_DAYS; gap++) {
+    for (const b of bank) {
+      if (matched.has(b)) continue;
+      const c = waiting.nearest(b.date, [`${cents(b)}`], gap);
+      if (c) matched.add(b).add(c);
+    }
   }
   return [...bank, ...card.filter(c => !matched.has(c))];
 }
@@ -131,15 +137,16 @@ export function cardRepayments({ meta, transactions, currency, rates = null, tod
   }
   const since = iso(new Date(Date.parse(today) - MONTHS * 31 * DAY));
   const cents = amount => Math.round(amount * scale);
-  const seenOn = (card, b) =>
-    paymentsOf
-      .get(card.id)
-      .some(
-        p =>
-          !p.bank &&
-          cents(p.amount) === cents(b.amount) &&
-          Math.abs(Date.parse(p.date) - Date.parse(b.date)) <= PAIR_DAYS * DAY,
-      );
+  const arrived = new Map(
+    cards.map(card => [
+      card.id,
+      byDay(
+        p => [`${cents(p.amount)}`],
+        paymentsOf.get(card.id).filter(p => !p.bank),
+      ),
+    ]),
+  );
+  const seenOn = (card, b) => arrived.get(card.id).some(b.date, `${cents(b.amount)}`, PAIR_DAYS);
   /**
    * The account a card is repaid from: the one set on the card, else the single account its repayments left (matched
    * by amount within a few days). Ambiguous or too few: not known.
@@ -227,7 +234,6 @@ export function loanRepayments({ meta, transactions, currency, rates = null, tod
   if (!loans.length) return { loans: [], unknown: [] };
   const value = (amount, account) => Number(reportMinor(amount, account, { currency, rates })) / scale;
   const byId = new Map(meta.accounts.map(a => [a.id, a]));
-  const near = (a, b) => Math.abs(Date.parse(a.date) - Date.parse(b.date)) <= PAIR_DAYS * DAY;
   // The same money: equal in minor units, in the same currency.
   const money = t => {
     const code = byId.get(t.accountId)?.currency;
@@ -238,9 +244,12 @@ export function loanRepayments({ meta, transactions, currency, rates = null, tod
     }
   };
   const cash = transactions.filter(t => settled(t) && byId.get(t.accountId) && byId.get(t.accountId).kind !== 'Debt');
+  const left = cash.filter(s => s.kind === 'Transfer').map(row => ({ row, at: Date.parse(row.date) }));
+  const sameMoney = Map.groupBy(left, s => `${money(s.row)}`);
   const since = iso(new Date(Date.parse(today) - MONTHS * 31 * DAY));
   const result = [];
   const unknown = [];
+  let weighed = 0;
   // Loans with recent repayments and a known balance, each repayment with the bank rows that could be its other side.
   const candidates = [];
   for (const loan of loans) {
@@ -256,9 +265,21 @@ export function loanRepayments({ meta, transactions, currency, rates = null, tod
       continue;
     }
     if (owed <= 0) continue;
-    const options = recent.map(t =>
-      cash.filter(s => s.kind === 'Transfer' && money(s) === money(t) && near(s, t)).map(s => s.id),
-    );
+    // No loan is repaid this often; past it, which row paid what isn't worked out.
+    weighed += recent.length;
+    const options =
+      weighed > MOST_REPAYMENTS
+        ? []
+        : recent.map(t => {
+            const at = Date.parse(t.date);
+            return (sameMoney.get(`${money(t)}`) ?? [])
+              .filter(s => Math.abs(s.at - at) <= PAIR_DAYS * DAY)
+              .map(s => s.row.id);
+          });
+    if (weighed > MOST_REPAYMENTS || options.flat().length > MOST_OPTIONS) {
+      unknown.push({ id: loan.id, name: loan.name });
+      continue;
+    }
     candidates.push({ loan, arriving, recent, owed, options });
   }
   const sidesOf = bankSides(candidates, cash);
@@ -276,13 +297,15 @@ export function loanRepayments({ meta, transactions, currency, rates = null, tod
     if (!paired) {
       // A bank transfer close to each (a fee on top, a slow booking): money that left cash, but not provably this
       // repayment, so named. None at all: spending, or paid from an account not here.
-      const close = t =>
-        cash.some(s => {
-          if (s.kind !== 'Transfer') return false;
-          const gap = Math.abs(Date.parse(s.date) - Date.parse(t.date));
-          const [a, b] = [Number(s.amount), Number(t.amount)];
-          return gap <= ROUGH_DAYS * DAY && Math.abs(a - b) <= Math.max(a, b) * ROUGH_SHARE;
+      const close = t => {
+        const at = Date.parse(t.date);
+        const b = Number(t.amount);
+        return left.some(s => {
+          if (Math.abs(s.at - at) > ROUGH_DAYS * DAY) return false;
+          const a = Number(s.row.amount);
+          return Math.abs(a - b) <= Math.max(a, b) * ROUGH_SHARE;
         });
+      };
       if (recent.some(close)) unknown.push({ id: loan.id, name: loan.name });
       continue;
     }
@@ -314,10 +337,10 @@ export function loanRepayments({ meta, transactions, currency, rates = null, tod
       unknown.push({ id: loan.id, name: loan.name });
       continue;
     }
-    let left = owed;
+    let owing = owed;
     const due = dueDates(today, until, learned.day).flatMap(date => {
-      const pay = Math.min(amount, left);
-      left -= pay;
+      const pay = Math.min(amount, owing);
+      owing -= pay;
       return pay > 0 ? [{ date, amount: pay }] : [];
     });
     // The account it is paid from: set on the loan, else the single account the repayments' transfers left.

@@ -55,7 +55,8 @@ export function AssetDetails({
     ) : null;
   }
   const nothing = !details.financials && !details.news?.length && !details.similar?.length;
-  if (nothing) return alone ? <p className="muted listing-none">{t('details.none')}</p> : null;
+  const limited = details.newsLimited && !details.news?.length && <p className="form-hint">{t('news.limited')}</p>;
+  if (nothing) return limited || (alone ? <p className="muted listing-none">{t('details.none')}</p> : null);
   return (
     <>
       {details.financials && <Financials financials={details.financials} />}
@@ -65,6 +66,7 @@ export function AssetDetails({
           {details.similar && details.similar.length > 0 && <Similar symbols={details.similar} onOpen={onOpen} />}
         </div>
       )}
+      {limited}
     </>
   );
 }

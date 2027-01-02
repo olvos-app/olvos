@@ -113,6 +113,7 @@ function decoded(response, encoding) {
     .map(step => step.trim())
     .filter(step => step && step !== 'identity')
     .reverse();
+  if (steps.length > 3) throw new TypeError('Too many content encodings');
   const decoders = steps.map(step => {
     if (step === 'gzip' || step === 'x-gzip') return zlib.createGunzip();
     if (step === 'deflate') return zlib.createInflate();
