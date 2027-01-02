@@ -487,6 +487,55 @@ test('in a household, a member’s and the admin’s saves keep what either can�
     assert.deepEqual(t.ids(), ['sams']);
   }));
 
+test('a member can’t take over, delete or hand out an account by calling it an overdraft of another', () =>
+  setup(async t => {
+    const { id, sam } = await household(t);
+    const overdraft = on => ({ kind: 'Debt', type: 'overdraft', overdraftOf: on });
+    const both = { admin: 50, [id]: 50 };
+    const change = async (body, was, next) =>
+      (await sam.post('workspace/change', { demo: false, change: [{ was, now: { ...was, ...next } }], ...body }))
+        .status;
+    // A joint account called an overdraft of their own.
+    let page = await sam.open();
+    assert.equal(await change({}, page.of('joint'), overdraft('sams')), 200);
+    assert.deepEqual([t.stored('joint').owners, t.stored('joint').overdraftOf], [both, undefined]);
+    // The same, with their own account deleted in the same save.
+    page = await sam.open();
+    const remove = { remove: [page.of('sams')], rows: { sams: page.lines.sams } };
+    assert.equal(await change(remove, page.of('joint'), overdraft('sams')), 200);
+    assert.deepEqual(
+      [t.ids(), t.rows()],
+      [
+        ['mine', 'joint'],
+        ['t-joint', 't-mine'],
+      ],
+    );
+    assert.deepEqual(t.stored('joint').owners, both);
+    // A debt they add is theirs, whichever account it names.
+    for (const on of ['mine', 'joint']) {
+      assert.equal((await (await sam.open()).add(account(`debt-${on}`, overdraft(on)))).status, 200);
+      assert.deepEqual(t.stored(`debt-${on}`).owners, { [id]: 100 });
+      assert.equal(t.stored(`debt-${on}`).overdraftOf, undefined);
+    }
+  }));
+
+test('an overdraft a member sees stays on its account, whatever their save says, and goes with it', () =>
+  setup(async t => {
+    const { id, sam } = await household(t);
+    const line = (name, on) => account(name, { kind: 'Debt', type: 'overdraft', overdraftOf: on });
+    t.store.saveAccounts({ accounts: [line('o-joint', 'joint'), line('o-sams', 'sams')] });
+    const on = name => [t.stored(name).overdraftOf, t.stored(name).owners];
+    const joint = ['joint', { admin: 50, [id]: 50 }];
+    for (const overdraftOf of ['sams', undefined]) {
+      const edited = await (await sam.open()).edit('o-joint', { name: 'Ours', overdraftOf });
+      assert.equal(edited.status, 200);
+      assert.deepEqual(on('o-joint'), joint);
+    }
+    assert.equal(t.stored('o-joint').name, 'Ours');
+    assert.equal((await (await sam.open()).remove('sams')).status, 200);
+    assert.deepEqual(t.ids(), ['mine', 'joint', 'o-joint']);
+  }));
+
 test('a save in a person’s name keeps what they don’t own, and what it leaves out, even when asked to delete it', () =>
   setup(async t => {
     const { id } = await household(t);

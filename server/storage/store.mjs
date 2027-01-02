@@ -131,13 +131,21 @@ export function createStore(directory, { migrations = MIGRATIONS, log } = {}) {
       if (gone.has(a.id) && ownedOnlyBy(a, me)) return [];
       if (!next) return [a];
       // Who owns it stays as the admin set it, and so does the category it gives its nameless lines: that sorts the
-      // household's rows, like a rule.
-      const { share: _view, owners: _given, unnamedCategory: _theirs, ...rest } = next;
-      return [{ ...rest, owners: a.owners, ...(a.unnamedCategory ? { unnamedCategory: a.unnamedCategory } : {}) }];
+      // household's rows, like a rule. The account an overdraft is on says who owns it and when it goes, so that stays
+      // too.
+      const { share: _view, owners: _given, unnamedCategory: _theirs, overdraftOf: _on, ...rest } = next;
+      return [
+        {
+          ...rest,
+          owners: a.owners,
+          ...(a.unnamedCategory ? { unnamedCategory: a.unnamedCategory } : {}),
+          ...(a.overdraftOf ? { overdraftOf: a.overdraftOf } : {}),
+        },
+      ];
     });
     const added = incoming
       .filter(a => a && typeof a === 'object' && !known.has(a.id))
-      .map(({ share, owners: _given, unnamedCategory: _theirs, ...rest }) => ({
+      .map(({ share, owners: _given, unnamedCategory: _theirs, overdraftOf: _on, ...rest }) => ({
         ...rest,
         owners: { [me]: typeof share === 'number' ? share : 100 },
       }));

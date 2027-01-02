@@ -49,6 +49,7 @@ All notable changes to this project are documented here. The format follows
 - Phone app lock: a form left open can no longer be reached with a keyboard while Olvos is locked. It is as you left it
   once unlocked.
 - In the phone app, headlines on Markets show their picture.
+- In a household, who owns a joint account stays as the admin set it, whatever a member changes on the account.
 
 ## [0.1.6] - 2027-01-01
 

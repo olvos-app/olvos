@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { asViewer } from '../../../server/access/viewer.mjs';
 import { validateSnapshot } from '../../../server/connectors/schema.mjs';
 import { defineConnector } from '../../../server/connectors/sdk.mjs';
 import { createFigures } from '../../../server/figures.mjs';
@@ -175,6 +176,25 @@ test('an overdraft is owned, hidden and closed as its account is', () =>
     assert.deepEqual([line().share, line().status], [undefined, 'hidden']);
     await sync('02', '0.00', '70.00');
     assert.deepEqual([line().amount, line().status], ['70.00', 'hidden'], 'a sync keeps that');
+  }));
+
+test('a member’s sync keeps the overdraft of an account they share on that account, and owned as it is', () =>
+  bank(async ({ store, sync, line, id }) => {
+    store.sources.put({ ...store.sources.get(id), person: 'sam' });
+    const asSam = fn => asViewer({ id: 'sam', role: 'member', mode: 'me' }, fn);
+    await asSam(() => sync('01', '100.00'));
+    const [account] = store.accounts().accounts;
+    assert.deepEqual(account.owners, { sam: 100 });
+    const owners = { admin: 60, sam: 40 };
+    store.saveAccounts({ accounts: [{ ...account, owners }] });
+    for (const [day, owed] of [
+      ['02', '50.00'],
+      ['03', '80.00'],
+    ]) {
+      await asSam(() => sync(day, '0.00', owed));
+      assert.equal(store.accounts().accounts.length, 2, 'the same debt, not another');
+      assert.deepEqual([line().overdraftOf, line().owners, line().amount], [account.id, owners, owed]);
+    }
   }));
 
 test('a source says an overdraft only on a cash account that holds nothing', () => {

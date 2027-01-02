@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 
 import { overdraftId } from '../../shared/accounts/overdraft.mjs';
 import { currencies, dateValid, minor, RATE_DIGITS, validateWorkspace } from '../../shared/core/domain.mjs';
+import { asServer } from '../access/viewer.mjs';
 import { fail } from '../lib/errors.mjs';
 import { ledgerDigest, ledgerRow } from '../storage/evidence.mjs';
 import { cardName, direction, kindFor, startingCategory, unnamed } from './cardrows.mjs';
@@ -323,7 +324,8 @@ export function createSourceApply(core) {
           if (line) {
             const isNew = !w.accounts.some(a => a.id === line.id);
             w = { ...w, accounts: [...w.accounts.filter(a => a.id !== line.id), line] };
-            store.saveAccounts(w);
+            // As the server: a member's own save can't say which account an overdraft is on.
+            asServer(() => store.saveAccounts({ accounts: [line] }));
             const externalId = line.source.externalAccountId;
             mappingsOut[externalId] = line.id;
             overdraftArchives[externalId] = keepValuation(
