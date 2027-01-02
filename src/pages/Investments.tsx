@@ -745,7 +745,7 @@ function PortfolioTable({
                     {r.positions && r.pnl !== null ? (
                       <>
                         {format(r.pnl, undefined, { sign: true })}
-                        <div className="secondary-text" style={{ textAlign: 'right' }}>
+                        <div className="secondary-text" style={{ textAlign: 'end' }}>
                           {pct === null ? '' : signedPercent(pct)}
                         </div>
                       </>

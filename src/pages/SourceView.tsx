@@ -775,7 +775,7 @@ function PositionsTable({ account }: { account: Account }) {
                 <td className={`right hide-sm ${tone}`}>
                   {p.pnl === null ? '—' : signed(ownedIn(account, p.pnl, p.currency), p.currency)}
                   {pct !== null && (
-                    <div className="secondary-text" style={{ textAlign: 'right' }}>
+                    <div className="secondary-text" style={{ textAlign: 'end' }}>
                       {signedPercent(pct)}
                     </div>
                   )}
@@ -895,7 +895,7 @@ export function TradesTable({
                 <td className={`right ${toneOf(result) ?? 'muted'}`}>
                   {result === null ? '—' : format(result, undefined, { sign: true })}
                   {pct !== null && (
-                    <div className={`secondary-text${compact ? ' show-sm' : ''}`} style={{ textAlign: 'right' }}>
+                    <div className={`secondary-text${compact ? ' show-sm' : ''}`} style={{ textAlign: 'end' }}>
                       {signedPercent(pct)}
                     </div>
                   )}

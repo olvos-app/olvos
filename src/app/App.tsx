@@ -162,7 +162,7 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
 const TABBED = new Set<string>(MANIFEST.filter(spec => pageSpec(spec.slug)?.tabbed).map(spec => spec.slug));
 
 /** Pages whose header carries a primary add button in the sample (Sources has one only once connected). */
-const PAGES_WITH_ADD = new Set(['assets', 'investments']);
+const PAGES_WITH_ADD = new Set(['assets', 'investments', 'cash-flow']);
 
 export function App() {
   return (
