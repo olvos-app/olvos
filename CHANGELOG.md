@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.7] - 2027-01-02
+
 ### Added
 
 - A payment added by hand can be corrected or deleted: open it in Cash flow. Its category, tags and note stay when you
@@ -295,7 +297,8 @@ The first public release, in beta. What Olvos does:
 - **Deployment**: container images for amd64 and arm64, configurations for Render, Railway and Fly.io, a one-command VPS
   install, and guides for Tailscale and Cloudflare Tunnel.
 
-[Unreleased]: https://github.com/olvos-app/olvos/compare/v0.1.6...HEAD
+[Unreleased]: https://github.com/olvos-app/olvos/compare/v0.1.7...HEAD
+[0.1.7]: https://github.com/olvos-app/olvos/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/olvos-app/olvos/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/olvos-app/olvos/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/olvos-app/olvos/compare/v0.1.3...v0.1.4
