@@ -396,6 +396,7 @@
     "eraseHint": "Exclui para sempre todos os seus dados deste servidor, incluindo fontes, chaves e ajustes.",
     "eraseButton": "Apagar tudo…",
     "pack": "Relatório para compartilhar",
+    "checkButton": "Verificar meus dados",
     "packHint": "Escolha as partes e o período, veja como fica o arquivo e salve para alguém próximo ou um consultor.",
     "packButton": "Criar relatório"
   },
@@ -436,6 +437,7 @@
     "clear": "Limpar e recomeçar"
   },
   "rates": {
+    "noHistory": "Sem histórico",
     "pastYear": "Último ano",
     "yearLine": "{{code}} em {{currency}} no último ano: {{change}}",
     "title": "Taxas de câmbio",

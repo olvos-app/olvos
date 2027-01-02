@@ -116,10 +116,14 @@ export function SpendingInsights({
     );
   }
   return (
-    <div className="grid-2">
-      <ComparedWithUsual data={data.changes} onCategory={onCategory} ahead={period.start > today()} />
-      <Recurring data={data.recurring} onChange={read.retry} bill={bill} />
-    </div>
+    <>
+      {/* The last figures stay on show when they couldn't be read again, and say so. */}
+      {read.failed && <ReadFailed what={t('readWhat')} onRetry={read.retry} />}
+      <div className="grid-2">
+        <ComparedWithUsual data={data.changes} onCategory={onCategory} ahead={period.start > today()} />
+        <Recurring data={data.recurring} onChange={read.retry} bill={bill} />
+      </div>
+    </>
   );
 }
 

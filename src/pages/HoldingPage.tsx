@@ -206,7 +206,8 @@ function HoldingView({
   }, [holding.symbol, holding.key, found, failed, unlisted]);
 
   // Buys and sells in the chart's range, as dots on the price line.
-  const [traded, setTraded] = useState<{ key: string; rows: TradeRow[] }>({ key: '', rows: [] });
+  const [traded, setTraded] = useState<{ key: string; rows: TradeRow[]; failed?: boolean }>({ key: '', rows: [] });
+  const [tradesAgain, setTradesAgain] = useState(0);
   const sourceIds = holding.sources.map(account => account.id).join(',');
   const from = drawn?.points[0]?.date;
   const to = drawn?.points.at(-1)?.date;
@@ -276,11 +277,11 @@ function HoldingView({
     };
     read()
       .then(rows => live && setTraded({ key, rows }))
-      .catch(() => live && setTraded({ key, rows: [] }));
+      .catch(() => live && setTraded({ key, rows: [], failed: true }));
     return () => {
       live = false;
     };
-  }, [holding.symbol, sourceIds, key, from, to]);
+  }, [holding.symbol, sourceIds, key, from, to, tradesAgain]);
   // Only those read for this listing and range: the last ones stay until the new are read. Memoised so the chart isn't
   // redrawn for nothing.
   const marks = useMemo<PriceMark[]>(
@@ -496,6 +497,9 @@ function HoldingView({
                   </small>
                 </div>
                 {drawn && failure && failedRange}
+                {traded.failed && traded.key === key && (
+                  <ReadFailed what={t('tradesWhat')} onRetry={() => setTradesAgain(n => n + 1)} />
+                )}
                 <PriceChart
                   points={drawn?.points ?? []}
                   pending={

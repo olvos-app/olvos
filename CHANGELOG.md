@@ -10,6 +10,10 @@ All notable changes to this project are documented here. The format follows
 
 - Backups also keep working with a source of more than 50,000 holdings, or after thousands of symbols no price was found
   for. Only the day and amount of a past value are kept.
+- Where something couldn't be read, it says so and can be tried again: exchange rates in Tools, the buys and sells on a
+  holding's price chart, and spending habits that are shown from before.
+- A source's settings ask before closing when you changed something.
+- Settings → Data & backups leads to the checks of your data, also in Simple.
 
 ## [0.1.7] - 2027-01-02
 

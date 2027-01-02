@@ -22,6 +22,7 @@
   "notReported": "Нет данных",
   "since": "с {{date}}",
   "loadingRange": "Загрузка: {{range}}…",
+  "tradesWhat": "твои покупки и продажи",
   "rangeWhat": "цены за период {{range}}",
   "lastDay": "Последний день, {{date}}",
   "lastWeek": "Последняя неделя, {{date}}",

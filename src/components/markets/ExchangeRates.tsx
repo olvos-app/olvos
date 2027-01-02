@@ -33,6 +33,20 @@ export function unitRate(rates: Record<string, string>, code: string, target: st
   return from > 0 && to > 0 ? to / from : null;
 }
 
+/** Asks for the rates again, beside what says they couldn't be read. */
+function RetryRates() {
+  const { t } = useTranslation();
+  const { refreshFX } = usePreferences();
+  return (
+    <>
+      {' '}
+      <button type="button" className="text-button" onClick={() => void refreshFX()}>
+        {t('errors.tryAgain')}
+      </button>
+    </>
+  );
+}
+
 export function ExchangeRates() {
   const { t } = useTranslation('settings');
   const { fx, fxError, currency } = usePreferences();
@@ -119,6 +133,7 @@ export function ExchangeRates() {
         {fx
           ? t(fx.stale ? 'rates.stale' : 'rates.source', { provider: fx.provider, date: shortDate(fx.date), currency })
           : fxError || t('rates.none')}
+        {!fx && fxError && <RetryRates />}
       </p>
       {fx && !rows.length && <p className="muted">{t('rates.oneCurrency', { currency })}</p>}
       {fx && (rows.length > 0 || others.length > 0) && (
@@ -165,14 +180,16 @@ function YearLine({ code, currency }: { code: string; currency: string }) {
 
 function YearHistory({ code, currency }: { code: string; currency: string }) {
   const { t } = useTranslation('settings');
-  const points = useRead(
+  const read = useRead(
     () => getRateSeries({ from: code, to: currency, months: 12 }).then(result => result.points),
     [code, currency],
     () =>
       peek<{ points: { date: string; rate: number }[] }>('fx/series', { from: code, to: currency, months: 12 })
         ?.points ?? null,
-  ).data;
-  if (!points || points.length < 2) return null;
+  );
+  const points = read.data;
+  if (read.failed || (points && points.length < 2)) return <small className="muted">{t('rates.noHistory')}</small>;
+  if (!points) return null;
   const first = points[0]!.rate;
   const last = points.at(-1)!.rate;
   const change = first > 0 ? ((last - first) / first) * 100 : null;
@@ -211,7 +228,10 @@ export function CurrencyConverter() {
       {fx ? (
         <Converter rates={fx.rates} date={fx.date} start={start} />
       ) : (
-        <p className="muted">{fxError || t('rates.none')}</p>
+        <p className="muted">
+          {fxError || t('rates.none')}
+          {fxError && <RetryRates />}
+        </p>
       )}
     </section>
   );

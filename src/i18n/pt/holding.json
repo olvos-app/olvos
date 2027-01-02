@@ -22,6 +22,7 @@
   "notReported": "Não informado",
   "since": "desde {{date}}",
   "loadingRange": "Carregando {{range}}…",
+  "tradesWhat": "suas compras e vendas",
   "rangeWhat": "os preços de {{range}}",
   "lastDay": "Último dia, {{date}}",
   "lastWeek": "Última barra semanal, {{date}}",

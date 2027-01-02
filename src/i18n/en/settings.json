@@ -391,6 +391,7 @@
     "eraseHint": "Permanently delete all your data from this server, including sources, keys and settings.",
     "eraseButton": "Erase everything…",
     "pack": "Sharing pack",
+    "checkButton": "Check my data",
     "packHint": "Choose parts and a period, preview the file, then save it for a partner or an adviser.",
     "packButton": "Make a pack"
   },
@@ -431,6 +432,7 @@
     "clear": "Clear and start fresh"
   },
   "rates": {
+    "noHistory": "No history",
     "pastYear": "Past year",
     "yearLine": "{{code}} in {{currency}} over the past year: {{change}}",
     "title": "Exchange rates",

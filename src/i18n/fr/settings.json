@@ -396,6 +396,7 @@
     "eraseHint": "Supprime définitivement toutes tes données de ce serveur, y compris les sources, les clés et les réglages.",
     "eraseButton": "Tout effacer…",
     "pack": "Récapitulatif à partager",
+    "checkButton": "Vérifier mes données",
     "packHint": "Choisis le contenu et la période, vois à quoi ressemble le fichier, puis enregistre-le pour ton partenaire ou un conseiller.",
     "packButton": "Créer un récapitulatif"
   },
@@ -436,6 +437,7 @@
     "clear": "Vider et repartir de zéro"
   },
   "rates": {
+    "noHistory": "Pas d’historique",
     "pastYear": "Un an",
     "yearLine": "{{code}} en {{currency}} sur un an : {{change}}",
     "title": "Taux de change",

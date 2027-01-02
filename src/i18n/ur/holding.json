@@ -22,6 +22,7 @@
   "notReported": "رپورٹ نہیں ہوا",
   "since": "{{date}} سے",
   "loadingRange": "لوڈ ہو رہا ہے: {{range}}…",
+  "tradesWhat": "آپ کی خرید و فروخت",
   "rangeWhat": "{{range}} کی قیمتیں",
   "lastDay": "آخری دن، {{date}}",
   "lastWeek": "آخری ہفتہ وار بار، {{date}}",

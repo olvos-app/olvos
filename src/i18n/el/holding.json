@@ -22,6 +22,7 @@
   "notReported": "Δεν αναφέρεται",
   "since": "από {{date}}",
   "loadingRange": "Φορτώνει: {{range}}…",
+  "tradesWhat": "οι αγορές και οι πωλήσεις σου",
   "rangeWhat": "οι τιμές για το διάστημα {{range}}",
   "lastDay": "Τελευταία ημέρα, {{date}}",
   "lastWeek": "Τελευταία εβδομάδα, {{date}}",

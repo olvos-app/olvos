@@ -396,6 +396,7 @@
     "eraseHint": "Elimina para siempre todos tus datos de este servidor, incluidas las fuentes, las claves y los ajustes.",
     "eraseButton": "Borrar todo…",
     "pack": "Informe para compartir",
+    "checkButton": "Comprobar mis datos",
     "packHint": "Elige las partes y el periodo, mira cómo queda el archivo y guárdalo para tu pareja o un asesor.",
     "packButton": "Crear informe"
   },
@@ -436,6 +437,7 @@
     "clear": "Vaciar y empezar de cero"
   },
   "rates": {
+    "noHistory": "Sin historial",
     "pastYear": "Último año",
     "yearLine": "{{code}} en {{currency}} durante el último año: {{change}}",
     "title": "Tipos de cambio",

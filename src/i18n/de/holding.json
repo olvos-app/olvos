@@ -22,6 +22,7 @@
   "notReported": "Nicht gemeldet",
   "since": "seit {{date}}",
   "loadingRange": "{{range}} wird geladen…",
+  "tradesWhat": "deine Käufe und Verkäufe",
   "rangeWhat": "die Preise für {{range}}",
   "lastDay": "Letzter Tag, {{date}}",
   "lastWeek": "Letzter Wochenkurs, {{date}}",

@@ -22,6 +22,7 @@
   "notReported": "जानकारी नहीं मिली",
   "since": "{{date}} से",
   "loadingRange": "{{range}} लोड हो रहा है…",
+  "tradesWhat": "आपकी ख़रीद और बिक्री",
   "rangeWhat": "{{range}} की कीमतें",
   "lastDay": "आखिरी दिन, {{date}}",
   "lastWeek": "आखिरी साप्ताहिक कीमत, {{date}}",

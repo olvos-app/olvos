@@ -22,6 +22,7 @@
   "notReported": "未报告",
   "since": "自{{date}}起",
   "loadingRange": "正在加载{{range}}…",
+  "tradesWhat": "你的买入和卖出",
   "rangeWhat": "{{range}}价格",
   "lastDay": "最近一日，{{date}}",
   "lastWeek": "最近一根周线，{{date}}",

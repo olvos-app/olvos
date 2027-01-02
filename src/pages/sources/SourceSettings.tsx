@@ -90,6 +90,7 @@ export function SourceSettings({
   return (
     <Dialog
       title={t('sourceSettings.title', { label: connection.label })}
+      guard
       onClose={() => {
         if (!saving) onClose();
       }}
