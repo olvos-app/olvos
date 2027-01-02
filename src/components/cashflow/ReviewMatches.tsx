@@ -9,12 +9,13 @@ import { useTranslation } from 'react-i18next';
 
 import { usePreferences } from '../../app/preferences';
 import { decideMatch, getMatches, type Match } from '../../lib/api';
+import { useLateChanges } from '../../lib/latechanges';
 import { shortDate } from '../../lib/model';
 import { LoadState } from '../ui/LoadState';
 import { Button } from '../ui/primitives/button';
 import { Dialog, Empty, ReadFailed } from '../ui/ui';
 
-export function ReviewMatches({ onClose }: { onClose: (changed: boolean) => void }) {
+export function ReviewMatches({ onClose, onChanged }: { onClose: () => void; onChanged: () => void }) {
   const { t } = useTranslation('review');
   const { format } = usePreferences();
   const [items, setItems] = useState<Match[] | null>(null);
@@ -33,10 +34,13 @@ export function ReviewMatches({ onClose }: { onClose: (changed: boolean) => void
     };
   }, [attempt]);
   const key = (m: Match) => `${m.type}:${m.outId}:${m.inId}`;
+  const { wrote, close } = useLateChanges(onClose, onChanged);
   async function act(match: Match, action: 'confirm' | 'undo' | 'dismiss') {
     setError('');
     try {
       await decideMatch(action, match);
+      // One turned down counts nothing differently.
+      if (action !== 'dismiss') wrote();
       setDone(({ [key(match)]: _old, ...rest }) =>
         action === 'undo' ? rest : { ...rest, [key(match)]: action === 'confirm' ? 'confirmed' : 'dismissed' },
       );
@@ -44,9 +48,8 @@ export function ReviewMatches({ onClose }: { onClose: (changed: boolean) => void
       setError((e as Error).message);
     }
   }
-  const changed = Object.values(done).includes('confirmed');
   return (
-    <Dialog title={t('matches.title')} wide onClose={() => onClose(changed)}>
+    <Dialog title={t('matches.title')} wide onClose={close}>
       <p className="muted">{t('matches.intro')}</p>
       {error && (
         <div className="alert error" role="alert">
@@ -113,7 +116,7 @@ export function ReviewMatches({ onClose }: { onClose: (changed: boolean) => void
         })}
       </ul>
       <div className="form-actions">
-        <Button variant="primary" onClick={() => onClose(changed)}>
+        <Button variant="primary" onClick={close}>
           {t('matches.done')}
         </Button>
       </div>

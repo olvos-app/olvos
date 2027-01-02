@@ -106,6 +106,12 @@ export function AddPayment({
   }, [defaultAccount, editing]);
   const account = accounts?.find(a => a.id === accountId);
 
+  // The fields as they are now: a receipt is read for a while, and what is typed meanwhile stays.
+  const now = useRef({ amount, date, description, direction });
+  useEffect(() => {
+    now.current = { amount, date, description, direction };
+  });
+
   async function readPhoto(file: File) {
     setReading(true);
     setError('');
@@ -129,14 +135,15 @@ export function AddPayment({
     try {
       // The account is locked while the photo is read, so the answer is checked against the one it was read for.
       const target = account;
+      const startDate = localDate();
       const draft = await readReceipt(await shrink(file));
       const filled: string[] = [];
-      if (draft.merchant && !typed.trim()) {
+      if (draft.merchant && !now.current.description.trim()) {
         setDescription(draft.merchant);
         fromPhoto.current.description = draft.merchant;
         filled.push(t('add.read.merchant'));
       }
-      if (draft.date && !typedDate) {
+      if (draft.date && !typedDate && now.current.date === startDate) {
         setDate(draft.date);
         fromPhoto.current.date = draft.date;
         filled.push(t('add.read.date'));
@@ -144,7 +151,7 @@ export function AddPayment({
       // An amount is filled in only in the account's own currency, as the receipt says it; any other is put in the
       // note for the person to convert.
       if (draft.total && target && draft.currency === target.currency) {
-        if (!typedAmount.trim()) {
+        if (!now.current.amount.trim()) {
           setAmount(draft.total);
           setReceiptCurrency(draft.currency);
           fromPhoto.current.amount = draft.total;
@@ -153,7 +160,7 @@ export function AddPayment({
       } else if (draft.total) {
         noteLine(t('add.read.otherCurrency', { amount: `${draft.total} ${draft.currency ?? ''}`.trim() }));
       }
-      setDirection('Expense');
+      if (now.current.direction === direction) setDirection('Expense');
       setRead(filled.length ? t('add.read.filled', { what: filled.join(', ') }) : t('add.read.nothing'));
       setReceipts(await getReceipts());
     } catch (e) {

@@ -27,6 +27,11 @@ All notable changes to this project are documented here. The format follows
   Before, they were a dash until the page was opened again.
 - After restoring a backup, a source says to sync it once to resume automatic updates, not that it is ready for its first
   sync.
+- An answer that comes late no longer undoes what you did meanwhile: a category kept to one payment, an amount typed
+  while a receipt is read, the next value typed while one is saved.
+- A match or a large payment decided just before its list closes is counted on Cash flow right away.
+- Choosing another range for the net worth chart dims the last line until the new one arrives, and says it is loading.
+- Your notes on a holding say when they couldn't be read again.
 - Erasing or restoring your data while an import, a sync or an assistant answer is still running no longer lets it save
   what it had afterwards. A source removed during its bank sign-in stays removed.
 - A beneficiary's summary shows your part of a joint account or debt, not the whole of it.

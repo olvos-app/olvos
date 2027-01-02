@@ -196,7 +196,9 @@ export function HoldingNotesCard({
           onSaved={setNotes}
           focus={focus}
         />
-      ) : (
+      ) : null}
+      {/* Under notes read earlier too: what is typed stays, and that they may be older is said. */}
+      {(!notes || failed) && (
         <LoadState
           label={t('notes.loading')}
           error={typeof failed === 'string' ? failed : failed ? t('notes.loadFailed') : ''}
