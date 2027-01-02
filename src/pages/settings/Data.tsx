@@ -80,6 +80,11 @@ export function Data() {
             <PlugZap size={15} /> {t('data.manage')}
           </Button>
         </Row>
+        <Row title={t('nav.sections.health')} hint={t('nav.about.health')}>
+          <Button variant="secondary" onClick={() => navigate('settings', 'health')}>
+            {t('data.checkButton')}
+          </Button>
+        </Row>
         <Row title={t('data.pack')} hint={t('data.packHint')}>
           <Button variant="secondary" onClick={() => setPack(true)}>
             {t('data.packButton')}

@@ -22,6 +22,7 @@
   "notReported": "জানানো হয়নি",
   "since": "{{date}} থেকে",
   "loadingRange": "{{range}} লোড হচ্ছে…",
+  "tradesWhat": "আপনার কেনা ও বেচা",
   "rangeWhat": "{{range}} সময়ের দাম",
   "lastDay": "শেষ দিন, {{date}}",
   "lastWeek": "শেষ সাপ্তাহিক বার, {{date}}",

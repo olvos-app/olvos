@@ -391,6 +391,7 @@
     "eraseHint": "Alle deine Daten endgültig von diesem Server löschen, einschließlich Quellen, Schlüsseln und Einstellungen.",
     "eraseButton": "Alles löschen…",
     "pack": "Paket zum Teilen",
+    "checkButton": "Meine Daten prüfen",
     "packHint": "Teile und Zeitraum wählen, Datei ansehen und für eine Partnerin, einen Partner oder eine Beratung speichern.",
     "packButton": "Paket erstellen"
   },
@@ -431,6 +432,7 @@
     "clear": "Leeren und neu beginnen"
   },
   "rates": {
+    "noHistory": "Kein Verlauf",
     "pastYear": "Letztes Jahr",
     "yearLine": "{{code}} in {{currency}} im letzten Jahr: {{change}}",
     "title": "Wechselkurse",

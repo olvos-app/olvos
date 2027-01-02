@@ -386,6 +386,7 @@
     "eraseHint": "从此服务器永久删除你的所有数据，包括数据来源、密钥和设置。",
     "eraseButton": "清除全部内容…",
     "pack": "分享资料包",
+    "checkButton": "检查我的数据",
     "packHint": "选择内容和时间段，预览文件，再保存下来交给伴侣或顾问。",
     "packButton": "制作资料包"
   },
@@ -426,6 +427,7 @@
     "clear": "清空并重新开始"
   },
   "rates": {
+    "noHistory": "无历史数据",
     "pastYear": "过去一年",
     "yearLine": "过去一年{{code}}兑{{currency}}：{{change}}",
     "title": "汇率",

@@ -22,6 +22,7 @@
   "notReported": "Not reported",
   "since": "since {{date}}",
   "loadingRange": "Loading {{range}}…",
+  "tradesWhat": "your buys and sells",
   "rangeWhat": "the {{range}} prices",
   "lastDay": "Last day, {{date}}",
   "lastWeek": "Last weekly bar, {{date}}",

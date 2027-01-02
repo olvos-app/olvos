@@ -22,6 +22,7 @@
   "notReported": "غير مذكور",
   "since": "منذ {{date}}",
   "loadingRange": "جارٍ تحميل {{range}}…",
+  "tradesWhat": "عمليات الشراء والبيع",
   "rangeWhat": "أسعار الفترة ({{range}})",
   "lastDay": "آخر يوم، {{date}}",
   "lastWeek": "آخر أسبوع، {{date}}",
