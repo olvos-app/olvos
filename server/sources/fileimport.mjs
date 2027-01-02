@@ -24,6 +24,7 @@ const MOSTLY = 0.7;
 /** The account a statement would create, in a preview: nothing is stored under it. */
 const NEW = '__new';
 const MAX_NAME = 80;
+const MAX_REFERENCE = 160; // what the workspace, and so every backup, accepts as a row's identifier
 
 /** Which account each statement belongs to: a keyed hash of its identifier (or of its rows) to an account id. */
 const LINKS = kept('statementLinks', 'imports', isObject);
@@ -178,7 +179,9 @@ export function createImporter(store, categories, fx, { changes = createChanges(
       let repeat = nth > 1 ? `file:${r.date}:${r.amount}:${nth}` : undefined;
       if (repeat && repeats.has(repeat)) repeat = `${repeat}:${hash([r.description])}`;
       if (repeat) repeats.add(repeat);
-      const externalId = r.externalId ?? repeat;
+      // Hashed rather than cut: two long references with the same start are still two payments.
+      const reference = r.externalId?.length > MAX_REFERENCE ? `file:${hash([r.externalId])}` : r.externalId;
+      const externalId = reference ?? repeat;
       const kind = r.kind ?? kindFor(r.amount < 0, account);
       const row = {
         id: randomUUID(),

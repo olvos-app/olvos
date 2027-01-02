@@ -50,6 +50,8 @@ All notable changes to this project are documented here. The format follows
   once unlocked.
 - In the phone app, headlines on Markets show their picture.
 - In a household, who owns a joint account stays as the admin set it, whatever a member changes on the account.
+- An imported payment with a very long bank reference no longer stops backups. If one was imported before this update,
+  delete its account and import the file again.
 
 ## [0.1.6] - 2027-01-01
 

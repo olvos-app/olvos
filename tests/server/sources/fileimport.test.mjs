@@ -790,6 +790,42 @@ test('payments sharing a reference are all kept, and the same file again adds no
   });
 });
 
+test('a reference longer than a backup accepts is shortened: each payment once, and backups still work', () =>
+  withImporter(async (importer, store) => {
+    const long = 'R'.repeat(199);
+    const fits = 'S'.repeat(160);
+    const row = (reference, name) =>
+      `<STMTTRN><DTPOSTED>20260305<TRNAMT>-7.00<FITID>${reference}<NAME>${name}</STMTTRN>`;
+    const ofx = (...rows) => `<OFX><STMTRS><CURDEF>EUR<BANKTRANLIST>${rows.join('')}</BANKTRANLIST></STMTRS></OFX>`;
+    const files = [
+      // The first two references differ only in their last character.
+      { name: 'a.ofx', text: ofx(row(`${long}1`, 'CAFE'), row(`${long}2`, 'CAFE'), row(fits, 'SHOP')), accountId: 'a' },
+      { name: 'b.xml', text: CAMT.replace('REF1', long), accountId: 'b' },
+    ];
+    assert.deepEqual(
+      files.map(file => importer.commit(file).added),
+      [3, 2],
+    );
+    const made = await importer.create({
+      name: 'c.ofx',
+      text: ofx(row(long, 'BOOKS')),
+      accountId: '__new',
+      accountName: 'New',
+    });
+    assert.equal(made.added, 1);
+    const references = store.transactions.all().map(t => t.externalId);
+    assert.ok(references.every(reference => reference.length <= 160));
+    assert.ok(references.includes(fits), 'one that fits is kept as written');
+    for (const file of files) {
+      assert.equal(importer.preview(file).existing, importer.preview(file).total, 'the same file is recognised');
+      assert.equal(importer.commit(file).added, 0);
+    }
+    const password = 'synthetic-archive-backup-password';
+    const backups = createBackups(store);
+    const backup = await backups.export({ password });
+    assert.equal((await backups.inspect({ backup, password })).summary.transactions, 6);
+  }));
+
 test('Revolut’s account export: payments that didn’t go through are left out, and a fee is part of what left', () => {
   const rows = rowsOf(
     'account-statement.csv',
